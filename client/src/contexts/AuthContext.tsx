@@ -1,11 +1,13 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { User, onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, signUpUser, signInUser, signOutUser } from "@/lib/firebase";
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signInAnonymous: () => Promise<void>;
+  signUp: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -35,12 +37,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return unsubscribe;
   }, []);
 
-  const signInAnonymous = async () => {
+  const signUp = async (email: string, password: string) => {
     try {
-      const { signInAnonymously } = await import("firebase/auth");
-      await signInAnonymously(auth);
+      await signUpUser(email, password);
     } catch (error) {
-      console.error("Error signing in anonymously:", error);
+      console.error("Error signing up:", error);
+      throw error;
+    }
+  };
+
+  const signIn = async (email: string, password: string) => {
+    try {
+      await signInUser(email, password);
+    } catch (error) {
+      console.error("Error signing in:", error);
+      throw error;
+    }
+  };
+
+  const signOut = async () => {
+    try {
+      await signOutUser();
+    } catch (error) {
+      console.error("Error signing out:", error);
       throw error;
     }
   };
@@ -48,7 +67,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const value = {
     user,
     loading,
-    signInAnonymous,
+    signUp,
+    signIn,
+    signOut,
   };
 
   return (

@@ -1,5 +1,11 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, signInAnonymously, Auth } from "firebase/auth";
+import { 
+  getAuth, 
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  Auth 
+} from "firebase/auth";
 import { getFirestore, Firestore } from "firebase/firestore";
 import { getStorage, FirebaseStorage } from "firebase/storage";
 
@@ -17,6 +23,13 @@ export const auth: Auth = getAuth(app);
 export const db: Firestore = getFirestore(app);
 export const storage: FirebaseStorage = getStorage(app);
 
-export const signInUser = () => signInAnonymously(auth);
+// Authentication functions
+export const signUpUser = (email: string, password: string) => 
+  createUserWithEmailAndPassword(auth, email, password);
+
+export const signInUser = (email: string, password: string) => 
+  signInWithEmailAndPassword(auth, email, password);
+
+export const signOutUser = () => signOut(auth);
 
 export default app;
