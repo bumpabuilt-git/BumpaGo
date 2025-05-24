@@ -276,7 +276,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/users", async (req, res) => {
     try {
+      console.log("=== USER CREATION DEBUG ===");
+      console.log("Request body:", JSON.stringify(req.body, null, 2));
+      
       const { firstName, lastName, email, zipcode, roles, status, password } = req.body;
+      
+      if (!firstName || !lastName || !email || !password) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+
+      console.log("Creating Firebase user for:", email);
       
       // Import Firebase admin here
       const { getAuth } = await import('firebase-admin/auth');
@@ -289,6 +298,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         displayName: `${firstName} ${lastName}`,
       });
 
+      console.log("Firebase user created:", firebaseUser.uid);
+
       // Create user in our database
       const userData = {
         firebaseUid: firebaseUser.uid,
@@ -300,11 +311,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: status || 'active',
       };
 
+      console.log("Creating user in database:", userData);
       const user = await storage.createUser(userData);
+      console.log("User created successfully:", user);
+      
       res.json(user);
     } catch (error) {
-      console.error("Create user error:", error);
-      res.status(500).json({ message: "Failed to create user" });
+      console.error("=== USER CREATION ERROR ===");
+      console.error("Error details:", error);
+      console.error("Error message:", error instanceof Error ? error.message : 'Unknown error');
+      res.status(500).json({ 
+        message: "Failed to create user",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 
