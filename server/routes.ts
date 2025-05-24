@@ -279,30 +279,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("=== USER CREATION DEBUG ===");
       console.log("Request body:", JSON.stringify(req.body, null, 2));
       
-      const { firstName, lastName, email, zipcode, roles, status, password } = req.body;
+      const { firstName, lastName, email, zipcode, roles, status, firebaseUid } = req.body;
       
-      if (!firstName || !lastName || !email || !password) {
+      if (!firstName || !lastName || !email || !firebaseUid) {
         return res.status(400).json({ message: "Missing required fields" });
       }
 
-      console.log("Creating Firebase user for:", email);
-      
-      // Import Firebase admin here
-      const { getAuth } = await import('firebase-admin/auth');
-      const auth = getAuth();
-      
-      // Create Firebase user with the generated password
-      const firebaseUser = await auth.createUser({
-        email: email,
-        password: password,
-        displayName: `${firstName} ${lastName}`,
-      });
-
-      console.log("Firebase user created:", firebaseUser.uid);
-
-      // Create user in our database
+      // Create user in our database with the provided Firebase UID
       const userData = {
-        firebaseUid: firebaseUser.uid,
+        firebaseUid,
         firstName,
         lastName,
         email,
