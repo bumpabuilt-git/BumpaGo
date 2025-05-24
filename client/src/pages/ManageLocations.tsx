@@ -253,7 +253,10 @@ export default function ManageLocations() {
                             <div>
                               <p className="text-gray-600 dark:text-gray-400">
                                 <MapPin className="inline h-4 w-4 mr-1" />
-                                {location.address}
+                                {typeof location.address === 'string' ? location.address : 
+                                 typeof location.address === 'object' && location.address ? 
+                                 `${location.address.street || ''} ${location.address.city || ''} ${location.address.state || ''} ${location.address.zip || ''}`.trim() :
+                                 'No address provided'}
                               </p>
                               <p className="text-gray-600 dark:text-gray-400">
                                 <QrCode className="inline h-4 w-4 mr-1" />
