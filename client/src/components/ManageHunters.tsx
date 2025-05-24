@@ -31,11 +31,15 @@ export default function ManageHunters({ isOpen, onClose, firebaseUid, currentPro
   const { data: profiles } = useQuery({
     queryKey: [`/api/profiles/by-firebase/${firebaseUid}`],
     queryFn: async () => {
+      console.log("Fetching profiles for firebaseUid:", firebaseUid);
       const response = await fetch(`/api/profiles/by-firebase/${firebaseUid}`);
+      console.log("Response status:", response.status);
       if (!response.ok) {
         throw new Error('Failed to fetch profiles');
       }
-      return response.json();
+      const data = await response.json();
+      console.log("Fetched profiles data:", data);
+      return data;
     },
     enabled: isOpen && !!firebaseUid,
   });

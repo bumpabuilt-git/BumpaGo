@@ -62,6 +62,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
       const profiles = await storage.getProfilesByUser(user.id);
+      console.log(`Found ${profiles.length} profiles for user ${user.id}:`, profiles);
       res.json(profiles);
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
