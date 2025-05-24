@@ -23,14 +23,19 @@ export class FirestoreStorage implements IStorage {
   }
 
   async createUser(userData: InsertUser): Promise<User> {
-    const docRef = await collections.users.add({
+    // Use a timestamp-based ID to ensure we get a valid numeric ID
+    const timestamp = Date.now();
+    const docRef = collections.users.doc(timestamp.toString());
+    
+    await docRef.set({
       ...userData,
       createdAt: new Date(),
     });
+    
     const doc = await docRef.get();
     const data = doc.data();
     return { 
-      id: parseInt(docRef.id), 
+      id: timestamp, 
       firebaseUid: data?.firebaseUid,
       firstName: data?.firstName,
       lastName: data?.lastName,
@@ -56,14 +61,18 @@ export class FirestoreStorage implements IStorage {
   }
 
   async createProfile(profileData: InsertProfile): Promise<Profile> {
-    const docRef = await collections.profiles.add({
+    const timestamp = Date.now() + Math.floor(Math.random() * 1000); // Add random to avoid collisions
+    const docRef = collections.profiles.doc(timestamp.toString());
+    
+    await docRef.set({
       ...profileData,
       createdAt: new Date(),
     });
+    
     const doc = await docRef.get();
     const data = doc.data();
     return { 
-      id: parseInt(docRef.id), 
+      id: timestamp, 
       userId: data?.userId,
       firebaseUid: data?.firebaseUid,
       firstName: data?.firstName,
