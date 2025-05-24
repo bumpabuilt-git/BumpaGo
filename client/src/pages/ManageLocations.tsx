@@ -14,10 +14,12 @@ import { queryClient } from "@/lib/queryClient";
 interface Location {
   locationId: string;
   name: string;
-  address: string;
-  lat: number;
-  lng: number;
-  huntIds: string[];
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  lat?: number;
+  lng?: number;
   owners: string[];
   locationImageUrl?: string;
   logoUrl?: string;
@@ -28,10 +30,12 @@ interface Location {
 
 interface LocationFormData {
   name: string;
-  address: string;
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
   lat: string;
   lng: string;
-  huntIds: string;
   owners: string;
   locationImageUrl: string;
   logoUrl: string;
@@ -47,10 +51,12 @@ export default function ManageLocations() {
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [formData, setFormData] = useState<LocationFormData>({
     name: "",
-    address: "",
+    street: "",
+    city: "",
+    state: "",
+    zip: "",
     lat: "",
     lng: "",
-    huntIds: "",
     owners: "",
     locationImageUrl: "",
     logoUrl: "",
@@ -75,10 +81,12 @@ export default function ManageLocations() {
     mutationFn: async (data: LocationFormData) => {
       const locationData = {
         name: data.name,
-        address: data.address,
-        lat: parseFloat(data.lat),
-        lng: parseFloat(data.lng),
-        huntIds: data.huntIds.split(",").map(id => id.trim()).filter(Boolean),
+        street: data.street,
+        city: data.city,
+        state: data.state,
+        zip: data.zip,
+        lat: data.lat ? parseFloat(data.lat) : undefined,
+        lng: data.lng ? parseFloat(data.lng) : undefined,
         owners: data.owners.split(",").map(owner => owner.trim()).filter(Boolean),
         locationImageUrl: data.locationImageUrl || undefined,
         logoUrl: data.logoUrl || undefined,
@@ -175,10 +183,12 @@ export default function ManageLocations() {
   const resetForm = () => {
     setFormData({
       name: "",
-      address: "",
+      street: "",
+      city: "",
+      state: "",
+      zip: "",
       lat: "",
       lng: "",
-      huntIds: "",
       owners: "",
       locationImageUrl: "",
       logoUrl: "",
@@ -196,10 +206,12 @@ export default function ManageLocations() {
     setSelectedLocation(location);
     setFormData({
       name: location.name,
-      address: location.address,
-      lat: location.lat.toString(),
-      lng: location.lng.toString(),
-      huntIds: location.huntIds.join(", "),
+      street: location.street,
+      city: location.city,
+      state: location.state,
+      zip: location.zip,
+      lat: location.lat?.toString() || "",
+      lng: location.lng?.toString() || "",
       owners: location.owners.join(", "),
       locationImageUrl: location.locationImageUrl || "",
       logoUrl: location.logoUrl || "",
@@ -210,10 +222,10 @@ export default function ManageLocations() {
   };
 
   const handleSubmit = (isEdit: boolean) => {
-    if (!formData.name || !formData.address || !formData.lat || !formData.lng) {
+    if (!formData.name || !formData.street || !formData.city || !formData.state || !formData.zip) {
       toast({
         title: "Error",
-        description: "Please fill in all required fields",
+        description: "Please fill in all required fields (name, street, city, state, zip)",
         variant: "destructive",
       });
       return;
@@ -222,10 +234,12 @@ export default function ManageLocations() {
     if (isEdit && selectedLocation) {
       const updates = {
         name: formData.name,
-        address: formData.address,
-        lat: parseFloat(formData.lat),
-        lng: parseFloat(formData.lng),
-        huntIds: formData.huntIds.split(",").map(id => id.trim()).filter(Boolean),
+        street: formData.street,
+        city: formData.city,
+        state: formData.state,
+        zip: formData.zip,
+        lat: formData.lat ? parseFloat(formData.lat) : undefined,
+        lng: formData.lng ? parseFloat(formData.lng) : undefined,
         owners: formData.owners.split(",").map(owner => owner.trim()).filter(Boolean),
         locationImageUrl: formData.locationImageUrl || undefined,
         logoUrl: formData.logoUrl || undefined,
@@ -313,25 +327,12 @@ export default function ManageLocations() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                  {location.address}
+                  {location.street}, {location.city}, {location.state} {location.zip}
                 </p>
-                <p className="text-xs text-gray-500 mb-2">
-                  Coordinates: {location.lat}, {location.lng}
-                </p>
-                {location.huntIds.length > 0 && (
-                  <div className="mb-2">
-                    <p className="text-xs text-gray-500 mb-1">Hunt IDs:</p>
-                    <div className="flex flex-wrap gap-1">
-                      {location.huntIds.map((huntId) => (
-                        <span
-                          key={huntId}
-                          className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs rounded"
-                        >
-                          {huntId}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                {(location.lat && location.lng) && (
+                  <p className="text-xs text-gray-500 mb-2">
+                    Coordinates: {location.lat}, {location.lng}
+                  </p>
                 )}
                 {location.owners.length > 0 && (
                   <div>
@@ -363,7 +364,7 @@ export default function ManageLocations() {
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <div>
                   <Label htmlFor="name">Location Name *</Label>
                   <Input
@@ -373,52 +374,78 @@ export default function ManageLocations() {
                     placeholder="Enter location name"
                   />
                 </div>
+              </div>
+
+              {/* Address Fields */}
+              <div className="grid grid-cols-1 gap-4">
                 <div>
-                  <Label htmlFor="address">Address *</Label>
+                  <Label htmlFor="street">Street Address *</Label>
                   <Input
-                    id="address"
-                    value={formData.address}
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    placeholder="Enter full address"
+                    id="street"
+                    value={formData.street}
+                    onChange={(e) => setFormData({ ...formData, street: e.target.value })}
+                    placeholder="Enter street address"
                   />
                 </div>
               </div>
 
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="city">City *</Label>
+                  <Input
+                    id="city"
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                    placeholder="Enter city"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="state">State *</Label>
+                  <Input
+                    id="state"
+                    value={formData.state}
+                    onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                    placeholder="CT"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="zip">ZIP Code *</Label>
+                  <Input
+                    id="zip"
+                    value={formData.zip}
+                    onChange={(e) => setFormData({ ...formData, zip: e.target.value })}
+                    placeholder="06071"
+                  />
+                </div>
+              </div>
+
+              {/* Optional Coordinates */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="lat">Latitude *</Label>
+                  <Label htmlFor="lat">Latitude (Optional)</Label>
                   <Input
                     id="lat"
                     type="number"
                     step="any"
                     value={formData.lat}
                     onChange={(e) => setFormData({ ...formData, lat: e.target.value })}
-                    placeholder="Enter latitude"
+                    placeholder="Auto-populated later"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="lng">Longitude *</Label>
+                  <Label htmlFor="lng">Longitude (Optional)</Label>
                   <Input
                     id="lng"
                     type="number"
                     step="any"
                     value={formData.lng}
                     onChange={(e) => setFormData({ ...formData, lng: e.target.value })}
-                    placeholder="Enter longitude"
+                    placeholder="Auto-populated later"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="huntIds">Hunt IDs</Label>
-                  <Input
-                    id="huntIds"
-                    value={formData.huntIds}
-                    onChange={(e) => setFormData({ ...formData, huntIds: e.target.value })}
-                    placeholder="Comma-separated hunt IDs"
-                  />
-                </div>
+              <div className="grid grid-cols-1 gap-4">
                 <div>
                   <Label htmlFor="owners">Owners</Label>
                   <Input
