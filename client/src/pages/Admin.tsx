@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Users, Settings, Edit } from "lucide-react";
+import { ArrowLeft, Users, Settings, Edit, MapPin } from "lucide-react";
 import type { User } from "@shared/schema";
 
 export default function Admin() {
@@ -44,10 +44,12 @@ export default function Admin() {
     status: "active"
   });
 
-  // Fetch all users
+  // Fetch all users with auto-refresh
   const { data: users, isLoading } = useQuery({
     queryKey: ["/api/admin/users"],
     enabled: !!user,
+    refetchInterval: 5000, // Auto-refresh every 5 seconds
+    refetchIntervalInBackground: true,
   });
 
   // Update user mutation
@@ -170,20 +172,20 @@ export default function Admin() {
             </CardContent>
           </Card>
 
-          {/* Manage Hunts Card */}
-          <Card className="cursor-pointer hover:shadow-md transition-shadow opacity-50">
+          {/* Manage Locations Card */}
+          <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => setLocation('/admin/locations')}>
             <CardHeader className="flex flex-row items-center space-y-0 pb-2">
               <div className="flex-1">
-                <CardTitle className="text-lg">Manage Hunts</CardTitle>
+                <CardTitle className="text-lg">Manage Locations</CardTitle>
                 <CardDescription>
-                  Configure hunt settings and locations
+                  Add, edit, and configure hunt locations
                 </CardDescription>
               </div>
-              <Settings className="h-8 w-8 text-gray-400" />
+              <MapPin className="h-8 w-8 text-primary-600" />
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-400">
-                Coming soon
+              <p className="text-sm text-gray-600">
+                Configure hunt locations and items
               </p>
             </CardContent>
           </Card>
@@ -192,21 +194,10 @@ export default function Admin() {
         {/* Users List */}
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle>All Users</CardTitle>
-                <CardDescription>
-                  Click on a user to edit their details
-                </CardDescription>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] })}
-              >
-                Refresh
-              </Button>
-            </div>
+            <CardTitle>All Users</CardTitle>
+            <CardDescription>
+              Click on a user to edit their details
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {isLoading ? (
