@@ -64,9 +64,16 @@ export default function ManageLocations() {
     const filtered = locations.filter((location: Location) => {
       if (!searchTerm) return true;
       const searchLower = searchTerm.toLowerCase();
+      
+      // Handle address field which might be an object or string
+      const addressText = typeof location.address === 'string' ? location.address : 
+                         typeof location.address === 'object' && location.address ? 
+                         `${location.address.street || ''} ${location.address.city || ''} ${location.address.state || ''} ${location.address.zip || ''}`.trim() :
+                         '';
+      
       return (
         location.name?.toLowerCase().includes(searchLower) ||
-        location.address?.toLowerCase().includes(searchLower) ||
+        addressText.toLowerCase().includes(searchLower) ||
         location.itemName?.toLowerCase().includes(searchLower) ||
         location.itemDescription?.toLowerCase().includes(searchLower) ||
         location.qrCode?.toLowerCase().includes(searchLower)
