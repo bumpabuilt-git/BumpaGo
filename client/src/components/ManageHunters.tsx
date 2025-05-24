@@ -38,7 +38,7 @@ export default function ManageHunters({ isOpen, onClose, currentUserId, currentP
 
   const createProfileMutation = useMutation({
     mutationFn: async (profileData: { userId: number; firstName: string; lastName: string; isSelf: boolean }) => {
-      return apiRequest(`/api/profiles`, "POST", profileData);
+      return apiRequest("POST", `/api/profiles`, profileData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/profiles/user"] });
