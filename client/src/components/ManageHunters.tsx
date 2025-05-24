@@ -33,6 +33,9 @@ export default function ManageHunters({ isOpen, onClose, firebaseUid, currentPro
     enabled: isOpen && !!firebaseUid,
   });
 
+  // Debug: Log the profiles data
+  console.log("ManageHunters - profiles data:", profiles);
+
   // Check if there's already a self profile
   const hasSelfProfile = profiles?.some((profile: Profile) => profile.isSelf) || false;
 
