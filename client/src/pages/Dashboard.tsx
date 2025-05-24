@@ -5,20 +5,40 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import MapView from "@/components/MapView";
 import CollectionGrid from "@/components/CollectionGrid";
 import Leaderboard from "@/components/Leaderboard";
 import CompletionModal from "@/components/CompletionModal";
 import { useProfiles } from "@/hooks/useProfiles";
 import { useCollections } from "@/hooks/useCollections";
-import { HardHat, Settings, QrCode, Printer, MapPin, Trophy } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { HardHat, Settings, QrCode, Printer, MapPin, Trophy, LogOut } from "lucide-react";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const { toast } = useToast();
   const { data: profile } = useProfiles(user?.uid);
   const { data: collections } = useCollections(profile?.id);
   const [showCompletion, setShowCompletion] = useState(false);
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+      toast({
+        title: "Logged Out",
+        description: "You've been successfully logged out.",
+      });
+      setLocation("/");
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to log out. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   // Check for completion when collections change
   useEffect(() => {
@@ -69,9 +89,19 @@ export default function Dashboard() {
               <Badge variant="secondary" className="bg-amber-100 text-amber-800">
                 {collectedCount}/{totalItems} Found
               </Badge>
-              <Button variant="ghost" size="sm">
-                <Settings className="h-4 w-4" />
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm">
+                    <Settings className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Log Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
