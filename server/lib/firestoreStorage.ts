@@ -239,7 +239,7 @@ export class FirestoreStorage implements IStorage {
   async updateLocation(id: number, updates: Partial<Location>): Promise<Location> {
     console.log(`Updating location ${id} with:`, updates);
     
-    // If ID is null/invalid, we need to find the document by name and fix it
+    // If ID is null/invalid, we need to find the document by name
     if (!id || id === null || isNaN(id)) {
       console.log('Invalid ID detected, searching for location by name');
       const snapshot = await collections.locations.where('name', '==', updates.name).get();
@@ -248,30 +248,23 @@ export class FirestoreStorage implements IStorage {
         throw new Error('Location not found');
       }
       
-      // Get the first matching document
+      // Get the first matching document and update it in place
       const doc = snapshot.docs[0];
       const existingData = doc.data();
       
-      // Generate a proper ID for this location
-      const newId = Math.floor(Math.random() * 1000000000);
-      
-      // Create a new document with proper ID and delete the old one
-      const newDocRef = collections.locations.doc(newId.toString());
-      await newDocRef.set({
-        id: newId,
-        ...existingData,
+      // Update the document, keeping the original document ID
+      await doc.ref.update({
+        id: existingData.id || parseInt(doc.id), // Keep existing ID or use document ID
         ...updates,
       });
       
-      // Delete the old document
-      await doc.ref.delete();
-      
-      console.log(`Migrated location from ${doc.id} to ${newId}`);
+      // Return the updated data
+      const updatedDoc = await doc.ref.get();
+      const updatedData = updatedDoc.data();
       
       return {
-        id: newId,
-        ...existingData,
-        ...updates,
+        id: updatedData?.id || parseInt(doc.id),
+        ...updatedData,
       } as Location;
     }
     
@@ -288,23 +281,27 @@ export class FirestoreStorage implements IStorage {
         throw new Error('Location not found');
       }
       
-      // Get the first matching document and update it directly
+      // Get the first matching document and update it in place
       const doc = snapshot.docs[0];
       const existingData = doc.data();
       
-      // Update the existing document in place
+      // Update the existing document, preserving its ID
       await doc.ref.update({
+        id: existingData.id || parseInt(doc.id),
         ...updates,
       });
       
+      // Return the updated data
+      const updatedDoc = await doc.ref.get();
+      const updatedData = updatedDoc.data();
+      
       return {
-        id: existingData.id || parseInt(doc.id),
-        ...existingData,
-        ...updates,
+        id: updatedData?.id || parseInt(doc.id),
+        ...updatedData,
       } as Location;
     }
     
-    // Include the ID in the update to ensure it's stored in document data
+    // Update the existing document, ensuring ID is stored
     await docRef.update({
       id: id,
       ...updates,
