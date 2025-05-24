@@ -334,7 +334,7 @@ export default function ManageLocations() {
                     Coordinates: {location.lat}, {location.lng}
                   </p>
                 )}
-                {location.owners.length > 0 && (
+                {location.owners && location.owners.length > 0 && (
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Owners:</p>
                     <div className="flex flex-wrap gap-1">
@@ -572,12 +572,12 @@ export default function ManageLocations() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="edit-huntIds">Hunt IDs</Label>
+                  <Label htmlFor="edit-owners">Owners</Label>
                   <Input
-                    id="edit-huntIds"
-                    value={formData.huntIds}
-                    onChange={(e) => setFormData({ ...formData, huntIds: e.target.value })}
-                    placeholder="Comma-separated hunt IDs"
+                    id="edit-owners"
+                    value={formData.owners}
+                    onChange={(e) => setFormData({ ...formData, owners: e.target.value })}
+                    placeholder="Comma-separated owner emails"
                   />
                 </div>
                 <div>
