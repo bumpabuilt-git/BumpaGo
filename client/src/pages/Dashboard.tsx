@@ -1,0 +1,161 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { useAuth } from "@/contexts/AuthContext";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import MapView from "@/components/MapView";
+import CollectionGrid from "@/components/CollectionGrid";
+import Leaderboard from "@/components/Leaderboard";
+import CompletionModal from "@/components/CompletionModal";
+import { useProfiles } from "@/hooks/useProfiles";
+import { useCollections } from "@/hooks/useCollections";
+import { HardHat, Settings, QrCode, Printer } from "lucide-react";
+
+export default function Dashboard() {
+  const [, setLocation] = useLocation();
+  const { user } = useAuth();
+  const { data: profile } = useProfiles(user?.uid);
+  const { data: collections } = useCollections(profile?.id);
+  const [showCompletion, setShowCompletion] = useState(false);
+
+  // Check for completion when collections change
+  useEffect(() => {
+    if (collections && collections.length === 8) {
+      const allApproved = collections.every(c => c.photoStatus === "approved");
+      if (allApproved) {
+        setShowCompletion(true);
+      }
+    }
+  }, [collections]);
+
+  if (!user) {
+    setLocation("/");
+    return null;
+  }
+
+  if (!profile) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading your profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const collectedCount = collections?.filter(c => c.photoStatus === "approved").length || 0;
+  const totalItems = 8;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div className="px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="bg-primary-100 w-10 h-10 rounded-full flex items-center justify-center">
+                <HardHat className="text-primary-600 h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="font-display text-xl text-gray-900">Bumpa Built</h1>
+                <p className="text-sm text-gray-500">
+                  {profile.firstName} {profile.lastName}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Badge variant="secondary" className="bg-amber-100 text-amber-800">
+                {collectedCount}/{totalItems} Found
+              </Badge>
+              <Button variant="ghost" size="sm">
+                <Settings className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Navigation Tabs */}
+      <Tabs defaultValue="map" className="w-full">
+        <div className="bg-white border-b border-gray-200">
+          <TabsList className="grid w-full grid-cols-3 bg-transparent h-auto p-0">
+            <TabsTrigger 
+              value="map" 
+              className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none"
+            >
+              <MapPin className="mr-2 h-4 w-4" />
+              Map
+            </TabsTrigger>
+            <TabsTrigger 
+              value="collection"
+              className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none"
+            >
+              <div className="grid grid-cols-2 gap-1 mr-2">
+                <div className="w-1 h-1 bg-current rounded"></div>
+                <div className="w-1 h-1 bg-current rounded"></div>
+                <div className="w-1 h-1 bg-current rounded"></div>
+                <div className="w-1 h-1 bg-current rounded"></div>
+              </div>
+              Collection
+            </TabsTrigger>
+            <TabsTrigger 
+              value="leaderboard"
+              className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none"
+            >
+              <Trophy className="mr-2 h-4 w-4" />
+              Leaderboard
+            </TabsTrigger>
+          </TabsList>
+        </div>
+
+        <TabsContent value="map" className="m-0">
+          <div className="p-4">
+            <MapView profileId={profile.id} />
+            
+            {/* Quick Actions */}
+            <div className="grid grid-cols-2 gap-4 mt-4">
+              <Button 
+                className="bg-primary-500 hover:bg-primary-600 text-white p-4 h-auto"
+                onClick={() => {
+                  // Simulate QR scan by prompting for QR code
+                  const qrCode = prompt("Enter QR code or scan:");
+                  if (qrCode) {
+                    setLocation(`/collect/${qrCode}`);
+                  }
+                }}
+              >
+                <QrCode className="mr-2 h-5 w-5" />
+                Scan QR Code
+              </Button>
+              <Button 
+                variant="outline"
+                className="p-4 h-auto"
+                onClick={() => setLocation("/print-map")}
+              >
+                <Printer className="mr-2 h-5 w-5" />
+                Print Map
+              </Button>
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="collection" className="m-0">
+          <CollectionGrid profileId={profile.id} />
+        </TabsContent>
+
+        <TabsContent value="leaderboard" className="m-0">
+          <Leaderboard />
+        </TabsContent>
+      </Tabs>
+
+      <CompletionModal 
+        isOpen={showCompletion} 
+        onClose={() => setShowCompletion(false)}
+        profileId={profile.id}
+      />
+    </div>
+  );
+}

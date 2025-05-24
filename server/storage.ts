@@ -1,0 +1,391 @@
+import { 
+  profiles, locations, collections, huntCompletions, raffleResults,
+  type Profile, type InsertProfile, type Location, type InsertLocation,
+  type Collection, type InsertCollection, type HuntCompletion, type InsertHuntCompletion,
+  type RaffleResult, type InsertRaffleResult 
+} from "@shared/schema";
+
+export interface IStorage {
+  // Profile methods
+  getProfile(id: number): Promise<Profile | undefined>;
+  getProfileByFirebaseUid(firebaseUid: string): Promise<Profile | undefined>;
+  createProfile(profile: InsertProfile): Promise<Profile>;
+
+  // Location methods
+  getAllLocations(): Promise<Location[]>;
+  getLocationByQRCode(qrCode: string): Promise<Location | undefined>;
+  getPopularLocations(): Promise<any[]>;
+
+  // Collection methods
+  createCollection(collection: InsertCollection): Promise<Collection>;
+  getCollectionsByProfile(profileId: number): Promise<Collection[]>;
+  getPendingCollections(): Promise<any[]>;
+  moderateCollection(id: number, action: "approve" | "reject"): Promise<Collection>;
+
+  // Hunt completion methods
+  createHuntCompletion(completion: InsertHuntCompletion): Promise<HuntCompletion>;
+  markEmailSent(completionId: number): Promise<void>;
+
+  // Leaderboard methods
+  getLeaderboard(): Promise<any[]>;
+
+  // Raffle methods
+  getRaffleStats(): Promise<any>;
+  getRaffleWinners(): Promise<RaffleResult[]>;
+  drawRaffleWinner(): Promise<any>;
+}
+
+export class MemStorage implements IStorage {
+  private profiles: Map<number, Profile>;
+  private locations: Map<number, Location>;
+  private collections: Map<number, Collection>;
+  private huntCompletions: Map<number, HuntCompletion>;
+  private raffleResults: Map<number, RaffleResult>;
+  private currentId: number;
+
+  constructor() {
+    this.profiles = new Map();
+    this.locations = new Map();
+    this.collections = new Map();
+    this.huntCompletions = new Map();
+    this.raffleResults = new Map();
+    this.currentId = 1;
+
+    // Initialize with sample locations
+    this.initializeSampleData();
+  }
+
+  private initializeSampleData() {
+    const sampleLocations: Location[] = [
+      {
+        id: 1,
+        name: "Downtown Tower Construction",
+        address: "123 Main Street, Downtown",
+        latitude: "40.7128",
+        longitude: "-74.0060",
+        itemName: "Tower Crane",
+        itemDescription: "A massive yellow construction crane used for building high-rises",
+        qrCode: "TOWER_CRANE_001",
+        isActive: true,
+      },
+      {
+        id: 2,
+        name: "Bridge Construction Site",
+        address: "456 River Road, Midtown",
+        latitude: "40.7589",
+        longitude: "-73.9851",
+        itemName: "Steel Framework",
+        itemDescription: "Steel beams forming the skeleton of a new bridge",
+        qrCode: "STEEL_FRAME_002",
+        isActive: true,
+      },
+      {
+        id: 3,
+        name: "Marina Development",
+        address: "789 Harbor Way, Waterfront",
+        latitude: "40.7505",
+        longitude: "-73.9934",
+        itemName: "Excavator",
+        itemDescription: "Heavy machinery for digging and moving earth",
+        qrCode: "EXCAVATOR_003",
+        isActive: true,
+      },
+      {
+        id: 4,
+        name: "Residential Complex",
+        address: "321 Oak Avenue, Suburbs",
+        latitude: "40.7282",
+        longitude: "-74.0776",
+        itemName: "Safety Equipment",
+        itemDescription: "Hard hats, safety vests, and construction boots",
+        qrCode: "SAFETY_GEAR_004",
+        isActive: true,
+      },
+      {
+        id: 5,
+        name: "Highway Expansion",
+        address: "555 Interstate Boulevard",
+        latitude: "40.7614",
+        longitude: "-73.9776",
+        itemName: "Cement Mixer",
+        itemDescription: "Truck with rotating drum for mixing concrete",
+        qrCode: "CEMENT_MIXER_005",
+        isActive: true,
+      },
+      {
+        id: 6,
+        name: "Park Construction",
+        address: "888 Green Park Lane",
+        latitude: "40.7829",
+        longitude: "-73.9654",
+        itemName: "Bulldozer",
+        itemDescription: "Heavy tracked vehicle for moving earth and debris",
+        qrCode: "BULLDOZER_006",
+        isActive: true,
+      },
+      {
+        id: 7,
+        name: "School Renovation",
+        address: "999 Education Drive",
+        latitude: "40.7505",
+        longitude: "-73.9934",
+        itemName: "Dump Truck",
+        itemDescription: "Large truck for transporting loose materials",
+        qrCode: "DUMP_TRUCK_007",
+        isActive: true,
+      },
+      {
+        id: 8,
+        name: "Mall Construction",
+        address: "111 Shopping Center Way",
+        latitude: "40.7282",
+        longitude: "-74.0776",
+        itemName: "Power Tools",
+        itemDescription: "Drills, saws, and other electric construction tools",
+        qrCode: "POWER_TOOLS_008",
+        isActive: true,
+      },
+    ];
+
+    sampleLocations.forEach(location => {
+      this.locations.set(location.id, location);
+    });
+
+    this.currentId = 9; // Start IDs after sample data
+  }
+
+  async getProfile(id: number): Promise<Profile | undefined> {
+    return this.profiles.get(id);
+  }
+
+  async getProfileByFirebaseUid(firebaseUid: string): Promise<Profile | undefined> {
+    return Array.from(this.profiles.values()).find(
+      profile => profile.firebaseUid === firebaseUid
+    );
+  }
+
+  async createProfile(insertProfile: InsertProfile): Promise<Profile> {
+    const id = this.currentId++;
+    const profile: Profile = {
+      ...insertProfile,
+      id,
+      createdAt: new Date().toISOString(),
+    };
+    this.profiles.set(id, profile);
+    return profile;
+  }
+
+  async getAllLocations(): Promise<Location[]> {
+    return Array.from(this.locations.values()).filter(location => location.isActive);
+  }
+
+  async getLocationByQRCode(qrCode: string): Promise<Location | undefined> {
+    return Array.from(this.locations.values()).find(
+      location => location.qrCode === qrCode && location.isActive
+    );
+  }
+
+  async getPopularLocations(): Promise<any[]> {
+    const locations = Array.from(this.locations.values());
+    const collectionsArray = Array.from(this.collections.values());
+    const totalProfiles = this.profiles.size;
+
+    return locations.map(location => {
+      const visitCount = collectionsArray.filter(c => c.locationId === location.id).length;
+      return {
+        ...location,
+        visitCount,
+        totalProfiles,
+      };
+    }).sort((a, b) => b.visitCount - a.visitCount).slice(0, 3);
+  }
+
+  async createCollection(insertCollection: InsertCollection): Promise<Collection> {
+    const id = this.currentId++;
+    const collection: Collection = {
+      ...insertCollection,
+      id,
+      submittedAt: new Date().toISOString(),
+    };
+    this.collections.set(id, collection);
+    return collection;
+  }
+
+  async getCollectionsByProfile(profileId: number): Promise<Collection[]> {
+    return Array.from(this.collections.values()).filter(
+      collection => collection.profileId === profileId
+    );
+  }
+
+  async getPendingCollections(): Promise<any[]> {
+    const collectionsArray = Array.from(this.collections.values());
+    const pendingCollections = collectionsArray.filter(c => c.photoStatus === "pending");
+
+    return Promise.all(pendingCollections.map(async collection => {
+      const profile = await this.getProfile(collection.profileId);
+      const location = this.locations.get(collection.locationId);
+      return {
+        ...collection,
+        profile,
+        location,
+      };
+    }));
+  }
+
+  async moderateCollection(id: number, action: "approve" | "reject"): Promise<Collection> {
+    const collection = this.collections.get(id);
+    if (!collection) {
+      throw new Error("Collection not found");
+    }
+
+    const updated: Collection = {
+      ...collection,
+      photoStatus: action === "approve" ? "approved" : "rejected",
+      reviewedAt: new Date().toISOString(),
+      reviewedBy: "admin", // In real app, this would be the actual moderator ID
+    };
+
+    this.collections.set(id, updated);
+    return updated;
+  }
+
+  async createHuntCompletion(insertCompletion: InsertHuntCompletion): Promise<HuntCompletion> {
+    const id = this.currentId++;
+    const completion: HuntCompletion = {
+      ...insertCompletion,
+      id,
+      completedAt: new Date().toISOString(),
+    };
+    this.huntCompletions.set(id, completion);
+    return completion;
+  }
+
+  async markEmailSent(completionId: number): Promise<void> {
+    const completion = this.huntCompletions.get(completionId);
+    if (completion) {
+      this.huntCompletions.set(completionId, { ...completion, emailSent: true });
+    }
+  }
+
+  async getLeaderboard(): Promise<any[]> {
+    const profilesArray = Array.from(this.profiles.values());
+    const collectionsArray = Array.from(this.collections.values());
+    const completionsArray = Array.from(this.huntCompletions.values());
+
+    const leaderboard = profilesArray.map(profile => {
+      const profileCollections = collectionsArray.filter(
+        c => c.profileId === profile.id && c.photoStatus === "approved"
+      );
+      const completion = completionsArray.find(c => c.profileId === profile.id);
+
+      return {
+        profile,
+        collectionsCount: profileCollections.length,
+        completedAt: completion?.completedAt,
+        hasCompleted: !!completion,
+      };
+    });
+
+    // Sort by collections count (desc), then by completion time (asc)
+    return leaderboard.sort((a, b) => {
+      if (a.collectionsCount !== b.collectionsCount) {
+        return b.collectionsCount - a.collectionsCount;
+      }
+      if (a.hasCompleted && b.hasCompleted) {
+        return new Date(a.completedAt!).getTime() - new Date(b.completedAt!).getTime();
+      }
+      return a.hasCompleted ? -1 : b.hasCompleted ? 1 : 0;
+    });
+  }
+
+  async getRaffleStats(): Promise<any> {
+    const completionsArray = Array.from(this.huntCompletions.values());
+    const collectionsArray = Array.from(this.collections.values());
+
+    const completedHunters = completionsArray.length;
+    
+    // Calculate total entries (1 base + bonus for social shares)
+    const totalEntries = completionsArray.reduce((sum, completion) => {
+      const profileCollections = collectionsArray.filter(
+        c => c.profileId === completion.profileId && c.sharedToSocial
+      );
+      return sum + 1 + profileCollections.length; // 1 base + 1 per social share
+    }, 0);
+
+    return {
+      completedHunters,
+      totalEntries,
+    };
+  }
+
+  async getRaffleWinners(): Promise<RaffleResult[]> {
+    const winnersArray = Array.from(this.raffleResults.values());
+    
+    return Promise.all(winnersArray.map(async winner => {
+      const profile = await this.getProfile(winner.winnerProfileId);
+      return {
+        ...winner,
+        profile,
+      };
+    }));
+  }
+
+  async drawRaffleWinner(): Promise<any> {
+    const completionsArray = Array.from(this.huntCompletions.values());
+    const collectionsArray = Array.from(this.collections.values());
+
+    if (completionsArray.length === 0) {
+      throw new Error("No completed hunts available for raffle");
+    }
+
+    // Build entries array with weights
+    const entries: { profileId: number; weight: number }[] = [];
+    
+    completionsArray.forEach(completion => {
+      const socialShares = collectionsArray.filter(
+        c => c.profileId === completion.profileId && c.sharedToSocial
+      ).length;
+      
+      const weight = 1 + socialShares; // Base entry + bonus entries
+      entries.push({ profileId: completion.profileId, weight });
+    });
+
+    // Calculate total weight
+    const totalWeight = entries.reduce((sum, entry) => sum + entry.weight, 0);
+
+    // Select random winner based on weight
+    let random = Math.random() * totalWeight;
+    let selectedEntry = entries[0];
+
+    for (const entry of entries) {
+      random -= entry.weight;
+      if (random <= 0) {
+        selectedEntry = entry;
+        break;
+      }
+    }
+
+    // Create raffle result
+    const id = this.currentId++;
+    const raffleResult: RaffleResult = {
+      id,
+      winnerProfileId: selectedEntry.profileId,
+      totalEntries: totalWeight,
+      bonusEntries: selectedEntry.weight - 1,
+      prize: "$50 Gift Card",
+      drawnAt: new Date().toISOString(),
+      drawnBy: "admin",
+    };
+
+    this.raffleResults.set(id, raffleResult);
+
+    // Return winner details
+    const winner = await this.getProfile(selectedEntry.profileId);
+    return {
+      ...raffleResult,
+      winner,
+    };
+  }
+}
+
+export const storage = new MemStorage();

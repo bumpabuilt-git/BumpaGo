@@ -1,0 +1,201 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertProfileSchema, insertCollectionSchema } from "@shared/schema";
+import { sendRewardEmail } from "./lib/sendgrid";
+import { generateRewardCode } from "../client/src/lib/utils";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Profile routes
+  app.post("/api/profiles", async (req, res) => {
+    try {
+      const profileData = insertProfileSchema.parse(req.body);
+      const profile = await storage.createProfile(profileData);
+      res.json(profile);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid profile data" });
+    }
+  });
+
+  app.get("/api/profiles/:firebaseUid", async (req, res) => {
+    try {
+      const { firebaseUid } = req.params;
+      const profile = await storage.getProfileByFirebaseUid(firebaseUid);
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      res.json(profile);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Location routes
+  app.get("/api/locations", async (req, res) => {
+    try {
+      const locations = await storage.getAllLocations();
+      res.json(locations);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/locations/qr/:qrCode", async (req, res) => {
+    try {
+      const { qrCode } = req.params;
+      const location = await storage.getLocationByQRCode(qrCode);
+      if (!location) {
+        return res.status(404).json({ message: "Location not found" });
+      }
+      res.json(location);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/locations/popular", async (req, res) => {
+    try {
+      const popularLocations = await storage.getPopularLocations();
+      res.json(popularLocations);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Collection routes
+  app.post("/api/collections", async (req, res) => {
+    try {
+      const collectionData = insertCollectionSchema.parse(req.body);
+      const collection = await storage.createCollection(collectionData);
+      res.json(collection);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid collection data" });
+    }
+  });
+
+  app.get("/api/collections/:profileId", async (req, res) => {
+    try {
+      const profileId = parseInt(req.params.profileId);
+      const collections = await storage.getCollectionsByProfile(profileId);
+      res.json(collections);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/collections/pending", async (req, res) => {
+    try {
+      const pendingCollections = await storage.getPendingCollections();
+      res.json(pendingCollections);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/collections/:id/moderate", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { action } = req.body;
+      
+      if (!["approve", "reject"].includes(action)) {
+        return res.status(400).json({ message: "Invalid action" });
+      }
+
+      const updatedCollection = await storage.moderateCollection(id, action);
+      res.json(updatedCollection);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Hunt completion
+  app.post("/api/hunt/complete", async (req, res) => {
+    try {
+      const { profileId } = req.body;
+      
+      // Check if hunt is actually complete
+      const collections = await storage.getCollectionsByProfile(profileId);
+      const approvedCollections = collections.filter(c => c.photoStatus === "approved");
+      
+      if (approvedCollections.length < 8) {
+        return res.status(400).json({ message: "Hunt not yet complete" });
+      }
+
+      // Generate reward code and create completion record
+      const rewardCode = generateRewardCode();
+      const completion = await storage.createHuntCompletion({
+        profileId,
+        rewardCode,
+        emailSent: false,
+      });
+
+      // Send reward email
+      const profile = await storage.getProfile(profileId);
+      if (profile) {
+        try {
+          await sendRewardEmail(profile, rewardCode);
+          await storage.markEmailSent(completion.id);
+        } catch (emailError) {
+          console.error("Failed to send reward email:", emailError);
+          // Continue anyway - we have the completion record
+        }
+      }
+
+      res.json({ rewardCode, completion });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Leaderboard
+  app.get("/api/leaderboard", async (req, res) => {
+    try {
+      const leaderboard = await storage.getLeaderboard();
+      res.json(leaderboard);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Raffle routes
+  app.get("/api/raffle/stats", async (req, res) => {
+    try {
+      const stats = await storage.getRaffleStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/raffle/winners", async (req, res) => {
+    try {
+      const winners = await storage.getRaffleWinners();
+      res.json(winners);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/raffle/draw", async (req, res) => {
+    try {
+      const winner = await storage.drawRaffleWinner();
+      res.json(winner);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Photo upload (mock endpoint)
+  app.post("/api/upload", async (req, res) => {
+    try {
+      // In a real implementation, this would upload to cloud storage
+      const mockUrl = `https://example.com/photos/${Date.now()}.jpg`;
+      res.json({ url: mockUrl });
+    } catch (error) {
+      res.status(500).json({ message: "Upload failed" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

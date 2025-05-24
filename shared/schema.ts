@@ -1,0 +1,96 @@
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const profiles = pgTable("profiles", {
+  id: serial("id").primaryKey(),
+  firebaseUid: text("firebase_uid").notNull(),
+  linkedToUserId: text("linked_to_user_id"),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  isSelf: boolean("is_self").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const locations = pgTable("locations", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  address: text("address").notNull(),
+  latitude: text("latitude").notNull(),
+  longitude: text("longitude").notNull(),
+  itemName: text("item_name").notNull(),
+  itemDescription: text("item_description"),
+  qrCode: text("qr_code").notNull().unique(),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+export const collections = pgTable("collections", {
+  id: serial("id").primaryKey(),
+  profileId: integer("profile_id").notNull(),
+  locationId: integer("location_id").notNull(),
+  photoUrl: text("photo_url"),
+  photoStatus: text("photo_status").notNull().default("pending"), // pending, approved, rejected
+  sharedToSocial: boolean("shared_to_social").notNull().default(false),
+  socialPlatforms: jsonb("social_platforms").$type<string[]>().default([]),
+  submittedAt: timestamp("submitted_at").defaultNow().notNull(),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewedBy: text("reviewed_by"),
+});
+
+export const huntCompletions = pgTable("hunt_completions", {
+  id: serial("id").primaryKey(),
+  profileId: integer("profile_id").notNull(),
+  completedAt: timestamp("completed_at").defaultNow().notNull(),
+  rewardCode: text("reward_code").notNull(),
+  emailSent: boolean("email_sent").notNull().default(false),
+});
+
+export const raffleResults = pgTable("raffle_results", {
+  id: serial("id").primaryKey(),
+  winnerProfileId: integer("winner_profile_id").notNull(),
+  totalEntries: integer("total_entries").notNull(),
+  bonusEntries: integer("bonus_entries").notNull(),
+  prize: text("prize").notNull(),
+  drawnAt: timestamp("drawn_at").defaultNow().notNull(),
+  drawnBy: text("drawn_by").notNull(),
+});
+
+export const insertProfileSchema = createInsertSchema(profiles).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertLocationSchema = createInsertSchema(locations).omit({
+  id: true,
+});
+
+export const insertCollectionSchema = createInsertSchema(collections).omit({
+  id: true,
+  submittedAt: true,
+  reviewedAt: true,
+});
+
+export const insertHuntCompletionSchema = createInsertSchema(huntCompletions).omit({
+  id: true,
+  completedAt: true,
+});
+
+export const insertRaffleResultSchema = createInsertSchema(raffleResults).omit({
+  id: true,
+  drawnAt: true,
+});
+
+export type Profile = typeof profiles.$inferSelect;
+export type InsertProfile = z.infer<typeof insertProfileSchema>;
+
+export type Location = typeof locations.$inferSelect;
+export type InsertLocation = z.infer<typeof insertLocationSchema>;
+
+export type Collection = typeof collections.$inferSelect;
+export type InsertCollection = z.infer<typeof insertCollectionSchema>;
+
+export type HuntCompletion = typeof huntCompletions.$inferSelect;
+export type InsertHuntCompletion = z.infer<typeof insertHuntCompletionSchema>;
+
+export type RaffleResult = typeof raffleResults.$inferSelect;
+export type InsertRaffleResult = z.infer<typeof insertRaffleResultSchema>;
