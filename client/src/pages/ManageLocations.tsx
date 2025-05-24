@@ -119,13 +119,11 @@ export default function ManageLocations() {
   // Update location mutation
   const updateLocationMutation = useMutation({
     mutationFn: async (data: { id: number; updates: Partial<Location> }) => {
-      // If ID is null or invalid, use a special endpoint that searches by name
+      // Always use name-based updates since document IDs are unreliable
       console.log('Location ID for update:', data.id, 'Type:', typeof data.id);
-      const url = (data.id === null || data.id === undefined || isNaN(data.id)) 
-        ? `/api/admin/locations/by-name`
-        : `/api/admin/locations/${data.id}`;
+      const url = `/api/admin/locations/by-name`;
       
-      console.log('Using update URL:', url);
+      console.log('Using update URL:', url, 'for location:', data.updates.name);
       
       const response = await fetch(url, {
         method: "PATCH",
