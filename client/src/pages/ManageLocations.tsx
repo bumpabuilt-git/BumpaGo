@@ -93,9 +93,6 @@ export default function ManageLocations() {
         address: "",
         latitude: "",
         longitude: "",
-        itemName: "",
-        itemDescription: "",
-        qrCode: "",
         isActive: true,
       });
       toast({
@@ -155,16 +152,13 @@ export default function ManageLocations() {
       address: location.address,
       latitude: location.latitude,
       longitude: location.longitude,
-      itemName: location.itemName,
-      itemDescription: location.itemDescription,
-      qrCode: location.qrCode,
       isActive: location.isActive,
     });
     setShowEditDialog(true);
   };
 
   const handleUpdateLocation = () => {
-    if (!selectedLocation || !formData.name || !formData.address || !formData.itemName || !formData.qrCode) {
+    if (!selectedLocation || !formData.name || !formData.address) {
       toast({
         title: "Error",
         description: "Please fill in all required fields",
@@ -250,28 +244,19 @@ export default function ManageLocations() {
                               {location.isActive ? "Active" : "Inactive"}
                             </Badge>
                           </div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                            <div>
-                              <p className="text-gray-600 dark:text-gray-400">
-                                <MapPin className="inline h-4 w-4 mr-1" />
-                                {typeof location.address === 'string' ? location.address : 
-                                 typeof location.address === 'object' && location.address ? 
-                                 `${location.address.street || ''} ${location.address.city || ''} ${location.address.state || ''} ${location.address.zip || ''}`.trim() :
-                                 'No address provided'}
+                          <div className="text-sm">
+                            <p className="text-gray-600 dark:text-gray-400">
+                              <MapPin className="inline h-4 w-4 mr-1" />
+                              {typeof location.address === 'string' ? location.address : 
+                               typeof location.address === 'object' && location.address ? 
+                               `${location.address.street || ''} ${location.address.city || ''} ${location.address.state || ''} ${location.address.zip || ''}`.trim() :
+                               'No address provided'}
+                            </p>
+                            {location.latitude && location.longitude && (
+                              <p className="text-gray-600 dark:text-gray-400 mt-1">
+                                📍 {location.latitude}, {location.longitude}
                               </p>
-                              <p className="text-gray-600 dark:text-gray-400">
-                                <QrCode className="inline h-4 w-4 mr-1" />
-                                {location.qrCode}
-                              </p>
-                            </div>
-                            <div>
-                              <p className="font-medium">{location.itemName}</p>
-                              {location.itemDescription && (
-                                <p className="text-gray-600 dark:text-gray-400">
-                                  {location.itemDescription}
-                                </p>
-                              )}
-                            </div>
+                            )}
                           </div>
                         </div>
                         <Edit className="h-4 w-4 text-gray-400" />
@@ -305,29 +290,18 @@ export default function ManageLocations() {
             <DialogHeader>
               <DialogTitle>Add New Location</DialogTitle>
               <DialogDescription>
-                Create a new hunt location with item details
+                Create a new hunt location
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="name">Location Name *</Label>
-                  <Input
-                    id="name"
-                    value={formData.name || ""}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Community Center Plaza"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="qrCode">QR Code *</Label>
-                  <Input
-                    id="qrCode"
-                    value={formData.qrCode || ""}
-                    onChange={(e) => setFormData({ ...formData, qrCode: e.target.value })}
-                    placeholder="LOC_CC_001"
-                  />
-                </div>
+              <div>
+                <Label htmlFor="name">Location Name *</Label>
+                <Input
+                  id="name"
+                  value={formData.name || ""}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Community Center Plaza"
+                />
               </div>
               <div>
                 <Label htmlFor="address">Address *</Label>
@@ -357,25 +331,6 @@ export default function ManageLocations() {
                     placeholder="-72.6734"
                   />
                 </div>
-              </div>
-              <div>
-                <Label htmlFor="itemName">Item Name *</Label>
-                <Input
-                  id="itemName"
-                  value={formData.itemName || ""}
-                  onChange={(e) => setFormData({ ...formData, itemName: e.target.value })}
-                  placeholder="Bronze Statue"
-                />
-              </div>
-              <div>
-                <Label htmlFor="itemDescription">Item Description</Label>
-                <Textarea
-                  id="itemDescription"
-                  value={formData.itemDescription || ""}
-                  onChange={(e) => setFormData({ ...formData, itemDescription: e.target.value })}
-                  placeholder="A beautiful bronze statue commemorating local history..."
-                  rows={3}
-                />
               </div>
               <div>
                 <Label htmlFor="isActive">Status</Label>
@@ -413,29 +368,18 @@ export default function ManageLocations() {
             <DialogHeader>
               <DialogTitle>Edit Location</DialogTitle>
               <DialogDescription>
-                Update location and item details
+                Update location details
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="edit-name">Location Name *</Label>
-                  <Input
-                    id="edit-name"
-                    value={formData.name || ""}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Community Center Plaza"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="edit-qrCode">QR Code *</Label>
-                  <Input
-                    id="edit-qrCode"
-                    value={formData.qrCode || ""}
-                    onChange={(e) => setFormData({ ...formData, qrCode: e.target.value })}
-                    placeholder="LOC_CC_001"
-                  />
-                </div>
+              <div>
+                <Label htmlFor="edit-name">Location Name *</Label>
+                <Input
+                  id="edit-name"
+                  value={formData.name || ""}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Community Center Plaza"
+                />
               </div>
               <div>
                 <Label htmlFor="edit-address">Address *</Label>
@@ -465,25 +409,6 @@ export default function ManageLocations() {
                     placeholder="-72.6734"
                   />
                 </div>
-              </div>
-              <div>
-                <Label htmlFor="edit-itemName">Item Name *</Label>
-                <Input
-                  id="edit-itemName"
-                  value={formData.itemName || ""}
-                  onChange={(e) => setFormData({ ...formData, itemName: e.target.value })}
-                  placeholder="Bronze Statue"
-                />
-              </div>
-              <div>
-                <Label htmlFor="edit-itemDescription">Item Description</Label>
-                <Textarea
-                  id="edit-itemDescription"
-                  value={formData.itemDescription || ""}
-                  onChange={(e) => setFormData({ ...formData, itemDescription: e.target.value })}
-                  placeholder="A beautiful bronze statue commemorating local history..."
-                  rows={3}
-                />
               </div>
               <div>
                 <Label htmlFor="edit-isActive">Status</Label>
