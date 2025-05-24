@@ -6,6 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Plus, User, Edit, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
@@ -28,7 +31,7 @@ interface UserFormData {
   lastName: string;
   email: string;
   zipcode: string;
-  roles: string;
+  roles: string[];
   status: string;
 }
 
@@ -36,13 +39,17 @@ export default function ManageUsers() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [generatedPassword, setGeneratedPassword] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<UserFormData>({
     firstName: "",
     lastName: "",
     email: "",
     zipcode: "",
-    roles: "",
+    roles: [],
     status: "active",
   });
 
@@ -89,35 +96,111 @@ export default function ManageUsers() {
     },
   });
 
+  // Generate a secure password
+  const generatePassword = (): string => {
+    const length = 12;
+    const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+    let password = "";
+    for (let i = 0; i < length; i++) {
+      password += charset.charAt(Math.floor(Math.random() * charset.length));
+    }
+    return password;
+  };
+
+  // Add user mutation
+  const addUserMutation = useMutation({
+    mutationFn: async (userData: UserFormData & { password: string }) => {
+      const response = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(userData),
+      });
+
+      if (!response.ok) throw new Error("Failed to add user");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      setShowAddDialog(false);
+      setShowPasswordDialog(true);
+      toast({
+        title: "Success",
+        description: "User added successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to add user",
+        variant: "destructive",
+      });
+    },
+  });
+
   const openEditDialog = (user: User) => {
     setSelectedUser(user);
+    setIsEditing(true);
     setFormData({
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
       zipcode: user.zipcode,
-      roles: user.roles.join(", "),
+      roles: user.roles || [],
       status: user.status,
     });
     setShowEditDialog(true);
   };
 
-  const handleSubmit = () => {
-    if (!selectedUser) return;
-
-    const updates = {
-      firstName: formData.firstName,
-      lastName: formData.lastName,
-      email: formData.email,
-      zipcode: formData.zipcode,
-      roles: formData.roles.split(",").map(role => role.trim()),
-      status: formData.status,
-    };
-
-    updateUserMutation.mutate({
-      userId: selectedUser.id,
-      updates,
+  const openAddDialog = () => {
+    setSelectedUser(null);
+    setIsEditing(false);
+    setFormData({
+      firstName: "",
+      lastName: "",
+      email: "",
+      zipcode: "",
+      roles: [],
+      status: "active",
     });
+    setShowAddDialog(true);
+  };
+
+  const handleSubmit = () => {
+    if (isEditing && selectedUser) {
+      const updates = {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        zipcode: formData.zipcode,
+        roles: formData.roles,
+        status: formData.status,
+      };
+      updateUserMutation.mutate({ userId: selectedUser.id, updates });
+    } else {
+      // Adding new user
+      const password = generatePassword();
+      setGeneratedPassword(password);
+      addUserMutation.mutate({ ...formData, password });
+    }
+  };
+
+  const handleRoleChange = (role: string, checked: boolean) => {
+    setFormData(prev => ({
+      ...prev,
+      roles: checked 
+        ? [...prev.roles, role]
+        : prev.roles.filter(r => r !== role)
+    }));
+  };
+
+  const getRoleBadgeVariant = (role: string) => {
+    switch (role) {
+      case 'admin': return 'destructive';
+      case 'moderator': return 'default';
+      case 'participant': return 'secondary';
+      default: return 'outline';
+    }
   };
 
   if (isLoading) {
@@ -154,6 +237,10 @@ export default function ManageUsers() {
               </p>
             </div>
           </div>
+          <Button onClick={openAddDialog} className="flex items-center gap-2">
+            <Plus className="h-4 w-4" />
+            Add User
+          </Button>
         </div>
 
         {/* Users Grid */}
