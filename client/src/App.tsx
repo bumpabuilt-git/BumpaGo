@@ -13,6 +13,7 @@ import Raffle from "@/pages/Raffle";
 import PrintMap from "@/pages/PrintMap";
 import Admin from "@/pages/Admin";
 import ManageLocations from "@/pages/ManageLocations";
+import ManageUsers from "@/pages/ManageUsers";
 import NotFound from "@/pages/not-found";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -42,6 +43,7 @@ function Router() {
       <Route path="/admin" component={Admin} />
       <Route path="/admin-tools" component={Admin} />
       <Route path="/admin/locations" component={ManageLocations} />
+      <Route path="/admin/users" component={ManageUsers} />
       <Route component={NotFound} />
     </Switch>
   );
