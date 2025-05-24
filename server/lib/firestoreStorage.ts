@@ -239,6 +239,13 @@ export class FirestoreStorage implements IStorage {
   async updateLocation(id: number, updates: Partial<Location>): Promise<Location> {
     console.log(`Updating location ${id} with:`, updates);
     
+    // Debug: Let's see what documents actually exist
+    const allDocs = await collections.locations.get();
+    console.log('All location document IDs in Firestore:');
+    allDocs.docs.forEach(doc => {
+      console.log(`- Document ID: ${doc.id}, Data ID: ${doc.data()?.id}`);
+    });
+    
     // If ID is null/invalid, we need to find the document by name
     if (!id || id === null || isNaN(id)) {
       console.log('Invalid ID detected, searching for location by name');
