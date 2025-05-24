@@ -38,8 +38,8 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Initialize Firestore data on startup (temporarily disabled)
-  // await initializeFirestoreData();
+  // Initialize Firestore data on startup
+  await initializeFirestoreData();
   
   const server = await registerRoutes(app);
 
