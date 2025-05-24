@@ -302,11 +302,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       const updates = req.body;
       
-      // Validate the ID
-      if (!id || isNaN(id)) {
-        return res.status(400).json({ message: "Invalid location ID" });
-      }
-      
+      // Let the storage layer handle invalid IDs gracefully
       const location = await storage.updateLocation(id, updates);
       res.json(location);
     } catch (error) {
