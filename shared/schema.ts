@@ -8,6 +8,8 @@ export const profiles = pgTable("profiles", {
   linkedToUserId: text("linked_to_user_id"),
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
+  email: text("email"),
+  zipcode: text("zipcode"),
   isSelf: boolean("is_self").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
