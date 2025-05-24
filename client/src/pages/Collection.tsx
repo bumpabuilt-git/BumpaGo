@@ -58,7 +58,7 @@ export default function Collection() {
         profileId: profile.id,
         locationId: location.id,
         photoUrl,
-        photoStatus: "pending" as const,
+        photoStatus: photoFile ? "pending" as const : "approved" as const,
         sharedToSocial: false,
         socialPlatforms: [],
       };
@@ -71,7 +71,7 @@ export default function Collection() {
 
       toast({
         title: "Item Collected!",
-        description: "Your collection has been submitted for review.",
+        description: photoFile ? "Your photo has been submitted for review." : "Item added to your collection!",
       });
 
       setLocation("/dashboard");
