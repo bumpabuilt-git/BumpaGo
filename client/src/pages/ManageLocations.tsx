@@ -182,42 +182,7 @@ export default function ManageLocations() {
     setShowAddDialog(true);
   };
 
-  // Fix location IDs mutation
-  const fixLocationIdsMutation = useMutation({
-    mutationFn: async () => {
-      const response = await fetch('/api/admin/fix-location-ids', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to fix location IDs');
-      }
-      
-      return response.json();
-    },
-    onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/locations"] });
-      toast({
-        title: "Success",
-        description: `Fixed ${result.fixed} location documents with proper IDs`,
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to fix location IDs",
-        variant: "destructive",
-      });
-    },
-  });
 
-  const handleFixLocationIds = () => {
-    fixLocationIdsMutation.mutate();
-  };
 
   const handleEditLocation = (location: Location) => {
     setSelectedLocation(location);
@@ -317,19 +282,10 @@ export default function ManageLocations() {
               className="pl-10"
             />
           </div>
-          <div className="flex gap-2">
-            <Button onClick={openAddDialog}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add New Location
-            </Button>
-            <Button 
-              variant="outline" 
-              onClick={handleFixLocationIds}
-              disabled={fixLocationIdsMutation.isPending}
-            >
-              {fixLocationIdsMutation.isPending ? "Fixing..." : "Fix Location IDs"}
-            </Button>
-          </div>
+          <Button onClick={openAddDialog}>
+            <Plus className="h-4 w-4 mr-2" />
+            Add New Location
+          </Button>
         </div>
 
         {/* Locations List */}

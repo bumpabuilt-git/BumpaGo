@@ -239,9 +239,40 @@ export class FirestoreStorage implements IStorage {
   async updateLocation(id: number, updates: Partial<Location>): Promise<Location> {
     console.log(`Updating location ${id} with:`, updates);
     
-    // Handle case where id might be null/invalid from frontend
+    // If ID is null/invalid, we need to find the document by name and fix it
     if (!id || id === null || isNaN(id)) {
-      throw new Error('Invalid location ID provided');
+      console.log('Invalid ID detected, searching for location by name');
+      const snapshot = await collections.locations.where('name', '==', updates.name).get();
+      
+      if (snapshot.empty) {
+        throw new Error('Location not found');
+      }
+      
+      // Get the first matching document
+      const doc = snapshot.docs[0];
+      const existingData = doc.data();
+      
+      // Generate a proper ID for this location
+      const newId = Math.floor(Math.random() * 1000000000);
+      
+      // Create a new document with proper ID and delete the old one
+      const newDocRef = collections.locations.doc(newId.toString());
+      await newDocRef.set({
+        id: newId,
+        ...existingData,
+        ...updates,
+      });
+      
+      // Delete the old document
+      await doc.ref.delete();
+      
+      console.log(`Migrated location from ${doc.id} to ${newId}`);
+      
+      return {
+        id: newId,
+        ...existingData,
+        ...updates,
+      } as Location;
     }
     
     const docRef = collections.locations.doc(id.toString());
