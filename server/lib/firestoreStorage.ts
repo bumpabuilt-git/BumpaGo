@@ -209,10 +209,10 @@ export class FirestoreStorage implements IStorage {
 
   async createLocation(locationData: InsertLocation): Promise<Location> {
     const locationId = `location_${Date.now()}`;
-    console.log('Creating location with data:', locationData);
+    console.log('Creating location with raw data:', JSON.stringify(locationData, null, 2));
     
-    const docRef = collections.locations.doc(locationId);
-    await docRef.set({
+    // Prepare the data object to write
+    const dataToWrite = {
       locationId: locationId,
       name: locationData.name,
       street: locationData.street,
@@ -227,26 +227,46 @@ export class FirestoreStorage implements IStorage {
       facebookHandle: locationData.facebookHandle || null,
       instagramHandle: locationData.instagramHandle || null,
       lastUpdated: new Date()
-    });
+    };
     
-    const doc = await docRef.get();
-    const data = doc.data();
-    return { 
-      locationId: locationId, 
-      name: data?.name,
-      street: data?.street,
-      city: data?.city,
-      state: data?.state,
-      zip: data?.zip,
-      lat: data?.lat,
-      lng: data?.lng,
-      owners: data?.owners || [],
-      locationImageUrl: data?.locationImageUrl,
-      logoUrl: data?.logoUrl,
-      facebookHandle: data?.facebookHandle,
-      instagramHandle: data?.instagramHandle,
-      lastUpdated: data?.lastUpdated,
-    } as Location;
+    console.log('Prepared data to write:', JSON.stringify(dataToWrite, null, 2));
+    console.log('Collection reference:', collections.locations);
+    
+    try {
+      const docRef = collections.locations.doc(locationId);
+      console.log('Document reference created:', docRef.path);
+      
+      console.log('About to call docRef.set()...');
+      await docRef.set(dataToWrite);
+      console.log('docRef.set() completed successfully');
+      
+      const doc = await docRef.get();
+      const data = doc.data();
+      console.log('Retrieved document data:', JSON.stringify(data, null, 2));
+      
+      return { 
+        locationId: locationId, 
+        name: data?.name,
+        street: data?.street,
+        city: data?.city,
+        state: data?.state,
+        zip: data?.zip,
+        lat: data?.lat,
+        lng: data?.lng,
+        owners: data?.owners || [],
+        locationImageUrl: data?.locationImageUrl,
+        logoUrl: data?.logoUrl,
+        facebookHandle: data?.facebookHandle,
+        instagramHandle: data?.instagramHandle,
+        lastUpdated: data?.lastUpdated,
+      } as Location;
+    } catch (error) {
+      console.error('Detailed error in createLocation:', error);
+      console.error('Error name:', error.name);
+      console.error('Error message:', error.message);
+      console.error('Error stack:', error.stack);
+      throw error;
+    }
   }
 
   async updateLocation(id: number, updates: Partial<Location>): Promise<Location> {
