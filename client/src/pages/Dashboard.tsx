@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,10 +11,11 @@ import MapView from "@/components/MapView";
 import CollectionGrid from "@/components/CollectionGrid";
 import Leaderboard from "@/components/Leaderboard";
 import CompletionModal from "@/components/CompletionModal";
+import ManageHunters from "@/components/ManageHunters";
 import { useProfiles } from "@/hooks/useProfiles";
 import { useCollections } from "@/hooks/useCollections";
 import { useToast } from "@/hooks/use-toast";
-import { HardHat, Settings, QrCode, Printer, MapPin, Trophy, LogOut } from "lucide-react";
+import { HardHat, Settings, QrCode, Printer, MapPin, Trophy, LogOut, Users, ChevronDown } from "lucide-react";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
@@ -22,6 +24,24 @@ export default function Dashboard() {
   const { data: profile } = useProfiles(user?.uid);
   const { data: collections } = useCollections(profile?.id);
   const [showCompletion, setShowCompletion] = useState(false);
+  const [showManageHunters, setShowManageHunters] = useState(false);
+  const [currentProfile, setCurrentProfile] = useState(profile);
+
+  // Get all profiles for profile switching
+  const { data: allProfiles } = useQuery({
+    queryKey: ["/api/profiles/user", profile?.userId],
+    enabled: !!profile?.userId,
+  });
+
+  // Update current profile when profile data changes
+  useEffect(() => {
+    if (profile && !currentProfile) {
+      setCurrentProfile(profile);
+    }
+  }, [profile, currentProfile]);
+
+  // Get collections for the currently selected profile
+  const { data: currentCollections } = useCollections(currentProfile?.id);
 
   const handleLogout = async () => {
     try {
@@ -96,6 +116,10 @@ export default function Dashboard() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setShowManageHunters(true)}>
+                    <Users className="mr-2 h-4 w-4" />
+                    Manage Hunters
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleLogout}>
                     <LogOut className="mr-2 h-4 w-4" />
                     Log Out
