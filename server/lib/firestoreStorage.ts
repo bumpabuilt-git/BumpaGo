@@ -249,7 +249,9 @@ export class FirestoreStorage implements IStorage {
     // If ID is null/invalid, we need to find the document by name
     if (!id || id === null || isNaN(id)) {
       console.log('Invalid ID detected, searching for location by name');
-      const snapshot = await collections.locations.where('name', '==', updates.name).get();
+      const searchName = (updates as any).originalName || updates.name;
+      console.log('Searching for location with name:', searchName);
+      const snapshot = await collections.locations.where('name', '==', searchName).get();
       
       if (snapshot.empty) {
         throw new Error('Location not found');
@@ -282,7 +284,9 @@ export class FirestoreStorage implements IStorage {
     if (!docSnapshot.exists) {
       console.log(`Document ${id} does not exist, searching by name`);
       // Document doesn't exist, try to find by name
-      const snapshot = await collections.locations.where('name', '==', updates.name).get();
+      const searchName = (updates as any).originalName || updates.name;
+      console.log('Searching for location with name:', searchName);
+      const snapshot = await collections.locations.where('name', '==', searchName).get();
       
       if (snapshot.empty) {
         throw new Error('Location not found');

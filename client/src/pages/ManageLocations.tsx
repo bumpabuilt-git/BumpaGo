@@ -244,7 +244,10 @@ export default function ManageLocations() {
 
     updateLocationMutation.mutate({
       id: selectedLocation.id,
-      updates: cleanUpdates,
+      updates: {
+        ...cleanUpdates,
+        originalName: selectedLocation.name, // Pass the original name for searching
+      },
     });
   };
 
