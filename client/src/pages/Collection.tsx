@@ -10,13 +10,14 @@ import { useProfiles } from "@/hooks/useProfiles";
 import { apiRequest } from "@/lib/queryClient";
 import { shareToSocial } from "@/lib/social";
 import { ArrowLeft, Star, Camera, Check, Facebook, Instagram } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export default function Collection() {
   const { qrCode } = useParams();
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const { data: profile } = useProfiles(user?.uid);
   const [selectedProfile, setSelectedProfile] = useState<string>("self");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -62,7 +63,11 @@ export default function Collection() {
         socialPlatforms: [],
       };
 
-      await apiRequest("POST", "/api/collections", collectionData);
+      const result = await apiRequest("POST", "/api/collections", collectionData);
+      console.log("Collection created:", result);
+
+      // Invalidate cache to refresh the dashboard
+      queryClient.invalidateQueries({ queryKey: ["/api/collections"] });
 
       toast({
         title: "Item Collected!",
