@@ -119,7 +119,7 @@ export default function Dashboard() {
               <h3 className="text-lg font-semibold text-gray-900 mb-3">Hunt Actions</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Button 
-                  className="bg-primary-500 hover:bg-primary-600 text-white p-4 h-auto text-base font-semibold"
+                  className="bg-blue-600 hover:bg-blue-700 text-white p-4 h-auto text-base font-semibold border-0"
                   onClick={() => {
                     // Simulate QR scan by prompting for QR code
                     const qrCode = prompt("Enter QR code to collect an item (try: TOWER_CRANE_001):");
