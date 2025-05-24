@@ -13,12 +13,16 @@ export default function Onboarding() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
+  const [step, setStep] = useState(1);
+  const [huntingFor, setHuntingFor] = useState<'self' | 'other' | null>(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [zipcode, setZipcode] = useState("");
+  const [profileFirstName, setProfileFirstName] = useState("");
+  const [profileLastName, setProfileLastName] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleUserDetailsSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!firstName.trim() || !lastName.trim() || !zipcode.trim()) {
@@ -39,6 +43,19 @@ export default function Onboarding() {
       return;
     }
 
+    setStep(2);
+  };
+
+  const handleFinalSubmit = async () => {
+    if (huntingFor === 'other' && (!profileFirstName.trim() || !profileLastName.trim())) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter the hunter's first and last name.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
       setLoading(true);
       
@@ -54,19 +71,19 @@ export default function Onboarding() {
       const userResult = await apiRequest("POST", "/api/users", userData);
       const createdUser = await userResult.json();
 
-      // Then create a profile for this user (themselves)
+      // Create profile with appropriate name based on who is hunting
       const profileData = {
         userId: createdUser.id,
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        isSelf: true,
+        firstName: huntingFor === 'self' ? firstName.trim() : profileFirstName.trim(),
+        lastName: huntingFor === 'self' ? lastName.trim() : profileLastName.trim(),
+        isSelf: huntingFor === 'self',
       };
 
       await apiRequest("POST", "/api/profiles", profileData);
       
       toast({
         title: "Welcome to Bumpa Built!",
-        description: "Your profile has been created. Let's start your scavenger hunt adventure!",
+        description: `${huntingFor === 'self' ? 'Your' : 'The hunter\'s'} profile has been created. Let's start the scavenger hunt adventure!`,
       });
       
       setLocation("/dashboard");
@@ -90,77 +107,153 @@ export default function Onboarding() {
           </div>
           <CardTitle className="text-2xl text-gray-900">Welcome to Bumpa Built!</CardTitle>
           <CardDescription>
-            Let's set up your hunter profile to get started with your construction scavenger hunt adventure.
+            {step === 1 
+              ? "Let's start by getting your account information." 
+              : "Now, who will be doing the scavenger hunt?"
+            }
           </CardDescription>
         </CardHeader>
         
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="firstName">First Name *</Label>
-                <Input
-                  id="firstName"
-                  type="text"
-                  placeholder="Enter your first name"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  required
-                />
-              </div>
-              
-              <div>
-                <Label htmlFor="lastName">Last Name *</Label>
-                <Input
-                  id="lastName"
-                  type="text"
-                  placeholder="Enter your last name"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  required
-                />
-              </div>
-              
-              <div>
-                <Label htmlFor="zipcode">Zipcode *</Label>
-                <Input
-                  id="zipcode"
-                  type="text"
-                  placeholder="12345"
-                  value={zipcode}
-                  onChange={(e) => setZipcode(e.target.value)}
-                  maxLength={10}
-                  required
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  We use this to personalize your hunt experience
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <div className="flex items-start space-x-3">
-                <User className="text-blue-600 h-5 w-5 mt-0.5" />
+          {step === 1 && (
+            <form onSubmit={handleUserDetailsSubmit} className="space-y-6">
+              <div className="space-y-4">
                 <div>
-                  <h3 className="font-medium text-blue-900">Your Information</h3>
-                  <p className="text-sm text-blue-700 mt-1">
-                    Email: {user?.email}
-                  </p>
-                  <p className="text-xs text-blue-600 mt-2">
-                    This information will be used to create your hunter profile and track your progress.
+                  <Label htmlFor="firstName">Your First Name *</Label>
+                  <Input
+                    id="firstName"
+                    type="text"
+                    placeholder="Enter your first name"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="lastName">Your Last Name *</Label>
+                  <Input
+                    id="lastName"
+                    type="text"
+                    placeholder="Enter your last name"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="zipcode">Zipcode *</Label>
+                  <Input
+                    id="zipcode"
+                    type="text"
+                    placeholder="12345"
+                    value={zipcode}
+                    onChange={(e) => setZipcode(e.target.value)}
+                    maxLength={10}
+                    required
+                  />
+                  <p className="text-sm text-gray-500 mt-1">
+                    We use this to personalize your hunt experience
                   </p>
                 </div>
               </div>
-            </div>
 
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 h-auto"
-            >
-              {loading ? "Creating Profile..." : "Start My Hunt Adventure"}
-            </Button>
-          </form>
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <div className="flex items-start space-x-3">
+                  <User className="text-blue-600 h-5 w-5 mt-0.5" />
+                  <div>
+                    <h3 className="font-medium text-blue-900">Your Information</h3>
+                    <p className="text-sm text-blue-700 mt-1">
+                      Email: {user?.email}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              <Button 
+                type="submit" 
+                className="w-full bg-blue-600 hover:bg-blue-700"
+              >
+                Continue
+              </Button>
+            </form>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Who will be hunting?</h3>
+                <div className="space-y-3">
+                  <Button
+                    type="button"
+                    variant={huntingFor === 'self' ? 'default' : 'outline'}
+                    className="w-full justify-start"
+                    onClick={() => setHuntingFor('self')}
+                  >
+                    <User className="w-4 h-4 mr-2" />
+                    I am hunting
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={huntingFor === 'other' ? 'default' : 'outline'}
+                    className="w-full justify-start"
+                    onClick={() => setHuntingFor('other')}
+                  >
+                    <User className="w-4 h-4 mr-2" />
+                    Someone else is hunting
+                  </Button>
+                </div>
+              </div>
+
+              {huntingFor === 'other' && (
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="profileFirstName">Hunter's First Name *</Label>
+                    <Input
+                      id="profileFirstName"
+                      type="text"
+                      placeholder="Enter hunter's first name"
+                      value={profileFirstName}
+                      onChange={(e) => setProfileFirstName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="profileLastName">Hunter's Last Name *</Label>
+                    <Input
+                      id="profileLastName"
+                      type="text"
+                      placeholder="Enter hunter's last name"
+                      value={profileLastName}
+                      onChange={(e) => setProfileLastName(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="flex space-x-2">
+                <Button 
+                  type="button"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setStep(1)}
+                >
+                  Back
+                </Button>
+                <Button 
+                  type="button"
+                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  disabled={!huntingFor || loading}
+                  onClick={handleFinalSubmit}
+                >
+                  {loading ? "Creating Profile..." : "Start Hunt Adventure"}
+                </Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
