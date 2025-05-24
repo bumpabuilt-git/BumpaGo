@@ -486,6 +486,6 @@ export class MemStorage implements IStorage {
 
 import { FirestoreStorage } from "./lib/firestoreStorage";
 
-// Temporarily use MemStorage for location testing
-// export const storage = new FirestoreStorage();
-export const storage = new MemStorage();
+// Use Firestore storage for all operations
+export const storage = new FirestoreStorage();
+// export const storage = new MemStorage();
