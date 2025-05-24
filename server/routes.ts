@@ -54,7 +54,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/profiles/:firebaseUid", async (req, res) => {
     try {
       const { firebaseUid } = req.params;
-      const profile = await storage.getProfileByFirebaseUid(firebaseUid);
+      const user = await storage.getUserByFirebaseUid(firebaseUid);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    const profiles = await storage.getProfilesByUser(user.id);
+    const profile = profiles[0]; // Get the first profile
       if (!profile) {
         return res.status(404).json({ message: "Profile not found" });
       }

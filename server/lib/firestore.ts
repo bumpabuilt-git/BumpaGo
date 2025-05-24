@@ -3,9 +3,14 @@ import { getFirestore } from "firebase-admin/firestore";
 
 // Initialize Firebase Admin if not already initialized
 if (!getApps().length) {
-  // For development, we'll use the Firebase config from environment variables
-  // In production, you'd use a service account key
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+  
   initializeApp({
+    credential: cert({
+      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: privateKey,
+    }),
     projectId: process.env.VITE_FIREBASE_PROJECT_ID,
   });
 }

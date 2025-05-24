@@ -28,7 +28,15 @@ export class FirestoreStorage implements IStorage {
       createdAt: new Date(),
     });
     const doc = await docRef.get();
-    return { id: parseInt(docRef.id), ...doc.data() } as User;
+    const data = doc.data();
+    return { 
+      id: parseInt(docRef.id), 
+      firebaseUid: data.firebaseUid,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      zipCode: data.zipCode,
+      createdAt: data.createdAt.toDate().toISOString()
+    } as User;
   }
 
   // Profile methods
