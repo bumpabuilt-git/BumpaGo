@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -27,11 +27,20 @@ export const profiles = pgTable("profiles", {
 
 export const locations = pgTable("locations", {
   id: serial("id").primaryKey(),
+  locationId: text("location_id").notNull().unique(),
   name: text("name").notNull(),
-  address: text("address").notNull(),
-  latitude: text("latitude").notNull(),
-  longitude: text("longitude").notNull(),
-  isActive: boolean("is_active").notNull().default(true),
+  street: text("street").notNull(),
+  city: text("city").notNull(),
+  state: text("state").notNull(),
+  zip: text("zip").notNull(),
+  lat: real("lat"),
+  lng: real("lng"),
+  owners: text("owners").array(),
+  locationImageUrl: text("location_image_url"),
+  logoUrl: text("logo_url"),
+  facebookHandle: text("facebook_handle"),
+  instagramHandle: text("instagram_handle"),
+  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
 });
 
 export const items = pgTable("items", {
@@ -87,6 +96,7 @@ export const insertProfileSchema = createInsertSchema(profiles).omit({
 
 export const insertLocationSchema = createInsertSchema(locations).omit({
   id: true,
+  lastUpdated: true,
 });
 
 export const insertItemSchema = createInsertSchema(items).omit({

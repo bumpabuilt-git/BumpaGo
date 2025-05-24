@@ -208,32 +208,44 @@ export class FirestoreStorage implements IStorage {
   }
 
   async createLocation(locationData: InsertLocation): Promise<Location> {
-    const id = Math.floor(Math.random() * 1000000000); // Generate random ID
-    console.log(`Creating location with ID: ${id}`, locationData);
+    const locationId = `location_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    console.log(`Creating location with ID: ${locationId}`, locationData);
     
-    const docRef = collections.locations.doc(id.toString());
+    const docRef = collections.locations.doc(locationId);
     await docRef.set({
-      id: id, // Store the ID in the document data
+      locationId: locationId,
       name: locationData.name,
-      address: locationData.address,
-      latitude: locationData.latitude,
-      longitude: locationData.longitude,
-      qrCode: locationData.qrCode,
-      isActive: locationData.isActive ?? true,
+      street: locationData.street,
+      city: locationData.city,
+      state: locationData.state,
+      zip: locationData.zip,
+      lat: locationData.lat,
+      lng: locationData.lng,
+      owners: locationData.owners || [],
+      locationImageUrl: locationData.locationImageUrl,
+      logoUrl: locationData.logoUrl,
+      facebookHandle: locationData.facebookHandle,
+      instagramHandle: locationData.instagramHandle,
+      lastUpdated: new Date()
     });
     
     const doc = await docRef.get();
     const data = doc.data();
     return { 
-      id: id, 
+      locationId: locationId, 
       name: data?.name,
-      address: data?.address,
-      latitude: data?.latitude,
-      longitude: data?.longitude,
-      itemName: data?.itemName,
-      itemDescription: data?.itemDescription,
-      qrCode: data?.qrCode,
-      isActive: data?.isActive ?? true,
+      street: data?.street,
+      city: data?.city,
+      state: data?.state,
+      zip: data?.zip,
+      lat: data?.lat,
+      lng: data?.lng,
+      owners: data?.owners || [],
+      locationImageUrl: data?.locationImageUrl,
+      logoUrl: data?.logoUrl,
+      facebookHandle: data?.facebookHandle,
+      instagramHandle: data?.instagramHandle,
+      lastUpdated: data?.lastUpdated,
     } as Location;
   }
 
