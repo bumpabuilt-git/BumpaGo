@@ -222,7 +222,29 @@ export class FirestoreStorage implements IStorage {
     const locationId = `location_${Date.now()}`;
     console.log('Creating location with raw data:', JSON.stringify(locationData, null, 2));
     
-    // Prepare the data object to write
+    // Test basic Firestore write first
+    try {
+      console.log('Testing basic Firestore write...');
+      const testRef = collections.locations.doc('test_write_' + Date.now());
+      await testRef.set({ test: 'basic write test', timestamp: new Date() });
+      console.log('Basic Firestore write successful!');
+      
+      // Now verify it was actually written
+      const testDoc = await testRef.get();
+      if (testDoc.exists) {
+        console.log('Test document verified in Firestore:', testDoc.data());
+        // Clean up test document
+        await testRef.delete();
+        console.log('Test document cleaned up');
+      } else {
+        console.error('Test document was not found in Firestore after write!');
+      }
+    } catch (testError) {
+      console.error('Basic Firestore write test failed:', testError);
+      throw new Error(`Firestore write test failed: ${testError.message}`);
+    }
+    
+    // If test passes, proceed with actual location creation
     const dataToWrite = {
       locationId: locationId,
       name: locationData.name,
@@ -240,44 +262,38 @@ export class FirestoreStorage implements IStorage {
       lastUpdated: new Date()
     };
     
-    console.log('Prepared data to write:', JSON.stringify(dataToWrite, null, 2));
-    console.log('Collection reference:', collections.locations);
+    console.log('Prepared location data to write:', JSON.stringify(dataToWrite, null, 2));
     
-    try {
-      const docRef = collections.locations.doc(locationId);
-      console.log('Document reference created:', docRef.path);
-      
-      console.log('About to call docRef.set()...');
-      await docRef.set(dataToWrite);
-      console.log('docRef.set() completed successfully');
-      
-      const doc = await docRef.get();
-      const data = doc.data();
-      console.log('Retrieved document data:', JSON.stringify(data, null, 2));
-      
-      return { 
-        locationId: locationId, 
-        name: data?.name,
-        street: data?.street,
-        city: data?.city,
-        state: data?.state,
-        zip: data?.zip,
-        lat: data?.lat,
-        lng: data?.lng,
-        owners: data?.owners || [],
-        locationImageUrl: data?.locationImageUrl,
-        logoUrl: data?.logoUrl,
-        facebookHandle: data?.facebookHandle,
-        instagramHandle: data?.instagramHandle,
-        lastUpdated: data?.lastUpdated,
-      } as Location;
-    } catch (error) {
-      console.error('Detailed error in createLocation:', error);
-      console.error('Error name:', error.name);
-      console.error('Error message:', error.message);
-      console.error('Error stack:', error.stack);
-      throw error;
+    const docRef = collections.locations.doc(locationId);
+    await docRef.set(dataToWrite);
+    console.log('Location document set operation completed');
+    
+    // Verify the location was actually written
+    const doc = await docRef.get();
+    if (!doc.exists) {
+      throw new Error('Location document was not found after creation!');
     }
+    
+    const data = doc.data();
+    console.log('Location successfully verified in Firestore:', JSON.stringify(data, null, 2));
+    
+    return { 
+      id: Math.floor(Math.random() * 2147483647),
+      locationId: locationId, 
+      name: data?.name,
+      street: data?.street,
+      city: data?.city,
+      state: data?.state,
+      zip: data?.zip,
+      lat: data?.lat,
+      lng: data?.lng,
+      owners: data?.owners || [],
+      locationImageUrl: data?.locationImageUrl,
+      logoUrl: data?.logoUrl,
+      facebookHandle: data?.facebookHandle,
+      instagramHandle: data?.instagramHandle,
+      lastUpdated: data?.lastUpdated,
+    } as Location;
   }
 
   async updateLocation(id: number, updates: Partial<Location>): Promise<Location> {
