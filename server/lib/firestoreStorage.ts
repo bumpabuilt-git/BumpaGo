@@ -16,10 +16,14 @@ export class FirestoreStorage implements IStorage {
   }
 
   async getUserByFirebaseUid(firebaseUid: string): Promise<User | undefined> {
+    console.log("Firestore: Looking up user by firebaseUid:", firebaseUid);
     const snapshot = await collections.users.where('firebaseUid', '==', firebaseUid).limit(1).get();
+    console.log("Firestore: User query result - empty:", snapshot.empty, "size:", snapshot.size);
     if (snapshot.empty) return undefined;
     const doc = snapshot.docs[0];
-    return { id: parseInt(doc.id), ...doc.data() } as User;
+    const user = { id: parseInt(doc.id), ...doc.data() } as User;
+    console.log("Firestore: Found user:", user);
+    return user;
   }
 
   async createUser(userData: InsertUser): Promise<User> {
@@ -53,11 +57,15 @@ export class FirestoreStorage implements IStorage {
   }
 
   async getProfilesByUser(userId: number): Promise<Profile[]> {
+    console.log("Firestore: Looking up profiles for userId:", userId);
     const snapshot = await collections.profiles.where('userId', '==', userId).get();
-    return snapshot.docs.map(doc => ({ 
+    console.log("Firestore: Profiles query result - empty:", snapshot.empty, "size:", snapshot.size);
+    const profiles = snapshot.docs.map(doc => ({ 
       id: parseInt(doc.id), 
       ...doc.data() 
     })) as Profile[];
+    console.log("Firestore: Found profiles:", profiles);
+    return profiles;
   }
 
   async createProfile(profileData: InsertProfile): Promise<Profile> {

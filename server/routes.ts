@@ -57,14 +57,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/profiles/by-firebase/:firebaseUid", async (req, res) => {
     try {
       const { firebaseUid } = req.params;
+      console.log("Looking up user by Firebase UID:", firebaseUid);
       const user = await storage.getUserByFirebaseUid(firebaseUid);
+      console.log("Found user:", user);
       if (!user) {
+        console.log("User not found for Firebase UID:", firebaseUid);
         return res.status(404).json({ message: "User not found" });
       }
+      console.log("Getting profiles for user ID:", user.id);
       const profiles = await storage.getProfilesByUser(user.id);
       console.log(`Found ${profiles.length} profiles for user ${user.id}:`, profiles);
       res.json(profiles);
     } catch (error) {
+      console.error("Error in /api/profiles/by-firebase:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
