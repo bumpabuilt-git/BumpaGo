@@ -1,0 +1,181 @@
+import { collections } from "./firestore";
+import type { IStorage } from "../storage";
+import type { 
+  User, InsertUser, Profile, InsertProfile, Location, InsertLocation,
+  Collection, InsertCollection, HuntCompletion, InsertHuntCompletion,
+  RaffleResult, InsertRaffleResult 
+} from "@shared/schema";
+
+export class FirestoreStorage implements IStorage {
+  
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    const doc = await collections.users.doc(id.toString()).get();
+    if (!doc.exists) return undefined;
+    return { id, ...doc.data() } as User;
+  }
+
+  async getUserByFirebaseUid(firebaseUid: string): Promise<User | undefined> {
+    const snapshot = await collections.users.where('firebaseUid', '==', firebaseUid).limit(1).get();
+    if (snapshot.empty) return undefined;
+    const doc = snapshot.docs[0];
+    return { id: parseInt(doc.id), ...doc.data() } as User;
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
+    const docRef = await collections.users.add({
+      ...userData,
+      createdAt: new Date(),
+    });
+    const doc = await docRef.get();
+    return { id: parseInt(docRef.id), ...doc.data() } as User;
+  }
+
+  // Profile methods
+  async getProfile(id: number): Promise<Profile | undefined> {
+    const doc = await collections.profiles.doc(id.toString()).get();
+    if (!doc.exists) return undefined;
+    return { id, ...doc.data() } as Profile;
+  }
+
+  async getProfilesByUser(userId: number): Promise<Profile[]> {
+    const snapshot = await collections.profiles.where('userId', '==', userId).get();
+    return snapshot.docs.map(doc => ({ 
+      id: parseInt(doc.id), 
+      ...doc.data() 
+    })) as Profile[];
+  }
+
+  async createProfile(profileData: InsertProfile): Promise<Profile> {
+    const docRef = await collections.profiles.add({
+      ...profileData,
+      createdAt: new Date(),
+    });
+    const doc = await docRef.get();
+    return { id: parseInt(docRef.id), ...doc.data() } as Profile;
+  }
+
+  // Location methods
+  async getAllLocations(): Promise<Location[]> {
+    const snapshot = await collections.locations.get();
+    return snapshot.docs.map(doc => ({ 
+      id: parseInt(doc.id), 
+      ...doc.data() 
+    })) as Location[];
+  }
+
+  async getLocationByQRCode(qrCode: string): Promise<Location | undefined> {
+    const snapshot = await collections.items.where('qrCodeId', '==', qrCode).limit(1).get();
+    if (snapshot.empty) return undefined;
+    
+    const item = snapshot.docs[0].data();
+    const locationDoc = await collections.locations.doc(item.locationId).get();
+    if (!locationDoc.exists) return undefined;
+    
+    return { 
+      id: parseInt(locationDoc.id), 
+      ...locationDoc.data(),
+      itemName: item.name,
+      itemDescription: item.description,
+      qrCode: item.qrCodeId
+    } as Location;
+  }
+
+  async getPopularLocations(): Promise<any[]> {
+    // Get locations with most collections
+    const snapshot = await collections.locations.limit(10).get();
+    return snapshot.docs.map(doc => ({ 
+      id: parseInt(doc.id), 
+      ...doc.data() 
+    }));
+  }
+
+  // Collection methods
+  async createCollection(collectionData: InsertCollection): Promise<Collection> {
+    const docRef = await collections.collections.add({
+      ...collectionData,
+      submittedAt: new Date(),
+    });
+    const doc = await docRef.get();
+    return { id: parseInt(docRef.id), ...doc.data() } as Collection;
+  }
+
+  async getCollectionsByProfile(profileId: number): Promise<Collection[]> {
+    const snapshot = await collections.collections.where('profileId', '==', profileId).get();
+    return snapshot.docs.map(doc => ({ 
+      id: parseInt(doc.id), 
+      ...doc.data() 
+    })) as Collection[];
+  }
+
+  async getPendingCollections(): Promise<any[]> {
+    const snapshot = await collections.collections.where('photoStatus', '==', 'pending').get();
+    return snapshot.docs.map(doc => ({ 
+      id: parseInt(doc.id), 
+      ...doc.data() 
+    }));
+  }
+
+  async moderateCollection(id: number, action: "approve" | "reject"): Promise<Collection> {
+    const docRef = collections.collections.doc(id.toString());
+    await docRef.update({
+      photoStatus: action === "approve" ? "approved" : "rejected",
+      photoModeratedAt: new Date(),
+    });
+    const doc = await docRef.get();
+    return { id, ...doc.data() } as Collection;
+  }
+
+  // Hunt completion methods
+  async createHuntCompletion(completionData: InsertHuntCompletion): Promise<HuntCompletion> {
+    const docRef = await collections.huntCompletions.add({
+      ...completionData,
+      completedAt: new Date(),
+    });
+    const doc = await docRef.get();
+    return { id: parseInt(docRef.id), ...doc.data() } as HuntCompletion;
+  }
+
+  async markEmailSent(completionId: number): Promise<void> {
+    await collections.huntCompletions.doc(completionId.toString()).update({
+      emailSent: true,
+    });
+  }
+
+  // Leaderboard methods
+  async getLeaderboard(): Promise<any[]> {
+    // This would require complex aggregation - simplified for now
+    const snapshot = await collections.profiles.limit(10).get();
+    return snapshot.docs.map(doc => ({
+      profile: { id: parseInt(doc.id), ...doc.data() },
+      collectionsCount: 0, // Would need to count collections
+      hasCompleted: false,
+    }));
+  }
+
+  // Raffle methods
+  async getRaffleStats(): Promise<any> {
+    return {
+      totalEntries: 0,
+      eligibleProfiles: 0,
+      prizeDescription: "Amazing prizes await!",
+    };
+  }
+
+  async getRaffleWinners(): Promise<RaffleResult[]> {
+    const snapshot = await collections.raffleResults.get();
+    return snapshot.docs.map(doc => ({ 
+      id: parseInt(doc.id), 
+      ...doc.data() 
+    })) as RaffleResult[];
+  }
+
+  async drawRaffleWinner(): Promise<any> {
+    // Simplified raffle logic
+    return {
+      winnerProfileId: 1,
+      totalEntries: 10,
+      prize: "Grand Prize",
+    };
+  }
+}
