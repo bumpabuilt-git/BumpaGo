@@ -119,7 +119,12 @@ export default function ManageLocations() {
   // Update location mutation
   const updateLocationMutation = useMutation({
     mutationFn: async (data: { id: number; updates: Partial<Location> }) => {
-      const response = await fetch(`/api/admin/locations/${data.id}`, {
+      // If ID is null or invalid, use a special endpoint that searches by name
+      const url = (!data.id || data.id === null) 
+        ? `/api/admin/locations/by-name`
+        : `/api/admin/locations/${data.id}`;
+      
+      const response = await fetch(url, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -223,15 +228,7 @@ export default function ManageLocations() {
       return;
     }
 
-    // Check if the location has a valid ID
-    if (!selectedLocation.id || selectedLocation.id === null) {
-      toast({
-        title: "Error",
-        description: "This location has an invalid ID and cannot be updated. Please refresh the page and try again.",
-        variant: "destructive",
-      });
-      return;
-    }
+    // We can handle locations with or without valid IDs now
 
     // Clean the form data to only include valid location fields
     const cleanUpdates = {

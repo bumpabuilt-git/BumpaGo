@@ -311,6 +311,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Special endpoint for updating locations by name when ID is invalid
+  app.patch("/api/admin/locations/by-name", async (req, res) => {
+    try {
+      const updates = req.body;
+      
+      if (!updates.name) {
+        return res.status(400).json({ message: "Location name is required" });
+      }
+      
+      // Use updateLocation with null ID to trigger name-based search
+      const location = await storage.updateLocation(null as any, updates);
+      res.json(location);
+    } catch (error) {
+      console.error("Update location by name error:", error);
+      res.status(500).json({ message: "Failed to update location" });
+    }
+  });
+
   // Fix existing location documents by adding proper IDs
   app.post("/api/admin/fix-location-ids", async (req, res) => {
     try {
