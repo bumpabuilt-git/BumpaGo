@@ -37,7 +37,8 @@ export class FirestoreStorage implements IStorage {
       id: parseInt(doc.id), 
       ...data,
       roles: data.roles || ['participant'],
-      status: data.status || 'active'
+      status: data.status || 'active',
+      requiresPasswordReset: data.requiresPasswordReset || false
     } as User;
     console.log("Firestore: Found user:", user);
     return user;
@@ -66,6 +67,7 @@ export class FirestoreStorage implements IStorage {
       zipcode: data?.zipcode,
       roles: data?.roles || ['participant'],
       status: data?.status || 'active',
+      requiresPasswordReset: data?.requiresPasswordReset || false,
       createdAt: data?.createdAt?.toDate()
     } as User;
   }
@@ -90,6 +92,7 @@ export class FirestoreStorage implements IStorage {
         zipcode: data.zipcode,
         roles: data.roles || ['participant'],
         status: data.status || 'active',
+        requiresPasswordReset: data.requiresPasswordReset || false,
         createdAt: data.createdAt?.toDate()
       };
     });

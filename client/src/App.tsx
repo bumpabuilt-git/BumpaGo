@@ -16,9 +16,12 @@ import ManageLocations from "@/pages/ManageLocations";
 import ManageUsers from "@/pages/ManageUsers";
 import NotFound from "@/pages/not-found";
 import { useAuth } from "@/contexts/AuthContext";
+import PasswordResetDialog from "@/components/PasswordResetDialog";
+import { usePasswordReset } from "@/hooks/usePasswordReset";
 
 function Router() {
-  const { loading } = useAuth();
+  const { loading, user } = useAuth();
+  const { showPasswordReset, handlePasswordResetComplete } = usePasswordReset();
 
   if (loading) {
     return (
@@ -28,6 +31,19 @@ function Router() {
           <p className="text-gray-600 dark:text-gray-400">Loading...</p>
         </div>
       </div>
+    );
+  }
+
+  // Show password reset dialog for authenticated users who need to reset their password
+  if (user && showPasswordReset) {
+    return (
+      <>
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900" />
+        <PasswordResetDialog
+          isOpen={showPasswordReset}
+          onComplete={handlePasswordResetComplete}
+        />
+      </>
     );
   }
 
