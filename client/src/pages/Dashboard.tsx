@@ -111,32 +111,35 @@ export default function Dashboard() {
         </div>
 
         <TabsContent value="map" className="m-0">
-          <div className="p-4">
+          <div className="p-4 space-y-4">
             <MapView profileId={profile.id} />
             
-            {/* Quick Actions */}
-            <div className="grid grid-cols-2 gap-4 mt-4">
-              <Button 
-                className="bg-primary-500 hover:bg-primary-600 text-white p-4 h-auto"
-                onClick={() => {
-                  // Simulate QR scan by prompting for QR code
-                  const qrCode = prompt("Enter QR code or scan:");
-                  if (qrCode) {
-                    setLocation(`/collect/${qrCode}`);
-                  }
-                }}
-              >
-                <QrCode className="mr-2 h-5 w-5" />
-                Scan QR Code
-              </Button>
-              <Button 
-                variant="outline"
-                className="p-4 h-auto"
-                onClick={() => setLocation("/print-map")}
-              >
-                <Printer className="mr-2 h-5 w-5" />
-                Print Map
-              </Button>
+            {/* Quick Actions - Made more prominent */}
+            <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
+              <h3 className="text-lg font-semibold text-gray-900 mb-3">Hunt Actions</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Button 
+                  className="bg-primary-500 hover:bg-primary-600 text-white p-4 h-auto text-base font-semibold"
+                  onClick={() => {
+                    // Simulate QR scan by prompting for QR code
+                    const qrCode = prompt("Enter QR code to collect an item (try: TOWER_CRANE_001):");
+                    if (qrCode) {
+                      setLocation(`/collect/${qrCode}`);
+                    }
+                  }}
+                >
+                  <QrCode className="mr-2 h-5 w-5" />
+                  Scan QR Code
+                </Button>
+                <Button 
+                  variant="outline"
+                  className="p-4 h-auto text-base border-2"
+                  onClick={() => setLocation("/print-map")}
+                >
+                  <Printer className="mr-2 h-5 w-5" />
+                  Print Map
+                </Button>
+              </div>
             </div>
           </div>
         </TabsContent>
