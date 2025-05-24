@@ -24,6 +24,8 @@ export interface IStorage {
   getPopularLocations(): Promise<any[]>;
   createLocation(location: InsertLocation): Promise<Location>;
   updateLocation(id: number, updates: Partial<Location>): Promise<Location>;
+  updateLocationById(locationId: string, updates: Partial<Location>): Promise<Location>;
+  deleteLocation(locationId: string): Promise<void>;
 
   // Collection methods
   createCollection(collection: InsertCollection): Promise<Collection>;

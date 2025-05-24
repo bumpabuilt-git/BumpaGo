@@ -1,42 +1,625 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { ArrowLeft, Plus, MapPin, Edit, Trash2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
+
+// Location interface based on planning document
+interface Location {
+  locationId: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  huntIds: string[];
+  owners: string[];
+  locationImageUrl?: string;
+  logoUrl?: string;
+  facebookHandle?: string;
+  instagramHandle?: string;
+  lastUpdated: Date;
+}
+
+interface LocationFormData {
+  name: string;
+  address: string;
+  lat: string;
+  lng: string;
+  huntIds: string;
+  owners: string;
+  locationImageUrl: string;
+  logoUrl: string;
+  facebookHandle: string;
+  instagramHandle: string;
+}
 
 export default function ManageLocations() {
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+  const [formData, setFormData] = useState<LocationFormData>({
+    name: "",
+    address: "",
+    lat: "",
+    lng: "",
+    huntIds: "",
+    owners: "",
+    locationImageUrl: "",
+    logoUrl: "",
+    facebookHandle: "",
+    instagramHandle: "",
+  });
+
+  // Fetch all locations
+  const { data: locations, isLoading } = useQuery({
+    queryKey: ["/api/admin/locations"],
+    queryFn: async () => {
+      const response = await fetch("/api/admin/locations", {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to fetch locations");
+      return response.json();
+    },
+  });
+
+  // Add location mutation
+  const addLocationMutation = useMutation({
+    mutationFn: async (data: LocationFormData) => {
+      const locationData = {
+        name: data.name,
+        address: data.address,
+        lat: parseFloat(data.lat),
+        lng: parseFloat(data.lng),
+        huntIds: data.huntIds.split(",").map(id => id.trim()).filter(Boolean),
+        owners: data.owners.split(",").map(owner => owner.trim()).filter(Boolean),
+        locationImageUrl: data.locationImageUrl || undefined,
+        logoUrl: data.logoUrl || undefined,
+        facebookHandle: data.facebookHandle || undefined,
+        instagramHandle: data.instagramHandle || undefined,
+      };
+
+      const response = await fetch("/api/admin/locations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(locationData),
+      });
+
+      if (!response.ok) throw new Error("Failed to create location");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/locations"] });
+      setShowAddDialog(false);
+      resetForm();
+      toast({
+        title: "Success",
+        description: "Location created successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create location",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update location mutation
+  const updateLocationMutation = useMutation({
+    mutationFn: async (data: { locationId: string; updates: Partial<Location> }) => {
+      const response = await fetch(`/api/admin/locations/${data.locationId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data.updates),
+      });
+
+      if (!response.ok) throw new Error("Failed to update location");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/locations"] });
+      setShowEditDialog(false);
+      setSelectedLocation(null);
+      toast({
+        title: "Success",
+        description: "Location updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update location",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete location mutation
+  const deleteLocationMutation = useMutation({
+    mutationFn: async (locationId: string) => {
+      const response = await fetch(`/api/admin/locations/${locationId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      if (!response.ok) throw new Error("Failed to delete location");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/locations"] });
+      toast({
+        title: "Success",
+        description: "Location deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete location",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const resetForm = () => {
+    setFormData({
+      name: "",
+      address: "",
+      lat: "",
+      lng: "",
+      huntIds: "",
+      owners: "",
+      locationImageUrl: "",
+      logoUrl: "",
+      facebookHandle: "",
+      instagramHandle: "",
+    });
+  };
+
+  const openAddDialog = () => {
+    resetForm();
+    setShowAddDialog(true);
+  };
+
+  const openEditDialog = (location: Location) => {
+    setSelectedLocation(location);
+    setFormData({
+      name: location.name,
+      address: location.address,
+      lat: location.lat.toString(),
+      lng: location.lng.toString(),
+      huntIds: location.huntIds.join(", "),
+      owners: location.owners.join(", "),
+      locationImageUrl: location.locationImageUrl || "",
+      logoUrl: location.logoUrl || "",
+      facebookHandle: location.facebookHandle || "",
+      instagramHandle: location.instagramHandle || "",
+    });
+    setShowEditDialog(true);
+  };
+
+  const handleSubmit = (isEdit: boolean) => {
+    if (!formData.name || !formData.address || !formData.lat || !formData.lng) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (isEdit && selectedLocation) {
+      const updates = {
+        name: formData.name,
+        address: formData.address,
+        lat: parseFloat(formData.lat),
+        lng: parseFloat(formData.lng),
+        huntIds: formData.huntIds.split(",").map(id => id.trim()).filter(Boolean),
+        owners: formData.owners.split(",").map(owner => owner.trim()).filter(Boolean),
+        locationImageUrl: formData.locationImageUrl || undefined,
+        logoUrl: formData.logoUrl || undefined,
+        facebookHandle: formData.facebookHandle || undefined,
+        instagramHandle: formData.instagramHandle || undefined,
+        lastUpdated: new Date(),
+      };
+
+      updateLocationMutation.mutate({
+        locationId: selectedLocation.locationId,
+        updates,
+      });
+    } else {
+      addLocationMutation.mutate(formData);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-400">Loading locations...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setLocation('/admin')}
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Admin
-          </Button>
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-              Manage Locations
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400">
-              Configure hunt locations and items
-            </p>
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setLocation('/admin')}
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Admin
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+                Manage Locations
+              </h1>
+              <p className="text-gray-600 dark:text-gray-400">
+                Configure hunt locations for scavenger hunts
+              </p>
+            </div>
           </div>
+          <Button onClick={openAddDialog}>
+            <Plus className="h-4 w-4 mr-2" />
+            Add Location
+          </Button>
         </div>
 
-        {/* Placeholder for new implementation */}
-        <div className="text-center py-12">
-          <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-4">
-            Location Management
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400">
-            Ready to implement location management from scratch
-          </p>
+        {/* Locations Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {locations?.map((location: Location) => (
+            <Card key={location.locationId} className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-5 w-5 text-blue-600" />
+                    <CardTitle className="text-lg">{location.name}</CardTitle>
+                  </div>
+                  <div className="flex gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openEditDialog(location)}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => deleteLocationMutation.mutate(location.locationId)}
+                    >
+                      <Trash2 className="h-4 w-4 text-red-500" />
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                  {location.address}
+                </p>
+                <p className="text-xs text-gray-500 mb-2">
+                  Coordinates: {location.lat}, {location.lng}
+                </p>
+                {location.huntIds.length > 0 && (
+                  <div className="mb-2">
+                    <p className="text-xs text-gray-500 mb-1">Hunt IDs:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {location.huntIds.map((huntId) => (
+                        <span
+                          key={huntId}
+                          className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs rounded"
+                        >
+                          {huntId}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {location.owners.length > 0 && (
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">Owners:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {location.owners.map((owner) => (
+                        <span
+                          key={owner}
+                          className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs rounded"
+                        >
+                          {owner}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))}
         </div>
+
+        {/* Add Location Dialog */}
+        <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Add New Location</DialogTitle>
+              <DialogDescription>
+                Create a new hunt location with all required details
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="name">Location Name *</Label>
+                  <Input
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="Enter location name"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="address">Address *</Label>
+                  <Input
+                    id="address"
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                    placeholder="Enter full address"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="lat">Latitude *</Label>
+                  <Input
+                    id="lat"
+                    type="number"
+                    step="any"
+                    value={formData.lat}
+                    onChange={(e) => setFormData({ ...formData, lat: e.target.value })}
+                    placeholder="Enter latitude"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lng">Longitude *</Label>
+                  <Input
+                    id="lng"
+                    type="number"
+                    step="any"
+                    value={formData.lng}
+                    onChange={(e) => setFormData({ ...formData, lng: e.target.value })}
+                    placeholder="Enter longitude"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="huntIds">Hunt IDs</Label>
+                  <Input
+                    id="huntIds"
+                    value={formData.huntIds}
+                    onChange={(e) => setFormData({ ...formData, huntIds: e.target.value })}
+                    placeholder="Comma-separated hunt IDs"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="owners">Owners</Label>
+                  <Input
+                    id="owners"
+                    value={formData.owners}
+                    onChange={(e) => setFormData({ ...formData, owners: e.target.value })}
+                    placeholder="Comma-separated owner names"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="locationImageUrl">Location Image URL</Label>
+                  <Input
+                    id="locationImageUrl"
+                    value={formData.locationImageUrl}
+                    onChange={(e) => setFormData({ ...formData, locationImageUrl: e.target.value })}
+                    placeholder="https://example.com/image.jpg"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="logoUrl">Logo URL</Label>
+                  <Input
+                    id="logoUrl"
+                    value={formData.logoUrl}
+                    onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })}
+                    placeholder="https://example.com/logo.jpg"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="facebookHandle">Facebook Handle</Label>
+                  <Input
+                    id="facebookHandle"
+                    value={formData.facebookHandle}
+                    onChange={(e) => setFormData({ ...formData, facebookHandle: e.target.value })}
+                    placeholder="@facebookpage"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="instagramHandle">Instagram Handle</Label>
+                  <Input
+                    id="instagramHandle"
+                    value={formData.instagramHandle}
+                    onChange={(e) => setFormData({ ...formData, instagramHandle: e.target.value })}
+                    placeholder="@instagrampage"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" onClick={() => setShowAddDialog(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => handleSubmit(false)}
+                  disabled={addLocationMutation.isPending}
+                >
+                  {addLocationMutation.isPending ? "Creating..." : "Create Location"}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Location Dialog */}
+        <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit Location</DialogTitle>
+              <DialogDescription>
+                Update location details
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-name">Location Name *</Label>
+                  <Input
+                    id="edit-name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="Enter location name"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-address">Address *</Label>
+                  <Input
+                    id="edit-address"
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                    placeholder="Enter full address"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-lat">Latitude *</Label>
+                  <Input
+                    id="edit-lat"
+                    type="number"
+                    step="any"
+                    value={formData.lat}
+                    onChange={(e) => setFormData({ ...formData, lat: e.target.value })}
+                    placeholder="Enter latitude"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-lng">Longitude *</Label>
+                  <Input
+                    id="edit-lng"
+                    type="number"
+                    step="any"
+                    value={formData.lng}
+                    onChange={(e) => setFormData({ ...formData, lng: e.target.value })}
+                    placeholder="Enter longitude"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-huntIds">Hunt IDs</Label>
+                  <Input
+                    id="edit-huntIds"
+                    value={formData.huntIds}
+                    onChange={(e) => setFormData({ ...formData, huntIds: e.target.value })}
+                    placeholder="Comma-separated hunt IDs"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-owners">Owners</Label>
+                  <Input
+                    id="edit-owners"
+                    value={formData.owners}
+                    onChange={(e) => setFormData({ ...formData, owners: e.target.value })}
+                    placeholder="Comma-separated owner names"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-locationImageUrl">Location Image URL</Label>
+                  <Input
+                    id="edit-locationImageUrl"
+                    value={formData.locationImageUrl}
+                    onChange={(e) => setFormData({ ...formData, locationImageUrl: e.target.value })}
+                    placeholder="https://example.com/image.jpg"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-logoUrl">Logo URL</Label>
+                  <Input
+                    id="edit-logoUrl"
+                    value={formData.logoUrl}
+                    onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })}
+                    placeholder="https://example.com/logo.jpg"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-facebookHandle">Facebook Handle</Label>
+                  <Input
+                    id="edit-facebookHandle"
+                    value={formData.facebookHandle}
+                    onChange={(e) => setFormData({ ...formData, facebookHandle: e.target.value })}
+                    placeholder="@facebookpage"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-instagramHandle">Instagram Handle</Label>
+                  <Input
+                    id="edit-instagramHandle"
+                    value={formData.instagramHandle}
+                    onChange={(e) => setFormData({ ...formData, instagramHandle: e.target.value })}
+                    placeholder="@instagrampage"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => handleSubmit(true)}
+                  disabled={updateLocationMutation.isPending}
+                >
+                  {updateLocationMutation.isPending ? "Updating..." : "Update Location"}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

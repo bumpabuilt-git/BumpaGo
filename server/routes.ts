@@ -274,6 +274,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/admin/locations", async (req, res) => {
+    try {
+      const locations = await storage.getAllLocations();
+      res.json(locations);
+    } catch (error) {
+      console.error("Get admin locations error:", error);
+      res.status(500).json({ message: "Failed to fetch locations" });
+    }
+  });
+
   app.patch("/api/admin/users/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
@@ -295,6 +305,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Create location error:", error);
       res.status(500).json({ message: "Failed to create location" });
+    }
+  });
+
+  app.put("/api/admin/locations/:locationId", async (req, res) => {
+    try {
+      const locationId = req.params.locationId;
+      const updates = req.body;
+
+      console.log(`Updating location ${locationId} with:`, updates);
+      
+      const location = await storage.updateLocationById(locationId, updates);
+      res.json(location);
+    } catch (error) {
+      console.error("Update location error:", error);
+      res.status(500).json({ message: "Failed to update location" });
+    }
+  });
+
+  app.delete("/api/admin/locations/:locationId", async (req, res) => {
+    try {
+      const locationId = req.params.locationId;
+      await storage.deleteLocation(locationId);
+      res.json({ message: "Location deleted successfully" });
+    } catch (error) {
+      console.error("Delete location error:", error);
+      res.status(500).json({ message: "Failed to delete location" });
     }
   });
 
