@@ -25,6 +25,8 @@ export default function Collection() {
   // Fetch location by QR code
   const { data: location, isLoading: locationLoading } = useQuery({
     queryKey: ["/api/locations/qr", qrCode],
+    queryFn: () => fetch(`/api/locations/qr/${qrCode}`).then(res => res.json()),
+    enabled: !!qrCode,
   });
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
