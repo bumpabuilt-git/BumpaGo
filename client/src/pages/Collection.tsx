@@ -220,7 +220,7 @@ export default function Collection() {
           <Button
             onClick={handleSubmitCollection}
             disabled={loading}
-            className="w-full bg-primary-500 hover:bg-primary-600 text-white py-4 h-auto"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 h-auto font-semibold"
           >
             <Check className="mr-2 h-5 w-5" />
             Submit Collection
