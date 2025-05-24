@@ -208,59 +208,45 @@ export class FirestoreStorage implements IStorage {
   }
 
   async createLocation(locationData: InsertLocation): Promise<Location> {
-    try {
-      const locationId = `location_${Date.now()}`;
-      console.log('Creating location with data:', locationData);
-      
-      // Test basic Firestore write capability first
-      const testDoc = await collections.locations.add({
-        test: 'simple test document',
-        timestamp: new Date()
-      });
-      console.log('Test document created successfully:', testDoc.id);
-      
-      // If test succeeds, create the actual location
-      const docRef = await collections.locations.add({
-        locationId: locationId,
-        name: locationData.name,
-        street: locationData.street,
-        city: locationData.city,
-        state: locationData.state,
-        zip: locationData.zip,
-        owners: locationData.owners || [],
-        lat: locationData.lat || null,
-        lng: locationData.lng || null,
-        locationImageUrl: locationData.locationImageUrl || null,
-        logoUrl: locationData.logoUrl || null,
-        facebookHandle: locationData.facebookHandle || null,
-        instagramHandle: locationData.instagramHandle || null,
-        lastUpdated: new Date()
-      });
-      
-      console.log('Location document created successfully:', docRef.id);
-      
-      const doc = await docRef.get();
-      const data = doc.data();
-      return { 
-        locationId: docRef.id, 
-        name: data?.name,
-        street: data?.street,
-        city: data?.city,
-        state: data?.state,
-        zip: data?.zip,
-        lat: data?.lat,
-        lng: data?.lng,
-        owners: data?.owners || [],
-        locationImageUrl: data?.locationImageUrl,
-        logoUrl: data?.logoUrl,
-        facebookHandle: data?.facebookHandle,
-        instagramHandle: data?.instagramHandle,
-        lastUpdated: data?.lastUpdated,
-      } as Location;
-    } catch (error) {
-      console.error('Detailed error creating location:', error);
-      throw new Error(`Failed to create location: ${error.message}`);
-    }
+    const locationId = `location_${Date.now()}`;
+    console.log('Creating location with data:', locationData);
+    
+    const docRef = collections.locations.doc(locationId);
+    await docRef.set({
+      locationId: locationId,
+      name: locationData.name,
+      street: locationData.street,
+      city: locationData.city,
+      state: locationData.state,
+      zip: locationData.zip,
+      owners: locationData.owners || [],
+      lat: locationData.lat || null,
+      lng: locationData.lng || null,
+      locationImageUrl: locationData.locationImageUrl || null,
+      logoUrl: locationData.logoUrl || null,
+      facebookHandle: locationData.facebookHandle || null,
+      instagramHandle: locationData.instagramHandle || null,
+      lastUpdated: new Date()
+    });
+    
+    const doc = await docRef.get();
+    const data = doc.data();
+    return { 
+      locationId: locationId, 
+      name: data?.name,
+      street: data?.street,
+      city: data?.city,
+      state: data?.state,
+      zip: data?.zip,
+      lat: data?.lat,
+      lng: data?.lng,
+      owners: data?.owners || [],
+      locationImageUrl: data?.locationImageUrl,
+      logoUrl: data?.logoUrl,
+      facebookHandle: data?.facebookHandle,
+      instagramHandle: data?.instagramHandle,
+      lastUpdated: data?.lastUpdated,
+    } as Location;
   }
 
   async updateLocation(id: number, updates: Partial<Location>): Promise<Location> {
