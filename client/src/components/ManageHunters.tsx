@@ -137,16 +137,14 @@ export default function ManageHunters({ isOpen, onClose, firebaseUid, currentPro
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Users className="h-5 w-5" />
-              Manage Hunters
-            </div>
+          <DialogTitle className="flex items-center gap-3">
+            <Users className="h-5 w-5" />
+            Manage Hunters
             <Button
               variant="outline"
               size="sm"
               onClick={() => queryClient.invalidateQueries({ queryKey: [`/api/profiles/by-firebase/${firebaseUid}`] })}
-              className="text-xs"
+              className="text-xs ml-2"
             >
               <RefreshCw className="h-3 w-3 mr-1" />
               Refresh
