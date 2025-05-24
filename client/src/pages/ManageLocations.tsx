@@ -326,7 +326,7 @@ export default function ManageLocations() {
                 </div>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                <p className="text-sm text-gray-600 dark:text-gray-400">
                   {location.street}, {location.city}, {location.state} {location.zip}
                 </p>
                 {(location.lat && location.lng) && (
@@ -577,7 +577,7 @@ export default function ManageLocations() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="edit-lat">Latitude *</Label>
+                  <Label htmlFor="edit-lat">Latitude</Label>
                   <Input
                     id="edit-lat"
                     type="number"
@@ -588,7 +588,7 @@ export default function ManageLocations() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="edit-lng">Longitude *</Label>
+                  <Label htmlFor="edit-lng">Longitude</Label>
                   <Input
                     id="edit-lng"
                     type="number"
