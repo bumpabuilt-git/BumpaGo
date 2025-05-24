@@ -41,6 +41,13 @@ app.use((req, res, next) => {
   // Initialize Firestore data on startup
   await initializeFirestoreData();
   
+  // Add explicit API route handler to prevent Vite from intercepting
+  app.use('/api', (req, res, next) => {
+    // Set proper headers for API responses
+    res.setHeader('Content-Type', 'application/json');
+    next();
+  });
+  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
