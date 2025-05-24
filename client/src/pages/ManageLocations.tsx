@@ -359,7 +359,7 @@ export default function ManageLocations() {
 
         {/* Add Location Dialog */}
         <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Add New Location</DialogTitle>
               <DialogDescription>
@@ -473,7 +473,7 @@ export default function ManageLocations() {
 
         {/* Edit Location Dialog */}
         <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Edit Location</DialogTitle>
               <DialogDescription>
