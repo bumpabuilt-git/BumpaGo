@@ -297,21 +297,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/locations/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const updates = req.body;
-      
-      // Let the storage layer handle invalid IDs gracefully
-      const location = await storage.updateLocation(id, updates);
-      res.json(location);
-    } catch (error) {
-      console.error("Update location error:", error);
-      res.status(500).json({ message: "Failed to update location" });
-    }
-  });
-
   // Special endpoint for updating locations by name when ID is invalid
+  // MUST come before the /:id route to avoid conflicts
   app.patch("/api/admin/locations/by-name", async (req, res) => {
     try {
       const updates = req.body;
@@ -325,6 +312,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(location);
     } catch (error) {
       console.error("Update location by name error:", error);
+      res.status(500).json({ message: "Failed to update location" });
+    }
+  });
+
+  app.patch("/api/admin/locations/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      // Let the storage layer handle invalid IDs gracefully
+      const location = await storage.updateLocation(id, updates);
+      res.json(location);
+    } catch (error) {
+      console.error("Update location error:", error);
       res.status(500).json({ message: "Failed to update location" });
     }
   });
