@@ -29,16 +29,18 @@ export default function Dashboard() {
 
   // Get all profiles for profile switching
   const { data: allProfiles } = useQuery({
-    queryKey: ["/api/profiles/user", profile?.userId],
-    enabled: !!profile?.userId,
+    queryKey: [`/api/profiles/by-firebase/${user?.uid}`],
+    enabled: !!user?.uid,
   });
 
-  // Update current profile when profile data changes
+  // Update current profile when allProfiles data changes
   useEffect(() => {
-    if (profile && !currentProfile) {
-      setCurrentProfile(profile);
+    if (allProfiles && allProfiles.length > 0 && !currentProfile) {
+      // Default to the "self" profile if available, otherwise first profile
+      const selfProfile = allProfiles.find(p => p.isSelf);
+      setCurrentProfile(selfProfile || allProfiles[0]);
     }
-  }, [profile, currentProfile]);
+  }, [allProfiles, currentProfile]);
 
   // Get collections for the currently selected profile
   const { data: currentCollections } = useCollections(currentProfile?.id);
@@ -101,10 +103,51 @@ export default function Dashboard() {
               <div>
                 <h1 className="font-display text-xl text-gray-900">Bumpa Built</h1>
                 <p className="text-sm text-gray-500">
-                  {profile.firstName} {profile.lastName}
+                  {currentProfile?.firstName} {currentProfile?.lastName}
+                  {currentProfile?.isSelf && (
+                    <Badge variant="secondary" className="ml-2 text-xs">You</Badge>
+                  )}
                 </p>
               </div>
             </div>
+            
+            {/* Profile Switcher */}
+            {allProfiles && allProfiles.length > 1 && (
+              <div className="flex items-center">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="flex items-center gap-2">
+                      <Users className="h-4 w-4" />
+                      Switch Hunter
+                      <ChevronDown className="h-3 w-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="center" className="w-48">
+                    {allProfiles.map((profile) => (
+                      <DropdownMenuItem
+                        key={profile.id}
+                        onClick={() => setCurrentProfile(profile)}
+                        className={`flex items-center justify-between ${
+                          currentProfile?.id === profile.id ? 'bg-primary-50' : ''
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <User className="h-4 w-4" />
+                          <span>{profile.firstName} {profile.lastName}</span>
+                        </div>
+                        {profile.isSelf && (
+                          <Badge variant="secondary" className="text-xs">You</Badge>
+                        )}
+                        {currentProfile?.id === profile.id && (
+                          <div className="w-2 h-2 bg-primary-600 rounded-full"></div>
+                        )}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            )}
+            
             <div className="flex items-center space-x-2">
               <Badge variant="secondary" className="bg-amber-100 text-amber-800">
                 {collectedCount}/{totalItems} Found
