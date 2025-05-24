@@ -25,6 +25,12 @@ export default function Dashboard() {
   const { user, signOut } = useAuth();
   const { data: profile } = useProfiles(user?.uid);
   const { data: collections } = useCollections(profile?.id);
+  
+  // Get current user data with roles
+  const { data: currentUser } = useQuery({
+    queryKey: [`/api/users/by-firebase/${user?.uid}`],
+    enabled: !!user?.uid,
+  });
   const { toast } = useToast();
   const [showCompletion, setShowCompletion] = useState(false);
   const [showManageHunters, setShowManageHunters] = useState(false);
@@ -162,7 +168,7 @@ export default function Dashboard() {
                     <Users className="mr-2 h-4 w-4" />
                     Manage Hunters
                   </DropdownMenuItem>
-                  {currentProfile?.roles?.includes('admin') && (
+                  {currentUser?.roles?.includes('admin') && (
                     <DropdownMenuItem onClick={() => setLocation('/admin')}>
                       <Settings className="mr-2 h-4 w-4" />
                       Admin Tools
