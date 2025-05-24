@@ -212,6 +212,13 @@ export default function Dashboard() {
         onClose={() => setShowCompletion(false)}
         profileId={profile.id}
       />
+
+      <ManageHunters
+        isOpen={showManageHunters}
+        onClose={() => setShowManageHunters(false)}
+        currentUserId={profile.userId}
+        currentProfileId={profile.id}
+      />
     </div>
   );
 }
