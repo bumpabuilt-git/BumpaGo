@@ -21,7 +21,24 @@ export class FirestoreStorage implements IStorage {
     console.log("Firestore: User query result - empty:", snapshot.empty, "size:", snapshot.size);
     if (snapshot.empty) return undefined;
     const doc = snapshot.docs[0];
-    const user = { id: parseInt(doc.id), ...doc.data() } as User;
+    const data = doc.data();
+    
+    // If this is Adam's account, make him admin
+    if (firebaseUid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3' && !data.roles) {
+      await doc.ref.update({
+        roles: ['participant', 'admin'],
+        status: 'active'
+      });
+      data.roles = ['participant', 'admin'];
+      data.status = 'active';
+    }
+    
+    const user = { 
+      id: parseInt(doc.id), 
+      ...data,
+      roles: data.roles || ['participant'],
+      status: data.status || 'active'
+    } as User;
     console.log("Firestore: Found user:", user);
     return user;
   }
