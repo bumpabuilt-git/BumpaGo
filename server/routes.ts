@@ -6,6 +6,30 @@ import { sendRewardEmail } from "./lib/sendgrid";
 import { generateRewardCode } from "../client/src/lib/utils";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // User routes
+  app.post("/api/users", async (req, res) => {
+    try {
+      const userData = insertUserSchema.parse(req.body);
+      const user = await storage.createUser(userData);
+      res.json(user);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid user data" });
+    }
+  });
+
+  app.get("/api/users/:firebaseUid", async (req, res) => {
+    try {
+      const { firebaseUid } = req.params;
+      const user = await storage.getUserByFirebaseUid(firebaseUid);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Profile routes
   app.post("/api/profiles", async (req, res) => {
     try {
@@ -14,6 +38,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(profile);
     } catch (error) {
       res.status(400).json({ message: "Invalid profile data" });
+    }
+  });
+
+  app.get("/api/profiles/user/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const profiles = await storage.getProfilesByUser(userId);
+      res.json(profiles);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
     }
   });
 

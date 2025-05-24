@@ -42,14 +42,24 @@ export default function Onboarding() {
     try {
       setLoading(true);
       
-      const profileData = {
+      // First create the user document
+      const userData = {
         firebaseUid: user?.uid || "",
-        linkedToUserId: null,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: user?.email || "",
+        zipcode: zipcode.trim(),
+      };
+
+      const userResult = await apiRequest("POST", "/api/users", userData);
+      const createdUser = await userResult.json();
+
+      // Then create a profile for this user (themselves)
+      const profileData = {
+        userId: createdUser.id,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         isSelf: true,
-        email: user?.email || "",
-        zipcode: zipcode.trim(),
       };
 
       await apiRequest("POST", "/api/profiles", profileData);

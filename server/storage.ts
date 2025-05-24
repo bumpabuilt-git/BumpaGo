@@ -1,14 +1,19 @@
 import { 
-  profiles, locations, collections, huntCompletions, raffleResults,
-  type Profile, type InsertProfile, type Location, type InsertLocation,
+  users, profiles, locations, collections, huntCompletions, raffleResults,
+  type User, type InsertUser, type Profile, type InsertProfile, type Location, type InsertLocation,
   type Collection, type InsertCollection, type HuntCompletion, type InsertHuntCompletion,
   type RaffleResult, type InsertRaffleResult 
 } from "@shared/schema";
 
 export interface IStorage {
+  // User methods
+  getUser(id: number): Promise<User | undefined>;
+  getUserByFirebaseUid(firebaseUid: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+
   // Profile methods
   getProfile(id: number): Promise<Profile | undefined>;
-  getProfileByFirebaseUid(firebaseUid: string): Promise<Profile | undefined>;
+  getProfilesByUser(userId: number): Promise<Profile[]>;
   createProfile(profile: InsertProfile): Promise<Profile>;
 
   // Location methods

@@ -2,14 +2,23 @@ import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const profiles = pgTable("profiles", {
+// Users table for authentication and personal info
+export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  firebaseUid: text("firebase_uid").notNull(),
-  linkedToUserId: text("linked_to_user_id"),
+  firebaseUid: text("firebase_uid").notNull().unique(),
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
-  email: text("email"),
-  zipcode: text("zipcode"),
+  email: text("email").notNull(),
+  zipcode: text("zipcode").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Profiles table for game personas (hunting profiles)
+export const profiles = pgTable("profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
   isSelf: boolean("is_self").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -57,6 +66,11 @@ export const raffleResults = pgTable("raffle_results", {
   drawnBy: text("drawn_by").notNull(),
 });
 
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertProfileSchema = createInsertSchema(profiles).omit({
   id: true,
   createdAt: true,
@@ -81,6 +95,9 @@ export const insertRaffleResultSchema = createInsertSchema(raffleResults).omit({
   id: true,
   drawnAt: true,
 });
+
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
 
 export type Profile = typeof profiles.$inferSelect;
 export type InsertProfile = z.infer<typeof insertProfileSchema>;
