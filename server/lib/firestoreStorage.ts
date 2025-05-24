@@ -209,12 +209,18 @@ export class FirestoreStorage implements IStorage {
 
   async createLocation(locationData: InsertLocation): Promise<Location> {
     try {
-      const locationId = `location_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-      console.log(`Creating location with ID: ${locationId}`);
-      console.log('Input locationData:', JSON.stringify(locationData, null, 2));
+      const locationId = `location_${Date.now()}`;
+      console.log('Creating location with data:', locationData);
       
-      const docRef = collections.locations.doc(locationId);
-      const firestoreData: any = {
+      // Test basic Firestore write capability first
+      const testDoc = await collections.locations.add({
+        test: 'simple test document',
+        timestamp: new Date()
+      });
+      console.log('Test document created successfully:', testDoc.id);
+      
+      // If test succeeds, create the actual location
+      const docRef = await collections.locations.add({
         locationId: locationId,
         name: locationData.name,
         street: locationData.street,
@@ -222,24 +228,21 @@ export class FirestoreStorage implements IStorage {
         state: locationData.state,
         zip: locationData.zip,
         owners: locationData.owners || [],
+        lat: locationData.lat || null,
+        lng: locationData.lng || null,
+        locationImageUrl: locationData.locationImageUrl || null,
+        logoUrl: locationData.logoUrl || null,
+        facebookHandle: locationData.facebookHandle || null,
+        instagramHandle: locationData.instagramHandle || null,
         lastUpdated: new Date()
-      };
-
-      // Only add optional fields if they have values
-      if (locationData.lat) firestoreData.lat = locationData.lat;
-      if (locationData.lng) firestoreData.lng = locationData.lng;
-      if (locationData.locationImageUrl) firestoreData.locationImageUrl = locationData.locationImageUrl;
-      if (locationData.logoUrl) firestoreData.logoUrl = locationData.logoUrl;
-      if (locationData.facebookHandle) firestoreData.facebookHandle = locationData.facebookHandle;
-      if (locationData.instagramHandle) firestoreData.instagramHandle = locationData.instagramHandle;
-
-      console.log('Firestore data to save:', JSON.stringify(firestoreData, null, 2));
-      await docRef.set(firestoreData);
+      });
+      
+      console.log('Location document created successfully:', docRef.id);
       
       const doc = await docRef.get();
       const data = doc.data();
       return { 
-        locationId: locationId, 
+        locationId: docRef.id, 
         name: data?.name,
         street: data?.street,
         city: data?.city,
@@ -255,8 +258,8 @@ export class FirestoreStorage implements IStorage {
         lastUpdated: data?.lastUpdated,
       } as Location;
     } catch (error) {
-      console.error('Error creating location:', error);
-      throw error;
+      console.error('Detailed error creating location:', error);
+      throw new Error(`Failed to create location: ${error.message}`);
     }
   }
 
