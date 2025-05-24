@@ -4,6 +4,8 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
+  setPersistence,
+  browserLocalPersistence,
   Auth 
 } from "firebase/auth";
 import { getFirestore, Firestore } from "firebase/firestore";
@@ -20,6 +22,11 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 export const auth: Auth = getAuth(app);
+
+// Set persistence to keep users logged in across browser sessions
+setPersistence(auth, browserLocalPersistence).catch((error) => {
+  console.error("Error setting auth persistence:", error);
+});
 export const db: Firestore = getFirestore(app);
 export const storage: FirebaseStorage = getStorage(app);
 
