@@ -112,7 +112,20 @@ export default function ManageLocations() {
   // Update location mutation
   const updateLocationMutation = useMutation({
     mutationFn: async (data: { id: number; updates: Partial<Location> }) => {
-      return apiRequest(`/api/admin/locations/${data.id}`, "PATCH", data.updates);
+      const response = await fetch(`/api/admin/locations/${data.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(data.updates),
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/locations"] });
