@@ -82,10 +82,7 @@ export default function ManageLocations() {
   // Add location mutation
   const addLocationMutation = useMutation({
     mutationFn: async (data: InsertLocation) => {
-      return apiRequest("/api/admin/locations", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return apiRequest("/api/admin/locations", "POST", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/locations"] });
@@ -117,10 +114,7 @@ export default function ManageLocations() {
   // Update location mutation
   const updateLocationMutation = useMutation({
     mutationFn: async (data: { id: number; updates: Partial<Location> }) => {
-      return apiRequest(`/api/admin/locations/${data.id}`, {
-        method: "PATCH",
-        body: JSON.stringify(data.updates),
-      });
+      return apiRequest(`/api/admin/locations/${data.id}`, "PATCH", data.updates);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/locations"] });
