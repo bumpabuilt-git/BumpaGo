@@ -53,10 +53,19 @@ export default function Admin() {
   // Update user mutation
   const updateUserMutation = useMutation({
     mutationFn: async (data: { id: number; updates: Partial<User> }) => {
-      return apiRequest(`/api/admin/users/${data.id}`, {
+      const response = await fetch(`/api/admin/users/${data.id}`, {
         method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(data.updates),
       });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to update user: ${response.statusText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
