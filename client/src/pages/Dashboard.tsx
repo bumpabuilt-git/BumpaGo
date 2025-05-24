@@ -102,51 +102,55 @@ export default function Dashboard() {
               </div>
               <div>
                 <h1 className="font-display text-xl text-gray-900">Bumpa Built</h1>
-                <p className="text-sm text-gray-500">
-                  {currentProfile?.firstName} {currentProfile?.lastName}
-                  {currentProfile?.isSelf && (
-                    <Badge variant="secondary" className="ml-2 text-xs">You</Badge>
-                  )}
-                </p>
+                {/* Hunter Selector Dropdown */}
+                {allProfiles && allProfiles.length > 1 ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm" className="h-auto p-0 text-left justify-start hover:bg-transparent">
+                        <div className="flex items-center gap-2 text-sm text-gray-500">
+                          <User className="h-4 w-4" />
+                          <span>{currentProfile?.firstName} {currentProfile?.lastName}</span>
+                          {currentProfile?.isSelf && (
+                            <Badge variant="secondary" className="text-xs">You</Badge>
+                          )}
+                          <ChevronDown className="h-3 w-3" />
+                        </div>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="w-48">
+                      {allProfiles.map((profile) => (
+                        <DropdownMenuItem
+                          key={profile.id}
+                          onClick={() => setCurrentProfile(profile)}
+                          className={`flex items-center justify-between ${
+                            currentProfile?.id === profile.id ? 'bg-primary-50' : ''
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <User className="h-4 w-4" />
+                            <span>{profile.firstName} {profile.lastName}</span>
+                          </div>
+                          {profile.isSelf && (
+                            <Badge variant="secondary" className="text-xs">You</Badge>
+                          )}
+                          {currentProfile?.id === profile.id && (
+                            <div className="w-2 h-2 bg-primary-600 rounded-full"></div>
+                          )}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : (
+                  <p className="text-sm text-gray-500">
+                    <User className="h-4 w-4 inline mr-2" />
+                    {currentProfile?.firstName} {currentProfile?.lastName}
+                    {currentProfile?.isSelf && (
+                      <Badge variant="secondary" className="ml-2 text-xs">You</Badge>
+                    )}
+                  </p>
+                )}
               </div>
             </div>
-            
-            {/* Profile Switcher */}
-            {allProfiles && allProfiles.length > 1 && (
-              <div className="flex items-center">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="flex items-center gap-2">
-                      <Users className="h-4 w-4" />
-                      Switch Hunter
-                      <ChevronDown className="h-3 w-3" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="center" className="w-48">
-                    {allProfiles.map((profile) => (
-                      <DropdownMenuItem
-                        key={profile.id}
-                        onClick={() => setCurrentProfile(profile)}
-                        className={`flex items-center justify-between ${
-                          currentProfile?.id === profile.id ? 'bg-primary-50' : ''
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <User className="h-4 w-4" />
-                          <span>{profile.firstName} {profile.lastName}</span>
-                        </div>
-                        {profile.isSelf && (
-                          <Badge variant="secondary" className="text-xs">You</Badge>
-                        )}
-                        {currentProfile?.id === profile.id && (
-                          <div className="w-2 h-2 bg-primary-600 rounded-full"></div>
-                        )}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            )}
             
             <div className="flex items-center space-x-2">
               <Badge variant="secondary" className="bg-amber-100 text-amber-800">
