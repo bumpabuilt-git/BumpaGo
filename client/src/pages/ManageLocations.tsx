@@ -120,9 +120,12 @@ export default function ManageLocations() {
   const updateLocationMutation = useMutation({
     mutationFn: async (data: { id: number; updates: Partial<Location> }) => {
       // If ID is null or invalid, use a special endpoint that searches by name
-      const url = (!data.id || data.id === null) 
+      console.log('Location ID for update:', data.id, 'Type:', typeof data.id);
+      const url = (data.id === null || data.id === undefined || isNaN(data.id)) 
         ? `/api/admin/locations/by-name`
         : `/api/admin/locations/${data.id}`;
+      
+      console.log('Using update URL:', url);
       
       const response = await fetch(url, {
         method: "PATCH",
@@ -190,6 +193,8 @@ export default function ManageLocations() {
 
 
   const handleEditLocation = (location: Location) => {
+    console.log('Editing location:', location);
+    console.log('Location ID:', location.id, 'Type:', typeof location.id);
     setSelectedLocation(location);
     
     // Parse address object if it exists
