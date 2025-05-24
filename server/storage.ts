@@ -22,6 +22,8 @@ export interface IStorage {
   getAllLocations(): Promise<Location[]>;
   getLocationByQRCode(qrCode: string): Promise<Location | undefined>;
   getPopularLocations(): Promise<any[]>;
+  createLocation(location: InsertLocation): Promise<Location>;
+  updateLocation(id: number, updates: Partial<Location>): Promise<Location>;
 
   // Collection methods
   createCollection(collection: InsertCollection): Promise<Collection>;
@@ -246,6 +248,26 @@ export class MemStorage implements IStorage {
         totalProfiles,
       };
     }).sort((a, b) => b.visitCount - a.visitCount).slice(0, 3);
+  }
+
+  async createLocation(insertLocation: InsertLocation): Promise<Location> {
+    const id = this.currentId++;
+    const location: Location = {
+      ...insertLocation,
+      id,
+    };
+    this.locations.set(id, location);
+    return location;
+  }
+
+  async updateLocation(id: number, updates: Partial<Location>): Promise<Location> {
+    const location = this.locations.get(id);
+    if (!location) {
+      throw new Error(`Location with id ${id} not found`);
+    }
+    const updated: Location = { ...location, ...updates };
+    this.locations.set(id, updated);
+    return updated;
   }
 
   async createCollection(insertCollection: InsertCollection): Promise<Collection> {

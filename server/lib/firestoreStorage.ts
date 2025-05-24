@@ -201,6 +201,60 @@ export class FirestoreStorage implements IStorage {
     }));
   }
 
+  async createLocation(locationData: InsertLocation): Promise<Location> {
+    const id = Math.floor(Math.random() * 1000000000); // Generate random ID
+    console.log(`Creating location with ID: ${id}`, locationData);
+    
+    const docRef = collections.locations.doc(id.toString());
+    await docRef.set({
+      name: locationData.name,
+      address: locationData.address,
+      latitude: locationData.latitude,
+      longitude: locationData.longitude,
+      itemName: locationData.itemName,
+      itemDescription: locationData.itemDescription,
+      qrCode: locationData.qrCode,
+      isActive: locationData.isActive ?? true,
+    });
+    
+    const doc = await docRef.get();
+    const data = doc.data();
+    return { 
+      id: id, 
+      name: data?.name,
+      address: data?.address,
+      latitude: data?.latitude,
+      longitude: data?.longitude,
+      itemName: data?.itemName,
+      itemDescription: data?.itemDescription,
+      qrCode: data?.qrCode,
+      isActive: data?.isActive ?? true,
+    } as Location;
+  }
+
+  async updateLocation(id: number, updates: Partial<Location>): Promise<Location> {
+    console.log(`Updating location ${id} with:`, updates);
+    
+    const docRef = collections.locations.doc(id.toString());
+    await docRef.update({
+      ...updates,
+    });
+    
+    const doc = await docRef.get();
+    const data = doc.data();
+    return { 
+      id: id, 
+      name: data?.name,
+      address: data?.address,
+      latitude: data?.latitude,
+      longitude: data?.longitude,
+      itemName: data?.itemName,
+      itemDescription: data?.itemDescription,
+      qrCode: data?.qrCode,
+      isActive: data?.isActive ?? true,
+    } as Location;
+  }
+
   // Collection methods
   async createCollection(collectionData: InsertCollection): Promise<Collection> {
     const docRef = await collections.collections.add({
