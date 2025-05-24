@@ -17,6 +17,8 @@ export default function MapView({ profileId }: MapViewProps) {
   });
 
   const getLocationIcon = (itemName: string) => {
+    if (!itemName) return TreePine;
+    
     switch (itemName.toLowerCase()) {
       case "tower crane":
         return Building;

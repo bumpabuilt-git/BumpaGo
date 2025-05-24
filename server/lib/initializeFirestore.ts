@@ -120,8 +120,10 @@ export async function initializeFirestoreData() {
 
     const locationRefs = [];
     for (const location of locations) {
-      const ref = await collections.locations.add(location);
-      locationRefs.push(ref);
+      const id = Math.floor(Math.random() * 2147483647);
+      const ref = collections.locations.doc(id.toString());
+      await ref.set(location);
+      locationRefs.push({ id: id.toString(), ...ref });
     }
 
     // Create sample items for each location
