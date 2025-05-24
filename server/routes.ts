@@ -274,6 +274,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/admin/users", async (req, res) => {
+    try {
+      const { firstName, lastName, email, zipcode, roles, status, password } = req.body;
+      
+      // Import Firebase admin here
+      const { getAuth } = await import('firebase-admin/auth');
+      const auth = getAuth();
+      
+      // Create Firebase user with the generated password
+      const firebaseUser = await auth.createUser({
+        email: email,
+        password: password,
+        displayName: `${firstName} ${lastName}`,
+      });
+
+      // Create user in our database
+      const userData = {
+        firebaseUid: firebaseUser.uid,
+        firstName,
+        lastName,
+        email,
+        zipcode,
+        roles: roles || ['participant'],
+        status: status || 'active',
+      };
+
+      const user = await storage.createUser(userData);
+      res.json(user);
+    } catch (error) {
+      console.error("Create user error:", error);
+      res.status(500).json({ message: "Failed to create user" });
+    }
+  });
+
   app.get("/api/admin/locations", async (req, res) => {
     try {
       const locations = await storage.getAllLocations();

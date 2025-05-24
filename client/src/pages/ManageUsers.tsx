@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Plus, User, Edit, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
+import { generateRewardCode } from "@/lib/utils";
 
 // User interface based on schema
 interface User {
@@ -367,15 +368,24 @@ export default function ManageUsers() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4">
-                <div>
-                  <Label htmlFor="edit-roles">Roles *</Label>
-                  <Input
-                    id="edit-roles"
-                    value={formData.roles}
-                    onChange={(e) => setFormData({ ...formData, roles: e.target.value })}
-                    placeholder="Comma-separated roles (e.g., admin, participant, moderator)"
-                  />
+              <div className="space-y-3">
+                <Label>Roles *</Label>
+                <div className="space-y-2">
+                  {['participant', 'moderator', 'admin'].map(role => (
+                    <div key={role} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`edit-${role}`}
+                        checked={formData.roles.includes(role)}
+                        onCheckedChange={(checked) => handleRoleChange(role, checked as boolean)}
+                      />
+                      <Label htmlFor={`edit-${role}`} className="capitalize cursor-pointer">
+                        {role}
+                      </Label>
+                      <Badge variant={getRoleBadgeVariant(role)} className="text-xs ml-1">
+                        {role === 'admin' ? 'Full Access' : role === 'moderator' ? 'Content Review' : 'Basic Access'}
+                      </Badge>
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -388,6 +398,146 @@ export default function ManageUsers() {
                   disabled={updateUserMutation.isPending}
                 >
                   {updateUserMutation.isPending ? "Updating..." : "Update User"}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Add User Dialog */}
+        <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Add New User</DialogTitle>
+              <DialogDescription>
+                Create a new user account with initial password
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="add-firstName">First Name *</Label>
+                  <Input
+                    id="add-firstName"
+                    value={formData.firstName}
+                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                    placeholder="Enter first name"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="add-lastName">Last Name *</Label>
+                  <Input
+                    id="add-lastName"
+                    value={formData.lastName}
+                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                    placeholder="Enter last name"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                <div>
+                  <Label htmlFor="add-email">Email *</Label>
+                  <Input
+                    id="add-email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="Enter email address"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="add-zipcode">ZIP Code *</Label>
+                  <Input
+                    id="add-zipcode"
+                    value={formData.zipcode}
+                    onChange={(e) => setFormData({ ...formData, zipcode: e.target.value })}
+                    placeholder="Enter ZIP code"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="add-status">Status *</Label>
+                  <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="inactive">Inactive</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <Label>Roles *</Label>
+                <div className="space-y-2">
+                  {['participant', 'moderator', 'admin'].map(role => (
+                    <div key={role} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`add-${role}`}
+                        checked={formData.roles.includes(role)}
+                        onCheckedChange={(checked) => handleRoleChange(role, checked as boolean)}
+                      />
+                      <Label htmlFor={`add-${role}`} className="capitalize cursor-pointer">
+                        {role}
+                      </Label>
+                      <Badge variant={getRoleBadgeVariant(role)} className="text-xs ml-1">
+                        {role === 'admin' ? 'Full Access' : role === 'moderator' ? 'Content Review' : 'Basic Access'}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" onClick={() => setShowAddDialog(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSubmit}
+                  disabled={addUserMutation.isPending}
+                >
+                  {addUserMutation.isPending ? "Creating..." : "Add User"}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Password Display Dialog */}
+        <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>User Created Successfully</DialogTitle>
+              <DialogDescription>
+                Please save this temporary password and share it with the user
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Temporary Password:
+                </Label>
+                <div className="mt-2 p-3 bg-white dark:bg-gray-900 border rounded font-mono text-lg break-all select-all">
+                  {generatedPassword}
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                  Click the password above to select and copy it
+                </p>
+              </div>
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
+                <p className="text-sm text-yellow-800 dark:text-yellow-200">
+                  <strong>Important:</strong> This password will only be shown once. 
+                  Make sure to save it securely and share it with the user through a secure channel.
+                </p>
+              </div>
+              <div className="flex justify-end">
+                <Button onClick={() => setShowPasswordDialog(false)}>
+                  I've Saved the Password
                 </Button>
               </div>
             </div>
