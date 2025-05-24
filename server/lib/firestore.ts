@@ -4,6 +4,11 @@ import { getFirestore } from "firebase-admin/firestore";
 // Initialize Firebase Admin if not already initialized
 if (!getApps().length) {
   try {
+    console.log('Initializing Firebase Admin...');
+    console.log('Project ID:', process.env.VITE_FIREBASE_PROJECT_ID);
+    console.log('Client Email:', process.env.FIREBASE_CLIENT_EMAIL);
+    console.log('Private Key available:', !!process.env.FIREBASE_PRIVATE_KEY);
+    
     // Handle different private key formats
     let privateKey = process.env.FIREBASE_PRIVATE_KEY;
     if (privateKey) {
@@ -16,18 +21,26 @@ if (!getApps().length) {
       }
     }
     
+    const credential = cert({
+      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: privateKey,
+    });
+    
     initializeApp({
-      credential: cert({
-        projectId: process.env.VITE_FIREBASE_PROJECT_ID,
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-        privateKey: privateKey,
-      }),
+      credential: credential,
       projectId: process.env.VITE_FIREBASE_PROJECT_ID,
     });
     
     console.log('Firebase Admin initialized successfully');
+    
+    // Test basic Firestore connection
+    const testDb = getFirestore();
+    console.log('Firestore instance created successfully');
+    
   } catch (error) {
     console.error('Failed to initialize Firebase Admin:', error);
+    console.error('Error details:', error.message);
     throw error;
   }
 }
