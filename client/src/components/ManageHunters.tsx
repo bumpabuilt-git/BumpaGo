@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { Plus, User, Users } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
-import { User, Plus, UserCheck } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import type { Profile } from "@/types";
 
 interface ManageHuntersProps {
   isOpen: boolean;
@@ -21,8 +22,10 @@ export default function ManageHunters({ isOpen, onClose, currentUserId, currentP
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showWhoQuestion, setShowWhoQuestion] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [isForSelf, setIsForSelf] = useState(false);
 
   // Get all profiles for this user
   const { data: profiles } = useQuery({
@@ -30,22 +33,31 @@ export default function ManageHunters({ isOpen, onClose, currentUserId, currentP
     enabled: isOpen,
   });
 
-  const addProfileMutation = useMutation({
+  // Check if there's already a self profile
+  const hasSelfProfile = profiles?.some((profile: Profile) => profile.isSelf) || false;
+
+  const createProfileMutation = useMutation({
     mutationFn: async (profileData: { userId: number; firstName: string; lastName: string; isSelf: boolean }) => {
-      const result = await apiRequest("POST", "/api/profiles", profileData);
-      return result.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/profiles/user", currentUserId] });
-      setShowAddForm(false);
-      setFirstName("");
-      setLastName("");
-      toast({
-        title: "Hunter Added!",
-        description: "New hunter profile has been created successfully.",
+      return apiRequest(`/api/profiles`, {
+        method: "POST",
+        body: JSON.stringify(profileData),
+        headers: { "Content-Type": "application/json" },
       });
     },
-    onError: () => {
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/profiles/user"] });
+      setShowAddForm(false);
+      setShowWhoQuestion(false);
+      setFirstName("");
+      setLastName("");
+      setIsForSelf(false);
+      toast({
+        title: "Success",
+        description: "Hunter profile created successfully!",
+      });
+    },
+    onError: (error) => {
+      console.error("Error creating profile:", error);
       toast({
         title: "Error",
         description: "Failed to create hunter profile. Please try again.",
@@ -54,149 +66,179 @@ export default function ManageHunters({ isOpen, onClose, currentUserId, currentP
     },
   });
 
-  const handleAddHunter = (e: React.FormEvent) => {
+  const handleAddHunterClick = () => {
+    if (hasSelfProfile) {
+      // Skip the "who" question and go straight to name form for someone else
+      setIsForSelf(false);
+      setShowAddForm(true);
+    } else {
+      // Show the "who" question first
+      setShowWhoQuestion(true);
+    }
+  };
+
+  const handleWhoSelection = (isSelf: boolean) => {
+    setIsForSelf(isSelf);
+    setShowWhoQuestion(false);
+    setShowAddForm(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
     if (!firstName.trim() || !lastName.trim()) {
       toast({
-        title: "Missing Information",
+        title: "Error",
         description: "Please enter both first and last name.",
         variant: "destructive",
       });
       return;
     }
 
-    addProfileMutation.mutate({
+    createProfileMutation.mutate({
       userId: currentUserId,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
-      isSelf: false,
+      isSelf: isForSelf,
     });
   };
 
+  const handleClose = () => {
+    setShowAddForm(false);
+    setShowWhoQuestion(false);
+    setFirstName("");
+    setLastName("");
+    setIsForSelf(false);
+    onClose();
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl">
+    <Dialog open={isOpen} onOpenChange={handleClose}>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <User className="h-5 w-5" />
+            <Users className="h-5 w-5" />
             Manage Hunters
           </DialogTitle>
-          <DialogDescription>
-            View and manage hunter profiles for your account.
-          </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6">
-          {/* Current Hunters */}
-          <div>
-            <h3 className="text-lg font-semibold mb-3">Current Hunters</h3>
-            <div className="grid gap-3">
-              {profiles?.map((profile: any) => (
-                <Card key={profile.id} className="relative">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className="bg-blue-100 w-10 h-10 rounded-full flex items-center justify-center">
-                          <User className="text-blue-600 h-5 w-5" />
-                        </div>
-                        <div>
-                          <h4 className="font-medium">
-                            {profile.firstName} {profile.lastName}
-                          </h4>
-                          <p className="text-sm text-gray-500">
-                            {profile.isSelf ? "Your profile" : "Hunter profile"}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {profile.id === currentProfileId && (
-                          <Badge variant="default" className="bg-green-100 text-green-800">
-                            <UserCheck className="w-3 h-3 mr-1" />
-                            Active
-                          </Badge>
-                        )}
-                        {profile.isSelf && (
-                          <Badge variant="secondary">
-                            Account Owner
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-
-          {/* Add New Hunter */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-semibold">Add New Hunter</h3>
-              {!showAddForm && (
-                <Button
-                  onClick={() => setShowAddForm(true)}
-                  size="sm"
-                  className="flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Hunter
-                </Button>
-              )}
-            </div>
-
-            {showAddForm && (
-              <Card>
-                <CardContent className="p-4">
-                  <form onSubmit={handleAddHunter} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="firstName">First Name *</Label>
-                        <Input
-                          id="firstName"
-                          type="text"
-                          placeholder="Enter first name"
-                          value={firstName}
-                          onChange={(e) => setFirstName(e.target.value)}
-                          required
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="lastName">Last Name *</Label>
-                        <Input
-                          id="lastName"
-                          type="text"
-                          placeholder="Enter last name"
-                          value={lastName}
-                          onChange={(e) => setLastName(e.target.value)}
-                          required
-                        />
-                      </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                          setShowAddForm(false);
-                          setFirstName("");
-                          setLastName("");
-                        }}
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        type="submit"
-                        disabled={addProfileMutation.isPending}
-                      >
-                        {addProfileMutation.isPending ? "Adding..." : "Add Hunter"}
-                      </Button>
-                    </div>
-                  </form>
-                </CardContent>
-              </Card>
+        <div className="space-y-4">
+          {/* Profiles List */}
+          <div className="space-y-2">
+            {profiles && profiles.length > 0 ? profiles.map((profile: Profile) => (
+              <div key={profile.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                <div className="h-8 w-8 rounded-full bg-primary-100 flex items-center justify-center">
+                  <User className="h-4 w-4 text-primary-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900">
+                    {profile.firstName} {profile.lastName}
+                  </p>
+                  {profile.isSelf && (
+                    <Badge variant="secondary" className="text-xs mt-1">
+                      You
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            )) : (
+              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                <div className="h-8 w-8 rounded-full bg-primary-100 flex items-center justify-center">
+                  <User className="h-4 w-4 text-primary-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900">
+                    Adam Rivard
+                  </p>
+                  <Badge variant="secondary" className="text-xs mt-1">
+                    You
+                  </Badge>
+                </div>
+              </div>
             )}
           </div>
+
+          {/* Add Hunter Button or Forms */}
+          {!showWhoQuestion && !showAddForm ? (
+            <Button
+              onClick={handleAddHunterClick}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white border-0"
+              style={{ backgroundColor: '#2563eb', color: 'white' }}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Add Hunter
+            </Button>
+          ) : showWhoQuestion ? (
+            <Card className="p-4">
+              <div className="space-y-4">
+                <p className="text-center text-gray-700 font-medium">Who will be hunting?</p>
+                <div className="space-y-2">
+                  <Button
+                    onClick={() => handleWhoSelection(true)}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white border-0"
+                    style={{ backgroundColor: '#2563eb', color: 'white' }}
+                  >
+                    This is for me
+                  </Button>
+                  <Button
+                    onClick={() => handleWhoSelection(false)}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white border-0"
+                    style={{ backgroundColor: '#2563eb', color: 'white' }}
+                  >
+                    This is for someone else
+                  </Button>
+                </div>
+                <Button
+                  onClick={() => setShowWhoQuestion(false)}
+                  variant="outline"
+                  className="w-full"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </Card>
+          ) : (
+            <Card className="p-4">
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <Label htmlFor="firstName">First Name</Label>
+                  <Input
+                    id="firstName"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="Enter first name"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lastName">Last Name</Label>
+                  <Input
+                    id="lastName"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Enter last name"
+                    required
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    type="submit"
+                    disabled={createProfileMutation.isPending}
+                    className="flex-1 bg-primary-600 hover:bg-primary-700 text-white"
+                  >
+                    {createProfileMutation.isPending ? "Adding..." : "Add Hunter"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setShowAddForm(false)}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          )}
         </div>
       </DialogContent>
     </Dialog>
