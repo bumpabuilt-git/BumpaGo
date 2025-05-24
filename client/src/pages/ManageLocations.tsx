@@ -43,9 +43,6 @@ export default function ManageLocations() {
     address: "",
     latitude: "",
     longitude: "",
-    itemName: "",
-    itemDescription: "",
-    qrCode: "",
     isActive: true,
   });
 
@@ -73,10 +70,7 @@ export default function ManageLocations() {
       
       return (
         location.name?.toLowerCase().includes(searchLower) ||
-        addressText.toLowerCase().includes(searchLower) ||
-        location.itemName?.toLowerCase().includes(searchLower) ||
-        location.itemDescription?.toLowerCase().includes(searchLower) ||
-        location.qrCode?.toLowerCase().includes(searchLower)
+        addressText.toLowerCase().includes(searchLower)
       );
     });
 
@@ -142,7 +136,7 @@ export default function ManageLocations() {
   });
 
   const handleAddLocation = () => {
-    if (!formData.name || !formData.address || !formData.itemName || !formData.qrCode) {
+    if (!formData.name || !formData.address) {
       toast({
         title: "Error",
         description: "Please fill in all required fields",

@@ -31,16 +31,23 @@ export const locations = pgTable("locations", {
   address: text("address").notNull(),
   latitude: text("latitude").notNull(),
   longitude: text("longitude").notNull(),
-  itemName: text("item_name").notNull(),
-  itemDescription: text("item_description"),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+export const items = pgTable("items", {
+  id: serial("id").primaryKey(),
+  locationId: integer("location_id").notNull().references(() => locations.id),
+  name: text("name").notNull(),
+  description: text("description"),
   qrCode: text("qr_code").notNull().unique(),
   isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const collections = pgTable("collections", {
   id: serial("id").primaryKey(),
   profileId: integer("profile_id").notNull(),
-  locationId: integer("location_id").notNull(),
+  itemId: integer("item_id").notNull().references(() => items.id),
   photoUrl: text("photo_url"),
   photoStatus: text("photo_status").notNull().default("pending"), // pending, approved, rejected
   sharedToSocial: boolean("shared_to_social").notNull().default(false),
@@ -82,6 +89,11 @@ export const insertLocationSchema = createInsertSchema(locations).omit({
   id: true,
 });
 
+export const insertItemSchema = createInsertSchema(items).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertCollectionSchema = createInsertSchema(collections).omit({
   id: true,
   submittedAt: true,
@@ -106,6 +118,9 @@ export type InsertProfile = z.infer<typeof insertProfileSchema>;
 
 export type Location = typeof locations.$inferSelect;
 export type InsertLocation = z.infer<typeof insertLocationSchema>;
+
+export type Item = typeof items.$inferSelect;
+export type InsertItem = z.infer<typeof insertItemSchema>;
 
 export type Collection = typeof collections.$inferSelect;
 export type InsertCollection = z.infer<typeof insertCollectionSchema>;
