@@ -14,6 +14,8 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
 
   const { data: collections } = useQuery({
     queryKey: ["/api/collections", profileId],
+    queryFn: () => fetch(`/api/collections/${profileId}`).then(res => res.json()),
+    enabled: !!profileId,
   });
 
   const getCollectionForLocation = (locationId: number) => {
