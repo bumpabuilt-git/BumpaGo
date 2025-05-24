@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertProfileSchema, insertCollectionSchema } from "@shared/schema";
+import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema } from "@shared/schema";
 import { sendRewardEmail } from "./lib/sendgrid";
 import { generateRewardCode } from "../client/src/lib/utils";
 

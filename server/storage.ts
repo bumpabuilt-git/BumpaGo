@@ -41,6 +41,7 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
+  private users: Map<number, User>;
   private profiles: Map<number, Profile>;
   private locations: Map<number, Location>;
   private collections: Map<number, Collection>;
@@ -49,6 +50,7 @@ export class MemStorage implements IStorage {
   private currentId: number;
 
   constructor() {
+    this.users = new Map();
     this.profiles = new Map();
     this.locations = new Map();
     this.collections = new Map();
@@ -159,13 +161,36 @@ export class MemStorage implements IStorage {
     this.currentId = 9; // Start IDs after sample data
   }
 
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByFirebaseUid(firebaseUid: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      user => user.firebaseUid === firebaseUid
+    );
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.currentId++;
+    const user: User = {
+      id,
+      ...insertUser,
+      createdAt: new Date(),
+    };
+    this.users.set(id, user);
+    return user;
+  }
+
+  // Profile methods  
   async getProfile(id: number): Promise<Profile | undefined> {
     return this.profiles.get(id);
   }
 
-  async getProfileByFirebaseUid(firebaseUid: string): Promise<Profile | undefined> {
-    return Array.from(this.profiles.values()).find(
-      profile => profile.firebaseUid === firebaseUid
+  async getProfilesByUser(userId: number): Promise<Profile[]> {
+    return Array.from(this.profiles.values()).filter(
+      profile => profile.userId === userId
     );
   }
 
