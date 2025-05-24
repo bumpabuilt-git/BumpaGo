@@ -85,13 +85,13 @@ export default function ManageLocations() {
         city: data.city,
         state: data.state,
         zip: data.zip,
-        lat: data.lat ? parseFloat(data.lat) : undefined,
-        lng: data.lng ? parseFloat(data.lng) : undefined,
-        owners: data.owners.split(",").map(owner => owner.trim()).filter(Boolean),
-        locationImageUrl: data.locationImageUrl || undefined,
-        logoUrl: data.logoUrl || undefined,
-        facebookHandle: data.facebookHandle || undefined,
-        instagramHandle: data.instagramHandle || undefined,
+        lat: data.lat || null,
+        lng: data.lng || null,
+        owners: data.owners ? data.owners.split(",").map(owner => owner.trim()).filter(Boolean) : [],
+        locationImageUrl: data.locationImageUrl || null,
+        logoUrl: data.logoUrl || null,
+        facebookHandle: data.facebookHandle || null,
+        instagramHandle: data.instagramHandle || null,
       };
 
       const response = await fetch("/api/admin/locations", {
