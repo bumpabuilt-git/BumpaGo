@@ -301,11 +301,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
+      
+      // Validate the ID
+      if (!id || isNaN(id)) {
+        return res.status(400).json({ message: "Invalid location ID" });
+      }
+      
       const location = await storage.updateLocation(id, updates);
       res.json(location);
     } catch (error) {
       console.error("Update location error:", error);
       res.status(500).json({ message: "Failed to update location" });
+    }
+  });
+
+  // Fix existing location documents by adding proper IDs
+  app.post("/api/admin/fix-location-ids", async (req, res) => {
+    try {
+      if (storage instanceof (await import("./lib/firestoreStorage.js")).FirestoreStorage) {
+        const { adminDb } = await import("./lib/firestore.js");
+        
+        console.log('Fixing location document IDs...');
+        
+        const locationsRef = adminDb.collection('locations');
+        const snapshot = await locationsRef.get();
+        
+        if (snapshot.empty) {
+          return res.json({ message: 'No location documents found', fixed: 0 });
+        }
+        
+        const batch = adminDb.batch();
+        let fixCount = 0;
+        
+        snapshot.forEach((doc: any) => {
+          const data = doc.data();
+          
+          // Only fix documents that don't have a proper numeric ID
+          if (!data.id || typeof data.id !== 'number') {
+            const newId = Math.floor(Math.random() * 2147483647);
+            
+            // Update the document with a proper ID
+            batch.update(doc.ref, {
+              id: newId,
+              name: data.name || '',
+              address: data.address || '',
+              latitude: data.latitude || '',
+              longitude: data.longitude || '',
+              isActive: data.isActive !== undefined ? data.isActive : true
+            });
+            
+            fixCount++;
+            console.log(`  - Fixed location "${data.name}" with new ID: ${newId}`);
+          }
+        });
+        
+        if (fixCount > 0) {
+          await batch.commit();
+          console.log(`Successfully fixed ${fixCount} location documents`);
+          res.json({ message: `Successfully fixed ${fixCount} location documents`, fixed: fixCount });
+        } else {
+          res.json({ message: 'All location documents already have proper IDs', fixed: 0 });
+        }
+      } else {
+        res.json({ message: 'Using in-memory storage, no fix needed', fixed: 0 });
+      }
+    } catch (error) {
+      console.error("Error fixing location IDs:", error);
+      res.status(500).json({ error: "Failed to fix location IDs" });
     }
   });
 

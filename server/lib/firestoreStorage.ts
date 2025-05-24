@@ -168,10 +168,15 @@ export class FirestoreStorage implements IStorage {
   // Location methods
   async getAllLocations(): Promise<Location[]> {
     const snapshot = await collections.locations.get();
-    return snapshot.docs.map(doc => ({ 
-      id: parseInt(doc.id), 
-      ...doc.data() 
-    })) as Location[];
+    return snapshot.docs.map(doc => {
+      const data = doc.data();
+      // Use the stored id from the document data, or generate one if it doesn't exist
+      const id = data.id || parseInt(doc.id) || Math.floor(Math.random() * 2147483647);
+      return { 
+        id: id, 
+        ...data 
+      };
+    }) as Location[];
   }
 
   async getLocationByQRCode(qrCode: string): Promise<Location | undefined> {
@@ -207,12 +212,11 @@ export class FirestoreStorage implements IStorage {
     
     const docRef = collections.locations.doc(id.toString());
     await docRef.set({
+      id: id, // Store the ID in the document data
       name: locationData.name,
       address: locationData.address,
       latitude: locationData.latitude,
       longitude: locationData.longitude,
-      itemName: locationData.itemName,
-      itemDescription: locationData.itemDescription,
       qrCode: locationData.qrCode,
       isActive: locationData.isActive ?? true,
     });
@@ -235,8 +239,16 @@ export class FirestoreStorage implements IStorage {
   async updateLocation(id: number, updates: Partial<Location>): Promise<Location> {
     console.log(`Updating location ${id} with:`, updates);
     
+    // Handle case where id might be null/invalid from frontend
+    if (!id || id === null || isNaN(id)) {
+      throw new Error('Invalid location ID provided');
+    }
+    
     const docRef = collections.locations.doc(id.toString());
+    
+    // Include the ID in the update to ensure it's stored in document data
     await docRef.update({
+      id: id,
       ...updates,
     });
     
