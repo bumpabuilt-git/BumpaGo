@@ -170,12 +170,23 @@ export class FirestoreStorage implements IStorage {
     const snapshot = await collections.locations.get();
     return snapshot.docs.map(doc => {
       const data = doc.data();
-      // Use the stored id from the document data, or generate one if it doesn't exist
-      const id = data.id || parseInt(doc.id) || Math.floor(Math.random() * 2147483647);
+      const id = data.id || Math.floor(Math.random() * 2147483647);
       return { 
         id: id,
-        documentId: doc.id, // Include the actual Firestore document ID
-        ...data 
+        locationId: data.locationId || doc.id,
+        name: data.name,
+        street: data.street,
+        city: data.city,
+        state: data.state,
+        zip: data.zip,
+        lat: data.lat,
+        lng: data.lng,
+        owners: data.owners || [],
+        locationImageUrl: data.locationImageUrl,
+        logoUrl: data.logoUrl,
+        facebookHandle: data.facebookHandle,
+        instagramHandle: data.instagramHandle,
+        lastUpdated: data.lastUpdated?.toDate ? data.lastUpdated.toDate() : data.lastUpdated
       };
     }) as Location[];
   }
