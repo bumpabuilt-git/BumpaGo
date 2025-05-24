@@ -208,49 +208,56 @@ export class FirestoreStorage implements IStorage {
   }
 
   async createLocation(locationData: InsertLocation): Promise<Location> {
-    const locationId = `location_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-    console.log(`Creating location with ID: ${locationId}`, locationData);
-    
-    const docRef = collections.locations.doc(locationId);
-    const firestoreData = {
-      locationId: locationId,
-      name: locationData.name,
-      street: locationData.street,
-      city: locationData.city,
-      state: locationData.state,
-      zip: locationData.zip,
-      owners: locationData.owners || [],
-      lastUpdated: new Date()
-    };
+    try {
+      const locationId = `location_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+      console.log(`Creating location with ID: ${locationId}`);
+      console.log('Input locationData:', JSON.stringify(locationData, null, 2));
+      
+      const docRef = collections.locations.doc(locationId);
+      const firestoreData: any = {
+        locationId: locationId,
+        name: locationData.name,
+        street: locationData.street,
+        city: locationData.city,
+        state: locationData.state,
+        zip: locationData.zip,
+        owners: locationData.owners || [],
+        lastUpdated: new Date()
+      };
 
-    // Only add optional fields if they have values
-    if (locationData.lat) firestoreData.lat = locationData.lat;
-    if (locationData.lng) firestoreData.lng = locationData.lng;
-    if (locationData.locationImageUrl) firestoreData.locationImageUrl = locationData.locationImageUrl;
-    if (locationData.logoUrl) firestoreData.logoUrl = locationData.logoUrl;
-    if (locationData.facebookHandle) firestoreData.facebookHandle = locationData.facebookHandle;
-    if (locationData.instagramHandle) firestoreData.instagramHandle = locationData.instagramHandle;
+      // Only add optional fields if they have values
+      if (locationData.lat) firestoreData.lat = locationData.lat;
+      if (locationData.lng) firestoreData.lng = locationData.lng;
+      if (locationData.locationImageUrl) firestoreData.locationImageUrl = locationData.locationImageUrl;
+      if (locationData.logoUrl) firestoreData.logoUrl = locationData.logoUrl;
+      if (locationData.facebookHandle) firestoreData.facebookHandle = locationData.facebookHandle;
+      if (locationData.instagramHandle) firestoreData.instagramHandle = locationData.instagramHandle;
 
-    await docRef.set(firestoreData);
-    
-    const doc = await docRef.get();
-    const data = doc.data();
-    return { 
-      locationId: locationId, 
-      name: data?.name,
-      street: data?.street,
-      city: data?.city,
-      state: data?.state,
-      zip: data?.zip,
-      lat: data?.lat,
-      lng: data?.lng,
-      owners: data?.owners || [],
-      locationImageUrl: data?.locationImageUrl,
-      logoUrl: data?.logoUrl,
-      facebookHandle: data?.facebookHandle,
-      instagramHandle: data?.instagramHandle,
-      lastUpdated: data?.lastUpdated,
-    } as Location;
+      console.log('Firestore data to save:', JSON.stringify(firestoreData, null, 2));
+      await docRef.set(firestoreData);
+      
+      const doc = await docRef.get();
+      const data = doc.data();
+      return { 
+        locationId: locationId, 
+        name: data?.name,
+        street: data?.street,
+        city: data?.city,
+        state: data?.state,
+        zip: data?.zip,
+        lat: data?.lat,
+        lng: data?.lng,
+        owners: data?.owners || [],
+        locationImageUrl: data?.locationImageUrl,
+        logoUrl: data?.logoUrl,
+        facebookHandle: data?.facebookHandle,
+        instagramHandle: data?.instagramHandle,
+        lastUpdated: data?.lastUpdated,
+      } as Location;
+    } catch (error) {
+      console.error('Error creating location:', error);
+      throw error;
+    }
   }
 
   async updateLocation(id: number, updates: Partial<Location>): Promise<Location> {
