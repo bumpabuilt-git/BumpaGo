@@ -31,6 +31,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/users/:firebaseUid/reset-password", async (req, res) => {
+    try {
+      const { firebaseUid } = req.params;
+      const user = await storage.getUserByFirebaseUid(firebaseUid);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Mark password reset as complete
+      const updatedUser = await storage.updateUser(user.id, { requiresPasswordReset: false });
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Password reset completion error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Profile routes
   app.post("/api/profiles", async (req, res) => {
     try {
@@ -294,6 +311,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         zipcode,
         roles: roles || ['participant'],
         status: status || 'active',
+        requiresPasswordReset: true, // New users must reset their password
       };
 
       console.log("Creating user in database:", userData);
