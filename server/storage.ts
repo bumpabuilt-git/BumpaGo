@@ -458,6 +458,30 @@ export class MemStorage implements IStorage {
       winner,
     };
   }
+
+  async updateLocationById(locationId: string, updates: Partial<Location>): Promise<Location> {
+    // For MemStorage, we'll treat locationId as the numeric ID
+    const id = parseInt(locationId);
+    if (isNaN(id)) {
+      throw new Error("Invalid location ID");
+    }
+    
+    return this.updateLocation(id, updates);
+  }
+
+  async deleteLocation(locationId: string): Promise<void> {
+    // For MemStorage, we'll treat locationId as the numeric ID
+    const id = parseInt(locationId);
+    if (isNaN(id)) {
+      throw new Error("Invalid location ID");
+    }
+    
+    if (!this.locations.has(id)) {
+      throw new Error("Location not found");
+    }
+    
+    this.locations.delete(id);
+  }
 }
 
 import { FirestoreStorage } from "./lib/firestoreStorage";

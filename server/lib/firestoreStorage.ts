@@ -453,4 +453,54 @@ export class FirestoreStorage implements IStorage {
       prize: "Grand Prize",
     };
   }
+
+  async updateLocationById(locationId: string, updates: Partial<Location>): Promise<Location> {
+    try {
+      // Find location by locationId field (which matches planning document structure)
+      const snapshot = await collections.locations
+        .where('locationId', '==', locationId)
+        .limit(1)
+        .get();
+        
+      if (snapshot.empty) {
+        throw new Error("Location not found");
+      }
+      
+      const doc = snapshot.docs[0];
+      await doc.ref.update({
+        ...updates,
+        lastUpdated: new Date()
+      });
+      
+      const updatedDoc = await doc.ref.get();
+      const data = updatedDoc.data();
+      return {
+        locationId: data?.locationId || locationId,
+        ...data
+      } as Location;
+    } catch (error) {
+      console.error('Update location by ID error:', error);
+      throw error;
+    }
+  }
+
+  async deleteLocation(locationId: string): Promise<void> {
+    try {
+      // Find location by locationId field
+      const snapshot = await collections.locations
+        .where('locationId', '==', locationId)
+        .limit(1)
+        .get();
+        
+      if (snapshot.empty) {
+        throw new Error("Location not found");
+      }
+      
+      const doc = snapshot.docs[0];
+      await doc.ref.delete();
+    } catch (error) {
+      console.error('Delete location error:', error);
+      throw error;
+    }
+  }
 }
