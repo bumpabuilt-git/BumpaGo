@@ -57,7 +57,7 @@ export default function Dashboard() {
   const handleLogout = async () => {
     try {
       await signOut();
-      setLocation("/login");
+      setLocation("/");
     } catch (error) {
       console.error("Logout error:", error);
     }
