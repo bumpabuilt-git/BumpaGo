@@ -11,6 +11,7 @@ import Collection from "@/pages/Collection";
 import Moderation from "@/pages/Moderation";
 import Raffle from "@/pages/Raffle";
 import PrintMap from "@/pages/PrintMap";
+import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/moderation" component={Moderation} />
       <Route path="/raffle" component={Raffle} />
       <Route path="/print-map" component={PrintMap} />
+      <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>
   );
