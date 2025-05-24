@@ -14,11 +14,11 @@ import type { Profile } from "@/types";
 interface ManageHuntersProps {
   isOpen: boolean;
   onClose: () => void;
-  currentUserId: number;
+  firebaseUid: string;
   currentProfileId: number;
 }
 
-export default function ManageHunters({ isOpen, onClose, currentUserId, currentProfileId }: ManageHuntersProps) {
+export default function ManageHunters({ isOpen, onClose, firebaseUid, currentProfileId }: ManageHuntersProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showAddForm, setShowAddForm] = useState(false);
@@ -29,8 +29,8 @@ export default function ManageHunters({ isOpen, onClose, currentUserId, currentP
 
   // Get all profiles for this user
   const { data: profiles } = useQuery({
-    queryKey: ["/api/profiles/user", currentUserId],
-    enabled: isOpen,
+    queryKey: [`/api/profiles/by-firebase/${firebaseUid}`],
+    enabled: isOpen && !!firebaseUid,
   });
 
   // Check if there's already a self profile
@@ -90,8 +90,19 @@ export default function ManageHunters({ isOpen, onClose, currentUserId, currentP
       return;
     }
 
+    // Get userId from existing profiles or use the first profile's userId
+    const userId = profiles?.[0]?.userId;
+    if (!userId) {
+      toast({
+        title: "Error",
+        description: "Unable to determine user ID. Please try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     createProfileMutation.mutate({
-      userId: currentUserId,
+      userId: userId,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       isSelf: isForSelf,

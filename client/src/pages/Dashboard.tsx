@@ -216,7 +216,7 @@ export default function Dashboard() {
       <ManageHunters
         isOpen={showManageHunters}
         onClose={() => setShowManageHunters(false)}
-        currentUserId={profile.userId}
+        firebaseUid={user.uid}
         currentProfileId={profile.id}
       />
     </div>
