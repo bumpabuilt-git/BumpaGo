@@ -167,9 +167,18 @@ export default function ManageLocations() {
       return;
     }
 
+    // Clean the form data to only include valid location fields
+    const cleanUpdates = {
+      name: formData.name,
+      address: formData.address,
+      latitude: formData.latitude || "",
+      longitude: formData.longitude || "",
+      isActive: formData.isActive !== undefined ? formData.isActive : true,
+    };
+
     updateLocationMutation.mutate({
       id: selectedLocation.id,
-      updates: formData as Partial<Location>,
+      updates: cleanUpdates,
     });
   };
 
@@ -229,9 +238,9 @@ export default function ManageLocations() {
               </div>
             ) : filteredLocations && filteredLocations.length > 0 ? (
               <div className="space-y-4">
-                {filteredLocations.map((location: Location) => (
+                {filteredLocations.map((location: Location, index: number) => (
                   <Card 
-                    key={location.id} 
+                    key={location.id || `location-${index}`} 
                     className="cursor-pointer hover:shadow-md transition-shadow"
                     onClick={() => handleEditLocation(location)}
                   >
