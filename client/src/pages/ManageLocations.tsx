@@ -180,6 +180,16 @@ export default function ManageLocations() {
       return;
     }
 
+    // Check if the location has a valid ID
+    if (!selectedLocation.id || selectedLocation.id === null) {
+      toast({
+        title: "Error",
+        description: "This location has an invalid ID and cannot be updated. Please refresh the page and try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     // Clean the form data to only include valid location fields
     const cleanUpdates = {
       name: formData.name,
