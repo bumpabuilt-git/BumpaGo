@@ -277,6 +277,33 @@ export class FirestoreStorage implements IStorage {
     
     const docRef = collections.locations.doc(id.toString());
     
+    // Check if document exists first
+    const docSnapshot = await docRef.get();
+    if (!docSnapshot.exists) {
+      console.log(`Document ${id} does not exist, searching by name`);
+      // Document doesn't exist, try to find by name
+      const snapshot = await collections.locations.where('name', '==', updates.name).get();
+      
+      if (snapshot.empty) {
+        throw new Error('Location not found');
+      }
+      
+      // Get the first matching document and update it directly
+      const doc = snapshot.docs[0];
+      const existingData = doc.data();
+      
+      // Update the existing document in place
+      await doc.ref.update({
+        ...updates,
+      });
+      
+      return {
+        id: existingData.id || parseInt(doc.id),
+        ...existingData,
+        ...updates,
+      } as Location;
+    }
+    
     // Include the ID in the update to ensure it's stored in document data
     await docRef.update({
       id: id,
