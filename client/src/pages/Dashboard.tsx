@@ -168,7 +168,7 @@ export default function Dashboard() {
                     <Users className="mr-2 h-4 w-4" />
                     Manage Hunters
                   </DropdownMenuItem>
-                  {currentUser?.roles?.includes('admin') && (
+                  {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
                     <DropdownMenuItem onClick={() => setLocation('/admin')}>
                       <Settings className="mr-2 h-4 w-4" />
                       Admin Tools
