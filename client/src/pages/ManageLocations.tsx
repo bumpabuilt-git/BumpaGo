@@ -535,12 +535,42 @@ export default function ManageLocations() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="edit-address">Address *</Label>
+                  <Label htmlFor="edit-street">Street *</Label>
                   <Input
-                    id="edit-address"
-                    value={formData.address}
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    placeholder="Enter full address"
+                    id="edit-street"
+                    value={formData.street}
+                    onChange={(e) => setFormData({ ...formData, street: e.target.value })}
+                    placeholder="Enter street address"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-city">City *</Label>
+                  <Input
+                    id="edit-city"
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                    placeholder="Enter city"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-state">State *</Label>
+                  <Input
+                    id="edit-state"
+                    value={formData.state}
+                    onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                    placeholder="Enter state"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-zip">ZIP Code *</Label>
+                  <Input
+                    id="edit-zip"
+                    value={formData.zip}
+                    onChange={(e) => setFormData({ ...formData, zip: e.target.value })}
+                    placeholder="Enter ZIP code"
                   />
                 </div>
               </div>
