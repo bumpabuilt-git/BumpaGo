@@ -55,7 +55,8 @@ export default function ManageHunters({ isOpen, onClose, firebaseUid, currentPro
       return apiRequest("POST", `/api/profiles`, profileData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/profiles/user"] });
+      // Invalidate the correct query key to refresh the profiles list
+      queryClient.invalidateQueries({ queryKey: [`/api/profiles/by-firebase/${firebaseUid}`] });
       setShowAddForm(false);
       setShowWhoQuestion(false);
       setFirstName("");
