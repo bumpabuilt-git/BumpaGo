@@ -15,7 +15,7 @@ import ManageHunters from "@/components/ManageHunters";
 import { useProfiles } from "@/hooks/useProfiles";
 import { useCollections } from "@/hooks/useCollections";
 import { useToast } from "@/hooks/use-toast";
-import { HardHat, Settings, QrCode, Printer, MapPin, Trophy, LogOut, Users, ChevronDown } from "lucide-react";
+import { HardHat, Settings, QrCode, Printer, MapPin, Trophy, LogOut, Users, ChevronDown, User } from "lucide-react";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
