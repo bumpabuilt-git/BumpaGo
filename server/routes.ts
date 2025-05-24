@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema } from "@shared/schema";
 import { sendRewardEmail } from "./lib/sendgrid";
 import { generateRewardCode } from "../client/src/lib/utils";
+import { collections } from "./lib/firestore";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // User routes
@@ -294,6 +295,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Create location error:", error);
       res.status(500).json({ message: "Failed to create location" });
+    }
+  });
+
+  // Update location by document ID (most reliable method)
+  app.patch("/api/admin/locations/document/:documentId", async (req, res) => {
+    try {
+      const documentId = req.params.documentId;
+      const updates = req.body;
+      
+      console.log(`Updating location with document ID: ${documentId}`);
+      
+      // Update using the actual Firestore document ID
+      const docRef = collections.locations.doc(documentId);
+      await docRef.update(updates);
+      
+      // Return the updated document
+      const updatedDoc = await docRef.get();
+      const data = updatedDoc.data();
+      
+      res.json({
+        id: data?.id || parseInt(documentId),
+        documentId: documentId,
+        ...data
+      });
+    } catch (error) {
+      console.error("Update location by document ID error:", error);
+      res.status(500).json({ message: "Failed to update location" });
     }
   });
 

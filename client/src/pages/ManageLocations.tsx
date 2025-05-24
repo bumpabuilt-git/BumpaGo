@@ -118,12 +118,14 @@ export default function ManageLocations() {
 
   // Update location mutation
   const updateLocationMutation = useMutation({
-    mutationFn: async (data: { id: number; updates: Partial<Location> }) => {
-      // Always use name-based updates since document IDs are unreliable
-      console.log('Location ID for update:', data.id, 'Type:', typeof data.id);
-      const url = `/api/admin/locations/by-name`;
+    mutationFn: async (data: { id: number; documentId?: string; updates: Partial<Location> }) => {
+      // Use document ID if available, otherwise fall back to by-name search
+      console.log('Location Document ID for update:', data.documentId);
+      const url = data.documentId 
+        ? `/api/admin/locations/document/${data.documentId}`
+        : `/api/admin/locations/by-name`;
       
-      console.log('Using update URL:', url, 'for location:', data.updates.name);
+      console.log('Using update URL:', url);
       
       const response = await fetch(url, {
         method: "PATCH",
@@ -244,10 +246,8 @@ export default function ManageLocations() {
 
     updateLocationMutation.mutate({
       id: selectedLocation.id,
-      updates: {
-        ...cleanUpdates,
-        originalName: selectedLocation.name, // Pass the original name for searching
-      },
+      documentId: selectedLocation.documentId,
+      updates: cleanUpdates,
     });
   };
 

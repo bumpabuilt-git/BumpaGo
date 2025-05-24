@@ -10,6 +10,7 @@ export interface Profile {
 
 export interface Location {
   id: number;
+  documentId?: string; // The actual Firestore document ID
   name: string;
   address: string;
   latitude: string;

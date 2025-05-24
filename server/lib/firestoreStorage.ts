@@ -173,7 +173,8 @@ export class FirestoreStorage implements IStorage {
       // Use the stored id from the document data, or generate one if it doesn't exist
       const id = data.id || parseInt(doc.id) || Math.floor(Math.random() * 2147483647);
       return { 
-        id: id, 
+        id: id,
+        documentId: doc.id, // Include the actual Firestore document ID
         ...data 
       };
     }) as Location[];
