@@ -600,7 +600,7 @@ export default function ManageLocations() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <div>
                   <Label htmlFor="edit-owners">Owners</Label>
                   <Input
@@ -608,15 +608,6 @@ export default function ManageLocations() {
                     value={formData.owners}
                     onChange={(e) => setFormData({ ...formData, owners: e.target.value })}
                     placeholder="Comma-separated owner emails"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="edit-owners">Owners</Label>
-                  <Input
-                    id="edit-owners"
-                    value={formData.owners}
-                    onChange={(e) => setFormData({ ...formData, owners: e.target.value })}
-                    placeholder="Comma-separated owner names"
                   />
                 </div>
               </div>
