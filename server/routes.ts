@@ -299,11 +299,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin location management endpoints
   app.post("/api/admin/locations", async (req, res) => {
     try {
+      console.log("=== LOCATION CREATION DEBUG ===");
+      console.log("Raw request body:", JSON.stringify(req.body, null, 2));
+      console.log("Request body type:", typeof req.body);
+      console.log("Request body keys:", Object.keys(req.body));
+      
       const locationData = req.body;
+      console.log("About to call storage.createLocation with:", JSON.stringify(locationData, null, 2));
+      
       const newLocation = await storage.createLocation(locationData);
+      console.log("Location created successfully:", JSON.stringify(newLocation, null, 2));
       res.json(newLocation);
     } catch (error) {
-      console.error("Create location error:", error);
+      console.error("=== LOCATION CREATION ERROR ===");
+      console.error("Error name:", error?.name);
+      console.error("Error message:", error?.message);
+      console.error("Error stack:", error?.stack);
+      console.error("Full error object:", error);
       res.status(500).json({ message: "Failed to create location" });
     }
   });
