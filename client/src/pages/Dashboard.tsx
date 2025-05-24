@@ -11,7 +11,7 @@ import Leaderboard from "@/components/Leaderboard";
 import CompletionModal from "@/components/CompletionModal";
 import { useProfiles } from "@/hooks/useProfiles";
 import { useCollections } from "@/hooks/useCollections";
-import { HardHat, Settings, QrCode, Printer } from "lucide-react";
+import { HardHat, Settings, QrCode, Printer, MapPin, Trophy } from "lucide-react";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
@@ -31,7 +31,6 @@ export default function Dashboard() {
   }, [collections]);
 
   if (!user) {
-    setLocation("/");
     return null;
   }
 
