@@ -212,22 +212,26 @@ export class FirestoreStorage implements IStorage {
     console.log(`Creating location with ID: ${locationId}`, locationData);
     
     const docRef = collections.locations.doc(locationId);
-    await docRef.set({
+    const firestoreData = {
       locationId: locationId,
       name: locationData.name,
       street: locationData.street,
       city: locationData.city,
       state: locationData.state,
       zip: locationData.zip,
-      lat: locationData.lat,
-      lng: locationData.lng,
       owners: locationData.owners || [],
-      locationImageUrl: locationData.locationImageUrl,
-      logoUrl: locationData.logoUrl,
-      facebookHandle: locationData.facebookHandle,
-      instagramHandle: locationData.instagramHandle,
       lastUpdated: new Date()
-    });
+    };
+
+    // Only add optional fields if they have values
+    if (locationData.lat) firestoreData.lat = locationData.lat;
+    if (locationData.lng) firestoreData.lng = locationData.lng;
+    if (locationData.locationImageUrl) firestoreData.locationImageUrl = locationData.locationImageUrl;
+    if (locationData.logoUrl) firestoreData.logoUrl = locationData.logoUrl;
+    if (locationData.facebookHandle) firestoreData.facebookHandle = locationData.facebookHandle;
+    if (locationData.instagramHandle) firestoreData.instagramHandle = locationData.instagramHandle;
+
+    await docRef.set(firestoreData);
     
     const doc = await docRef.get();
     const data = doc.data();
