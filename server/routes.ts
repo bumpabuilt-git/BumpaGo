@@ -33,10 +33,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Profile routes
   app.post("/api/profiles", async (req, res) => {
     try {
+      console.log("Profile creation request body:", req.body);
       const profileData = insertProfileSchema.parse(req.body);
+      console.log("Parsed profile data:", profileData);
       const profile = await storage.createProfile(profileData);
       res.json(profile);
     } catch (error) {
+      console.error("Profile creation error:", error);
       res.status(400).json({ message: "Invalid profile data" });
     }
   });

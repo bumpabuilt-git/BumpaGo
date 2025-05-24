@@ -31,11 +31,12 @@ export class FirestoreStorage implements IStorage {
     const data = doc.data();
     return { 
       id: parseInt(docRef.id), 
-      firebaseUid: data.firebaseUid,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      zipCode: data.zipCode,
-      createdAt: data.createdAt.toDate().toISOString()
+      firebaseUid: data?.firebaseUid,
+      firstName: data?.firstName,
+      lastName: data?.lastName,
+      email: data?.email,
+      zipcode: data?.zipcode,
+      createdAt: data?.createdAt?.toDate()
     } as User;
   }
 
@@ -60,7 +61,16 @@ export class FirestoreStorage implements IStorage {
       createdAt: new Date(),
     });
     const doc = await docRef.get();
-    return { id: parseInt(docRef.id), ...doc.data() } as Profile;
+    const data = doc.data();
+    return { 
+      id: parseInt(docRef.id), 
+      userId: data?.userId,
+      firebaseUid: data?.firebaseUid,
+      firstName: data?.firstName,
+      lastName: data?.lastName,
+      isSelf: data?.isSelf || true,
+      createdAt: data?.createdAt?.toDate()
+    } as Profile;
   }
 
   // Location methods
