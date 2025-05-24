@@ -10,6 +10,8 @@ export const users = pgTable("users", {
   lastName: text("last_name").notNull(),
   email: text("email").notNull(),
   zipcode: text("zipcode").notNull(),
+  roles: text("roles").array().notNull().default(['participant']),
+  status: text("status").notNull().default("active"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

@@ -33,6 +33,8 @@ export class FirestoreStorage implements IStorage {
     
     await docRef.set({
       ...userData,
+      roles: userData.roles || ['participant'],
+      status: userData.status || 'active',
       createdAt: new Date(),
     });
     
@@ -45,6 +47,62 @@ export class FirestoreStorage implements IStorage {
       lastName: data?.lastName,
       email: data?.email,
       zipcode: data?.zipcode,
+      roles: data?.roles || ['participant'],
+      status: data?.status || 'active',
+      createdAt: data?.createdAt?.toDate()
+    } as User;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    console.log('Fetching all users');
+    const snapshot = await collections.users.get();
+    console.log(`Users query result - empty: ${snapshot.empty} size: ${snapshot.size}`);
+    
+    if (snapshot.empty) {
+      return [];
+    }
+    
+    const users = snapshot.docs.map(doc => {
+      const data = doc.data();
+      return {
+        id: parseInt(doc.id),
+        firebaseUid: data.firebaseUid,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        zipcode: data.zipcode,
+        roles: data.roles || ['participant'],
+        status: data.status || 'active',
+        createdAt: data.createdAt?.toDate()
+      };
+    });
+    
+    console.log('Found users:', users);
+    return users;
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User> {
+    console.log('Updating user:', id, 'with updates:', updates);
+    const docRef = collections.users.doc(id.toString());
+    const doc = await docRef.get();
+    
+    if (!doc.exists) {
+      throw new Error('User not found');
+    }
+    
+    await docRef.update(updates);
+    const updatedDoc = await docRef.get();
+    const data = updatedDoc.data();
+    
+    return {
+      id: id,
+      firebaseUid: data?.firebaseUid,
+      firstName: data?.firstName,
+      lastName: data?.lastName,
+      email: data?.email,
+      zipcode: data?.zipcode,
+      roles: data?.roles || ['participant'],
+      status: data?.status || 'active',
       createdAt: data?.createdAt?.toDate()
     } as User;
   }
