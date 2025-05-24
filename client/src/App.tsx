@@ -40,6 +40,7 @@ function Router() {
       <Route path="/raffle" component={Raffle} />
       <Route path="/print-map" component={PrintMap} />
       <Route path="/admin" component={Admin} />
+      <Route path="/admin-tools" component={Admin} />
       <Route path="/admin/locations" component={ManageLocations} />
       <Route component={NotFound} />
     </Switch>
