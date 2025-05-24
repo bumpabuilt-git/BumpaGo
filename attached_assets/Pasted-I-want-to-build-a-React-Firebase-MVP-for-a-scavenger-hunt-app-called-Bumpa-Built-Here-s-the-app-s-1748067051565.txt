@@ -1,0 +1,60 @@
+I want to build a React + Firebase MVP for a scavenger hunt app called Bumpa Built. Here's the app structure and what I need:
+
+🧱 Stack:
+- React (Vite or Create React App)
+- Firebase (Auth, Firestore)
+- Tailwind CSS for styling
+
+🗂️ Project Structure:
+- Use React functional components
+- `firebase.js` to initialize and export `auth` and `db`
+- `contexts/AuthContext.js` to manage auth state with React Context
+- `App.js` as router and main layout
+
+🔐 Authentication:
+- Anonymous login
+- After login, prompt: “Is this hunt for you or someone else?”
+- If for self: create a profile using Firebase UID
+- If for someone else: show form for name input
+- Save profile in Firestore under `profiles` with `linkedToUserId`, `firstName`, `lastName`, `isSelf`
+
+🏠 Dashboard:
+- After profile setup, show:
+  - Map of all hunt locations
+  - Grid of collectible items (grayscale if uncollected, color if collected)
+  - Leaderboard: top 10 profiles, and most collected locations
+
+📸 QR Collection Flow:
+- Each location has a unique item/QR code
+- When QR is scanned (simulate via URL param), show collection screen
+- User selects profile, optionally uploads a photo
+- Store to `collections` with `photoStatus: pending`
+- Allow user to share collection to Facebook or Instagram
+- Track `sharedToSocial: true` in Firestore
+
+🎟️ Completion:
+- If all items are collected, show a badge/banner and log to `hunt_completions`
+- Trigger SendGrid email with reward (assume static code like BUMPAREWARD25)
+
+🧑‍⚖️ Moderation:
+- Basic photo moderation dashboard for moderator role
+- Approve/reject submitted photos
+- Rejected photos show flag to user and allow re-upload
+
+🎉 Raffle:
+- Admin dashboard button to run raffle
+- Pull all users who completed the hunt
+- Add bonus entries for each `sharedToSocial: true`
+- Select winner and store result in `raffle_results`
+
+🗺️ Map & Print:
+- Use Google Static Maps API to generate printable map of locations
+- Include a print-friendly screen with addresses and legend
+
+Please scaffold the initial project with this in mind. Start with:
+1. Firebase setup (`firebase.js`)
+2. Auth context (`AuthContext.js`)
+3. App routing (`App.js`)
+4. Pages: Login/Profile setup, Dashboard (map + grid), Collection screen
+
+Make it modular, easy to expand, and MVP-focused. 
