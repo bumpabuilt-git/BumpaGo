@@ -46,6 +46,13 @@ export default function ManageLocations() {
     isActive: true,
   });
 
+  const [addressFields, setAddressFields] = useState({
+    street: "",
+    city: "",
+    state: "",
+    zip: "",
+  });
+
   // Fetch all locations with auto-refresh
   const { data: locations, isLoading } = useQuery({
     queryKey: ["/api/locations"],
@@ -146,10 +153,10 @@ export default function ManageLocations() {
   });
 
   const handleAddLocation = () => {
-    if (!formData.name || !formData.address) {
+    if (!formData.name || !addressFields.street || !addressFields.city) {
       toast({
         title: "Error",
-        description: "Please fill in all required fields",
+        description: "Please fill in location name, street address, and city",
         variant: "destructive",
       });
       return;
@@ -158,11 +165,45 @@ export default function ManageLocations() {
     addLocationMutation.mutate(formData as InsertLocation);
   };
 
+  const openAddDialog = () => {
+    setFormData({
+      name: "",
+      address: "",
+      latitude: "",
+      longitude: "",
+      isActive: true,
+    });
+    setAddressFields({
+      street: "",
+      city: "",
+      state: "",
+      zip: "",
+    });
+    setShowAddDialog(true);
+  };
+
   const handleEditLocation = (location: Location) => {
     setSelectedLocation(location);
+    
+    // Parse address object if it exists
+    let parsedAddress = { street: "", city: "", state: "", zip: "" };
+    if (typeof location.address === 'object' && location.address) {
+      parsedAddress = {
+        street: (location.address as any).street || "",
+        city: (location.address as any).city || "",
+        state: (location.address as any).state || "",
+        zip: (location.address as any).zip || "",
+      };
+    } else if (typeof location.address === 'string') {
+      // If it's a string, put it all in street field
+      parsedAddress.street = location.address;
+    }
+    
+    setAddressFields(parsedAddress);
     setFormData({
       name: location.name,
-      address: location.address,
+      address: typeof location.address === 'string' ? location.address : 
+               `${parsedAddress.street} ${parsedAddress.city} ${parsedAddress.state} ${parsedAddress.zip}`.trim(),
       latitude: location.latitude,
       longitude: location.longitude,
       isActive: location.isActive,
@@ -239,7 +280,7 @@ export default function ManageLocations() {
               className="pl-10"
             />
           </div>
-          <Button onClick={() => setShowAddDialog(true)}>
+          <Button onClick={openAddDialog}>
             <Plus className="h-4 w-4 mr-2" />
             Add New Location
           </Button>
@@ -335,14 +376,50 @@ export default function ManageLocations() {
                   placeholder="Community Center Plaza"
                 />
               </div>
-              <div>
-                <Label htmlFor="address">Address *</Label>
-                <Input
-                  id="address"
-                  value={formData.address || ""}
-                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  placeholder="123 Main Street, City, State 12345"
-                />
+              <div className="space-y-4">
+                <Label>Address *</Label>
+                <div className="grid grid-cols-1 gap-3">
+                  <div>
+                    <Input
+                      placeholder="Street Address"
+                      value={addressFields.street}
+                      onChange={(e) => {
+                        const newFields = { ...addressFields, street: e.target.value };
+                        setAddressFields(newFields);
+                        setFormData({ ...formData, address: `${newFields.street} ${newFields.city} ${newFields.state} ${newFields.zip}`.trim() });
+                      }}
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <Input
+                      placeholder="City"
+                      value={addressFields.city}
+                      onChange={(e) => {
+                        const newFields = { ...addressFields, city: e.target.value };
+                        setAddressFields(newFields);
+                        setFormData({ ...formData, address: `${newFields.street} ${newFields.city} ${newFields.state} ${newFields.zip}`.trim() });
+                      }}
+                    />
+                    <Input
+                      placeholder="State"
+                      value={addressFields.state}
+                      onChange={(e) => {
+                        const newFields = { ...addressFields, state: e.target.value };
+                        setAddressFields(newFields);
+                        setFormData({ ...formData, address: `${newFields.street} ${newFields.city} ${newFields.state} ${newFields.zip}`.trim() });
+                      }}
+                    />
+                    <Input
+                      placeholder="ZIP"
+                      value={addressFields.zip}
+                      onChange={(e) => {
+                        const newFields = { ...addressFields, zip: e.target.value };
+                        setAddressFields(newFields);
+                        setFormData({ ...formData, address: `${newFields.street} ${newFields.city} ${newFields.state} ${newFields.zip}`.trim() });
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -413,14 +490,50 @@ export default function ManageLocations() {
                   placeholder="Community Center Plaza"
                 />
               </div>
-              <div>
-                <Label htmlFor="edit-address">Address *</Label>
-                <Input
-                  id="edit-address"
-                  value={formData.address || ""}
-                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  placeholder="123 Main Street, City, State 12345"
-                />
+              <div className="space-y-4">
+                <Label>Address *</Label>
+                <div className="grid grid-cols-1 gap-3">
+                  <div>
+                    <Input
+                      placeholder="Street Address"
+                      value={addressFields.street}
+                      onChange={(e) => {
+                        const newFields = { ...addressFields, street: e.target.value };
+                        setAddressFields(newFields);
+                        setFormData({ ...formData, address: `${newFields.street} ${newFields.city} ${newFields.state} ${newFields.zip}`.trim() });
+                      }}
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <Input
+                      placeholder="City"
+                      value={addressFields.city}
+                      onChange={(e) => {
+                        const newFields = { ...addressFields, city: e.target.value };
+                        setAddressFields(newFields);
+                        setFormData({ ...formData, address: `${newFields.street} ${newFields.city} ${newFields.state} ${newFields.zip}`.trim() });
+                      }}
+                    />
+                    <Input
+                      placeholder="State"
+                      value={addressFields.state}
+                      onChange={(e) => {
+                        const newFields = { ...addressFields, state: e.target.value };
+                        setAddressFields(newFields);
+                        setFormData({ ...formData, address: `${newFields.street} ${newFields.city} ${newFields.state} ${newFields.zip}`.trim() });
+                      }}
+                    />
+                    <Input
+                      placeholder="ZIP"
+                      value={addressFields.zip}
+                      onChange={(e) => {
+                        const newFields = { ...addressFields, zip: e.target.value };
+                        setAddressFields(newFields);
+                        setFormData({ ...formData, address: `${newFields.street} ${newFields.city} ${newFields.state} ${newFields.zip}`.trim() });
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
