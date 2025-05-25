@@ -7,6 +7,45 @@ import { generateRewardCode } from "../client/src/lib/utils";
 import { collections } from "./lib/firestore";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Hunt management endpoints (moved to top for routing priority)
+  app.get("/api/admin/hunts", async (req, res) => {
+    try {
+      console.log("Hunt API called - fetching hunts...");
+      const hunts = await storage.getAllHunts();
+      console.log("Hunts retrieved:", hunts.length, "hunts");
+      res.json(hunts);
+    } catch (error) {
+      console.error("Get hunts error:", error);
+      res.status(500).json({ message: "Failed to fetch hunts" });
+    }
+  });
+
+  app.post("/api/admin/hunts", async (req, res) => {
+    try {
+      console.log("Hunt creation request:", req.body);
+      const huntData = req.body;
+      const hunt = await storage.createHunt(huntData);
+      console.log("Hunt created:", hunt);
+      res.json(hunt);
+    } catch (error) {
+      console.error("Create hunt error:", error);
+      res.status(500).json({ message: "Failed to create hunt" });
+    }
+  });
+
+  app.patch("/api/admin/hunts/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      const hunt = await storage.updateHunt(id, updates);
+      res.json(hunt);
+    } catch (error) {
+      console.error("Update hunt error:", error);
+      res.status(500).json({ message: "Failed to update hunt" });
+    }
+  });
+
   // User routes
   app.post("/api/users", async (req, res) => {
     try {
@@ -538,44 +577,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fixing location IDs:", error);
       res.status(500).json({ error: "Failed to fix location IDs" });
-    }
-  });
-
-  // Hunt management endpoints
-  app.get("/api/admin/hunts", async (req, res) => {
-    try {
-      console.log("Hunt API called - fetching hunts...");
-      const hunts = await storage.getAllHunts();
-      console.log("Hunts retrieved:", hunts.length, "hunts");
-      res.json(hunts);
-    } catch (error) {
-      console.error("Get hunts error:", error);
-      res.status(500).json({ message: "Failed to fetch hunts" });
-    }
-  });
-
-  app.post("/api/admin/hunts", async (req, res) => {
-    try {
-      console.log("Hunt creation request:", req.body);
-      const huntData = req.body;
-      const hunt = await storage.createHunt(huntData);
-      console.log("Hunt created:", hunt);
-      res.json(hunt);
-    } catch (error) {
-      console.error("Create hunt error:", error);
-      res.status(500).json({ message: "Failed to create hunt" });
-    }
-  });
-
-  app.patch("/api/admin/hunts/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const updates = req.body;
-      const hunt = await storage.updateHunt(id, updates);
-      res.json(hunt);
-    } catch (error) {
-      console.error("Update hunt error:", error);
-      res.status(500).json({ message: "Failed to update hunt" });
     }
   });
 
