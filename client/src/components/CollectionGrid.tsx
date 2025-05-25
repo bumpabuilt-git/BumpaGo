@@ -90,32 +90,32 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
               }`}
             >
               <CardContent className="p-4">
-                {/* Item image */}
-                <div className={`w-full h-24 rounded-lg mb-3 overflow-hidden flex items-center justify-center relative ${
-                  !isCollected ? "grayscale" : ""
-                }`}>
-                  {item.imageUrl ? (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className={`w-full h-full flex items-center justify-center ${
-                      isCollected ? "bg-gray-200" : "bg-gray-300"
-                    }`}>
-                      <div className="text-center">
-                        <div className="text-2xl mb-1">📦</div>
-                        <div className={`text-xs ${
-                          isCollected ? "text-gray-500" : "text-gray-400"
-                        }`}>No Image</div>
+                {/* Item image container with star outside grayscale area */}
+                <div className="w-full h-24 rounded-lg mb-3 overflow-hidden flex items-center justify-center relative">
+                  <div className={`w-full h-full ${!isCollected ? "grayscale" : ""}`}>
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className={`w-full h-full flex items-center justify-center ${
+                        isCollected ? "bg-gray-200" : "bg-gray-300"
+                      }`}>
+                        <div className="text-center">
+                          <div className="text-2xl mb-1">📦</div>
+                          <div className={`text-xs ${
+                            isCollected ? "text-gray-500" : "text-gray-400"
+                          }`}>No Image</div>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                   
-                  {/* Exclusive Item Star */}
+                  {/* Exclusive Item Star - Outside grayscale filter */}
                   {(item.isExclusive === true) && (
-                    <div className="absolute top-1 right-1 w-5 h-5 bg-yellow-400 rounded-full flex items-center justify-center shadow-sm z-10" style={{ filter: 'none' }}>
+                    <div className="absolute top-1 right-1 w-5 h-5 bg-yellow-400 rounded-full flex items-center justify-center shadow-sm z-10">
                       <div className="text-white text-xs font-bold">★</div>
                     </div>
                   )}
