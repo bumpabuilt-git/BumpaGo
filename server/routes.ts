@@ -309,13 +309,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Collection test route
-  app.get("/api/collections/test", (req, res) => {
-    console.log("=== COLLECTION TEST ROUTE HIT ===");
-    res.json({ message: "Collection routing works!", timestamp: new Date().toISOString() });
-  });
-
-  // Collection routes
+  // Collection routes (specific routes before parameterized ones)
   app.post("/api/collections", async (req, res) => {
     try {
       console.log("=== COLLECTION POST ROUTE HIT ===");
