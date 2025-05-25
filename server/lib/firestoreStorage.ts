@@ -570,11 +570,19 @@ export class FirestoreStorage implements IStorage {
 
   // Hunt methods
   async getAllHunts(): Promise<Hunt[]> {
+    console.log("Firestore: Getting all hunts...");
     const snapshot = await collections.hunts.get();
-    return snapshot.docs.map((doc: any) => ({
-      id: doc.data().id,
-      ...doc.data()
-    })) as Hunt[];
+    console.log("Firestore: Hunt snapshot size:", snapshot.size);
+    const hunts = snapshot.docs.map((doc: any) => {
+      const data = doc.data();
+      console.log("Firestore: Hunt document data:", data);
+      return {
+        id: data.id,
+        ...data
+      };
+    }) as Hunt[];
+    console.log("Firestore: Returning hunts:", hunts);
+    return hunts;
   }
 
   async createHunt(huntData: InsertHunt): Promise<Hunt> {

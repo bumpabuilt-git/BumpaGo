@@ -544,7 +544,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Hunt management endpoints
   app.get("/api/admin/hunts", async (req, res) => {
     try {
+      console.log("Hunt API called - fetching hunts...");
       const hunts = await storage.getAllHunts();
+      console.log("Hunts retrieved:", hunts.length, "hunts");
       res.json(hunts);
     } catch (error) {
       console.error("Get hunts error:", error);
