@@ -251,6 +251,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ success: true, qrCode: req.params.qrCode, message: "QR lookup working!" });
   });
 
+  // Item QR code lookup route - MUST be before the generic /api/items routes
+  app.get("/api/items/by-qr/:qrCode", async (req, res) => {
+    try {
+      console.log("=== ITEM QR CODE LOOKUP ===");
+      const { qrCode } = req.params;
+      console.log("Looking up item by QR code:", qrCode);
+      
+      const item = await storage.getItemByQRCode(qrCode);
+      if (!item) {
+        console.log("No item found for QR code:", qrCode);
+        return res.status(404).json({ message: "Item not found for this QR code" });
+      }
+      
+      console.log("Found item:", item);
+      res.json(item);
+    } catch (error) {
+      console.error("Item QR code lookup error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Location routes
   app.get("/api/locations", async (req, res) => {
     try {
