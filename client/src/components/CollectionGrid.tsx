@@ -115,7 +115,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                   
                   {/* Exclusive Item Star */}
                   {(item.isExclusive === true) && (
-                    <div className="absolute top-1 right-1 w-5 h-5 bg-yellow-400 rounded-full flex items-center justify-center shadow-sm">
+                    <div className="absolute top-1 right-1 w-5 h-5 bg-yellow-400 rounded-full flex items-center justify-center shadow-sm z-10" style={{ filter: 'none' }}>
                       <div className="text-white text-xs font-bold">★</div>
                     </div>
                   )}
