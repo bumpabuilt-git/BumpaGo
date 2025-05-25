@@ -1,0 +1,66 @@
+Creating collection with data: {profileId: 1735152201, itemId: 1748181428667, photoStatus: 'approved'}itemId: 1748181428667photoStatus: "approved"profileId: 1735152201[[Prototype]]: Object
+queryClient.ts:15 
+            
+            
+           POST https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/api/collections 400 (Bad Request)
+window.fetch @ Network.js:219
+apiRequest @ queryClient.ts:15
+mutationFn @ CollectionConfirmationModal.tsx:35
+fn @ @tanstack_react-query.js?v=0ea587ed:1189
+run @ @tanstack_react-query.js?v=0ea587ed:494
+start @ @tanstack_react-query.js?v=0ea587ed:536
+execute @ @tanstack_react-query.js?v=0ea587ed:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=0ea587ed:2630
+(anonymous) @ @tanstack_react-query.js?v=0ea587ed:3295
+handleConfirmCollection @ CollectionConfirmationModal.tsx:62
+callCallback2 @ chunk-WERSD76P.js?v=0ea587ed:3674
+invokeGuardedCallbackDev @ chunk-WERSD76P.js?v=0ea587ed:3699
+invokeGuardedCallback @ chunk-WERSD76P.js?v=0ea587ed:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-WERSD76P.js?v=0ea587ed:3736
+executeDispatch @ chunk-WERSD76P.js?v=0ea587ed:7014
+processDispatchQueueItemsInOrder @ chunk-WERSD76P.js?v=0ea587ed:7034
+processDispatchQueue @ chunk-WERSD76P.js?v=0ea587ed:7043
+dispatchEventsForPlugins @ chunk-WERSD76P.js?v=0ea587ed:7051
+(anonymous) @ chunk-WERSD76P.js?v=0ea587ed:7174
+batchedUpdates$1 @ chunk-WERSD76P.js?v=0ea587ed:18913
+batchedUpdates @ chunk-WERSD76P.js?v=0ea587ed:3579
+dispatchEventForPluginEventSystem @ chunk-WERSD76P.js?v=0ea587ed:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-WERSD76P.js?v=0ea587ed:5478
+dispatchEvent @ chunk-WERSD76P.js?v=0ea587ed:5472
+dispatchDiscreteEvent @ chunk-WERSD76P.js?v=0ea587ed:5449Understand this error
+Console.js:61 Error collecting item: Error: 400: {"message":"Invalid collection data"}
+    at throwIfResNotOk (queryClient.ts:6:11)
+    at async apiRequest (queryClient.ts:22:3)
+Mt.forEach.n.<computed> @ Console.js:61
+onError @ CollectionConfirmationModal.tsx:52
+execute @ @tanstack_react-query.js?v=0ea587ed:1254
+await in execute
+mutate @ @tanstack_react-query.js?v=0ea587ed:2630
+(anonymous) @ @tanstack_react-query.js?v=0ea587ed:3295
+handleConfirmCollection @ CollectionConfirmationModal.tsx:62
+callCallback2 @ chunk-WERSD76P.js?v=0ea587ed:3674
+invokeGuardedCallbackDev @ chunk-WERSD76P.js?v=0ea587ed:3699
+invokeGuardedCallback @ chunk-WERSD76P.js?v=0ea587ed:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-WERSD76P.js?v=0ea587ed:3736
+executeDispatch @ chunk-WERSD76P.js?v=0ea587ed:7014
+processDispatchQueueItemsInOrder @ chunk-WERSD76P.js?v=0ea587ed:7034
+processDispatchQueue @ chunk-WERSD76P.js?v=0ea587ed:7043
+dispatchEventsForPlugins @ chunk-WERSD76P.js?v=0ea587ed:7051
+(anonymous) @ chunk-WERSD76P.js?v=0ea587ed:7174
+batchedUpdates$1 @ chunk-WERSD76P.js?v=0ea587ed:18913
+batchedUpdates @ chunk-WERSD76P.js?v=0ea587ed:3579
+dispatchEventForPluginEventSystem @ chunk-WERSD76P.js?v=0ea587ed:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-WERSD76P.js?v=0ea587ed:5478
+dispatchEvent @ chunk-WERSD76P.js?v=0ea587ed:5472
+dispatchDiscreteEvent @ chunk-WERSD76P.js?v=0ea587ed:5449Understand this error
+Console.js:61 CollectionGrid - profileId: 1735152201
+Console.js:61 CollectionGrid - locations: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]0: {id: 788445003, locationId: 'location_1748180337991', name: "Mario's Pizza", street: '48 South Rd. Unit 13', city: 'Somers', …}1: {id: 1121775662, locationId: 'location_1748180443756', name: 'DG Graphics', street: '58 Springfield Rd', city: 'Somers', …}2: {id: 1835505665, locationId: 'location_1748180501755', name: 'Knitting Criations', street: '60 Springfield Rd', city: 'Somers', …}3: {id: 1063065633, locationId: 'location_1748180560719', name: 'M&T Bank', street: '612 Main St.', city: 'Somers', …}4: {id: 621816046, locationId: 'location_1748180609622', name: 'The Humble Fox', street: '11 South Rd', city: 'Somers', …}5: {id: 1721698040, locationId: 'location_1748180660309', name: 'Copper Hill Farm', street: '144 Hall Hill Rd', city: 'Somers', …}6: {id: 300722084, locationId: 'location_1748180719617', name: 'KK’s This n’ That Shop', street: '138 Main St', city: 'Somers', …}7: {id: 1568802133, locationId: 'location_1748181023521', name: "LuAnn's Bakery & Cafe", street: '238 Somers Rd', city: 'Ellington', …}8: {id: 1030948833, locationId: 'location_1748181130910', name: 'Colonial Flower Shoppe', street: '611 Main St', city: 'Somers', …}9: {id: 1047183036, locationId: 'location_1748181256399', name: 'Harmonious Happenings', street: '11 South Rd', city: 'Somers', …}length: 10[[Prototype]]: Array(0)
+Console.js:61 CollectionGrid - items: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: []
+Console.js:61 ManageHunters - profiles data: (3) [{…}, {…}, {…}]
+Console.js:61 CollectionGrid - profileId: 1735152201
+Console.js:61 CollectionGrid - locations: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: []
+Console.js:61 ManageHunters - profiles data: (3) [{…}, {…}, {…}]

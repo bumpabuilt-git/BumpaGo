@@ -27,16 +27,17 @@ export default function CollectionConfirmationModal({
 
   const collectItemMutation = useMutation({
     mutationFn: async () => {
-      console.log("Creating collection with data:", {
+      const collectionData = {
         profileId: profileId,
         itemId: item.id,
-        photoStatus: "approved"
-      });
-      return apiRequest("POST", "/api/collections", {
-        profileId: profileId,
-        itemId: item.id,
-        photoStatus: "approved" // Auto-approve for now
-      });
+        photoUrl: null,
+        photoStatus: "approved",
+        sharedToSocial: false,
+        socialPlatforms: [],
+        reviewedBy: null
+      };
+      console.log("Creating collection with data:", collectionData);
+      return apiRequest("POST", "/api/collections", collectionData);
     },
     onSuccess: () => {
       // Invalidate collections cache to refresh the UI
