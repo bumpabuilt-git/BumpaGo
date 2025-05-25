@@ -63,11 +63,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const items = await storage.getAllItems();
       console.log("Items retrieved:", items.length, "items");
       
-      // Debug: Check if any items have image data
-      const itemsWithImages = items.filter(item => item.imageUrl || item.imagePath);
-      console.log("API ROUTE - Items with images:", itemsWithImages.length);
-      if (itemsWithImages.length > 0) {
-        console.log("API ROUTE - Sample item with image:", JSON.stringify(itemsWithImages[0], null, 2));
+      // Debug: Check if any items have exclusive fields
+      console.log("API ROUTE - Sample item structure:", JSON.stringify(items[0], null, 2));
+      const exclusiveItems = items.filter(item => item.isExclusive === true);
+      console.log("API ROUTE - Exclusive items found:", exclusiveItems.length);
+      if (exclusiveItems.length > 0) {
+        console.log("API ROUTE - Sample exclusive item:", JSON.stringify(exclusiveItems[0], null, 2));
       }
       
       // Set no-cache headers to ensure fresh data
