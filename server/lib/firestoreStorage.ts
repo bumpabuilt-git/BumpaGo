@@ -431,12 +431,30 @@ export class FirestoreStorage implements IStorage {
 
   // Collection methods
   async createCollection(collectionData: InsertCollection): Promise<Collection> {
-    const docRef = await collections.collections.add({
-      ...collectionData,
-      submittedAt: new Date(),
-    });
-    const doc = await docRef.get();
-    return { id: parseInt(docRef.id), ...doc.data() } as Collection;
+    console.log("Firestore: Creating collection with data:", collectionData);
+    
+    try {
+      const dataToWrite = {
+        ...collectionData,
+        submittedAt: new Date(),
+      };
+      console.log("Firestore: Data to write:", dataToWrite);
+      
+      const docRef = await collections.collections.add(dataToWrite);
+      console.log("Firestore: Document created with ID:", docRef.id);
+      
+      const doc = await docRef.get();
+      if (!doc.exists) {
+        throw new Error("Failed to retrieve created collection document");
+      }
+      
+      const result = { id: parseInt(docRef.id), ...doc.data() } as Collection;
+      console.log("Firestore: Collection created successfully:", result);
+      return result;
+    } catch (error) {
+      console.error("Firestore: Collection creation failed:", error);
+      throw error;
+    }
   }
 
   async getCollectionsByProfile(profileId: number): Promise<Collection[]> {

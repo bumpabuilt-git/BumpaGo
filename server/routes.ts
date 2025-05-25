@@ -309,13 +309,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Collection test route
+  app.get("/api/collections/test", (req, res) => {
+    console.log("=== COLLECTION TEST ROUTE HIT ===");
+    res.json({ message: "Collection routing works!", timestamp: new Date().toISOString() });
+  });
+
   // Collection routes
   app.post("/api/collections", async (req, res) => {
     try {
+      console.log("=== COLLECTION POST ROUTE HIT ===");
       console.log("Collection creation request body:", req.body);
-      const collectionData = insertCollectionSchema.parse(req.body);
-      console.log("Parsed collection data:", collectionData);
-      const collection = await storage.createCollection(collectionData);
+      
+      // Try creating the collection directly without schema validation first
+      console.log("Attempting collection creation without validation...");
+      const collection = await storage.createCollection(req.body);
+      console.log("Collection created successfully:", collection);
       res.json(collection);
     } catch (error) {
       console.error("Collection creation error:", error);
