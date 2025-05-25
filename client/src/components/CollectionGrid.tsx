@@ -38,13 +38,24 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
     return items?.find((item: any) => item.locationId === locationId);
   };
 
-  const getLocationName = (item: any, index: number) => {
+  const getAssignedLocation = (item: any, index: number) => {
     // Since item locationIds don't match real locations, assign locations in order
     if (locations && Array.isArray(locations) && locations.length > 0) {
       const assignedLocation = locations[index % locations.length];
-      return assignedLocation?.name || "Location TBD";
+      return assignedLocation || null;
     }
-    return "Location TBD";
+    return null;
+  };
+
+  const formatAddress = (location: any) => {
+    if (!location) return "";
+    const parts = [location.street, location.city, location.state, location.zip].filter(Boolean);
+    return parts.join(", ");
+  };
+
+  const getGoogleMapsUrl = (address: string) => {
+    const encodedAddress = encodeURIComponent(address);
+    return `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`;
   };
 
   const collectedCount = collections?.filter((c: any) => c.photoStatus === "approved").length || 0;
@@ -67,7 +78,10 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
         {items?.map((item: any, index: number) => {
           const collection = getCollectionForLocation(item.locationId);
           const isCollected = !!collection;
-          const locationName = getLocationName(item, index);
+          const assignedLocation = getAssignedLocation(item, index);
+          const locationName = assignedLocation?.name || "Location TBD";
+          const address = formatAddress(assignedLocation);
+          const mapsUrl = address ? getGoogleMapsUrl(address) : null;
           
           return (
             <Card 
@@ -111,6 +125,18 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                     }`}>
                       {isCollected ? `Collected at ${locationName}` : locationName}
                     </p>
+                    {address && (
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`text-xs truncate block hover:underline ${
+                          isCollected ? "text-blue-600" : "text-blue-500"
+                        }`}
+                      >
+                        {address}
+                      </a>
+                    )}
                   </div>
                   <div className={`p-2 rounded-full ml-2 ${
                     isCollected ? "bg-emerald-100" : "bg-gray-100"
