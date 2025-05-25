@@ -48,7 +48,15 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
   };
 
   const getAssignedLocation = (item: any, index: number) => {
-    // Since item locationIds don't match real locations, assign locations in order
+    // First try to find the actual assigned location by locationId
+    if (item.locationId && locations && Array.isArray(locations)) {
+      const actualLocation = locations.find((loc: any) => loc.id === item.locationId);
+      if (actualLocation) {
+        return actualLocation;
+      }
+    }
+    
+    // Fallback: assign locations in order if no specific location is assigned
     if (locations && Array.isArray(locations) && locations.length > 0) {
       const assignedLocation = locations[index % locations.length];
       return assignedLocation || null;
