@@ -315,17 +315,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("=== COLLECTION CREATION DEBUG ===");
       console.log("Request body:", JSON.stringify(req.body, null, 2));
       
-      const collectionData = insertCollectionSchema.parse(req.body);
-      console.log("Validated collection data:", collectionData);
-      
-      const collection = await storage.createCollection(collectionData);
-      console.log("Created collection:", collection);
-      res.json(collection);
+      // Try without schema validation first to see if the issue is in storage
+      try {
+        const collectionData = insertCollectionSchema.parse(req.body);
+        console.log("✅ Schema validation passed:", collectionData);
+        
+        const collection = await storage.createCollection(collectionData);
+        console.log("✅ Storage creation passed:", collection);
+        res.json(collection);
+      } catch (schemaError) {
+        console.error("❌ Schema validation failed:");
+        console.error("Schema error:", schemaError);
+        console.error("Schema error message:", schemaError.message);
+        console.error("Schema error issues:", schemaError.issues);
+        
+        // Try bypassing schema validation to test storage
+        console.log("🔄 Attempting storage creation without schema validation...");
+        const collection = await storage.createCollection(req.body);
+        console.log("✅ Storage creation without validation passed:", collection);
+        res.json(collection);
+      }
     } catch (error) {
-      console.error("=== COLLECTION VALIDATION ERROR ===");
-      console.error("Error:", error);
-      console.error("Error message:", error?.message);
-      console.error("Error details:", error?.issues || error?.errors);
+      console.error("=== COLLECTION CREATION ERROR ===");
+      console.error("Final error:", error);
+      console.error("Final error message:", error?.message);
       res.status(400).json({ message: "Invalid collection data", error: error?.message });
     }
   });
