@@ -39,7 +39,10 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
   };
 
   const getLocationName = (locationId: number) => {
+    console.log("Looking for locationId:", locationId);
+    console.log("Available locations:", locations?.map(l => ({ id: l.id, name: l.name })));
     const location = locations?.find((loc: any) => loc.id === locationId);
+    console.log("Found location:", location);
     return location?.name || "Unknown Location";
   };
 
@@ -105,7 +108,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                     <p className={`text-xs truncate ${
                       isCollected ? "text-emerald-600" : "text-gray-400"
                     }`}>
-                      {isCollected ? locationName : "Find this!"}
+                      {isCollected ? `Collected at ${locationName}` : locationName}
                     </p>
                   </div>
                   <div className={`p-2 rounded-full ml-2 ${
