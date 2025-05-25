@@ -132,7 +132,16 @@ export default function ManageUsers() {
         throw new Error("Server returned non-JSON response");
       }
     },
-    onSuccess: () => {
+    onSuccess: async () => {
+      // After successful database creation, sign out the new user to prevent auto-login
+      const { auth } = await import('@/lib/firebase');
+      try {
+        await auth.signOut();
+        console.log("Signed out newly created user to prevent auto-login");
+      } catch (error) {
+        console.warn("Failed to sign out new user:", error);
+      }
+      
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
       setShowAddDialog(false);
       toast({
@@ -189,23 +198,41 @@ export default function ManageUsers() {
       };
       updateUserMutation.mutate({ userId: selectedUser.id, updates });
     } else {
-      // Adding new user - let server handle Firebase user creation
+      // Adding new user - create Firebase user first
       try {
         const password = generatePassword();
         setGeneratedPassword(password);
         
-        // Send user data with password to server for creation
+        // Import Firebase auth functions
+        const { createUserWithEmailAndPassword } = await import('firebase/auth');
+        const { auth } = await import('@/lib/firebase');
+        
+        // Store current admin user info
+        const currentUser = auth.currentUser;
+        
+        // Create Firebase user
+        const userCredential = await createUserWithEmailAndPassword(auth, formData.email, password);
+        const firebaseUser = userCredential.user;
+        
+        // Important: Sign out the new user and restore admin session
+        // We'll do this after creating the database record
+        
+        // Create user in our database with the Firebase UID
         const userData = {
           ...formData,
-          temporaryPassword: password
+          firebaseUid: firebaseUser.uid
         };
         
-        addUserMutation.mutate(userData);
+        // Show password dialog first
         setShowPasswordDialog(true);
+        
+        // Create the database record
+        addUserMutation.mutate(userData);
+        
       } catch (error: any) {
         toast({
           title: "Error",
-          description: error.message || "Failed to create user",
+          description: error.message || "Failed to create Firebase user",
           variant: "destructive",
         });
       }

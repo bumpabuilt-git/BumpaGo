@@ -296,41 +296,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("=== USER CREATION DEBUG ===");
       console.log("Request body:", JSON.stringify(req.body, null, 2));
       
-      const { firstName, lastName, email, zipcode, roles, status, firebaseUid, temporaryPassword } = req.body;
+      const { firstName, lastName, email, zipcode, roles, status, firebaseUid } = req.body;
       
-      let actualFirebaseUid = firebaseUid;
-      
-      // If no firebaseUid provided, create Firebase user with Admin SDK
-      if (!actualFirebaseUid && temporaryPassword) {
-        console.log("Creating Firebase user with Admin SDK");
-        const { getAuth } = await import('firebase-admin/auth');
-        const adminAuth = getAuth();
-        
-        try {
-          const userRecord = await adminAuth.createUser({
-            email: email,
-            password: temporaryPassword,
-            emailVerified: false,
-          });
-          actualFirebaseUid = userRecord.uid;
-          console.log("Firebase user created with UID:", actualFirebaseUid);
-        } catch (firebaseError: any) {
-          console.error("Firebase user creation error:", firebaseError);
-          return res.status(400).json({ message: `Firebase error: ${firebaseError.message}` });
-        }
-      }
-      
-      if (!firstName || !lastName || !email) {
-        return res.status(400).json({ message: "Missing required fields: firstName, lastName, and email are required" });
-      }
-      
-      if (!actualFirebaseUid) {
-        return res.status(400).json({ message: "Failed to create or get Firebase UID" });
+      if (!firstName || !lastName || !email || !firebaseUid) {
+        return res.status(400).json({ message: "Missing required fields" });
       }
 
-      // Create user in our database with the Firebase UID
+      // Create user in our database with the provided Firebase UID
       const userData = {
-        firebaseUid: actualFirebaseUid,
+        firebaseUid,
         firstName,
         lastName,
         email,
