@@ -186,16 +186,9 @@ export default function Dashboard() {
       </header>
 
       {/* Navigation Tabs */}
-      <Tabs defaultValue="map" className="w-full">
+      <Tabs defaultValue="collection" className="w-full">
         <div className="bg-white border-b border-gray-200">
-          <TabsList className="grid w-full grid-cols-3 bg-transparent h-auto p-0">
-            <TabsTrigger 
-              value="map" 
-              className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none"
-            >
-              <MapPin className="mr-2 h-4 w-4" />
-              Map
-            </TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-transparent h-auto p-0">
             <TabsTrigger 
               value="collection"
               className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none"
@@ -218,12 +211,11 @@ export default function Dashboard() {
           </TabsList>
         </div>
 
-        <TabsContent value="map" className="m-0">
-          <MapView profileId={currentProfile?.id || profile.id} />
-        </TabsContent>
-
         <TabsContent value="collection" className="m-0">
-          <CollectionGrid profileId={currentProfile?.id || profile.id} />
+          <div>
+            <MapView profileId={currentProfile?.id || profile.id} />
+            <CollectionGrid profileId={currentProfile?.id || profile.id} />
+          </div>
         </TabsContent>
 
         <TabsContent value="leaderboard" className="m-0">
