@@ -78,6 +78,8 @@ export default function ManageHunts() {
       startDate: "",
       endDate: "",
     });
+    setBannerImageUrl(null);
+    setBannerImagePath(null);
   };
 
   // Fetch hunts
@@ -133,15 +135,23 @@ export default function ManageHunts() {
   });
 
   const handleSubmit = (data: HuntFormData) => {
+    const huntData = {
+      ...data,
+      bannerImageUrl: bannerImageUrl || undefined,
+      bannerImagePath: bannerImagePath || undefined,
+    };
+    
     if (editingHunt) {
-      editHuntMutation.mutate(data);
+      editHuntMutation.mutate(huntData);
     } else {
-      addHuntMutation.mutate(data);
+      addHuntMutation.mutate(huntData);
     }
   };
 
   const openEditDialog = (hunt: Hunt) => {
     setEditingHunt(hunt);
+    setBannerImageUrl(hunt.bannerImageUrl);
+    setBannerImagePath(hunt.bannerImagePath);
     form.reset({
       name: hunt.name,
       description: hunt.description,
@@ -189,7 +199,10 @@ export default function ManageHunts() {
             </div>
           </div>
 
-          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+          <Dialog open={showAddDialog} onOpenChange={(open) => {
+            setShowAddDialog(open);
+            if (!open) resetForm();
+          }}>
             <DialogTrigger asChild>
               <Button className="flex items-center gap-2">
                 <Plus className="h-4 w-4" />
@@ -232,6 +245,24 @@ export default function ManageHunts() {
                       </FormItem>
                     )}
                   />
+
+                  <div className="space-y-2">
+                    <Label>Banner Image</Label>
+                    <ImageUpload
+                      onImageUploaded={(url, path) => {
+                        setBannerImageUrl(url);
+                        setBannerImagePath(path);
+                      }}
+                      onImageRemoved={() => {
+                        setBannerImageUrl(null);
+                        setBannerImagePath(null);
+                      }}
+                      currentImageUrl={bannerImageUrl}
+                      currentImagePath={bannerImagePath}
+                      folder="hunts"
+                      maxSizeMB={5}
+                    />
+                  </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <FormField
@@ -440,6 +471,24 @@ export default function ManageHunts() {
                     </FormItem>
                   )}
                 />
+
+                <div className="space-y-2">
+                  <Label>Banner Image</Label>
+                  <ImageUpload
+                    onImageUploaded={(url, path) => {
+                      setBannerImageUrl(url);
+                      setBannerImagePath(path);
+                    }}
+                    onImageRemoved={() => {
+                      setBannerImageUrl(null);
+                      setBannerImagePath(null);
+                    }}
+                    currentImageUrl={bannerImageUrl}
+                    currentImagePath={bannerImagePath}
+                    folder="hunts"
+                    maxSizeMB={5}
+                  />
+                </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
