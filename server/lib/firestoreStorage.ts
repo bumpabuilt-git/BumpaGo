@@ -53,6 +53,7 @@ export class FirestoreStorage implements IStorage {
       ...userData,
       roles: userData.roles || ['participant'],
       status: userData.status || 'active',
+      requiresPasswordReset: userData.requiresPasswordReset || false,
       createdAt: new Date(),
     });
     
