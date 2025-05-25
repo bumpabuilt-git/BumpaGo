@@ -263,10 +263,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/items/by-qr/:qrCode", async (req, res) => {
     try {
       const { qrCode } = req.params;
+      console.log("QR Code API called with:", qrCode);
       const item = await storage.getItemByQRCode(qrCode);
+      console.log("Found item in API:", item);
       if (!item) {
+        console.log("No item found for QR code:", qrCode);
         return res.status(404).json({ message: "Item not found" });
       }
+      console.log("Returning item:", JSON.stringify(item, null, 2));
       res.json(item);
     } catch (error) {
       console.error("Error fetching item by QR code:", error);
