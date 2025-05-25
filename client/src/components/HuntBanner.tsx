@@ -24,10 +24,13 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
   const activeHunt = hunts?.find((hunt: any) => hunt.isActive) || hunts?.[0];
   
   // Calculate remaining items (excluding exclusive items)
-  const collectedCount = collections?.filter((c: any) => c.photoStatus === "approved").length || 0;
   const nonExclusiveItems = items?.filter((item: any) => !item.isExclusive) || [];
+  const nonExclusiveItemIds = nonExclusiveItems.map((item: any) => item.id);
+  const collectedNonExclusiveCount = collections?.filter((c: any) => 
+    c.photoStatus === "approved" && nonExclusiveItemIds.includes(c.itemId)
+  ).length || 0;
   const totalNonExclusiveItems = nonExclusiveItems.length;
-  const remainingItems = totalNonExclusiveItems - collectedCount;
+  const remainingItems = totalNonExclusiveItems - collectedNonExclusiveCount;
 
   if (!activeHunt) {
     return null;
