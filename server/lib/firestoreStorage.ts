@@ -665,27 +665,27 @@ export class FirestoreStorage implements IStorage {
         const data = doc.data();
         console.log("Firestore: Item document data:", data);
         
-        const item = {
+        // Build the item object step by step to ensure all fields are included
+        const itemBase = {
           id: data.id || parseInt(doc.id) || Math.floor(Math.random() * 1000000000),
           huntId: data.huntId || 0,
           locationId: data.locationId || 0,
           name: data.name || "Unnamed Item",
           description: data.description || "No description provided",
           qrCode: data.qrCode || "",
-          imageUrl: data.imageUrl || null,
-          imagePath: data.imagePath || null,
           isActive: data.isActive !== false,
           createdAt: data.createdAt || new Date(),
         };
         
-        // Debug image fields specifically
-        if (item.name === "Test Item with Image") {
-          console.log("FOUND TEST ITEM - imageUrl:", item.imageUrl, "imagePath:", item.imagePath);
-        }
+        // Explicitly add image fields
+        const itemWithImages = {
+          ...itemBase,
+          imageUrl: data.imageUrl || null,
+          imagePath: data.imagePath || null,
+        };
         
-        console.log("Firestore: Mapped item keys:", Object.keys(item));
-        console.log("Firestore: Direct image access - URL:", item.imageUrl, "Path:", item.imagePath);
-        return item as Item;
+        console.log("Firestore: Final mapped item:", JSON.stringify(itemWithImages, null, 2));
+        return itemWithImages as Item;
       });
       
       console.log("Firestore: Returning items:", items);
