@@ -44,6 +44,12 @@ export default function ManageHunters({ isOpen, onClose, firebaseUid, currentPro
     enabled: isOpen && !!firebaseUid,
   });
 
+  // Get user data to ensure we have the user ID
+  const { data: userData } = useQuery({
+    queryKey: [`/api/users/${firebaseUid}`],
+    enabled: isOpen && !!firebaseUid,
+  });
+
   // Debug: Log the profiles data
   console.log("ManageHunters - profiles data:", profiles);
 
@@ -105,8 +111,8 @@ export default function ManageHunters({ isOpen, onClose, firebaseUid, currentPro
       return;
     }
 
-    // Get userId from existing profiles or use the first profile's userId
-    const userId = profiles?.[0]?.userId;
+    // Get userId from user data or existing profiles
+    const userId = userData?.id || profiles?.[0]?.userId;
     if (!userId) {
       toast({
         title: "Error",
