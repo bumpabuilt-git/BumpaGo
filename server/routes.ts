@@ -320,8 +320,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      if (!firstName || !lastName || !email || !actualFirebaseUid) {
-        return res.status(400).json({ message: "Missing required fields" });
+      if (!firstName || !lastName || !email) {
+        return res.status(400).json({ message: "Missing required fields: firstName, lastName, and email are required" });
+      }
+      
+      if (!actualFirebaseUid) {
+        return res.status(400).json({ message: "Failed to create or get Firebase UID" });
       }
 
       // Create user in our database with the Firebase UID
