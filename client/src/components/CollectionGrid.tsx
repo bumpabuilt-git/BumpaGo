@@ -22,6 +22,10 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
     enabled: !!profileId,
   });
 
+  const { data: hunts } = useQuery({
+    queryKey: ["/api/admin/hunts"],
+  });
+
   // Debug logging
   console.log("CollectionGrid - profileId:", profileId);
   console.log("CollectionGrid - locations:", locations);

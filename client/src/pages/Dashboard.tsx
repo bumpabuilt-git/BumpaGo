@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import CollectionGrid from "@/components/CollectionGrid";
-import MapView from "@/components/MapView";
+import HuntBanner from "@/components/HuntBanner";
 import CompletionModal from "@/components/CompletionModal";
 import ManageHunters from "@/components/ManageHunters";
 import { useProfiles } from "@/hooks/useProfiles";
@@ -213,7 +213,7 @@ export default function Dashboard() {
 
         <TabsContent value="collection" className="m-0">
           <div>
-            <MapView profileId={currentProfile?.id || profile.id} />
+            <HuntBanner profileId={currentProfile?.id || profile.id} />
             <CollectionGrid profileId={currentProfile?.id || profile.id} />
           </div>
         </TabsContent>
