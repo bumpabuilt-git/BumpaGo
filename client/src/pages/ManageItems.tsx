@@ -1,0 +1,623 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { 
+  ArrowLeft, Plus, Search, Edit, Trash2, Package, 
+  MapPin, QrCode, Calendar, Eye, EyeOff 
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+
+interface Hunt {
+  id: number;
+  name: string;
+  description: string;
+  isActive: boolean;
+  startDate: Date | null;
+  endDate: Date | null;
+  createdAt: Date;
+}
+
+interface Location {
+  id: number;
+  name: string;
+  street: string;
+  city: string;
+  state: string;
+}
+
+interface Item {
+  id: number;
+  huntId: number;
+  locationId: number;
+  name: string;
+  description: string;
+  qrCode: string;
+  isActive: boolean;
+  createdAt: Date;
+  huntName?: string;
+  locationName?: string;
+}
+
+interface ItemFormData {
+  huntId: number | null;
+  locationId: number | null;
+  name: string;
+  description: string;
+  qrCode: string;
+  isActive: boolean;
+}
+
+export default function ManageItems() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<Item | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState<ItemFormData>({
+    huntId: null,
+    locationId: null,
+    name: "",
+    description: "",
+    qrCode: "",
+    isActive: true,
+  });
+
+  // Fetch all items
+  const { data: items, isLoading } = useQuery({
+    queryKey: ["/api/admin/items"],
+  });
+
+  // Fetch all hunts for dropdown
+  const { data: hunts } = useQuery({
+    queryKey: ["/api/admin/hunts"],
+  });
+
+  // Fetch all locations for dropdown
+  const { data: locations } = useQuery({
+    queryKey: ["/api/admin/locations"],
+  });
+
+  // Add item mutation
+  const addItemMutation = useMutation({
+    mutationFn: async (itemData: ItemFormData) => {
+      return await apiRequest("/api/admin/items", {
+        method: "POST",
+        body: JSON.stringify(itemData),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
+      setShowAddDialog(false);
+      resetForm();
+      toast({
+        title: "Success",
+        description: "Item created successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create item",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update item mutation
+  const updateItemMutation = useMutation({
+    mutationFn: async ({ itemId, updates }: { itemId: number; updates: Partial<ItemFormData> }) => {
+      return await apiRequest(`/api/admin/items/${itemId}`, {
+        method: "PUT",
+        body: JSON.stringify(updates),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
+      setShowEditDialog(false);
+      resetForm();
+      toast({
+        title: "Success",
+        description: "Item updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update item",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete item mutation
+  const deleteItemMutation = useMutation({
+    mutationFn: async (itemId: number) => {
+      return await apiRequest(`/api/admin/items/${itemId}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
+      toast({
+        title: "Success",
+        description: "Item deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete item",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const resetForm = () => {
+    setFormData({
+      huntId: null,
+      locationId: null,
+      name: "",
+      description: "",
+      qrCode: "",
+      isActive: true,
+    });
+    setSelectedItem(null);
+    setIsEditing(false);
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.huntId || !formData.locationId || !formData.name.trim() || !formData.qrCode.trim()) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (isEditing && selectedItem) {
+      updateItemMutation.mutate({ itemId: selectedItem.id, updates: formData });
+    } else {
+      addItemMutation.mutate(formData);
+    }
+  };
+
+  const openEditDialog = (item: Item) => {
+    setSelectedItem(item);
+    setIsEditing(true);
+    setFormData({
+      huntId: item.huntId,
+      locationId: item.locationId,
+      name: item.name,
+      description: item.description,
+      qrCode: item.qrCode,
+      isActive: item.isActive,
+    });
+    setShowEditDialog(true);
+  };
+
+  const openAddDialog = () => {
+    resetForm();
+    setShowAddDialog(true);
+  };
+
+  const generateQRCode = () => {
+    const randomCode = Math.random().toString(36).substring(2, 12).toUpperCase();
+    setFormData({ ...formData, qrCode: `QR${randomCode}` });
+  };
+
+  // Filter items based on search term
+  const filteredItems = items?.filter((item: Item) =>
+    item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.qrCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.huntName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.locationName?.toLowerCase().includes(searchTerm.toLowerCase())
+  ) || [];
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-400">Loading items...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setLocation("/admin")}
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Admin
+            </Button>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Manage Items</h1>
+              <p className="text-gray-600 dark:text-gray-400">
+                Create and manage hunt items for your scavenger hunts
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Add Item Button */}
+        <div className="mb-6">
+          <Button onClick={openAddDialog} className="flex items-center gap-2">
+            <Plus className="h-4 w-4" />
+            Add New Item
+          </Button>
+        </div>
+
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Input
+              placeholder="Search items by name, description, QR code, hunt, or location..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+        </div>
+
+        {/* Items List */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredItems.map((item: Item) => (
+            <Card key={item.id} className="hover:shadow-lg transition-shadow">
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Package className="h-5 w-5 text-blue-600" />
+                      {item.name}
+                    </CardTitle>
+                    <div className="flex items-center gap-2 mt-2">
+                      <Badge variant={item.isActive ? "default" : "secondary"}>
+                        {item.isActive ? (
+                          <>
+                            <Eye className="h-3 w-3 mr-1" />
+                            Active
+                          </>
+                        ) : (
+                          <>
+                            <EyeOff className="h-3 w-3 mr-1" />
+                            Inactive
+                          </>
+                        )}
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openEditDialog(item)}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => deleteItemMutation.mutate(item.id)}
+                      disabled={deleteItemMutation.isPending}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {item.description && (
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    {item.description}
+                  </p>
+                )}
+                
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <QrCode className="h-4 w-4 text-gray-500" />
+                    <span className="font-mono">{item.qrCode}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-gray-500" />
+                    <span>{item.huntName || `Hunt ${item.huntId}`}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-gray-500" />
+                    <span>{item.locationName || `Location ${item.locationId}`}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {filteredItems.length === 0 && !isLoading && (
+          <div className="text-center py-12">
+            <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              {searchTerm ? "No items found" : "No items yet"}
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
+              {searchTerm 
+                ? "Try adjusting your search terms"
+                : "Create your first hunt item to get started"
+              }
+            </p>
+            {!searchTerm && (
+              <Button onClick={openAddDialog}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add First Item
+              </Button>
+            )}
+          </div>
+        )}
+
+        {/* Add Item Dialog */}
+        <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Add New Item</DialogTitle>
+              <DialogDescription>
+                Create a new item for your scavenger hunt
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="add-hunt">Hunt *</Label>
+                  <Select
+                    value={formData.huntId?.toString() || ""}
+                    onValueChange={(value) => setFormData({ ...formData, huntId: parseInt(value) })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select hunt" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {hunts?.map((hunt: Hunt) => (
+                        <SelectItem key={hunt.id} value={hunt.id.toString()}>
+                          {hunt.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="add-location">Location *</Label>
+                  <Select
+                    value={formData.locationId?.toString() || ""}
+                    onValueChange={(value) => setFormData({ ...formData, locationId: parseInt(value) })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select location" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {locations?.map((location: Location) => (
+                        <SelectItem key={location.id} value={location.id.toString()}>
+                          {location.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="add-name">Item Name *</Label>
+                <Input
+                  id="add-name"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Enter item name"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="add-description">Description</Label>
+                <Input
+                  id="add-description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Enter item description"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="add-qrcode">QR Code *</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="add-qrcode"
+                    value={formData.qrCode}
+                    onChange={(e) => setFormData({ ...formData, qrCode: e.target.value })}
+                    placeholder="Enter QR code"
+                  />
+                  <Button type="button" variant="outline" onClick={generateQRCode}>
+                    Generate
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="add-active">Status</Label>
+                <Select
+                  value={formData.isActive.toString()}
+                  onValueChange={(value) => setFormData({ ...formData, isActive: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="true">Active</SelectItem>
+                    <SelectItem value="false">Inactive</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" onClick={() => setShowAddDialog(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSubmit}
+                  disabled={addItemMutation.isPending}
+                >
+                  {addItemMutation.isPending ? "Creating..." : "Add Item"}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Item Dialog */}
+        <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit Item</DialogTitle>
+              <DialogDescription>
+                Update item details and settings
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-hunt">Hunt *</Label>
+                  <Select
+                    value={formData.huntId?.toString() || ""}
+                    onValueChange={(value) => setFormData({ ...formData, huntId: parseInt(value) })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select hunt" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {hunts?.map((hunt: Hunt) => (
+                        <SelectItem key={hunt.id} value={hunt.id.toString()}>
+                          {hunt.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="edit-location">Location *</Label>
+                  <Select
+                    value={formData.locationId?.toString() || ""}
+                    onValueChange={(value) => setFormData({ ...formData, locationId: parseInt(value) })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select location" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {locations?.map((location: Location) => (
+                        <SelectItem key={location.id} value={location.id.toString()}>
+                          {location.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="edit-name">Item Name *</Label>
+                <Input
+                  id="edit-name"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Enter item name"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="edit-description">Description</Label>
+                <Input
+                  id="edit-description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Enter item description"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="edit-qrcode">QR Code *</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="edit-qrcode"
+                    value={formData.qrCode}
+                    onChange={(e) => setFormData({ ...formData, qrCode: e.target.value })}
+                    placeholder="Enter QR code"
+                  />
+                  <Button type="button" variant="outline" onClick={generateQRCode}>
+                    Generate
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="edit-active">Status</Label>
+                <Select
+                  value={formData.isActive.toString()}
+                  onValueChange={(value) => setFormData({ ...formData, isActive: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="true">Active</SelectItem>
+                    <SelectItem value="false">Inactive</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSubmit}
+                  disabled={updateItemMutation.isPending}
+                >
+                  {updateItemMutation.isPending ? "Updating..." : "Update Item"}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  );
+}

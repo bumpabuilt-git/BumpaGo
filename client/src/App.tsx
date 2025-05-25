@@ -14,6 +14,7 @@ import PrintMap from "@/pages/PrintMap";
 import Admin from "@/pages/Admin";
 import ManageLocations from "@/pages/ManageLocations";
 import ManageUsers from "@/pages/ManageUsers";
+import ManageItems from "@/pages/ManageItems";
 import NotFound from "@/pages/not-found";
 import { useAuth } from "@/contexts/AuthContext";
 import PasswordResetDialog from "@/components/PasswordResetDialog";
@@ -60,6 +61,7 @@ function Router() {
       <Route path="/admin-tools" component={Admin} />
       <Route path="/admin/locations" component={ManageLocations} />
       <Route path="/admin/users" component={ManageUsers} />
+      <Route path="/admin/items" component={ManageItems} />
       <Route component={NotFound} />
     </Switch>
   );

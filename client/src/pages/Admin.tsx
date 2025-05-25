@@ -72,6 +72,27 @@ export default function Admin() {
               </p>
             </CardContent>
           </Card>
+
+          {/* Manage Items Card */}
+          <Card 
+            className="cursor-pointer hover:shadow-lg transition-shadow" 
+            onClick={() => setLocation('/admin/items')}
+          >
+            <CardHeader className="flex flex-row items-center space-y-0 pb-2">
+              <div className="flex-1">
+                <CardTitle className="text-lg">Manage Items</CardTitle>
+                <CardDescription>
+                  Create and manage hunt items and QR codes
+                </CardDescription>
+              </div>
+              <Package className="h-8 w-8 text-blue-600" />
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Click to manage hunt items
+              </p>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
