@@ -59,12 +59,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/items", async (req, res) => {
     try {
+      console.log("=== ITEM CREATION DEBUG ===");
+      console.log("Request body:", JSON.stringify(req.body, null, 2));
+      
       const itemData = req.body;
+      console.log("About to create item with data:", itemData);
+      
       const item = await storage.createItem(itemData);
+      console.log("Item created successfully:", item);
       res.json(item);
     } catch (error) {
-      console.error("Create item error:", error);
-      res.status(500).json({ message: "Failed to create item" });
+      console.error("=== ITEM CREATION ERROR ===");
+      console.error("Error:", error);
+      console.error("Error message:", error?.message);
+      console.error("Error stack:", error?.stack);
+      res.status(500).json({ message: "Failed to create item", error: error?.message });
     }
   });
 
