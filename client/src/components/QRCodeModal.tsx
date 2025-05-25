@@ -36,7 +36,17 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     try {
       // First, find the item by QR code using the same pattern as other successful queries
       console.log("Searching for QR code:", qrCode.trim());
-      const item = await fetch(`/api/items/by-qr/${qrCode.trim()}`).then(res => res.json());
+      const response = await fetch(`/api/items/by-qr/${qrCode.trim()}`);
+      console.log("Response status:", response.status);
+      
+      if (!response.ok) {
+        if (response.status === 404) {
+          throw new Error('No item found with this QR code');
+        }
+        throw new Error('Failed to lookup QR code');
+      }
+      
+      const item = await response.json();
       console.log("Found item:", item);
 
       if (!item || !item.id) {
