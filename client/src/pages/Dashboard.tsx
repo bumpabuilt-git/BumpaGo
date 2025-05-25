@@ -227,7 +227,7 @@ export default function Dashboard() {
                 <div className="w-1 h-1 bg-current rounded"></div>
                 <div className="w-1 h-1 bg-current rounded"></div>
               </div>
-              Collection
+              My Collection
             </TabsTrigger>
             <TabsTrigger 
               value="leaderboard"
