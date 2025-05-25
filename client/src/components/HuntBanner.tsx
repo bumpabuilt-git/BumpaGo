@@ -27,7 +27,7 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
   const nonExclusiveItems = items?.filter((item: any) => !item.isExclusive) || [];
   const nonExclusiveItemIds = nonExclusiveItems.map((item: any) => item.id);
   const collectedNonExclusiveCount = collections?.filter((c: any) => 
-    c.photoStatus === "approved" && nonExclusiveItemIds.includes(c.itemId)
+    nonExclusiveItemIds.includes(c.itemId)
   ).length || 0;
   const totalNonExclusiveItems = nonExclusiveItems.length;
   const remainingItems = totalNonExclusiveItems - collectedNonExclusiveCount;
