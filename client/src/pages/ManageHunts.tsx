@@ -1,0 +1,513 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { ArrowLeft, Plus, Calendar, Eye, EyeOff, Edit2, Search } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+interface Hunt {
+  id: number;
+  name: string;
+  description: string;
+  isActive: boolean;
+  startDate: Date | null;
+  endDate: Date | null;
+  createdAt: Date;
+}
+
+interface HuntFormData {
+  name: string;
+  description: string;
+  isActive: boolean;
+  startDate: string;
+  endDate: string;
+}
+
+const huntFormSchema = z.object({
+  name: z.string().min(1, "Hunt name is required"),
+  description: z.string().min(1, "Description is required"),
+  isActive: z.boolean(),
+  startDate: z.string().min(1, "Start date is required"),
+  endDate: z.string().min(1, "End date is required"),
+});
+
+export default function ManageHunts() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editingHunt, setEditingHunt] = useState<Hunt | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Form setup
+  const form = useForm<HuntFormData>({
+    resolver: zodResolver(huntFormSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      isActive: true,
+      startDate: "",
+      endDate: "",
+    },
+  });
+
+  const resetForm = () => {
+    form.reset({
+      name: "",
+      description: "",
+      isActive: true,
+      startDate: "",
+      endDate: "",
+    });
+  };
+
+  // Fetch hunts
+  const { data: hunts, isLoading } = useQuery({
+    queryKey: ["/api/admin/hunts"],
+  });
+
+  // Add hunt mutation
+  const addHuntMutation = useMutation({
+    mutationFn: async (huntData: HuntFormData) => {
+      return await apiRequest("/api/admin/hunts", "POST", huntData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/hunts"] });
+      setShowAddDialog(false);
+      resetForm();
+      toast({
+        title: "Success",
+        description: "Hunt created successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create hunt",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Edit hunt mutation
+  const editHuntMutation = useMutation({
+    mutationFn: async (huntData: HuntFormData) => {
+      return await apiRequest(`/api/admin/hunts/${editingHunt?.id}`, "PATCH", huntData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/hunts"] });
+      setShowEditDialog(false);
+      setEditingHunt(null);
+      resetForm();
+      toast({
+        title: "Success",
+        description: "Hunt updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update hunt",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSubmit = (data: HuntFormData) => {
+    if (editingHunt) {
+      editHuntMutation.mutate(data);
+    } else {
+      addHuntMutation.mutate(data);
+    }
+  };
+
+  const openEditDialog = (hunt: Hunt) => {
+    setEditingHunt(hunt);
+    form.reset({
+      name: hunt.name,
+      description: hunt.description,
+      isActive: hunt.isActive,
+      startDate: hunt.startDate ? new Date(hunt.startDate).toISOString().split('T')[0] : "",
+      endDate: hunt.endDate ? new Date(hunt.endDate).toISOString().split('T')[0] : "",
+    });
+    setShowEditDialog(true);
+  };
+
+  const filteredHunts = hunts?.filter((hunt: Hunt) =>
+    hunt.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    hunt.description.toLowerCase().includes(searchTerm.toLowerCase())
+  ) || [];
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading hunts...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLocation('/admin')}
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Admin
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Manage Hunts</h1>
+              <p className="text-gray-600 dark:text-gray-400">Create and manage scavenger hunts</p>
+            </div>
+          </div>
+
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogTrigger asChild>
+              <Button className="flex items-center gap-2">
+                <Plus className="h-4 w-4" />
+                Add New Hunt
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>Create New Hunt</DialogTitle>
+                <DialogDescription>
+                  Add a new scavenger hunt with details and schedule.
+                </DialogDescription>
+              </DialogHeader>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Hunt Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter hunt name..." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="Enter hunt description..." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="startDate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Start Date</FormLabel>
+                          <FormControl>
+                            <Input type="date" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="endDate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>End Date</FormLabel>
+                          <FormControl>
+                            <Input type="date" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="isActive"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">Active Hunt</FormLabel>
+                          <div className="text-sm text-muted-foreground">
+                            Hunt is available for participants
+                          </div>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setShowAddDialog(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={addHuntMutation.isPending}
+                    >
+                      {addHuntMutation.isPending ? "Creating..." : "Create Hunt"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        {/* Search */}
+        <div className="mb-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Input
+              placeholder="Search hunts..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+        </div>
+
+        {/* Hunts List */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredHunts.map((hunt: Hunt) => (
+            <Card key={hunt.id} className="hover:shadow-lg transition-shadow">
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Calendar className="h-5 w-5 text-blue-600" />
+                      {hunt.name}
+                    </CardTitle>
+                    <div className="flex items-center gap-2 mt-2">
+                      <Badge variant={hunt.isActive ? "default" : "secondary"}>
+                        {hunt.isActive ? (
+                          <>
+                            <Eye className="h-3 w-3 mr-1" />
+                            Active
+                          </>
+                        ) : (
+                          <>
+                            <EyeOff className="h-3 w-3 mr-1" />
+                            Inactive
+                          </>
+                        )}
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openEditDialog(hunt)}
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                  {hunt.description}
+                </p>
+                
+                <div className="space-y-2 text-xs text-gray-500">
+                  {hunt.startDate && (
+                    <div>
+                      <span className="font-medium">Start:</span> {new Date(hunt.startDate).toLocaleDateString()}
+                    </div>
+                  )}
+                  {hunt.endDate && (
+                    <div>
+                      <span className="font-medium">End:</span> {new Date(hunt.endDate).toLocaleDateString()}
+                    </div>
+                  )}
+                  <div>
+                    <span className="font-medium">Created:</span> {new Date(hunt.createdAt).toLocaleDateString()}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {filteredHunts.length === 0 && !isLoading && (
+          <div className="text-center py-12">
+            <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              {searchTerm ? "No hunts found" : "No hunts created yet"}
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 mb-4">
+              {searchTerm 
+                ? "Try adjusting your search terms" 
+                : "Create your first scavenger hunt to get started"
+              }
+            </p>
+            {!searchTerm && (
+              <Button onClick={() => setShowAddDialog(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Create Your First Hunt
+              </Button>
+            )}
+          </div>
+        )}
+
+        {/* Edit Dialog */}
+        <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Edit Hunt</DialogTitle>
+              <DialogDescription>
+                Update hunt details and schedule.
+              </DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Hunt Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Enter hunt name..." {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter hunt description..." {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="startDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Start Date</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="endDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>End Date</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="isActive"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">Active Hunt</FormLabel>
+                        <div className="text-sm text-muted-foreground">
+                          Hunt is available for participants
+                        </div>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setShowEditDialog(false);
+                      setEditingHunt(null);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={editHuntMutation.isPending}
+                  >
+                    {editHuntMutation.isPending ? "Updating..." : "Update Hunt"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  );
+}

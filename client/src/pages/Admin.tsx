@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Users, MapPin, Package } from "lucide-react";
+import { ArrowLeft, Users, MapPin, Package, Calendar } from "lucide-react";
 
 export default function Admin() {
   const [, setLocation] = useLocation();
@@ -90,6 +90,27 @@ export default function Admin() {
             <CardContent>
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 Click to manage hunt items
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Manage Hunts Card */}
+          <Card 
+            className="cursor-pointer hover:shadow-lg transition-shadow" 
+            onClick={() => setLocation('/admin/hunts')}
+          >
+            <CardHeader className="flex flex-row items-center space-y-0 pb-2">
+              <div className="flex-1">
+                <CardTitle className="text-lg">Manage Hunts</CardTitle>
+                <CardDescription>
+                  Create and manage scavenger hunts
+                </CardDescription>
+              </div>
+              <Calendar className="h-8 w-8 text-blue-600" />
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Click to manage scavenger hunts
               </p>
             </CardContent>
           </Card>
