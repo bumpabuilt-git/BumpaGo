@@ -16,6 +16,8 @@ import CollectionGrid from "@/components/CollectionGrid";
 import HuntBanner from "@/components/HuntBanner";
 import CompletionModal from "@/components/CompletionModal";
 import ManageHunters from "@/components/ManageHunters";
+import QRCodeModal from "@/components/QRCodeModal";
+import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
 import { useProfiles } from "@/hooks/useProfiles";
 import { useCollections } from "@/hooks/useCollections";
 import { useToast } from "@/hooks/use-toast";
@@ -35,6 +37,10 @@ export default function Dashboard() {
   const { toast } = useToast();
   const [showCompletion, setShowCompletion] = useState(false);
   const [showManageHunters, setShowManageHunters] = useState(false);
+  const [showQRCodeModal, setShowQRCodeModal] = useState(false);
+  const [showCollectionModal, setShowCollectionModal] = useState(false);
+  const [foundItem, setFoundItem] = useState<any>(null);
+  const [foundLocation, setFoundLocation] = useState<any>(null);
   const [currentProfile, setCurrentProfile] = useState(profile);
 
   // Get all profiles for profile switching
@@ -64,8 +70,20 @@ export default function Dashboard() {
     }
   };
 
+  const handleItemFound = (item: any, location: any) => {
+    setFoundItem(item);
+    setFoundLocation(location);
+    setShowCollectionModal(true);
+  };
+
+  const handleCollectionComplete = () => {
+    setShowCollectionModal(false);
+    setFoundItem(null);
+    setFoundLocation(null);
+  };;
+
   const handleQRScan = () => {
-    setLocation("/scan");
+    setShowQRCodeModal(true);
   };
 
   const handlePrintMap = () => {
@@ -268,6 +286,23 @@ export default function Dashboard() {
         onClose={() => setShowManageHunters(false)}
         firebaseUid={user.uid}
         currentProfileId={currentProfile?.id || profile.id}
+      />
+
+      {/* QR Code Modal */}
+      <QRCodeModal
+        isOpen={showQRCodeModal}
+        onClose={() => setShowQRCodeModal(false)}
+        profileId={currentProfile?.id || profile.id}
+        onItemFound={handleItemFound}
+      />
+
+      {/* Collection Confirmation Modal */}
+      <CollectionConfirmationModal
+        isOpen={showCollectionModal}
+        onClose={handleCollectionComplete}
+        item={foundItem}
+        location={foundLocation}
+        profileId={currentProfile?.id || profile.id}
       />
     </div>
   );
