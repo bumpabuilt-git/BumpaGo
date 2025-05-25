@@ -72,7 +72,13 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
     <div className="p-4">
       {/* Collection Grid */}
       <div className="grid grid-cols-2 gap-4">
-        {items?.map((item: any, index: number) => {
+        {items?.sort((a: any, b: any) => {
+          // Sort exclusive items to the top
+          if (a.isExclusive && !b.isExclusive) return -1;
+          if (!a.isExclusive && b.isExclusive) return 1;
+          // If both are exclusive or both are not exclusive, maintain original order
+          return 0;
+        }).map((item: any, index: number) => {
           const collection = getCollectionForItem(item.id);
           const isCollected = !!collection;
           const assignedLocation = getAssignedLocation(item, index);
