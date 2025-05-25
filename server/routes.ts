@@ -556,8 +556,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/hunts", async (req, res) => {
     try {
+      console.log("Hunt creation request:", req.body);
       const huntData = req.body;
       const hunt = await storage.createHunt(huntData);
+      console.log("Hunt created:", hunt);
       res.json(hunt);
     } catch (error) {
       console.error("Create hunt error:", error);
