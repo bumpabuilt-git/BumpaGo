@@ -8,7 +8,8 @@ import { collections } from "./lib/firestore";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
-  // Hunt management endpoints (moved to top for routing priority)
+  // ALL ADMIN ENDPOINTS - MUST BE FIRST FOR ROUTING PRIORITY
+  // Hunt management endpoints
   app.get("/api/admin/hunts", async (req, res) => {
     try {
       console.log("Hunt API called - fetching hunts...");
