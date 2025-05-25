@@ -53,9 +53,11 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
     return parts.join(", ");
   };
 
-  const getGoogleMapsUrl = (address: string) => {
-    const encodedAddress = encodeURIComponent(address);
-    return `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`;
+  const getGoogleMapsUrl = (businessName: string, address: string) => {
+    // Search for the business name + address to get the business listing
+    const searchQuery = `${businessName} ${address}`;
+    const encodedQuery = encodeURIComponent(searchQuery);
+    return `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
   };
 
   const collectedCount = collections?.filter((c: any) => c.photoStatus === "approved").length || 0;
@@ -81,7 +83,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
           const assignedLocation = getAssignedLocation(item, index);
           const locationName = assignedLocation?.name || "Location TBD";
           const address = formatAddress(assignedLocation);
-          const mapsUrl = address ? getGoogleMapsUrl(address) : null;
+          const mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
           
           return (
             <Card 
