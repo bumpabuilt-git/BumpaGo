@@ -259,16 +259,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Looking up item by QR code:", qrCode);
       
       const item = await storage.getItemByQRCode(qrCode);
+      console.log("Raw item result from storage:", item);
+      
       if (!item) {
         console.log("No item found for QR code:", qrCode);
         return res.status(404).json({ message: "Item not found for this QR code" });
       }
       
-      console.log("Found item:", item);
+      console.log("Found item, sending response:", JSON.stringify(item, null, 2));
       res.json(item);
     } catch (error) {
       console.error("Item QR code lookup error:", error);
-      res.status(500).json({ message: "Internal server error" });
+      console.error("Error details:", error?.message, error?.stack);
+      res.status(500).json({ message: "Internal server error", error: error?.message });
     }
   });
 

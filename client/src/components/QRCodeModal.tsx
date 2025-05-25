@@ -38,16 +38,29 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       console.log("Searching for QR code:", qrCode.trim());
       const response = await fetch(`/api/items/by-qr/${qrCode.trim()}`);
       console.log("Response status:", response.status);
+      console.log("Response headers:", Object.fromEntries(response.headers.entries()));
       
       if (!response.ok) {
+        const errorText = await response.text();
+        console.log("Error response text:", errorText);
         if (response.status === 404) {
           throw new Error('No item found with this QR code');
         }
         throw new Error('Failed to lookup QR code');
       }
       
-      const item = await response.json();
-      console.log("Found item:", item);
+      const responseText = await response.text();
+      console.log("Raw response text:", responseText);
+      
+      let item;
+      try {
+        item = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error("JSON parse error:", parseError);
+        throw new Error('Invalid response format from server');
+      }
+      
+      console.log("Parsed item:", item);
 
       if (!item || !item.id) {
         throw new Error('Invalid item data received');
