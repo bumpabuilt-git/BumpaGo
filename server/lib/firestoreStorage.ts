@@ -588,6 +588,9 @@ export class FirestoreStorage implements IStorage {
         createdAt: data.lastUpdated || data.createdAt || new Date(),
       };
       
+      // Store the Firestore document ID for updates
+      (hunt as any).firestoreDocId = doc.id;
+      
       console.log("Firestore: Mapped hunt:", hunt);
       return hunt;
     }) as Hunt[];
@@ -612,11 +615,43 @@ export class FirestoreStorage implements IStorage {
   }
 
   async updateHunt(id: number, updates: Partial<Hunt>): Promise<Hunt> {
-    const huntRef = collections.hunts.doc(id.toString());
+    console.log("Firestore: Updating hunt with ID:", id);
+    console.log("Firestore: Update data:", updates);
+    
+    // Find the hunt by its display ID to get the actual Firestore document ID
+    const snapshot = await collections.hunts.get();
+    let targetDocId = null;
+    
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      const huntId = data.id || parseInt(doc.id) || Math.floor(Math.random() * 1000000000);
+      if (huntId === id) {
+        targetDocId = doc.id;
+      }
+    });
+    
+    if (!targetDocId) {
+      throw new Error(`Hunt with ID ${id} not found`);
+    }
+    
+    console.log("Firestore: Found document ID:", targetDocId);
+    
+    const huntRef = collections.hunts.doc(targetDocId);
     await huntRef.update(updates);
     
     const updatedDoc = await huntRef.get();
-    return updatedDoc.data() as Hunt;
+    const data = updatedDoc.data();
+    
+    // Return the updated hunt with proper mapping
+    return {
+      id: data?.id || parseInt(updatedDoc.id) || Math.floor(Math.random() * 1000000000),
+      name: data?.name || "Unnamed Hunt",
+      description: data?.description || "No description provided",
+      isActive: data?.isActive !== false,
+      startDate: data?.startDate ? new Date(data.startDate) : null,
+      endDate: data?.endDate ? new Date(data.endDate) : null,
+      createdAt: data?.lastUpdated || data?.createdAt || new Date(),
+    } as Hunt;
   }
 
   // Item methods
