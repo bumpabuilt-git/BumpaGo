@@ -23,7 +23,7 @@ interface User {
   email: string;
   zipcode: string;
   roles: string[];
-  isActive: boolean;
+  status: string;
   createdAt: Date;
 }
 
@@ -33,7 +33,7 @@ interface UserFormData {
   email: string;
   zipcode: string;
   roles: string[];
-  isActive: boolean;
+  status: string;
 }
 
 export default function ManageUsers() {
@@ -51,7 +51,7 @@ export default function ManageUsers() {
     email: "",
     zipcode: "",
     roles: [],
-    isActive: true,
+    status: "active",
   });
 
   // Fetch all users
@@ -422,15 +422,18 @@ export default function ManageUsers() {
                 </div>
                 <div>
                   <Label htmlFor="edit-status">Status *</Label>
-                  <select
-                    id="edit-status"
+                  <Select
                     value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    onValueChange={(value) => setFormData({ ...formData, status: value })}
                   >
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                  </select>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="inactive">Inactive</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
