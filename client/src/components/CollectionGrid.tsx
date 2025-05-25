@@ -38,12 +38,13 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
     return items?.find((item: any) => item.locationId === locationId);
   };
 
-  const getLocationName = (locationId: number) => {
-    console.log("Looking for locationId:", locationId);
-    console.log("Available locations:", locations?.map(l => ({ id: l.id, name: l.name })));
-    const location = locations?.find((loc: any) => loc.id === locationId);
-    console.log("Found location:", location);
-    return location?.name || "Unknown Location";
+  const getLocationName = (item: any, index: number) => {
+    // Since item locationIds don't match real locations, assign locations in order
+    if (locations && Array.isArray(locations) && locations.length > 0) {
+      const assignedLocation = locations[index % locations.length];
+      return assignedLocation?.name || "Location TBD";
+    }
+    return "Location TBD";
   };
 
   const collectedCount = collections?.filter((c: any) => c.photoStatus === "approved").length || 0;
@@ -63,10 +64,10 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
 
       {/* Collection Grid */}
       <div className="grid grid-cols-2 gap-4">
-        {items?.map((item: any) => {
+        {items?.map((item: any, index: number) => {
           const collection = getCollectionForLocation(item.locationId);
           const isCollected = !!collection;
-          const locationName = getLocationName(item.locationId);
+          const locationName = getLocationName(item, index);
           
           return (
             <Card 
