@@ -76,7 +76,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.set('Pragma', 'no-cache');
       res.set('Expires', '0');
       
-      res.json(items);
+      // Ensure all items have the exclusive fields properly set
+      const itemsWithExclusiveFields = items.map(item => ({
+        ...item,
+        isExclusive: item.isExclusive === true ? true : false,
+        quantityAvailable: item.quantityAvailable || null
+      }));
+      
+      res.json(itemsWithExclusiveFields);
     } catch (error) {
       console.error("Get items error:", error);
       res.status(500).json({ message: "Failed to fetch items" });
