@@ -313,16 +313,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/collections", async (req, res) => {
     try {
       console.log("=== COLLECTION POST ROUTE HIT ===");
-      console.log("Collection creation request body:", req.body);
+      console.log("Collection creation request body:", JSON.stringify(req.body, null, 2));
       
-      // Try creating the collection directly without schema validation first
-      console.log("Attempting collection creation without validation...");
+      // Validate required fields
+      const { profileId, itemId } = req.body;
+      if (!profileId || !itemId) {
+        console.error("Missing required fields - profileId:", profileId, "itemId:", itemId);
+        return res.status(400).json({ message: "Missing required fields: profileId and itemId" });
+      }
+      
+      // Try creating the collection directly
+      console.log("Attempting collection creation...");
       const collection = await storage.createCollection(req.body);
-      console.log("Collection created successfully:", collection);
+      console.log("Collection created successfully:", JSON.stringify(collection, null, 2));
       res.json(collection);
     } catch (error) {
-      console.error("Collection creation error:", error);
-      res.status(400).json({ message: "Invalid collection data" });
+      console.error("=== COLLECTION CREATION ERROR ===");
+      console.error("Error type:", typeof error);
+      console.error("Error message:", error?.message);
+      console.error("Error stack:", error?.stack);
+      console.error("Full error object:", error);
+      res.status(400).json({ 
+        message: "Invalid collection data",
+        error: error?.message || "Unknown error"
+      });
     }
   });
 
