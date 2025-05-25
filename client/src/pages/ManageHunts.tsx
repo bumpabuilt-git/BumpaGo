@@ -319,7 +319,10 @@ export default function ManageHunts() {
                     <Button
                       type="button"
                       variant="outline"
-                      onClick={() => setShowAddDialog(false)}
+                      onClick={() => {
+                        setShowAddDialog(false);
+                        resetForm();
+                      }}
                     >
                       Cancel
                     </Button>
@@ -434,7 +437,13 @@ export default function ManageHunts() {
         )}
 
         {/* Edit Dialog */}
-        <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <Dialog open={showEditDialog} onOpenChange={(open) => {
+          setShowEditDialog(open);
+          if (!open) {
+            resetForm();
+            setEditingHunt(null);
+          }
+        }}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Edit Hunt</DialogTitle>
