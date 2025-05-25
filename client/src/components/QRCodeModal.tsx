@@ -47,10 +47,19 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         throw new Error('Failed to fetch locations');
       }
       const locations = await locationResponse.json();
-      const location = locations.find((loc: any) => loc.id === item.locationId);
+      console.log("Item locationId:", item.locationId);
+      console.log("Available locations:", locations.map((l: any) => ({ id: l.id, name: l.name })));
+      
+      let location = locations.find((loc: any) => loc.id === item.locationId);
 
       if (!location) {
-        throw new Error('Location not found for this item');
+        // Fallback: use the first available location if no exact match
+        location = locations[0];
+        console.warn(`Location ID ${item.locationId} not found, using fallback location:`, location?.name);
+        
+        if (!location) {
+          throw new Error('No locations available');
+        }
       }
 
       // Close this modal and open the collection confirmation
