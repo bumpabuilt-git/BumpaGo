@@ -45,6 +45,10 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       const item = await itemResponse.json();
       console.log("Found item:", item);
 
+      if (!item || !item.id) {
+        throw new Error('Invalid item data received');
+      }
+
       // Then, find the location for this item
       const locationResponse = await fetch(`/api/locations`);
       if (!locationResponse.ok) {
@@ -72,9 +76,11 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       setQrCode("");
     } catch (error) {
       console.error("Error finding item:", error);
+      console.error("Error message:", error?.message);
+      console.error("Error stack:", error?.stack);
       toast({
         title: "Item Not Found",
-        description: "The QR code you entered doesn't match any items in the current hunt.",
+        description: error?.message || "The QR code you entered doesn't match any items in the current hunt.",
         variant: "destructive",
       });
     } finally {
