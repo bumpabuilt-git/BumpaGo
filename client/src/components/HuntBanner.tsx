@@ -34,18 +34,6 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
 
   return (
     <div className="relative">
-      {/* Hunt Name above the image */}
-      <div className="p-4 bg-white border-b border-gray-200">
-        <h1 className="text-2xl font-bold text-gray-900 text-center">
-          {activeHunt.name}
-        </h1>
-        {activeHunt.description && (
-          <p className="text-gray-600 text-center mt-2">
-            {activeHunt.description}
-          </p>
-        )}
-      </div>
-
       {/* Hunt Banner Image */}
       <div className="w-full h-48 relative overflow-hidden">
         {activeHunt.bannerImageUrl ? (
@@ -69,6 +57,18 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
             {remainingItems} items remaining
           </Badge>
         </div>
+      </div>
+
+      {/* Hunt Name below the image */}
+      <div className="p-4 bg-white border-b border-gray-200">
+        <h1 className="text-2xl font-bold text-gray-900 text-center">
+          {activeHunt.name}
+        </h1>
+        {activeHunt.description && (
+          <p className="text-gray-600 text-center mt-2">
+            {activeHunt.description}
+          </p>
+        )}
       </div>
     </div>
   );
