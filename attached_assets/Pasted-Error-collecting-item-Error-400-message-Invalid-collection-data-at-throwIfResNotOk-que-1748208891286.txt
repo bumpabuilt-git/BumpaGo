@@ -1,0 +1,34 @@
+Error collecting item: Error: 400: {"message":"Invalid collection data"}
+    at throwIfResNotOk (queryClient.ts:6:11)
+    at async apiRequest (queryClient.ts:22:3)
+Mt.forEach.n.<computed> @ Console.js:61
+onError @ CollectionConfirmationModal.tsx:52
+execute @ @tanstack_react-query.js?v=0ea587ed:1254
+await in execute
+mutate @ @tanstack_react-query.js?v=0ea587ed:2630
+(anonymous) @ @tanstack_react-query.js?v=0ea587ed:3295
+handleConfirmCollection @ CollectionConfirmationModal.tsx:62
+callCallback2 @ chunk-WERSD76P.js?v=0ea587ed:3674
+invokeGuardedCallbackDev @ chunk-WERSD76P.js?v=0ea587ed:3699
+invokeGuardedCallback @ chunk-WERSD76P.js?v=0ea587ed:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-WERSD76P.js?v=0ea587ed:3736
+executeDispatch @ chunk-WERSD76P.js?v=0ea587ed:7014
+processDispatchQueueItemsInOrder @ chunk-WERSD76P.js?v=0ea587ed:7034
+processDispatchQueue @ chunk-WERSD76P.js?v=0ea587ed:7043
+dispatchEventsForPlugins @ chunk-WERSD76P.js?v=0ea587ed:7051
+(anonymous) @ chunk-WERSD76P.js?v=0ea587ed:7174
+batchedUpdates$1 @ chunk-WERSD76P.js?v=0ea587ed:18913
+batchedUpdates @ chunk-WERSD76P.js?v=0ea587ed:3579
+dispatchEventForPluginEventSystem @ chunk-WERSD76P.js?v=0ea587ed:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-WERSD76P.js?v=0ea587ed:5478
+dispatchEvent @ chunk-WERSD76P.js?v=0ea587ed:5472
+dispatchDiscreteEvent @ chunk-WERSD76P.js?v=0ea587ed:5449Understand this error
+Console.js:61 CollectionGrid - profileId: 1735152201
+Console.js:61 CollectionGrid - locations: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: []
+Console.js:61 ManageHunters - profiles data: (3) [{…}, {…}, {…}]
+Console.js:61 CollectionGrid - profileId: 1735152201
+Console.js:61 CollectionGrid - locations: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: []
