@@ -85,14 +85,14 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
               key={item.id}
               className={`${
                 isCollected 
-                  ? "border-2 border-emerald-300 bg-white shadow-md" 
-                  : "border-2 border-gray-200 bg-white opacity-50"
+                  ? "border-2 border-emerald-400 bg-emerald-50 shadow-lg" 
+                  : "border-2 border-gray-200 bg-white"
               }`}
             >
               <CardContent className="p-4">
                 {/* Item image */}
                 <div className={`w-full h-24 rounded-lg mb-3 overflow-hidden flex items-center justify-center ${
-                  !isCollected ? "grayscale opacity-60" : ""
+                  !isCollected ? "grayscale" : "ring-2 ring-emerald-200"
                 }`}>
                   {item.imageUrl ? (
                     <img
@@ -116,23 +116,23 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                 
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
-                    <h3 className={`font-bold text-sm truncate ${
-                      isCollected ? "text-gray-900" : "text-gray-500"
+                    <h3 className={`text-sm truncate ${
+                      isCollected ? "font-black text-black" : "font-semibold text-gray-700"
                     }`}>
                       {item.name}
                     </h3>
-                    <p className={`text-xs truncate font-medium ${
-                      isCollected ? "text-emerald-700" : "text-gray-400"
+                    <p className={`text-xs truncate ${
+                      isCollected ? "font-bold text-emerald-800" : "font-normal text-gray-500"
                     }`}>
-                      {isCollected ? `Collected at ${locationName}` : locationName}
+                      {isCollected ? `✓ Collected at ${locationName}` : locationName}
                     </p>
                     {address && (
                       <a
                         href={mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`text-xs truncate block hover:underline font-medium ${
-                          isCollected ? "text-blue-700" : "text-blue-400"
+                        className={`text-xs truncate block hover:underline ${
+                          isCollected ? "font-semibold text-blue-800" : "font-normal text-blue-600"
                         }`}
                       >
                         {address}
