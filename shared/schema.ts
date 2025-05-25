@@ -11,7 +11,7 @@ export const users = pgTable("users", {
   email: text("email").notNull(),
   zipcode: text("zipcode").notNull(),
   roles: text("roles").array().notNull().default(['participant']),
-  status: text("status").notNull().default("active"),
+  isActive: boolean("is_active").notNull().default(true),
   requiresPasswordReset: boolean("requires_password_reset").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

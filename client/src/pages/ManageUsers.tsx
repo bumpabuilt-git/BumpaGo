@@ -23,7 +23,7 @@ interface User {
   email: string;
   zipcode: string;
   roles: string[];
-  status: string;
+  isActive: boolean;
   createdAt: Date;
 }
 
@@ -33,7 +33,7 @@ interface UserFormData {
   email: string;
   zipcode: string;
   roles: string[];
-  status: string;
+  isActive: boolean;
 }
 
 export default function ManageUsers() {
@@ -51,7 +51,7 @@ export default function ManageUsers() {
     email: "",
     zipcode: "",
     roles: [],
-    status: "active",
+    isActive: true,
   });
 
   // Fetch all users
