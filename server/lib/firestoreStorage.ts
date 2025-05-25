@@ -665,9 +665,7 @@ export class FirestoreStorage implements IStorage {
         const data = doc.data();
         console.log("Firestore: Item document data:", data);
         
-        console.log("Firestore: Before mapping - imageUrl:", data.imageUrl, "imagePath:", data.imagePath);
-        
-        const item: Item = {
+        const item = {
           id: data.id || parseInt(doc.id) || Math.floor(Math.random() * 1000000000),
           huntId: data.huntId || 0,
           locationId: data.locationId || 0,
@@ -680,11 +678,14 @@ export class FirestoreStorage implements IStorage {
           createdAt: data.createdAt || new Date(),
         };
         
-        console.log("Firestore: After mapping - imageUrl:", item.imageUrl, "imagePath:", item.imagePath);
+        // Debug image fields specifically
+        if (item.name === "Test Item with Image") {
+          console.log("FOUND TEST ITEM - imageUrl:", item.imageUrl, "imagePath:", item.imagePath);
+        }
         
-        console.log("Firestore: Mapped item:", item);
-        console.log("Firestore: Image fields - URL:", item.imageUrl, "Path:", item.imagePath);
-        return item;
+        console.log("Firestore: Mapped item keys:", Object.keys(item));
+        console.log("Firestore: Direct image access - URL:", item.imageUrl, "Path:", item.imagePath);
+        return item as Item;
       });
       
       console.log("Firestore: Returning items:", items);
