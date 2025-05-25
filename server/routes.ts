@@ -114,11 +114,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
+      console.log("=== ITEM UPDATE DEBUG ===");
+      console.log("Updating item ID:", id);
+      console.log("Update data:", JSON.stringify(updates, null, 2));
+      console.log("LocationId in updates:", updates.locationId);
+      
       const item = await storage.updateItem(id, updates);
+      console.log("Item updated successfully:", JSON.stringify(item, null, 2));
       res.json(item);
     } catch (error) {
-      console.error("Update item error:", error);
-      res.status(500).json({ message: "Failed to update item" });
+      console.error("=== ITEM UPDATE ERROR ===");
+      console.error("Error:", error);
+      console.error("Error message:", error?.message);
+      console.error("Error stack:", error?.stack);
+      res.status(500).json({ message: "Failed to update item", error: error?.message });
     }
   });
 
