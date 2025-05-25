@@ -46,6 +46,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Item management endpoints
+  app.get("/api/admin/items", async (req, res) => {
+    try {
+      const items = await storage.getAllItems();
+      res.json(items);
+    } catch (error) {
+      console.error("Get items error:", error);
+      res.status(500).json({ message: "Failed to fetch items" });
+    }
+  });
+
+  app.post("/api/admin/items", async (req, res) => {
+    try {
+      const itemData = req.body;
+      const item = await storage.createItem(itemData);
+      res.json(item);
+    } catch (error) {
+      console.error("Create item error:", error);
+      res.status(500).json({ message: "Failed to create item" });
+    }
+  });
+
+  app.put("/api/admin/items/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      const item = await storage.updateItem(id, updates);
+      res.json(item);
+    } catch (error) {
+      console.error("Update item error:", error);
+      res.status(500).json({ message: "Failed to update item" });
+    }
+  });
+
+  app.delete("/api/admin/items/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteItem(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Delete item error:", error);
+      res.status(500).json({ message: "Failed to delete item" });
+    }
+  });
+
   // User routes
   app.post("/api/users", async (req, res) => {
     try {
