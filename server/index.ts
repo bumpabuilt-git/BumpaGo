@@ -41,12 +41,7 @@ app.use((req, res, next) => {
   // Initialize Firestore data on startup
   await initializeFirestoreData();
   
-  // Add API route middleware BEFORE Vite setup to ensure API routes are handled first
-  app.use('/api', (req, res, next) => {
-    // This middleware will catch all /api requests before Vite can handle them
-    next();
-  });
-  
+  // Register API routes FIRST, before any other middleware
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

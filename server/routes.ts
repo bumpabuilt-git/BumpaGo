@@ -309,14 +309,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test route to verify routing works
+  app.post("/api/test-collections", async (req, res) => {
+    console.log("TEST ROUTE HIT - this proves routing works");
+    res.json({ message: "Test route working", body: req.body });
+  });
+
   // Collection routes (specific routes before parameterized ones)
   app.post("/api/collections", async (req, res) => {
+    console.log("=== COLLECTION POST ROUTE ENTERED ===");
+    console.log("Request received at:", new Date().toISOString());
+    console.log("Request headers:", req.headers);
+    console.log("Request body:", req.body);
+    console.log("Request body type:", typeof req.body);
+    console.log("Request body keys:", Object.keys(req.body || {}));
+    
     try {
       console.log("=== COLLECTION POST ROUTE HIT ===");
       console.log("Collection creation request body:", JSON.stringify(req.body, null, 2));
       
       // Validate required fields
       const { profileId, itemId } = req.body;
+      console.log("Extracted profileId:", profileId, "type:", typeof profileId);
+      console.log("Extracted itemId:", itemId, "type:", typeof itemId);
+      
       if (!profileId || !itemId) {
         console.error("Missing required fields - profileId:", profileId, "itemId:", itemId);
         return res.status(400).json({ message: "Missing required fields: profileId and itemId" });
@@ -330,12 +346,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("=== COLLECTION CREATION ERROR ===");
       console.error("Error type:", typeof error);
-      console.error("Error message:", error?.message);
-      console.error("Error stack:", error?.stack);
+      console.error("Error message:", (error as any)?.message);
+      console.error("Error stack:", (error as any)?.stack);
       console.error("Full error object:", error);
       res.status(400).json({ 
         message: "Invalid collection data",
-        error: error?.message || "Unknown error"
+        error: (error as any)?.message || "Unknown error"
       });
     }
   });
