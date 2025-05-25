@@ -656,31 +656,38 @@ export class FirestoreStorage implements IStorage {
 
   // Item methods
   async getAllItems(): Promise<Item[]> {
-    console.log("Firestore: Getting all items...");
-    const snapshot = await collections.items.get();
-    console.log("Firestore: Items snapshot size:", snapshot.size);
-    
-    const items = snapshot.docs.map((doc: any) => {
-      const data = doc.data();
-      console.log("Firestore: Item document data:", data);
+    try {
+      console.log("Firestore: Getting all items...");
+      const snapshot = await collections.items.get();
+      console.log("Firestore: Items snapshot size:", snapshot.size);
       
-      const item: Item = {
-        id: data.id || parseInt(doc.id) || Math.floor(Math.random() * 1000000000),
-        huntId: data.huntId || 0,
-        locationId: data.locationId || 0,
-        name: data.name || "Unnamed Item",
-        description: data.description || "No description provided",
-        qrCode: data.qrCode || "",
-        isActive: data.isActive !== false,
-        createdAt: data.createdAt || new Date(),
-      };
+      const items = snapshot.docs.map((doc: any) => {
+        const data = doc.data();
+        console.log("Firestore: Item document data:", data);
+        
+        const item: Item = {
+          id: data.id || parseInt(doc.id) || Math.floor(Math.random() * 1000000000),
+          huntId: data.huntId || 0,
+          locationId: data.locationId || 0,
+          name: data.name || "Unnamed Item",
+          description: data.description || "No description provided",
+          qrCode: data.qrCode || "",
+          isActive: data.isActive !== false,
+          createdAt: data.createdAt || new Date(),
+        };
+        
+        console.log("Firestore: Mapped item:", item);
+        return item;
+      });
       
-      console.log("Firestore: Mapped item:", item);
-      return item;
-    });
-    
-    console.log("Firestore: Returning items:", items);
-    return items;
+      console.log("Firestore: Returning items:", items);
+      return items;
+    } catch (error) {
+      console.error("Firestore: Error getting items:", error);
+      console.error("Firestore: Error details:", error?.message);
+      console.error("Firestore: Error stack:", error?.stack);
+      throw error;
+    }
   }
 
   async getItemsByHunt(huntId: number): Promise<Item[]> {
