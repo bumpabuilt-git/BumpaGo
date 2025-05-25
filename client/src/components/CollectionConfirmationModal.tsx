@@ -41,7 +41,7 @@ export default function CollectionConfirmationModal({
     },
     onSuccess: () => {
       // Invalidate collections cache to refresh the UI
-      queryClient.invalidateQueries({ queryKey: [`/api/collections/${profileId}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/collections", profileId] });
       
       toast({
         title: "Item Collected!",

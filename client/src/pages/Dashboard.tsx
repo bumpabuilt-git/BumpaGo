@@ -210,6 +210,9 @@ export default function Dashboard() {
         </div>
       </header>
 
+      {/* Hunt Banner */}
+      <HuntBanner profileId={currentProfile?.id || profile.id} />
+
       {/* Navigation Tabs */}
       <Tabs defaultValue="collection" className="w-full">
         <div className="bg-white border-b border-gray-200">
@@ -237,10 +240,7 @@ export default function Dashboard() {
         </div>
 
         <TabsContent value="collection" className="m-0">
-          <div>
-            <HuntBanner profileId={currentProfile?.id || profile.id} />
-            <CollectionGrid profileId={currentProfile?.id || profile.id} />
-          </div>
+          <CollectionGrid profileId={currentProfile?.id || profile.id} />
         </TabsContent>
 
         <TabsContent value="leaderboard" className="m-0">
