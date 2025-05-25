@@ -22,6 +22,12 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
     enabled: !!profileId,
   });
 
+  // Debug logging
+  console.log("CollectionGrid - profileId:", profileId);
+  console.log("CollectionGrid - locations:", locations);
+  console.log("CollectionGrid - items:", items);
+  console.log("CollectionGrid - collections:", collections);
+
   const getCollectionForLocation = (locationId: number) => {
     return collections?.find((c: any) => 
       c.locationId === locationId && c.photoStatus === "approved"
