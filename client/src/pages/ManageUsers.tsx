@@ -375,7 +375,8 @@ export default function ManageUsers() {
                 Update user details and permissions
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
+            <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+              <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="edit-firstName">First Name *</Label>
@@ -402,10 +403,12 @@ export default function ManageUsers() {
                   <Label htmlFor="edit-email">Email *</Label>
                   <Input
                     id="edit-email"
-                    type="text"
+                    type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="Enter email address"
+                    autoComplete="off"
+                    style={{ WebkitAppearance: 'none' }}
                   />
                 </div>
               </div>
@@ -463,13 +466,14 @@ export default function ManageUsers() {
                   Cancel
                 </Button>
                 <Button
-                  onClick={handleSubmit}
+                  type="submit"
                   disabled={updateUserMutation.isPending}
                 >
                   {updateUserMutation.isPending ? "Updating..." : "Update User"}
                 </Button>
               </div>
-            </div>
+              </div>
+            </form>
           </DialogContent>
         </Dialog>
 
@@ -482,7 +486,8 @@ export default function ManageUsers() {
                 Create a new user account with initial password
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
+            <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+              <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="add-firstName">First Name *</Label>
@@ -567,13 +572,14 @@ export default function ManageUsers() {
                   Cancel
                 </Button>
                 <Button
-                  onClick={handleSubmit}
+                  type="submit"
                   disabled={addUserMutation.isPending}
                 >
                   {addUserMutation.isPending ? "Creating..." : "Add User"}
                 </Button>
               </div>
-            </div>
+              </div>
+            </form>
           </DialogContent>
         </Dialog>
 
