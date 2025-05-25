@@ -312,34 +312,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Collection routes
   app.post("/api/collections", async (req, res) => {
     try {
-      console.log("=== COLLECTION CREATION DEBUG ===");
-      console.log("Request body:", JSON.stringify(req.body, null, 2));
-      
-      // Try without schema validation first to see if the issue is in storage
-      try {
-        const collectionData = insertCollectionSchema.parse(req.body);
-        console.log("✅ Schema validation passed:", collectionData);
-        
-        const collection = await storage.createCollection(collectionData);
-        console.log("✅ Storage creation passed:", collection);
-        res.json(collection);
-      } catch (schemaError) {
-        console.error("❌ Schema validation failed:");
-        console.error("Schema error:", schemaError);
-        console.error("Schema error message:", schemaError.message);
-        console.error("Schema error issues:", schemaError.issues);
-        
-        // Try bypassing schema validation to test storage
-        console.log("🔄 Attempting storage creation without schema validation...");
-        const collection = await storage.createCollection(req.body);
-        console.log("✅ Storage creation without validation passed:", collection);
-        res.json(collection);
-      }
+      console.log("Collection creation request body:", req.body);
+      const collectionData = insertCollectionSchema.parse(req.body);
+      console.log("Parsed collection data:", collectionData);
+      const collection = await storage.createCollection(collectionData);
+      res.json(collection);
     } catch (error) {
-      console.error("=== COLLECTION CREATION ERROR ===");
-      console.error("Final error:", error);
-      console.error("Final error message:", error?.message);
-      res.status(400).json({ message: "Invalid collection data", error: error?.message });
+      console.error("Collection creation error:", error);
+      res.status(400).json({ message: "Invalid collection data" });
     }
   });
 
