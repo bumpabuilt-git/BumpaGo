@@ -125,10 +125,7 @@ export default function ManageItems() {
   // Update item mutation
   const updateItemMutation = useMutation({
     mutationFn: async ({ itemId, updates }: { itemId: number; updates: Partial<ItemFormData> }) => {
-      return await apiRequest(`/api/admin/items/${itemId}`, {
-        method: "PUT",
-        body: JSON.stringify(updates),
-      });
+      return await apiRequest("PUT", `/api/admin/items/${itemId}`, updates);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
@@ -151,9 +148,7 @@ export default function ManageItems() {
   // Delete item mutation
   const deleteItemMutation = useMutation({
     mutationFn: async (itemId: number) => {
-      return await apiRequest(`/api/admin/items/${itemId}`, {
-        method: "DELETE",
-      });
+      return await apiRequest("DELETE", `/api/admin/items/${itemId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
