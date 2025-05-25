@@ -51,6 +51,8 @@ export const hunts = pgTable("hunts", {
   isActive: boolean("is_active").notNull().default(true),
   startDate: timestamp("start_date"),
   endDate: timestamp("end_date"),
+  bannerImageUrl: text("banner_image_url"),
+  bannerImagePath: text("banner_image_path"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

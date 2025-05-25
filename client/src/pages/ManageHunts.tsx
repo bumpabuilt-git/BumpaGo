@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import ImageUpload from "@/components/ImageUpload";
 import { ArrowLeft, Plus, Calendar, Eye, EyeOff, Edit2, Search } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,6 +25,8 @@ interface Hunt {
   isActive: boolean;
   startDate: Date | null;
   endDate: Date | null;
+  bannerImageUrl: string | null;
+  bannerImagePath: string | null;
   createdAt: Date;
 }
 
@@ -33,6 +36,8 @@ interface HuntFormData {
   isActive: boolean;
   startDate: string;
   endDate: string;
+  bannerImageUrl?: string;
+  bannerImagePath?: string;
 }
 
 const huntFormSchema = z.object({
@@ -50,6 +55,8 @@ export default function ManageHunts() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingHunt, setEditingHunt] = useState<Hunt | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [bannerImageUrl, setBannerImageUrl] = useState<string | null>(null);
+  const [bannerImagePath, setBannerImagePath] = useState<string | null>(null);
 
   // Form setup
   const form = useForm<HuntFormData>({

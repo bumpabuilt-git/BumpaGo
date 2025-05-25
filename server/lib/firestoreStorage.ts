@@ -585,6 +585,8 @@ export class FirestoreStorage implements IStorage {
         isActive: data.isActive !== false, // Default to true
         startDate: data.startDate ? new Date(data.startDate) : null,
         endDate: data.endDate ? new Date(data.endDate) : null,
+        bannerImageUrl: data.bannerImageUrl || null,
+        bannerImagePath: data.bannerImagePath || null,
         createdAt: data.lastUpdated || data.createdAt || new Date(),
       };
       
@@ -607,6 +609,8 @@ export class FirestoreStorage implements IStorage {
       isActive: huntData.isActive ?? true,
       startDate: huntData.startDate || null,
       endDate: huntData.endDate || null,
+      bannerImageUrl: huntData.bannerImageUrl || null,
+      bannerImagePath: huntData.bannerImagePath || null,
       createdAt: new Date(),
     };
 
