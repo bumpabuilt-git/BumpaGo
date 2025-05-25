@@ -571,7 +571,7 @@ export class FirestoreStorage implements IStorage {
   // Hunt methods
   async getAllHunts(): Promise<Hunt[]> {
     const snapshot = await collections.hunts.get();
-    return snapshot.docs.map(doc => ({
+    return snapshot.docs.map((doc: any) => ({
       id: doc.data().id,
       ...doc.data()
     })) as Hunt[];
@@ -581,7 +581,11 @@ export class FirestoreStorage implements IStorage {
     const id = Date.now();
     const hunt: Hunt = {
       id,
-      ...huntData,
+      name: huntData.name,
+      description: huntData.description || null,
+      isActive: huntData.isActive ?? true,
+      startDate: huntData.startDate || null,
+      endDate: huntData.endDate || null,
       createdAt: new Date(),
     };
 
@@ -600,7 +604,7 @@ export class FirestoreStorage implements IStorage {
   // Item methods
   async getAllItems(): Promise<Item[]> {
     const snapshot = await collections.items.get();
-    return snapshot.docs.map(doc => ({
+    return snapshot.docs.map((doc: any) => ({
       id: doc.data().id,
       ...doc.data()
     })) as Item[];
@@ -611,7 +615,7 @@ export class FirestoreStorage implements IStorage {
       .where('huntId', '==', huntId)
       .get();
     
-    return snapshot.docs.map(doc => ({
+    return snapshot.docs.map((doc: any) => ({
       id: doc.data().id,
       ...doc.data()
     })) as Item[];
@@ -622,6 +626,8 @@ export class FirestoreStorage implements IStorage {
     const item: Item = {
       id,
       ...itemData,
+      description: itemData.description || null,
+      isActive: itemData.isActive ?? true,
       createdAt: new Date(),
     };
 
