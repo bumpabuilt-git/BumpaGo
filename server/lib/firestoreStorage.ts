@@ -434,21 +434,26 @@ export class FirestoreStorage implements IStorage {
     console.log("Firestore: Creating collection with data:", collectionData);
     
     try {
+      // Generate a numeric ID like other entities
+      const id = Math.floor(Math.random() * 2147483647);
+      
       const dataToWrite = {
         ...collectionData,
         submittedAt: new Date(),
       };
       console.log("Firestore: Data to write:", dataToWrite);
       
-      const docRef = await collections.collections.add(dataToWrite);
-      console.log("Firestore: Document created with ID:", docRef.id);
+      // Use the numeric ID as the document ID
+      const docRef = collections.collections.doc(id.toString());
+      await docRef.set(dataToWrite);
+      console.log("Firestore: Document created with ID:", id);
       
       const doc = await docRef.get();
       if (!doc.exists) {
         throw new Error("Failed to retrieve created collection document");
       }
       
-      const result = { id: parseInt(docRef.id), ...doc.data() } as Collection;
+      const result = { id, ...doc.data() } as Collection;
       console.log("Firestore: Collection created successfully:", result);
       return result;
     } catch (error) {
