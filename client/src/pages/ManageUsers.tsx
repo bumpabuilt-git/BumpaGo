@@ -189,23 +189,15 @@ export default function ManageUsers() {
       };
       updateUserMutation.mutate({ userId: selectedUser.id, updates });
     } else {
-      // Adding new user - create Firebase user first
+      // Adding new user - let server handle Firebase user creation
       try {
         const password = generatePassword();
         setGeneratedPassword(password);
         
-        // Import Firebase auth functions
-        const { createUserWithEmailAndPassword } = await import('firebase/auth');
-        const { auth } = await import('@/lib/firebase');
-        
-        // Create Firebase user
-        const userCredential = await createUserWithEmailAndPassword(auth, formData.email, password);
-        const firebaseUser = userCredential.user;
-        
-        // Create user in our database with the Firebase UID
+        // Send user data with password to server for creation
         const userData = {
           ...formData,
-          firebaseUid: firebaseUser.uid
+          temporaryPassword: password
         };
         
         addUserMutation.mutate(userData);
@@ -213,7 +205,7 @@ export default function ManageUsers() {
       } catch (error: any) {
         toast({
           title: "Error",
-          description: error.message || "Failed to create Firebase user",
+          description: error.message || "Failed to create user",
           variant: "destructive",
         });
       }
