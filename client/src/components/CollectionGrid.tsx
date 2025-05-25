@@ -85,14 +85,14 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
               key={item.id}
               className={`${
                 isCollected 
-                  ? "border-2 border-emerald-200 bg-white" 
-                  : "border-2 border-gray-200 bg-white opacity-60"
+                  ? "border-2 border-emerald-300 bg-white shadow-md" 
+                  : "border-2 border-gray-200 bg-white opacity-50"
               }`}
             >
               <CardContent className="p-4">
                 {/* Item image */}
                 <div className={`w-full h-24 rounded-lg mb-3 overflow-hidden flex items-center justify-center ${
-                  !isCollected ? "grayscale" : ""
+                  !isCollected ? "grayscale opacity-60" : ""
                 }`}>
                   {item.imageUrl ? (
                     <img
@@ -101,10 +101,14 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                    <div className={`w-full h-full flex items-center justify-center ${
+                      isCollected ? "bg-gray-200" : "bg-gray-300"
+                    }`}>
                       <div className="text-center">
                         <div className="text-2xl mb-1">📦</div>
-                        <div className="text-xs text-gray-500">No Image</div>
+                        <div className={`text-xs ${
+                          isCollected ? "text-gray-500" : "text-gray-400"
+                        }`}>No Image</div>
                       </div>
                     </div>
                   )}
@@ -112,13 +116,13 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                 
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
-                    <h3 className={`font-semibold text-sm truncate ${
-                      isCollected ? "text-gray-900" : "text-gray-600"
+                    <h3 className={`font-bold text-sm truncate ${
+                      isCollected ? "text-gray-900" : "text-gray-500"
                     }`}>
                       {item.name}
                     </h3>
-                    <p className={`text-xs truncate ${
-                      isCollected ? "text-emerald-600" : "text-gray-400"
+                    <p className={`text-xs truncate font-medium ${
+                      isCollected ? "text-emerald-700" : "text-gray-400"
                     }`}>
                       {isCollected ? `Collected at ${locationName}` : locationName}
                     </p>
@@ -127,8 +131,8 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                         href={mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`text-xs truncate block hover:underline ${
-                          isCollected ? "text-blue-600" : "text-blue-500"
+                        className={`text-xs truncate block hover:underline font-medium ${
+                          isCollected ? "text-blue-700" : "text-blue-400"
                         }`}
                       >
                         {address}
