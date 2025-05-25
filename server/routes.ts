@@ -49,6 +49,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Item management endpoints
   app.get("/api/admin/items", async (req, res) => {
     try {
+      console.log("=== ITEMS API ROUTE HIT ===");
       console.log("Items API called - fetching items...");
       const items = await storage.getAllItems();
       console.log("Items retrieved:", items.length, "items");
@@ -101,6 +102,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to delete item" });
     }
   });
+
 
   // User routes
   app.post("/api/users", async (req, res) => {
