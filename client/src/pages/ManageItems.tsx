@@ -56,6 +56,8 @@ interface Item {
   imageUrl?: string | null;
   imagePath?: string | null;
   isActive: boolean;
+  isExclusive: boolean;
+  quantityAvailable: number | null;
   createdAt: Date;
   huntName?: string;
   locationName?: string;
@@ -91,6 +93,8 @@ export default function ManageItems() {
     imageUrl: null,
     imagePath: null,
     isActive: true,
+    isExclusive: false,
+    quantityAvailable: null,
   });
 
   // Fetch all items
@@ -202,6 +206,8 @@ export default function ManageItems() {
       imageUrl: null,
       imagePath: null,
       isActive: true,
+      isExclusive: false,
+      quantityAvailable: null,
     });
     setSelectedItem(null);
     setIsEditing(false);
@@ -236,6 +242,8 @@ export default function ManageItems() {
       imageUrl: item.imageUrl || null,
       imagePath: item.imagePath || null,
       isActive: item.isActive,
+      isExclusive: item.isExclusive || false,
+      quantityAvailable: item.quantityAvailable || null,
     });
     setShowEditDialog(true);
   };
@@ -526,6 +534,39 @@ export default function ManageItems() {
                 </Select>
               </div>
 
+              <div>
+                <Label htmlFor="add-exclusive">Exclusive Item</Label>
+                <Select
+                  value={formData.isExclusive.toString()}
+                  onValueChange={(value) => setFormData({ ...formData, isExclusive: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="false">Regular Item</SelectItem>
+                    <SelectItem value="true">Exclusive Item ⭐</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {formData.isExclusive && (
+                <div>
+                  <Label htmlFor="add-quantity">Available Quantity</Label>
+                  <Input
+                    id="add-quantity"
+                    type="number"
+                    min="1"
+                    value={formData.quantityAvailable || ""}
+                    onChange={(e) => setFormData({ 
+                      ...formData, 
+                      quantityAvailable: e.target.value ? parseInt(e.target.value) : null 
+                    })}
+                    placeholder="Enter available quantity"
+                  />
+                </div>
+              )}
+
               <div className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" onClick={() => setShowAddDialog(false)}>
                   Cancel
@@ -656,6 +697,39 @@ export default function ManageItems() {
                   </SelectContent>
                 </Select>
               </div>
+
+              <div>
+                <Label htmlFor="edit-exclusive">Exclusive Item</Label>
+                <Select
+                  value={formData.isExclusive.toString()}
+                  onValueChange={(value) => setFormData({ ...formData, isExclusive: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="false">Regular Item</SelectItem>
+                    <SelectItem value="true">Exclusive Item ⭐</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {formData.isExclusive && (
+                <div>
+                  <Label htmlFor="edit-quantity">Available Quantity</Label>
+                  <Input
+                    id="edit-quantity"
+                    type="number"
+                    min="1"
+                    value={formData.quantityAvailable || ""}
+                    onChange={(e) => setFormData({ 
+                      ...formData, 
+                      quantityAvailable: e.target.value ? parseInt(e.target.value) : null 
+                    })}
+                    placeholder="Enter available quantity"
+                  />
+                </div>
+              )}
 
               <div className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" onClick={() => setShowEditDialog(false)}>
