@@ -42,8 +42,19 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       if (!itemResponse.ok) {
         throw new Error('Item not found');
       }
-      const item = await itemResponse.json();
-      console.log("Found item:", item);
+      
+      // Get the raw response text first to see what we're getting
+      const responseText = await itemResponse.text();
+      console.log("Raw response text:", responseText);
+      
+      let item;
+      try {
+        item = JSON.parse(responseText);
+        console.log("Parsed item:", item);
+      } catch (parseError) {
+        console.error("JSON parse error:", parseError);
+        throw new Error('Invalid response format');
+      }
 
       if (!item || !item.id) {
         throw new Error('Invalid item data received');
