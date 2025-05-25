@@ -32,9 +32,9 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
   console.log("CollectionGrid - items:", items);
   console.log("CollectionGrid - collections:", collections);
 
-  const getCollectionForLocation = (locationId: number) => {
+  const getCollectionForItem = (itemId: number) => {
     return collections?.find((c: any) => 
-      c.locationId === locationId && c.photoStatus === "approved"
+      c.itemId === itemId && c.photoStatus === "approved"
     );
   };
 
@@ -73,7 +73,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
       {/* Collection Grid */}
       <div className="grid grid-cols-2 gap-4">
         {items?.map((item: any, index: number) => {
-          const collection = getCollectionForLocation(item.locationId);
+          const collection = getCollectionForItem(item.id);
           const isCollected = !!collection;
           const assignedLocation = getAssignedLocation(item, index);
           const locationName = assignedLocation?.name || "Location TBD";
@@ -92,7 +92,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
               <CardContent className="p-4">
                 {/* Item image */}
                 <div className={`w-full h-24 rounded-lg mb-3 overflow-hidden flex items-center justify-center ${
-                  !isCollected ? "grayscale" : "ring-2 ring-emerald-200"
+                  isCollected ? "ring-2 ring-emerald-200" : "grayscale"
                 }`}>
                   {item.imageUrl ? (
                     <img
