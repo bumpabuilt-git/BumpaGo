@@ -720,18 +720,35 @@ export class FirestoreStorage implements IStorage {
   }
 
   async getItemByQRCode(qrCode: string): Promise<Item | undefined> {
+    console.log("Firestore: Searching for QR code:", qrCode);
+    
     const snapshot = await collections.items
       .where('qrCode', '==', qrCode)
       .where('isActive', '==', true)
       .get();
     
+    console.log("Firestore: QR code query snapshot size:", snapshot.size);
+    
     if (snapshot.empty) {
+      console.log("Firestore: No items found for QR code:", qrCode);
+      // Let's also try without the isActive filter in case that's the issue
+      const allSnapshot = await collections.items
+        .where('qrCode', '==', qrCode)
+        .get();
+      console.log("Firestore: QR code query (all items) snapshot size:", allSnapshot.size);
+      
+      if (!allSnapshot.empty) {
+        console.log("Firestore: Found item without isActive filter:", allSnapshot.docs[0].data());
+      }
+      
       return undefined;
     }
     
     const doc = snapshot.docs[0];
     const data = doc.data();
-    return {
+    console.log("Firestore: Found item data:", data);
+    
+    const item = {
       id: data.id || parseInt(doc.id) || Math.floor(Math.random() * 1000000000),
       huntId: data.huntId || 0,
       locationId: data.locationId || 0,
@@ -743,6 +760,9 @@ export class FirestoreStorage implements IStorage {
       isActive: data.isActive !== false,
       createdAt: data.createdAt || new Date(),
     } as Item;
+    
+    console.log("Firestore: Returning item:", item);
+    return item;
   }
 
   async createItem(itemData: InsertItem): Promise<Item> {
