@@ -656,11 +656,31 @@ export class FirestoreStorage implements IStorage {
 
   // Item methods
   async getAllItems(): Promise<Item[]> {
+    console.log("Firestore: Getting all items...");
     const snapshot = await collections.items.get();
-    return snapshot.docs.map((doc: any) => ({
-      id: doc.data().id,
-      ...doc.data()
-    })) as Item[];
+    console.log("Firestore: Items snapshot size:", snapshot.size);
+    
+    const items = snapshot.docs.map((doc: any) => {
+      const data = doc.data();
+      console.log("Firestore: Item document data:", data);
+      
+      const item: Item = {
+        id: data.id || parseInt(doc.id) || Math.floor(Math.random() * 1000000000),
+        huntId: data.huntId || 0,
+        locationId: data.locationId || 0,
+        name: data.name || "Unnamed Item",
+        description: data.description || "No description provided",
+        qrCode: data.qrCode || "",
+        isActive: data.isActive !== false,
+        createdAt: data.createdAt || new Date(),
+      };
+      
+      console.log("Firestore: Mapped item:", item);
+      return item;
+    });
+    
+    console.log("Firestore: Returning items:", items);
+    return items;
   }
 
   async getItemsByHunt(huntId: number): Promise<Item[]> {
