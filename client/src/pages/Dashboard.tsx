@@ -9,6 +9,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import CollectionGrid from "@/components/CollectionGrid";
@@ -18,7 +19,7 @@ import ManageHunters from "@/components/ManageHunters";
 import { useProfiles } from "@/hooks/useProfiles";
 import { useCollections } from "@/hooks/useCollections";
 import { useToast } from "@/hooks/use-toast";
-import { Settings, QrCode, Printer, MapPin, Trophy, LogOut, Users, ChevronDown, User } from "lucide-react";
+import { Settings, QrCode, Printer, MapPin, Trophy, LogOut, Users, ChevronDown, User, Plus } from "lucide-react";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
@@ -144,6 +145,14 @@ export default function Dashboard() {
                           )}
                         </DropdownMenuItem>
                       ))}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => setShowManageHunters(true)}
+                        className="flex items-center gap-2 text-primary-600"
+                      >
+                        <Plus className="h-4 w-4" />
+                        <span>Add Collector</span>
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : (
@@ -166,10 +175,6 @@ export default function Dashboard() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => setShowManageHunters(true)}>
-                    <Users className="mr-2 h-4 w-4" />
-                    Manage Hunters
-                  </DropdownMenuItem>
                   {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
                     <DropdownMenuItem onClick={() => setLocation('/admin')}>
                       <Settings className="mr-2 h-4 w-4" />

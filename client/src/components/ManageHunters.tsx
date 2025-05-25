@@ -112,7 +112,7 @@ export default function ManageHunters({ isOpen, onClose, firebaseUid, currentPro
     }
 
     // Get userId from user data or existing profiles
-    const userId = userData?.id || profiles?.[0]?.userId;
+    const userId = (userData as any)?.id || profiles?.[0]?.userId;
     if (!userId) {
       toast({
         title: "Error",
