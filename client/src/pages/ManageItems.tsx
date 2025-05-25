@@ -102,7 +102,7 @@ export default function ManageItems() {
   // Add item mutation
   const addItemMutation = useMutation({
     mutationFn: async (itemData: ItemFormData) => {
-      return await apiRequest("/api/admin/items", "POST", itemData);
+      return await apiRequest("POST", "/api/admin/items", itemData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
