@@ -593,7 +593,7 @@ export class FirestoreStorage implements IStorage {
       // Store the Firestore document ID for updates
       (hunt as any).firestoreDocId = doc.id;
       
-      console.log("Firestore: Mapped hunt:", hunt);
+      console.log("Firestore: Mapped hunt with bannerImageUrl:", hunt.bannerImageUrl, "bannerImagePath:", hunt.bannerImagePath);
       return hunt;
     }) as Hunt[];
     console.log("Firestore: Returning hunts:", hunts);
