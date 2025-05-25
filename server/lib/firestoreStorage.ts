@@ -2,6 +2,7 @@ import { collections } from "./firestore";
 import type { IStorage } from "../storage";
 import type { 
   User, InsertUser, Profile, InsertProfile, Location, InsertLocation,
+  Hunt, InsertHunt, Item, InsertItem,
   Collection, InsertCollection, HuntCompletion, InsertHuntCompletion,
   RaffleResult, InsertRaffleResult 
 } from "@shared/schema";

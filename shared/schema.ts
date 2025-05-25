@@ -44,8 +44,19 @@ export const locations = pgTable("locations", {
   lastUpdated: timestamp("last_updated").defaultNow().notNull(),
 });
 
+export const hunts = pgTable("hunts", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  isActive: boolean("is_active").notNull().default(true),
+  startDate: timestamp("start_date"),
+  endDate: timestamp("end_date"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const items = pgTable("items", {
   id: serial("id").primaryKey(),
+  huntId: integer("hunt_id").notNull().references(() => hunts.id),
   locationId: integer("location_id").notNull().references(() => locations.id),
   name: text("name").notNull(),
   description: text("description"),
@@ -100,6 +111,11 @@ export const insertLocationSchema = createInsertSchema(locations).omit({
   lastUpdated: true,
 });
 
+export const insertHuntSchema = createInsertSchema(hunts).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertItemSchema = createInsertSchema(items).omit({
   id: true,
   createdAt: true,
@@ -129,6 +145,9 @@ export type InsertProfile = z.infer<typeof insertProfileSchema>;
 
 export type Location = typeof locations.$inferSelect;
 export type InsertLocation = z.infer<typeof insertLocationSchema>;
+
+export type Hunt = typeof hunts.$inferSelect;
+export type InsertHunt = z.infer<typeof insertHuntSchema>;
 
 export type Item = typeof items.$inferSelect;
 export type InsertItem = z.infer<typeof insertItemSchema>;

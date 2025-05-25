@@ -1,119 +1,119 @@
-# MVP Planning Document for Bumpa Built Scavenger Hunt App
+# Bumpa Built MVP Planning Document (Comprehensive Spec)
 
-## Overview
-The MVP is a web-based application that allows users to participate in a collectible scavenger hunt. Participants visit physical locations, scan QR codes, and collect mini figurines. The app supports multiple user profiles, photo submission and moderation, hunt completion tracking, basic leaderboard functionality, social media sharing, and admin-managed raffles.
+## 1. Overview
+This document outlines the minimum viable product (MVP) for the Bumpa Built scavenger hunt app. The experience includes visiting real-world ice cream shops, collecting 3D-printed figurines, uploading proof via QR code scans, and tracking progress toward completion.
 
----
+## 2. Tech Stack
+- **Frontend:** React (Vite), Tailwind CSS (mobile-first layout)
+- **Backend:** Firebase
+  - Authentication (email/password)
+  - Firestore (data)
+  - Storage (photo uploads)
+  - Functions (backend logic)
+- **Mapping:** Google Maps JS API and Static Maps API
+- **Email Service:** SendGrid
 
-## User Types
-- **Participant**: Registers, creates profiles, collects items.
-- **Moderator**: Reviews and approves/rejects submitted photos.
-- **Admin**: Manages users, assigns roles, oversees the system, runs raffles.
+## 3. Branding
+- **Colors:** Navy (#173075), Light Blue (#82DCF6), Gold (#BEBA40), Copper (#E7A74F), White (#FFFFFF)
+- **Fonts:** Barlow and Barlow Black
+- **Logos:** Color + monochrome variants available in vector and PNG formats
 
----
+## 4. User Roles
+- **Participants:** Create profiles, collect items, track progress
+- **Moderators:** Approve/reject photo submissions
+- **Admins:** Manage users, hunts, items, photos, raffles
+- **Location Owners (future):** Manage branding and view stats
 
-## Data Collections
-### `users`
-- `userId`, `email`, `firstName`, `lastName`, `zipCode`, `status`, `roles`, `notificationPreferences`, `lastUpdated`, `minProfileIntervalMinutes`, `maxProfiles`
+## 5. Primary User Flows
 
-### `profiles`
-- `profileId`, `linkedToUserId`, `firstName`, `lastName`, `isSelf`, `avatarUrl`, `displaySetting`, `pseudonym`, `lastUpdated`
-
-### `hunts`
-- `huntId`, `name`, `startDate`, `endDate`, `huntImageUrl`, `completionBadge`, `completionBanner`, `moderators`, `lastUpdated`
-
-### `locations`
-- `locationId`, `name`, `address`, `lat`, `lng`, `huntIds`, `owners`, `locationImageUrl`, `logoUrl`, `facebookHandle`, `instagramHandle`, `lastUpdated`
-
-### `items`
-- `itemId`, `huntId`, `locationId`, `collectibleType`, `name`, `description`, `colorImageUrl`, `grayscaleImageUrl`, `qrCodeId`, `isExclusive`, `quantityAvailable`, `status`, `lastUpdated`
-
-### `collections`
-- `collectionId`, `profileId`, `itemId`, `locationId`, `photoUrl`, `photoPrivacy`, `photoStatus`, `photoModeratedBy`, `photoModeratedAt`, `timestamp`, `sharedToSocial`, `lastUpdated`
-
-### `hunt_completions`
-- `userId`, `profileId`, `huntId`, `completedAt`, `rewardCode`, `rewardUrl`, `rewardClaimed`
-
-### `raffle_results`
-- `huntId`, `drawnAt`, `winnerUserId`, `winnerProfileId`, `totalEntries`, `drawMethod`
-
----
-
-## Core Workflows
+### Entry Points
+- **QR Scan:** Sends users to item-specific collection page. If not logged in, they're prompted to register/login first.
+- **Landing Page:** Promotes the hunt and encourages registration. Displays teaser map with mystery item markers.
 
 ### Registration
-- User registers with name, email, and ZIP code.
-- Asked whether hunt is for themselves or someone else.
-- First profile is created accordingly.
+- Email/password required
+- Prompts: “Is this hunt for you or someone else?”
+- Automatically creates a profile using registration info (or child’s name if not self)
 
-### Profile Management
-- Users can create multiple profiles (max 5).
-- Minimum 1 minute between profile creations.
-- Profile selection screen allows switching.
+### Dashboard
+- Map view with tappable hunt locations
+- Item collection grid: grayscale = uncollected, color = collected
+- Leaderboards: by profile and by location
+- Hunt badge and reward shown upon completion
 
-### Map & Item Display
-- Map shows all locations for active hunt.
-- Grid view of items: grayscale if uncollected, color if collected.
-- Exclusive items marked with a gold star.
+### Collection
+- Scan QR code
+- Select profile (if multiple)
+- Optionally upload photo
+- Submit to log collection
 
-### Collecting an Item
-- QR code opens collection screen for specific item.
-- User selects profile and optionally uploads a photo.
-- Collection logged in `collections` with status `pending`.
-- Option to share the collection event on Facebook or Instagram.
-- If shared, `sharedToSocial: true` is recorded for bonus raffle entry.
+### Sharing & Bonus
+- Prompt to share on social media after submission
+- If shared, `sharedToSocial: true` is recorded
+- Earns bonus raffle entries
 
-### Photo Moderation
-- Moderators see queue of pending photos.
-- Can approve/reject; rejection allows reupload.
-- Reuploaded photos re-enter moderation.
+## 6. Admin Tools
+- Full user and profile management
+- Add/edit items and locations
+- View collection logs and leaderboard stats
+- Trigger and log raffle draw
+- Export raffle data (base + bonus entries)
 
-### Hunt Completion
-- App detects when all items are collected for a hunt.
-- Badge and banner displayed.
-- Completion email sent with Shopify reward URL.
-- Reward tracked via `hunt_completions` to ensure one per user.
-- Bonus entries into raffle calculated from `sharedToSocial` flags.
+## 7. Moderation Tools
+- Review photo submissions
+- Approve/reject with optional comment
+- Flag rejected photos for users
+- Allow photo resubmission
 
-### Raffle Drawing (Admin)
-- Admin selects hunt and runs a raffle draw.
-- Pulls eligible entries from `hunt_completions` and `collections.sharedToSocial`
-- Stores result in `raffle_results`
-- Allows optional export of entry pool
+## 8. Hunt Raffle System
+- Raffle triggered manually by admin
+- Single-draw enforcement per hunt
+- Entry = completion + bonuses for shares
+- Output written to `raffle_results`
 
-### Leaderboard
-- Displays top 10 profiles for a hunt (respecting display settings).
-- Displays item collection counts per location.
+## 9. Hunt Completion
+- All items collected for a profile
+- `hunt_completions` entry created
+- Reward email sent
+- Badge and banner shown in app
+- Option to explore other hunts
 
-### Notification Emails
-- Welcome/registration confirmation
-- Item collected confirmation
-- Hunt completion
-- Exclusive item launch (if used)
+## 10. Printable Map Support
+- Static Google Map with markers and legend
+- Print-friendly HTML page
+- Available to all users
 
-### Printable Map
-- Generated using Google Static Maps API
-- Includes all hunt locations
-- Presented in print-friendly format with legend
+## 11. Features Deferred to Phase 2+
+- In-app virtual passport
+- Gallery of shared photos
+- Out-of-stock/restock reporting for locations
+- Region-based hunt filtering
+- Location owner dashboard access
+
+## 12. Data Security & Persistence
+- Role-based access rules (see `firestore_rules.md`)
+- Real-time Firestore sync
+- Full moderation of public-facing content
+- Auth state persists between sessions
+
+## 13. Firestore Schema & Rules
+- See `firestore_schema.md` for full structure
+- See `firestore_rules.md` and `firestore_indexes.md` for permissions and indexing
+
+## 14. Branding Integration
+- All screens and emails follow Bumpa Built visual identity
+- Color palette and typefaces used consistently
+- Social content includes tags from associated businesses
+
+## 15. Document Library
+- `tasks.md`: Technical task breakdown
+- `firestore_schema.md`: Schema with derived fields
+- `routing.md`: Path-to-component map
+- `components.md`: UI components guide
+- `email_templates.md`: Prewritten branded emails
+- `cloud_functions.md`: Functions and triggers
+- `audit_log_events.md`: Tracked user/admin events
 
 ---
 
-## UI Components
-- Registration & login screen
-- Profile selector & creator
-- Hunt dashboard: map + item grid
-- Item collection screen with upload & share options
-- Leaderboard view
-- Photo moderation dashboard (admin/moderator only)
-- Admin tools for managing users, hunts, and running raffles
-- Printable hunt map screen
-
----
-
-## Integrations
-- **Firebase Authentication**: Login and user management
-- **Firestore**: Real-time data storage
-- **Firebase Functions**: Business logic (rate limiting, reward issuance, raffle drawing)
-- **SendGrid**: Email notifications
-- **Google Maps API**: Interactive and static map generation
-- **Shopify (manual reward list)**: Reward redemption via customer eligibility
+This MVP is fully scoped, brand aligned, and includes all core functionality to run monthly or region-specific hunts while scaling for future iterations.

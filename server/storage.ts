@@ -1,6 +1,7 @@
 import { 
-  users, profiles, locations, collections, huntCompletions, raffleResults,
+  users, profiles, locations, hunts, items, collections, huntCompletions, raffleResults,
   type User, type InsertUser, type Profile, type InsertProfile, type Location, type InsertLocation,
+  type Hunt, type InsertHunt, type Item, type InsertItem,
   type Collection, type InsertCollection, type HuntCompletion, type InsertHuntCompletion,
   type RaffleResult, type InsertRaffleResult 
 } from "@shared/schema";
@@ -26,6 +27,18 @@ export interface IStorage {
   updateLocation(id: number, updates: Partial<Location>): Promise<Location>;
   updateLocationById(locationId: string, updates: Partial<Location>): Promise<Location>;
   deleteLocation(locationId: string): Promise<void>;
+
+  // Hunt methods
+  getAllHunts(): Promise<Hunt[]>;
+  createHunt(hunt: InsertHunt): Promise<Hunt>;
+  updateHunt(id: number, updates: Partial<Hunt>): Promise<Hunt>;
+
+  // Item methods
+  getAllItems(): Promise<Item[]>;
+  getItemsByHunt(huntId: number): Promise<Item[]>;
+  createItem(item: InsertItem): Promise<Item>;
+  updateItem(id: number, updates: Partial<Item>): Promise<Item>;
+  deleteItem(id: number): Promise<void>;
 
   // Collection methods
   createCollection(collection: InsertCollection): Promise<Collection>;
