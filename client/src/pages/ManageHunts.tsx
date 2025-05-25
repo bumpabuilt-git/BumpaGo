@@ -209,7 +209,7 @@ export default function ManageHunts() {
                 Add New Hunt
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Create New Hunt</DialogTitle>
                 <DialogDescription>
@@ -444,7 +444,7 @@ export default function ManageHunts() {
             setEditingHunt(null);
           }
         }}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Edit Hunt</DialogTitle>
               <DialogDescription>
