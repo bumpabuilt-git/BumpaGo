@@ -567,4 +567,78 @@ export class FirestoreStorage implements IStorage {
       throw error;
     }
   }
+
+  // Hunt methods
+  async getAllHunts(): Promise<Hunt[]> {
+    const snapshot = await collections.hunts.get();
+    return snapshot.docs.map(doc => ({
+      id: doc.data().id,
+      ...doc.data()
+    })) as Hunt[];
+  }
+
+  async createHunt(huntData: InsertHunt): Promise<Hunt> {
+    const id = Date.now();
+    const hunt: Hunt = {
+      id,
+      ...huntData,
+      createdAt: new Date(),
+    };
+
+    await collections.hunts.doc(id.toString()).set(hunt);
+    return hunt;
+  }
+
+  async updateHunt(id: number, updates: Partial<Hunt>): Promise<Hunt> {
+    const huntRef = collections.hunts.doc(id.toString());
+    await huntRef.update(updates);
+    
+    const updatedDoc = await huntRef.get();
+    return updatedDoc.data() as Hunt;
+  }
+
+  // Item methods
+  async getAllItems(): Promise<Item[]> {
+    const snapshot = await collections.items.get();
+    return snapshot.docs.map(doc => ({
+      id: doc.data().id,
+      ...doc.data()
+    })) as Item[];
+  }
+
+  async getItemsByHunt(huntId: number): Promise<Item[]> {
+    const snapshot = await collections.items
+      .where('huntId', '==', huntId)
+      .get();
+    
+    return snapshot.docs.map(doc => ({
+      id: doc.data().id,
+      ...doc.data()
+    })) as Item[];
+  }
+
+  async createItem(itemData: InsertItem): Promise<Item> {
+    const id = Date.now();
+    const item: Item = {
+      id,
+      ...itemData,
+      createdAt: new Date(),
+    };
+
+    await collections.items.doc(id.toString()).set(item);
+    return item;
+  }
+
+  async updateItem(id: number, updates: Partial<Item>): Promise<Item> {
+    const itemRef = collections.items.doc(id.toString());
+    await itemRef.update(updates);
+    
+    const updatedDoc = await itemRef.get();
+    return updatedDoc.data() as Item;
+  }
+
+  async deleteItem(id: number): Promise<void> {
+    const itemRef = collections.items.doc(id.toString());
+    await itemRef.delete();
+  }
 }

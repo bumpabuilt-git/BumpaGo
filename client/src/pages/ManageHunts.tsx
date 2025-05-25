@@ -81,7 +81,7 @@ export default function ManageHunts() {
   // Add hunt mutation
   const addHuntMutation = useMutation({
     mutationFn: async (huntData: HuntFormData) => {
-      return await apiRequest("/api/admin/hunts", "POST", huntData);
+      return await apiRequest("POST", "/api/admin/hunts", huntData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/hunts"] });
@@ -104,7 +104,7 @@ export default function ManageHunts() {
   // Edit hunt mutation
   const editHuntMutation = useMutation({
     mutationFn: async (huntData: HuntFormData) => {
-      return await apiRequest(`/api/admin/hunts/${editingHunt?.id}`, "PATCH", huntData);
+      return await apiRequest("PATCH", `/api/admin/hunts/${editingHunt?.id}`, huntData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/hunts"] });
