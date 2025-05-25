@@ -70,6 +70,8 @@ interface ItemFormData {
   imageUrl?: string | null;
   imagePath?: string | null;
   isActive: boolean;
+  isExclusive: boolean;
+  quantityAvailable?: number | null;
 }
 
 export default function ManageItems() {

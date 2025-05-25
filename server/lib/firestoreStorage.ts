@@ -781,6 +781,8 @@ export class FirestoreStorage implements IStorage {
       imageUrl: data.imageUrl || null,
       imagePath: data.imagePath || null,
       isActive: data.isActive !== false,
+      isExclusive: data.isExclusive || false,
+      quantityAvailable: data.quantityAvailable || null,
       createdAt: data.createdAt || new Date(),
     } as Item;
     
@@ -797,6 +799,8 @@ export class FirestoreStorage implements IStorage {
       imageUrl: itemData.imageUrl || null,
       imagePath: itemData.imagePath || null,
       isActive: itemData.isActive ?? true,
+      isExclusive: itemData.isExclusive ?? false,
+      quantityAvailable: itemData.quantityAvailable || null,
       createdAt: new Date(),
     };
 

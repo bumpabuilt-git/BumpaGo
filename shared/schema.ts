@@ -66,6 +66,8 @@ export const items = pgTable("items", {
   imageUrl: text("image_url"), // Firebase Storage download URL
   imagePath: text("image_path"), // Firebase Storage path for deletion
   isActive: boolean("is_active").notNull().default(true),
+  isExclusive: boolean("is_exclusive").notNull().default(false),
+  quantityAvailable: integer("quantity_available"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
