@@ -92,14 +92,17 @@ export default function ManageItems() {
   });
 
   // Fetch all items
-  const { data: items, isLoading } = useQuery({
-    queryKey: ["/api/admin/items", Date.now()], // Force fresh data
-    staleTime: 0, // Always refetch
-    gcTime: 0, // Don't cache
+  const { data: items, isLoading, error } = useQuery({
+    queryKey: ["/api/admin/items"],
+    staleTime: 0,
   });
   
-  // Debug: Log items with images
+  // Debug: Log loading state and data
   React.useEffect(() => {
+    console.log("ManageItems: Loading state:", isLoading);
+    console.log("ManageItems: Error state:", error);
+    console.log("ManageItems: Items data:", items);
+    
     if (items) {
       console.log("Frontend: All items received:", items);
       const itemsWithImages = items.filter((item: any) => item.imageUrl || item.imagePath);
@@ -108,7 +111,7 @@ export default function ManageItems() {
         console.log("Frontend: Sample item with image:", itemsWithImages[0]);
       }
     }
-  }, [items]);
+  }, [items, isLoading, error]);
 
   // Fetch all hunts for dropdown
   const { data: hunts } = useQuery({

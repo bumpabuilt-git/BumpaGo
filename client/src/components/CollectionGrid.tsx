@@ -12,6 +12,10 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
     queryKey: ["/api/locations"],
   });
 
+  const { data: items } = useQuery({
+    queryKey: ["/api/admin/items"],
+  });
+
   const { data: collections } = useQuery({
     queryKey: ["/api/collections", profileId],
     queryFn: () => fetch(`/api/collections/${profileId}`).then(res => res.json()),
@@ -22,6 +26,15 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
     return collections?.find((c: any) => 
       c.locationId === locationId && c.photoStatus === "approved"
     );
+  };
+
+  const getItemForLocation = (locationId: number) => {
+    return items?.find((item: any) => item.locationId === locationId);
+  };
+
+  const getLocationName = (locationId: number) => {
+    const location = locations?.find((loc: any) => loc.id === locationId);
+    return location?.name || "Unknown Location";
   };
 
   const collectedCount = collections?.filter((c: any) => c.photoStatus === "approved").length || 0;
@@ -43,7 +56,9 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
       <div className="grid grid-cols-2 gap-4">
         {locations?.map((location: any) => {
           const collection = getCollectionForLocation(location.id);
+          const item = getItemForLocation(location.id);
           const isCollected = !!collection;
+          const locationName = getLocationName(location.id);
           
           return (
             <Card 
@@ -55,30 +70,40 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
               }`}
             >
               <CardContent className="p-4">
-                {/* Placeholder for item image */}
-                <div className={`w-full h-24 rounded-lg mb-3 bg-gray-200 flex items-center justify-center ${
+                {/* Item image */}
+                <div className={`w-full h-24 rounded-lg mb-3 overflow-hidden flex items-center justify-center ${
                   !isCollected ? "grayscale" : ""
                 }`}>
-                  <div className="text-center">
-                    <div className="text-2xl mb-1">🏗️</div>
-                    <div className="text-xs text-gray-500">{location.itemName}</div>
-                  </div>
+                  {item?.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                      <div className="text-center">
+                        <div className="text-2xl mb-1">📦</div>
+                        <div className="text-xs text-gray-500">No Image</div>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 
                 <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className={`font-semibold text-sm ${
+                  <div className="flex-1 min-w-0">
+                    <h3 className={`font-semibold text-sm truncate ${
                       isCollected ? "text-gray-900" : "text-gray-600"
                     }`}>
-                      {location.itemName}
+                      {item?.name || "Unknown Item"}
                     </h3>
-                    <p className={`text-xs ${
+                    <p className={`text-xs truncate ${
                       isCollected ? "text-emerald-600" : "text-gray-400"
                     }`}>
-                      {isCollected ? "Collected!" : "Find this!"}
+                      {isCollected ? locationName : "Find this!"}
                     </p>
                   </div>
-                  <div className={`p-2 rounded-full ${
+                  <div className={`p-2 rounded-full ml-2 ${
                     isCollected ? "bg-emerald-100" : "bg-gray-100"
                   }`}>
                     {isCollected ? (
