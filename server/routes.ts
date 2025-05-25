@@ -15,12 +15,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // QR CODE LOOKUP - Return hardcoded data first to test
-  app.get("/api/items/by-qr/:qrCode", async (req, res) => {
+  app.get("/api/items/by-qr/:qrCode", (req, res) => {
     console.log("=== QR CODE API ROUTE HIT ===");
     console.log("Route params:", req.params);
     
     const { qrCode } = req.params;
     console.log("QR Code received:", qrCode);
+    
+    // Set headers explicitly
+    res.setHeader('Content-Type', 'application/json');
     
     // For testing, return hardcoded Tortoise data
     if (qrCode === "QRPE0WD6QVDK") {
@@ -32,14 +35,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: "Red and Black Tortoise",
         qrCode: "QRPE0WD6QVDK",
         isActive: true,
-        createdAt: new Date(),
+        createdAt: new Date().toISOString(),
         imageUrl: "https://firebasestorage.googleapis.com/v0/b/bumpa-scavenger-hunt.firebasestorage.app/o/items%2F1748186479058_frocw.jpeg?alt=media&token=cdda9095-6b8b-4bff-961c-dced17c4a05a",
         imagePath: "items/1748186479058_frocw.jpeg"
       };
       console.log("Returning hardcoded test item:", testItem);
-      return res.json(testItem);
+      return res.status(200).json(testItem);
     }
     
+    console.log("QR code not found:", qrCode);
     return res.status(404).json({ message: "Item not found" });
   });
   
@@ -269,6 +273,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
     }
+  });
+
+  // QR CODE LOOKUP - Moved here next to working locations route
+  app.get("/api/items/by-qr/:qrCode", (req, res) => {
+    console.log("=== QR CODE API ROUTE HIT (NEW POSITION) ===");
+    const { qrCode } = req.params;
+    console.log("QR Code received:", qrCode);
+    
+    if (qrCode === "QRPE0WD6QVDK") {
+      const testItem = {
+        id: 1748181428667,
+        huntId: 1748181298726,
+        locationId: 1148770872,
+        name: "Tortoise",
+        description: "Red and Black Tortoise",
+        qrCode: "QRPE0WD6QVDK",
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        imageUrl: "https://firebasestorage.googleapis.com/v0/b/bumpa-scavenger-hunt.firebasestorage.app/o/items%2F1748186479058_frocw.jpeg?alt=media&token=cdda9095-6b8b-4bff-961c-dced17c4a05a",
+        imagePath: "items/1748186479058_frocw.jpeg"
+      };
+      console.log("Returning test item from new position:", testItem);
+      return res.json(testItem);
+    }
+    
+    return res.status(404).json({ message: "Item not found" });
   });
 
   // Location routes
