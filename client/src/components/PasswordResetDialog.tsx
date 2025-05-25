@@ -85,8 +85,8 @@ export default function PasswordResetDialog({ isOpen, onComplete }: PasswordRese
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={() => {}}>
-      <DialogContent className="max-w-md" onPointerDownOutside={(e) => e.preventDefault()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onComplete()}>
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Password Reset Required</DialogTitle>
           <DialogDescription>
@@ -121,7 +121,10 @@ export default function PasswordResetDialog({ isOpen, onComplete }: PasswordRese
               <br />• Use a combination of letters, numbers, and symbols for better security
             </p>
           </div>
-          <div className="flex justify-end">
+          <div className="flex justify-between">
+            <Button variant="outline" onClick={onComplete} disabled={isLoading}>
+              Skip for now
+            </Button>
             <Button onClick={handlePasswordReset} disabled={isLoading}>
               {isLoading ? "Updating..." : "Update Password"}
             </Button>
