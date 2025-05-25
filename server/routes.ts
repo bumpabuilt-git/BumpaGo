@@ -51,16 +51,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/admin/items", async (req, res) => {
     try {
       console.log("=== ITEMS API ROUTE HIT ===");
-      console.log("Items API called - fetching items...");
+      console.log("Items API called - fetching items...", new Date().toISOString());
       const items = await storage.getAllItems();
       console.log("Items retrieved:", items.length, "items");
       
       // Debug: Check if any items have image data
       const itemsWithImages = items.filter(item => item.imageUrl || item.imagePath);
-      console.log("Items with images:", itemsWithImages.length);
+      console.log("API ROUTE - Items with images:", itemsWithImages.length);
       if (itemsWithImages.length > 0) {
-        console.log("Sample item with image:", JSON.stringify(itemsWithImages[0], null, 2));
+        console.log("API ROUTE - Sample item with image:", JSON.stringify(itemsWithImages[0], null, 2));
       }
+      
+      // Set no-cache headers to ensure fresh data
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
       
       res.json(items);
     } catch (error) {

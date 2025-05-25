@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { 
@@ -93,8 +93,22 @@ export default function ManageItems() {
 
   // Fetch all items
   const { data: items, isLoading } = useQuery({
-    queryKey: ["/api/admin/items"],
+    queryKey: ["/api/admin/items", Date.now()], // Force fresh data
+    staleTime: 0, // Always refetch
+    gcTime: 0, // Don't cache
   });
+  
+  // Debug: Log items with images
+  React.useEffect(() => {
+    if (items) {
+      console.log("Frontend: All items received:", items);
+      const itemsWithImages = items.filter((item: any) => item.imageUrl || item.imagePath);
+      console.log("Frontend: Items with images:", itemsWithImages.length);
+      if (itemsWithImages.length > 0) {
+        console.log("Frontend: Sample item with image:", itemsWithImages[0]);
+      }
+    }
+  }, [items]);
 
   // Fetch all hunts for dropdown
   const { data: hunts } = useQuery({
