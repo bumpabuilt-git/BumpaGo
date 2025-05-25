@@ -541,6 +541,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Hunt management endpoints
+  app.get("/api/admin/hunts", async (req, res) => {
+    try {
+      const hunts = await storage.getAllHunts();
+      res.json(hunts);
+    } catch (error) {
+      console.error("Get hunts error:", error);
+      res.status(500).json({ message: "Failed to fetch hunts" });
+    }
+  });
+
+  app.post("/api/admin/hunts", async (req, res) => {
+    try {
+      const huntData = req.body;
+      const hunt = await storage.createHunt(huntData);
+      res.json(hunt);
+    } catch (error) {
+      console.error("Create hunt error:", error);
+      res.status(500).json({ message: "Failed to create hunt" });
+    }
+  });
+
+  app.patch("/api/admin/hunts/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      const hunt = await storage.updateHunt(id, updates);
+      res.json(hunt);
+    } catch (error) {
+      console.error("Update hunt error:", error);
+      res.status(500).json({ message: "Failed to update hunt" });
+    }
+  });
+
   // Photo upload (mock endpoint)
   app.post("/api/upload", async (req, res) => {
     try {
