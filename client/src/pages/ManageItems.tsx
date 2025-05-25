@@ -223,9 +223,16 @@ export default function ManageItems() {
       return;
     }
 
+    console.log("=== FRONTEND ITEM SUBMIT DEBUG ===");
+    console.log("Form data being submitted:", JSON.stringify(formData, null, 2));
+    console.log("Selected location ID:", formData.locationId);
+    console.log("Available locations:", locations?.map((loc: any) => ({ id: loc.id, name: loc.name })));
+
     if (isEditing && selectedItem) {
+      console.log("Updating item:", selectedItem.id);
       updateItemMutation.mutate({ itemId: selectedItem.id, updates: formData });
     } else {
+      console.log("Creating new item");
       addItemMutation.mutate(formData);
     }
   };
