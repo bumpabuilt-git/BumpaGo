@@ -69,6 +69,9 @@ export default function ManageUsers() {
   // Update user mutation
   const updateUserMutation = useMutation({
     mutationFn: async (data: { userId: number; updates: Partial<User> }) => {
+      console.log("=== CLIENT UPDATE DEBUG ===");
+      console.log("Updating user with data:", data);
+      
       const response = await fetch(`/api/admin/users/${data.userId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -76,8 +79,18 @@ export default function ManageUsers() {
         body: JSON.stringify(data.updates),
       });
 
-      if (!response.ok) throw new Error("Failed to update user");
-      return response.json();
+      console.log("Response status:", response.status);
+      console.log("Response ok:", response.ok);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.log("Error response:", errorText);
+        throw new Error(`Failed to update user: ${errorText}`);
+      }
+      
+      const result = await response.json();
+      console.log("Update result:", result);
+      return result;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
