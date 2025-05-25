@@ -577,8 +577,8 @@ export class FirestoreStorage implements IStorage {
       const data = doc.data();
       console.log("Firestore: Hunt document data:", data);
       
-      // Map Firestore data to our Hunt schema with proper field mapping
-      const hunt = {
+      // Map Firestore data to our Hunt schema with proper field mapping (same pattern as items)
+      return {
         id: data.id || parseInt(doc.id) || Math.floor(Math.random() * 1000000000),
         name: data.name || "Unnamed Hunt",
         description: data.description || "No description provided",
@@ -588,12 +588,8 @@ export class FirestoreStorage implements IStorage {
         bannerImageUrl: data.bannerImageUrl || null,
         bannerImagePath: data.bannerImagePath || null,
         createdAt: data.lastUpdated || data.createdAt || new Date(),
-        // Store the Firestore document ID for updates
         firestoreDocId: doc.id,
       };
-      
-      console.log("Firestore: Mapped hunt:", hunt);
-      return hunt;
     }) as Hunt[];
     console.log("Firestore: Returning hunts:", hunts);
     return hunts;
