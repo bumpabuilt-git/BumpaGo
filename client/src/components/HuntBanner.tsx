@@ -23,10 +23,11 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
   // Get the active hunt (assuming there's only one active hunt)
   const activeHunt = hunts?.find((hunt: any) => hunt.isActive) || hunts?.[0];
   
-  // Calculate remaining items
+  // Calculate remaining items (excluding exclusive items)
   const collectedCount = collections?.filter((c: any) => c.photoStatus === "approved").length || 0;
-  const totalItems = items?.length || 0;
-  const remainingItems = totalItems - collectedCount;
+  const nonExclusiveItems = items?.filter((item: any) => !item.isExclusive) || [];
+  const totalNonExclusiveItems = nonExclusiveItems.length;
+  const remainingItems = totalNonExclusiveItems - collectedCount;
 
   if (!activeHunt) {
     return null;
