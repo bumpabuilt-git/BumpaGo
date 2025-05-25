@@ -22,6 +22,11 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
     enabled: !!profileId,
   });
 
+  // Fetch all collections to calculate exclusive item quantities
+  const { data: allCollections } = useQuery({
+    queryKey: ["/api/admin/collections"],
+  });
+
   const { data: hunts } = useQuery({
     queryKey: ["/api/admin/hunts"],
   });
@@ -86,6 +91,14 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
           const address = formatAddress(assignedLocation);
           const mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
           
+          // Calculate remaining quantity for exclusive items
+          const getExclusiveQuantityLeft = (itemId: number, totalQuantity: number | null) => {
+            if (!totalQuantity) return 0;
+            // Count how many times this item appears in ALL collections (across all users)
+            const collectionsForThisItem = allCollections?.filter((c: any) => c.itemId === itemId && c.photoStatus === "approved") || [];
+            return Math.max(0, totalQuantity - collectionsForThisItem.length);
+          };
+          
           return (
             <Card 
               key={item.id}
@@ -122,7 +135,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                   {/* Exclusive Item Badge - Outside grayscale filter */}
                   {(item.isExclusive === true) && (
                     <div className="absolute top-1 right-1 bg-yellow-400 text-black text-xs font-bold px-2 py-1 rounded-full shadow-sm z-10">
-                      EXCLUSIVE
+                      EXCLUSIVE: {getExclusiveQuantityLeft(item.id, item.quantityAvailable)} Left
                     </div>
                   )}
                 </div>
