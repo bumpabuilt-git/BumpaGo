@@ -37,7 +37,10 @@ export function usePasswordReset() {
   });
 
   useEffect(() => {
+    console.log("Password reset check - userData:", userData);
+    console.log("Requires password reset:", userData?.requiresPasswordReset);
     if (userData?.requiresPasswordReset) {
+      console.log("Setting showPasswordReset to true");
       setShowPasswordReset(true);
     }
   }, [userData]);
