@@ -54,6 +54,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Items API called - fetching items...");
       const items = await storage.getAllItems();
       console.log("Items retrieved:", items.length, "items");
+      
+      // Debug: Check if any items have image data
+      const itemsWithImages = items.filter(item => item.imageUrl || item.imagePath);
+      console.log("Items with images:", itemsWithImages.length);
+      if (itemsWithImages.length > 0) {
+        console.log("Sample item with image:", JSON.stringify(itemsWithImages[0], null, 2));
+      }
+      
       res.json(items);
     } catch (error) {
       console.error("Get items error:", error);
