@@ -85,14 +85,14 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
               key={item.id}
               className={`${
                 isCollected 
-                  ? "border-2 border-emerald-400 bg-emerald-50 shadow-lg" 
-                  : "border-2 border-gray-200 bg-white"
+                  ? "border-2 border-emerald-200 bg-white" 
+                  : "border-2 border-gray-200 bg-white opacity-60"
               }`}
             >
               <CardContent className="p-4">
                 {/* Item image */}
                 <div className={`w-full h-24 rounded-lg mb-3 overflow-hidden flex items-center justify-center ${
-                  isCollected ? "ring-2 ring-emerald-200" : "grayscale"
+                  !isCollected ? "grayscale" : ""
                 }`}>
                   {item.imageUrl ? (
                     <img
@@ -116,15 +116,15 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                 
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
-                    <h3 className={`text-sm truncate ${
-                      isCollected ? "font-black text-black" : "font-semibold text-gray-700"
+                    <h3 className={`font-semibold text-sm truncate ${
+                      isCollected ? "text-gray-900" : "text-gray-600"
                     }`}>
                       {item.name}
                     </h3>
                     <p className={`text-xs truncate ${
-                      isCollected ? "font-bold text-emerald-800" : "font-normal text-gray-500"
+                      isCollected ? "text-emerald-600" : "text-gray-400"
                     }`}>
-                      {isCollected ? `✓ Collected at ${locationName}` : locationName}
+                      {isCollected ? `Collected at ${locationName}` : locationName}
                     </p>
                     {address && (
                       <a
@@ -132,7 +132,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                         target="_blank"
                         rel="noopener noreferrer"
                         className={`text-xs truncate block hover:underline ${
-                          isCollected ? "font-semibold text-blue-800" : "font-normal text-blue-600"
+                          isCollected ? "text-blue-600" : "text-blue-500"
                         }`}
                       >
                         {address}
