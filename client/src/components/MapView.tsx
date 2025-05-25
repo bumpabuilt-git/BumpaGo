@@ -89,41 +89,6 @@ export default function MapView({ profileId }: MapViewProps) {
           </div>
         </div>
       </Card>
-
-      {/* Location Details */}
-      <div className="grid grid-cols-1 gap-3">
-        {locations?.slice(0, 3).map((location: any) => {
-          const IconComponent = getLocationIcon(location.itemName);
-          const isCollected = isLocationCollected(location.id);
-          
-          return (
-            <Card key={location.id} className="bg-white">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className={`p-2 rounded-lg ${
-                      isCollected ? "bg-emerald-100" : "bg-gray-100"
-                    }`}>
-                      <IconComponent className={`h-5 w-5 ${
-                        isCollected ? "text-emerald-600" : "text-gray-600"
-                      }`} />
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-gray-900">{location.name}</h3>
-                      <p className="text-sm text-gray-500">{location.itemName}</p>
-                    </div>
-                  </div>
-                  {isCollected && (
-                    <Badge className="bg-emerald-100 text-emerald-800">
-                      Collected
-                    </Badge>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
     </div>
   );
 }

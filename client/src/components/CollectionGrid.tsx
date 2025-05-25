@@ -66,15 +66,6 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
 
   return (
     <div className="p-4">
-      {/* Progress Section */}
-      <div className="mb-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">Hunt Collection</h2>
-        <Progress value={progressPercentage} className="h-3 mb-2" />
-        <p className="text-sm text-gray-600">
-          {collectedCount} of {totalCount} items collected
-        </p>
-      </div>
-
       {/* Collection Grid */}
       <div className="grid grid-cols-2 gap-4">
         {items?.map((item: any, index: number) => {
