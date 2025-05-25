@@ -34,27 +34,10 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     setIsSearching(true);
     
     try {
-      // First, find the item by QR code
+      // First, find the item by QR code using the app's API client
       console.log("Searching for QR code:", qrCode.trim());
-      const itemResponse = await fetch(`/api/items/by-qr/${qrCode.trim()}`);
-      console.log("Item response status:", itemResponse.status);
-      
-      if (!itemResponse.ok) {
-        throw new Error('Item not found');
-      }
-      
-      const responseText = await itemResponse.text();
-      console.log("Raw response:", responseText.substring(0, 200));
-      
-      let item;
-      try {
-        item = JSON.parse(responseText);
-        console.log("Found item:", item);
-      } catch (parseError) {
-        console.error("JSON parse error:", parseError);
-        console.error("Response was not JSON:", responseText.substring(0, 100));
-        throw new Error('Server returned invalid response format');
-      }
+      const item = await apiRequest("GET", `/api/items/by-qr/${qrCode.trim()}`);
+      console.log("Found item:", item);
 
       if (!item || !item.id) {
         throw new Error('Invalid item data received');
