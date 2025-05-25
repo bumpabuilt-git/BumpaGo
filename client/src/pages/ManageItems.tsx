@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import ImageUpload from "@/components/ImageUpload";
 
 interface Hunt {
   id: number;
@@ -52,6 +53,8 @@ interface Item {
   name: string;
   description: string;
   qrCode: string;
+  imageUrl?: string | null;
+  imagePath?: string | null;
   isActive: boolean;
   createdAt: Date;
   huntName?: string;
@@ -64,6 +67,8 @@ interface ItemFormData {
   name: string;
   description: string;
   qrCode: string;
+  imageUrl?: string | null;
+  imagePath?: string | null;
   isActive: boolean;
 }
 
@@ -81,6 +86,8 @@ export default function ManageItems() {
     name: "",
     description: "",
     qrCode: "",
+    imageUrl: null,
+    imagePath: null,
     isActive: true,
   });
 
@@ -173,6 +180,8 @@ export default function ManageItems() {
       name: "",
       description: "",
       qrCode: "",
+      imageUrl: null,
+      imagePath: null,
       isActive: true,
     });
     setSelectedItem(null);
@@ -205,6 +214,8 @@ export default function ManageItems() {
       name: item.name,
       description: item.description,
       qrCode: item.qrCode,
+      imageUrl: item.imageUrl || null,
+      imagePath: item.imagePath || null,
       isActive: item.isActive,
     });
     setShowEditDialog(true);
@@ -465,6 +476,22 @@ export default function ManageItems() {
               </div>
 
               <div>
+                <Label>Item Image</Label>
+                <ImageUpload
+                  onImageUploaded={(url, path) => {
+                    setFormData({ ...formData, imageUrl: url, imagePath: path });
+                  }}
+                  onImageRemoved={() => {
+                    setFormData({ ...formData, imageUrl: null, imagePath: null });
+                  }}
+                  currentImageUrl={formData.imageUrl}
+                  currentImagePath={formData.imagePath}
+                  folder="items"
+                  maxSizeMB={5}
+                />
+              </div>
+
+              <div>
                 <Label htmlFor="add-active">Status</Label>
                 <Select
                   value={formData.isActive.toString()}
@@ -577,6 +604,22 @@ export default function ManageItems() {
                     Generate
                   </Button>
                 </div>
+              </div>
+
+              <div>
+                <Label>Item Image</Label>
+                <ImageUpload
+                  onImageUploaded={(url, path) => {
+                    setFormData({ ...formData, imageUrl: url, imagePath: path });
+                  }}
+                  onImageRemoved={() => {
+                    setFormData({ ...formData, imageUrl: null, imagePath: null });
+                  }}
+                  currentImageUrl={formData.imageUrl}
+                  currentImagePath={formData.imagePath}
+                  folder="items"
+                  maxSizeMB={5}
+                />
               </div>
 
               <div>
