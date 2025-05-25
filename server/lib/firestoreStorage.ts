@@ -576,9 +576,16 @@ export class FirestoreStorage implements IStorage {
     const hunts = snapshot.docs.map((doc: any) => {
       const data = doc.data();
       console.log("Firestore: Hunt document data:", data);
+      
+      // Map Firestore data to our Hunt schema
       return {
-        id: data.id,
-        ...data
+        id: data.id || Math.floor(Math.random() * 1000000000), // Generate ID if missing
+        name: data.name || "Unnamed Hunt",
+        description: data.description || "No description provided",
+        isActive: data.isActive !== false, // Default to true
+        startDate: data.startDate ? new Date(data.startDate) : null,
+        endDate: data.endDate ? new Date(data.endDate) : null,
+        createdAt: data.lastUpdated || data.createdAt || new Date(),
       };
     }) as Hunt[];
     console.log("Firestore: Returning hunts:", hunts);
