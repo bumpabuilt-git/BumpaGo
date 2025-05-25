@@ -672,6 +672,8 @@ export class FirestoreStorage implements IStorage {
           name: data.name || "Unnamed Item",
           description: data.description || "No description provided",
           qrCode: data.qrCode || "",
+          imageUrl: data.imageUrl || null,
+          imagePath: data.imagePath || null,
           isActive: data.isActive !== false,
           createdAt: data.createdAt || new Date(),
         };
@@ -707,6 +709,8 @@ export class FirestoreStorage implements IStorage {
       id,
       ...itemData,
       description: itemData.description || null,
+      imageUrl: itemData.imageUrl || null,
+      imagePath: itemData.imagePath || null,
       isActive: itemData.isActive ?? true,
       createdAt: new Date(),
     };
