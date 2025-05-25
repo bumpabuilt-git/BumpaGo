@@ -719,6 +719,32 @@ export class FirestoreStorage implements IStorage {
     }) as Item[];
   }
 
+  async getItemByQRCode(qrCode: string): Promise<Item | undefined> {
+    const snapshot = await collections.items
+      .where('qrCode', '==', qrCode)
+      .where('isActive', '==', true)
+      .get();
+    
+    if (snapshot.empty) {
+      return undefined;
+    }
+    
+    const doc = snapshot.docs[0];
+    const data = doc.data();
+    return {
+      id: data.id || parseInt(doc.id) || Math.floor(Math.random() * 1000000000),
+      huntId: data.huntId || 0,
+      locationId: data.locationId || 0,
+      name: data.name || "Unnamed Item",
+      description: data.description || "No description provided",
+      qrCode: data.qrCode || "",
+      imageUrl: data.imageUrl || null,
+      imagePath: data.imagePath || null,
+      isActive: data.isActive !== false,
+      createdAt: data.createdAt || new Date(),
+    } as Item;
+  }
+
   async createItem(itemData: InsertItem): Promise<Item> {
     const id = Date.now();
     const item: Item = {

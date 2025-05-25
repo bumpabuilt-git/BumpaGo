@@ -259,6 +259,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get item by QR code
+  app.get("/api/items/by-qr/:qrCode", async (req, res) => {
+    try {
+      const { qrCode } = req.params;
+      const item = await storage.getItemByQRCode(qrCode);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      res.json(item);
+    } catch (error) {
+      console.error("Error fetching item by QR code:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.get("/api/locations/popular", async (req, res) => {
     try {
       const popularLocations = await storage.getPopularLocations();
