@@ -27,11 +27,15 @@ export default function CollectionConfirmationModal({
 
   const collectItemMutation = useMutation({
     mutationFn: async () => {
+      console.log("Creating collection with data:", {
+        profileId: profileId,
+        itemId: item.id,
+        photoStatus: "approved"
+      });
       return apiRequest("POST", "/api/collections", {
         profileId: profileId,
         itemId: item.id,
-        locationId: location.id,
-        status: "approved" // Auto-approve for now
+        photoStatus: "approved" // Auto-approve for now
       });
     },
     onSuccess: () => {
