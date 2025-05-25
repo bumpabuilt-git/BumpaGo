@@ -679,6 +679,7 @@ export class FirestoreStorage implements IStorage {
         };
         
         console.log("Firestore: Mapped item:", item);
+        console.log("Firestore: Image fields - URL:", item.imageUrl, "Path:", item.imagePath);
         return item;
       });
       
