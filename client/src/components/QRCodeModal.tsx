@@ -34,10 +34,9 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     setIsSearching(true);
     
     try {
-      // First, find the item by QR code using the app's API client
+      // First, find the item by QR code using the same pattern as other successful queries
       console.log("Searching for QR code:", qrCode.trim());
-      const response = await apiRequest("GET", `/api/items/by-qr/${qrCode.trim()}`);
-      const item = await response.json();
+      const item = await fetch(`/api/items/by-qr/${qrCode.trim()}`).then(res => res.json());
       console.log("Found item:", item);
 
       if (!item || !item.id) {
@@ -45,8 +44,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       }
 
       // Then, find the location for this item
-      const locationResponse = await apiRequest("GET", "/api/locations");
-      const locations = await locationResponse.json();
+      const locations = await fetch("/api/locations").then(res => res.json());
       console.log("Item locationId:", item.locationId);
       console.log("Available locations:", locations.map((l: any) => ({ id: l.id, name: l.name })));
       
