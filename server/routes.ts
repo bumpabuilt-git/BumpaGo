@@ -49,7 +49,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Item management endpoints
   app.get("/api/admin/items", async (req, res) => {
     try {
+      console.log("Items API called - fetching items...");
       const items = await storage.getAllItems();
+      console.log("Items retrieved:", items.length, "items");
       res.json(items);
     } catch (error) {
       console.error("Get items error:", error);
