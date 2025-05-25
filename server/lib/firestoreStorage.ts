@@ -699,15 +699,17 @@ export class FirestoreStorage implements IStorage {
           createdAt: data.createdAt || new Date(),
         };
         
-        // Explicitly add image fields
-        const itemWithImages = {
+        // Explicitly add image fields and exclusive fields
+        const itemWithAllFields = {
           ...itemBase,
           imageUrl: data.imageUrl || null,
           imagePath: data.imagePath || null,
+          isExclusive: data.isExclusive || false,
+          quantityAvailable: data.quantityAvailable || null,
         };
         
-        console.log("Firestore: Final mapped item:", JSON.stringify(itemWithImages, null, 2));
-        return itemWithImages as Item;
+        console.log("Firestore: Final mapped item:", JSON.stringify(itemWithAllFields, null, 2));
+        return itemWithAllFields as Item;
       });
       
       console.log("Firestore: Returning items:", items);
