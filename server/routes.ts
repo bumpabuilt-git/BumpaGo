@@ -261,15 +261,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Get item by QR code - prioritize this route
   app.get("/api/items/by-qr/:qrCode", async (req, res) => {
+    console.log("=== QR CODE API ROUTE HIT ===");
+    console.log("Route params:", req.params);
+    console.log("Route path:", req.path);
+    console.log("Route method:", req.method);
+    
     try {
       const { qrCode } = req.params;
       console.log("QR Code API called with:", qrCode);
+      console.log("QR Code type:", typeof qrCode);
+      console.log("QR Code length:", qrCode?.length);
       
       // Ensure we return JSON
       res.setHeader('Content-Type', 'application/json');
       
+      console.log("About to call storage.getItemByQRCode");
       const item = await storage.getItemByQRCode(qrCode);
       console.log("Found item in API:", item);
+      console.log("Item type:", typeof item);
       
       if (!item) {
         console.log("No item found for QR code:", qrCode);
@@ -280,6 +289,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(200).json(item);
     } catch (error) {
       console.error("Error fetching item by QR code:", error);
+      console.error("Error details:", error?.message);
+      console.error("Error stack:", error?.stack);
       return res.status(500).json({ message: "Internal server error" });
     }
   });
