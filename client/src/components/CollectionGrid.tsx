@@ -44,14 +44,14 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
   };
 
   const collectedCount = collections?.filter((c: any) => c.photoStatus === "approved").length || 0;
-  const totalCount = locations?.length || 8;
+  const totalCount = items?.length || 8;
   const progressPercentage = (collectedCount / totalCount) * 100;
 
   return (
     <div className="p-4">
       {/* Progress Section */}
       <div className="mb-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">Construction Collection</h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-2">Hunt Collection</h2>
         <Progress value={progressPercentage} className="h-3 mb-2" />
         <p className="text-sm text-gray-600">
           {collectedCount} of {totalCount} items collected
@@ -60,15 +60,14 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
 
       {/* Collection Grid */}
       <div className="grid grid-cols-2 gap-4">
-        {locations?.map((location: any) => {
-          const collection = getCollectionForLocation(location.id);
-          const item = getItemForLocation(location.id);
+        {items?.map((item: any) => {
+          const collection = getCollectionForLocation(item.locationId);
           const isCollected = !!collection;
-          const locationName = getLocationName(location.id);
+          const locationName = getLocationName(item.locationId);
           
           return (
             <Card 
-              key={location.id}
+              key={item.id}
               className={`${
                 isCollected 
                   ? "border-2 border-emerald-200 bg-white" 
@@ -80,7 +79,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                 <div className={`w-full h-24 rounded-lg mb-3 overflow-hidden flex items-center justify-center ${
                   !isCollected ? "grayscale" : ""
                 }`}>
-                  {item?.imageUrl ? (
+                  {item.imageUrl ? (
                     <img
                       src={item.imageUrl}
                       alt={item.name}
@@ -101,7 +100,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
                     <h3 className={`font-semibold text-sm truncate ${
                       isCollected ? "text-gray-900" : "text-gray-600"
                     }`}>
-                      {item?.name || "Unknown Item"}
+                      {item.name}
                     </h3>
                     <p className={`text-xs truncate ${
                       isCollected ? "text-emerald-600" : "text-gray-400"
