@@ -183,7 +183,14 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                 <div className="text-right">
                   <p className="font-semibold text-gray-900">
                     {entry.nonExclusiveCollected}/{entry.totalNonExclusiveItems}
-                    {entry.exclusiveCollected > 0 && ` + ${entry.exclusiveCollected} ${entry.exclusiveCollected === 1 ? 'exclusive' : 'exclusives'}`}
+                    {entry.exclusiveCollected > 0 && (
+                      <span className="ml-2">
+                        + {entry.exclusiveCollected}{' '}
+                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">
+                          {entry.exclusiveCollected === 1 ? 'Exclusive' : 'Exclusives'}
+                        </span>
+                      </span>
+                    )}
                   </p>
                   <p className="text-xs text-gray-500">items found</p>
                 </div>
