@@ -55,18 +55,7 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
           </div>
         )}
         
-        {/* Items Remaining Counter or Collection Complete - positioned on top of image */}
-        <div className="absolute top-4 right-4">
-          {remainingItems === 0 ? (
-            <Badge className="bg-green-500 text-white font-semibold px-3 py-1 text-sm">
-              Collection Complete
-            </Badge>
-          ) : (
-            <Badge variant="secondary" className="bg-white/90 text-gray-900 font-semibold px-3 py-1 text-sm">
-              {remainingItems} items remaining
-            </Badge>
-          )}
-        </div>
+
       </div>
 
       {/* Hunt Name below the image */}
@@ -79,14 +68,30 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
             {activeHunt.description}
           </p>
         )}
+        {/* Dynamic countdown message or collection complete banner */}
         {activeHunt.endDate && (
-          <p className="text-gray-500 text-center mt-1 text-sm">
-            Collect them all by {new Date(activeHunt.endDate).toLocaleDateString('en-US', { 
-              year: 'numeric', 
-              month: 'long', 
-              day: 'numeric' 
-            })}
-          </p>
+          <>
+            {remainingItems <= 0 ? (
+              <div className="mt-3 mx-auto max-w-md">
+                <div className="bg-green-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
+                  🎉 Collection Complete! 🎉
+                </div>
+              </div>
+            ) : (
+              (() => {
+                const today = new Date();
+                const endDate = new Date(activeHunt.endDate);
+                const timeDiff = endDate.getTime() - today.getTime();
+                const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                
+                return (
+                  <p className="text-gray-700 text-center mt-3 font-medium">
+                    You have <span className="text-red-600 font-bold">{daysLeft}</span> days left to collect <span className="text-blue-600 font-bold">{remainingItems}</span> items
+                  </p>
+                );
+              })()
+            )}
+          </>
         )}
       </div>
     </div>
