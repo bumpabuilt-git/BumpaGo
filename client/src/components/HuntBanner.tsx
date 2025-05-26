@@ -71,49 +71,73 @@ export default function HuntBanner({ profileId, huntId }: HuntBannerProps) {
           </p>
         )}
         {/* Dynamic countdown message or collection status banner */}
-        {activeHunt.endDate && (
+        {(activeHunt.startDate || activeHunt.endDate) && (
           <>
             {(() => {
               const today = new Date();
-              const endDate = new Date(activeHunt.endDate);
-              const timeDiff = endDate.getTime() - today.getTime();
-              const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
-              const isHuntExpired = daysLeft <= 0;
               
-              // If hunt is expired
-              if (isHuntExpired) {
-                return (
-                  <div className="mt-3 mx-auto max-w-md">
-                    {remainingItems <= 0 ? (
+              // Check if hunt hasn't started yet
+              if (activeHunt.startDate) {
+                const startDate = new Date(activeHunt.startDate);
+                const startTimeDiff = startDate.getTime() - today.getTime();
+                const daysUntilStart = Math.ceil(startTimeDiff / (1000 * 3600 * 24));
+                
+                if (daysUntilStart > 0) {
+                  return (
+                    <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                      <p className="text-blue-800 text-center font-medium">
+                        Collection begins in {daysUntilStart} {daysUntilStart === 1 ? 'day' : 'days'}
+                      </p>
+                    </div>
+                  );
+                }
+              }
+              
+              // Check end date for active/expired hunts
+              if (activeHunt.endDate) {
+                const endDate = new Date(activeHunt.endDate);
+                const timeDiff = endDate.getTime() - today.getTime();
+                const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                const isHuntExpired = daysLeft <= 0;
+              
+                // If hunt is expired
+                if (isHuntExpired) {
+                  return (
+                    <div className="mt-3 mx-auto max-w-md">
+                      {remainingItems <= 0 ? (
+                        <div className="bg-green-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
+                          🎉 Collection Complete! 🎉
+                        </div>
+                      ) : (
+                        <div className="bg-red-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
+                          ⏰ Collection Ended ⏰
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+                
+                // If collection is complete but hunt is still active
+                if (remainingItems <= 0) {
+                  return (
+                    <div className="mt-3 mx-auto max-w-md">
                       <div className="bg-green-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
                         🎉 Collection Complete! 🎉
                       </div>
-                    ) : (
-                      <div className="bg-red-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
-                        ⏰ Collection Ended ⏰
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-              
-              // If collection is complete but hunt is still active
-              if (remainingItems <= 0) {
-                return (
-                  <div className="mt-3 mx-auto max-w-md">
-                    <div className="bg-green-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
-                      🎉 Collection Complete! 🎉
                     </div>
-                  </div>
+                  );
+                }
+                
+                // Active hunt with items remaining
+                return (
+                  <p className="text-gray-600 text-center mt-2">
+                    You have <span className="text-red-600 font-bold">{daysLeft}</span> days left to collect <span className="text-blue-600 font-bold">{remainingItems}</span> items
+                  </p>
                 );
               }
               
-              // Active hunt with items remaining
-              return (
-                <p className="text-gray-600 text-center mt-2">
-                  You have <span className="text-red-600 font-bold">{daysLeft}</span> days left to collect <span className="text-blue-600 font-bold">{remainingItems}</span> items
-                </p>
-              );
+              // Fallback for when no end date is set
+              return null;
             })()}
           </>
         )}
