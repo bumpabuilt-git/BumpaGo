@@ -141,13 +141,9 @@ export default function Dashboard() {
   useEffect(() => {
     if (currentUser?.currentHunt && hunts && !selectedHuntId) {
       setSelectedHuntId(currentUser.currentHunt);
-    } else if (hunts && hunts.length > 0 && !selectedHuntId && !currentUser?.currentHunt) {
-      // If no currentHunt, default to first active hunt
-      const activeHunts = hunts.filter((hunt: any) => hunt.isActive);
-      if (activeHunts.length > 0) {
-        setSelectedHuntId(activeHunts[0].id);
-      }
     }
+    // For new users without currentHunt, don't auto-select any hunt
+    // They should choose one from the welcome section
   }, [currentUser, hunts, selectedHuntId]);
 
   // Get collections for the currently selected profile
@@ -349,11 +345,14 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* Hunt Banner */}
-      <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} />
+      {/* Main Content - Only show when a hunt is selected */}
+      {selectedHuntId ? (
+        <>
+          {/* Hunt Banner */}
+          <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} />
 
-      {/* Navigation Tabs */}
-      <Tabs defaultValue="collection" className="w-full">
+          {/* Navigation Tabs */}
+          <Tabs defaultValue="collection" className="w-full">
         <div className="bg-white border-b border-gray-200">
           <TabsList className="grid w-full grid-cols-2 bg-transparent h-auto p-0">
             <TabsTrigger 
@@ -392,6 +391,8 @@ export default function Dashboard() {
           </div>
         </TabsContent>
       </Tabs>
+        </>
+      ) : null}
 
       {/* Other Active Collections Section */}
       {(() => {
