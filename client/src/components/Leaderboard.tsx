@@ -49,13 +49,15 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
       );
 
       // Separate non-exclusive and exclusive collections
-      const nonExclusiveCollections = allProfileCollections.filter((collection: any) =>
-        huntItems.some((item: any) => item.id === collection.itemId)
-      );
+      const nonExclusiveCollections = allProfileCollections.filter((collection: any) => {
+        const item = allHuntItems.find((item: any) => item.id === collection.itemId);
+        return item && !item.isExclusive;
+      });
       
-      const exclusiveCollections = allProfileCollections.filter((collection: any) =>
-        exclusiveHuntItems.some((item: any) => item.id === collection.itemId)
-      );
+      const exclusiveCollections = allProfileCollections.filter((collection: any) => {
+        const item = allHuntItems.find((item: any) => item.id === collection.itemId);
+        return item && item.isExclusive;
+      });
 
       // Find earliest submission time for tie-breaking
       const earliestSubmission = allProfileCollections.length > 0 
@@ -118,7 +120,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                   </p>
                   <p className="text-xs text-gray-600">
                     {topThree[1].nonExclusiveCollected}/{topThree[1].totalNonExclusiveItems}
-                    {topThree[1].exclusiveCollected > 0 && ` + ${topThree[1].exclusiveCollected} ex`}
+                    {topThree[1].exclusiveCollected > 0 && ` + ${topThree[1].exclusiveCollected} ${topThree[1].exclusiveCollected === 1 ? 'ex' : 'ex'}`}
                   </p>
                   <div className="text-xs text-gray-500 mt-1">🥈 2nd</div>
                 </div>
@@ -139,7 +141,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                   </p>
                   <p className="text-xs text-yellow-800">
                     {topThree[0].nonExclusiveCollected}/{topThree[0].totalNonExclusiveItems}
-                    {topThree[0].exclusiveCollected > 0 && ` + ${topThree[0].exclusiveCollected} ex`} ✨
+                    {topThree[0].exclusiveCollected > 0 && ` + ${topThree[0].exclusiveCollected} ${topThree[0].exclusiveCollected === 1 ? 'ex' : 'ex'}`} ✨
                   </p>
                   <div className="text-xs text-yellow-700 mt-1 font-bold">🏆 1st</div>
                 </div>
@@ -160,7 +162,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                   </p>
                   <p className="text-xs text-orange-600">
                     {topThree[2].nonExclusiveCollected}/{topThree[2].totalNonExclusiveItems}
-                    {topThree[2].exclusiveCollected > 0 && ` + ${topThree[2].exclusiveCollected} ex`}
+                    {topThree[2].exclusiveCollected > 0 && ` + ${topThree[2].exclusiveCollected} ${topThree[2].exclusiveCollected === 1 ? 'ex' : 'ex'}`}
                   </p>
                   <div className="text-xs text-orange-500 mt-1">🥉 3rd</div>
                 </div>
@@ -203,7 +205,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                 <div className="text-right">
                   <p className="font-semibold text-gray-900">
                     {entry.nonExclusiveCollected}/{entry.totalNonExclusiveItems}
-                    {entry.exclusiveCollected > 0 && ` + ${entry.exclusiveCollected} exclusives`}
+                    {entry.exclusiveCollected > 0 && ` + ${entry.exclusiveCollected} ${entry.exclusiveCollected === 1 ? 'exclusive' : 'exclusives'}`}
                   </p>
                   <p className="text-xs text-gray-500">items found</p>
                   {entry.isComplete && (
