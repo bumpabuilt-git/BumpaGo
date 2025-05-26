@@ -47,9 +47,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
   console.log("CollectionGrid - allCollections:", allCollections);
 
   const getCollectionForItem = (itemId: number) => {
-    return collections?.find((c: any) => 
-      c.itemId === itemId && c.photoStatus === "approved"
-    );
+    return collections?.find((c: any) => c.itemId === itemId);
   };
 
   const getItemForLocation = (locationId: number) => {
@@ -80,7 +78,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
     return `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
   };
 
-  const collectedCount = collections?.filter((c: any) => c.photoStatus === "approved").length || 0;
+  const collectedCount = collections?.length || 0;
   const totalCount = filteredItems?.length || 8;
   const progressPercentage = (collectedCount / totalCount) * 100;
 
@@ -92,13 +90,13 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
           // Helper function to get remaining quantity for exclusive items
           const getQuantityLeft = (item: any) => {
             if (!item.isExclusive || !item.quantityAvailable) return 0;
-            const collectionsForThisItem = allCollections?.filter((c: any) => c.itemId === item.id && c.photoStatus === "approved") || [];
+            const collectionsForThisItem = allCollections?.filter((c: any) => c.itemId === item.id) || [];
             return Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
           };
           
           // Helper function to check if item is collected by current profile
           const isCollected = (item: any) => {
-            return collections?.some((c: any) => c.itemId === item.id && c.photoStatus === "approved") || false;
+            return collections?.some((c: any) => c.itemId === item.id) || false;
           };
           
           const aQuantityLeft = getQuantityLeft(a);
