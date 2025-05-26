@@ -1,16 +1,26 @@
 import { useEffect } from "react";
 import { useParams, useLocation } from "wouter";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function Collection() {
   const { qrCode } = useParams();
   const [, setLocation] = useLocation();
+  const { user, loading } = useAuth();
 
-  // When component mounts, redirect to dashboard with QR code parameter
+  // When component mounts, redirect based on authentication status
   useEffect(() => {
+    if (loading) return; // Wait for auth to load
+    
     if (qrCode) {
-      setLocation(`/dashboard?qr=${qrCode}`);
+      if (user) {
+        // User is authenticated, redirect to dashboard
+        setLocation(`/dashboard?qr=${qrCode}`);
+      } else {
+        // User is not authenticated, redirect to login with QR code
+        setLocation(`/login?qr=${qrCode}`);
+      }
     }
-  }, [qrCode, setLocation]);
+  }, [qrCode, user, loading, setLocation]);
 
   // Return a simple loading state while redirecting
   return (

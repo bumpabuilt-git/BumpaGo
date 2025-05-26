@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQRCode } from "@/contexts/QRCodeContext";
@@ -13,7 +13,7 @@ export default function Login() {
   const [, setLocation] = useLocation();
   const { signUp, signIn } = useAuth();
   const { toast } = useToast();
-  const { pendingItem } = useQRCode();
+  const { pendingItem, setPendingQRCode, setPendingItem } = useQRCode();
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,6 +21,35 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  // Check for QR code in URL when login component loads
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrFromUrl = urlParams.get('qr');
+    
+    if (qrFromUrl && !pendingItem) {
+      // Store the QR code for later processing
+      setPendingQRCode(qrFromUrl);
+      
+      // Fetch item information to show on login screen
+      const fetchItemInfo = async () => {
+        try {
+          const response = await fetch(`/api/items/by-qr/${qrFromUrl}`);
+          if (response.ok) {
+            const item = await response.json();
+            setPendingItem(item);
+          }
+        } catch (error) {
+          console.error("Error fetching item info for QR code:", error);
+        }
+      };
+      
+      fetchItemInfo();
+      
+      // Clear the URL parameter to avoid repeated processing
+      window.history.replaceState({}, '', '/login');
+    }
+  }, [setPendingQRCode, setPendingItem, pendingItem]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
