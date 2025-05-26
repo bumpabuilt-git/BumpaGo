@@ -81,14 +81,14 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
   };
 
   const collectedCount = collections?.filter((c: any) => c.photoStatus === "approved").length || 0;
-  const totalCount = items?.length || 8;
+  const totalCount = filteredItems?.length || 8;
   const progressPercentage = (collectedCount / totalCount) * 100;
 
   return (
     <div className="p-4">
       {/* Collection Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {items?.sort((a: any, b: any) => {
+        {filteredItems?.sort((a: any, b: any) => {
           // Helper function to get remaining quantity for exclusive items
           const getQuantityLeft = (item: any) => {
             if (!item.isExclusive || !item.quantityAvailable) return 0;
