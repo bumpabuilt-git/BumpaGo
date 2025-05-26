@@ -8,8 +8,8 @@ import { collections } from "./lib/firestore";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
-  // Profile settings routes using admin pattern for reliable routing
-  app.patch("/api/admin/profiles/:id/display-preference", async (req, res) => {
+  // Profile settings routes using POST method for reliable routing in Vite dev environment
+  app.post("/api/admin/profiles/:id/display-preference", async (req, res) => {
     try {
       const profileId = parseInt(req.params.id);
       const { displayNamePreference, pseudonym } = req.body;

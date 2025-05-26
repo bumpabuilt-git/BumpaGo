@@ -71,7 +71,7 @@ export default function SettingsModal({ isOpen, onClose, currentProfile }: Setti
       console.log('Sending update request with data:', data);
       
       const response = await fetch(`/api/admin/profiles/${currentProfile.id}/display-preference`, {
-        method: 'PATCH',
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
