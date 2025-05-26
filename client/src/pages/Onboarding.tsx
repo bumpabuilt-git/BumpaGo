@@ -159,17 +159,6 @@ export default function Onboarding() {
                 </div>
               </div>
 
-              <div className="bg-navy/5 p-4 rounded-lg">
-                <div className="flex items-start space-x-3">
-                  <User className="text-navy h-5 w-5 mt-0.5" />
-                  <div>
-                    <h3 className="font-medium text-navy">Your Information</h3>
-                    <p className="text-sm text-navy/70 mt-1">
-                      Email: {user?.email}
-                    </p>
-                  </div>
-                </div>
-              </div>
               
               <Button 
                 type="submit" 
@@ -245,7 +234,7 @@ export default function Onboarding() {
                 </Button>
                 <Button 
                   type="button"
-                  className="flex-1 bg-navy hover:bg-navy/90 text-white py-4 h-auto"
+                  className="flex-1 bg-navy hover:bg-navy/90 text-white"
                   disabled={!huntingFor || loading}
                   onClick={handleFinalSubmit}
                 >
