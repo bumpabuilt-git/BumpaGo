@@ -110,6 +110,7 @@ export default function Dashboard() {
   const [foundItem, setFoundItem] = useState<any>(null);
   const [foundLocation, setFoundLocation] = useState<any>(null);
   const [currentProfile, setCurrentProfile] = useState(profile);
+  const [selectedHuntId, setSelectedHuntId] = useState<number | null>(null);
 
   // Get all profiles for profile switching
   const { data: allProfiles } = useQuery({
@@ -122,6 +123,11 @@ export default function Dashboard() {
     queryKey: ["/api/admin/items"],
   });
 
+  // Get all hunts data for hunt selection
+  const { data: hunts } = useQuery({
+    queryKey: ["/api/admin/hunts"],
+  });
+
   // Update current profile when allProfiles data changes
   useEffect(() => {
     if (allProfiles && allProfiles.length > 0 && !currentProfile) {
@@ -130,6 +136,19 @@ export default function Dashboard() {
       setCurrentProfile(selfProfile || allProfiles[0]);
     }
   }, [allProfiles, currentProfile]);
+
+  // Set selectedHuntId based on user's currentHunt when data loads
+  useEffect(() => {
+    if (currentUser?.currentHunt && hunts && !selectedHuntId) {
+      setSelectedHuntId(currentUser.currentHunt);
+    } else if (hunts && hunts.length > 0 && !selectedHuntId && !currentUser?.currentHunt) {
+      // If no currentHunt, default to first active hunt
+      const activeHunts = hunts.filter((hunt: any) => hunt.isActive);
+      if (activeHunts.length > 0) {
+        setSelectedHuntId(activeHunts[0].id);
+      }
+    }
+  }, [currentUser, hunts, selectedHuntId]);
 
   // Get collections for the currently selected profile
   const { data: currentCollections } = useCollections(currentProfile?.id);
