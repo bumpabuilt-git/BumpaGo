@@ -214,7 +214,8 @@ export class FirestoreStorage implements IStorage {
         throw new Error(`Profile with ID ${id} not found`);
       }
 
-      await docRef.update(updates);
+      // Use set with merge to ensure new fields are added properly
+      await docRef.set(updates, { merge: true });
 
       // Fetch updated profile
       const updatedDoc = await docRef.get();
