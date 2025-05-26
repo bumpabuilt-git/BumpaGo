@@ -74,7 +74,6 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
   if (!huntId || leaderboard.length === 0) {
     return (
       <div className="p-4 text-center">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Hunt Leaderboard</h2>
         <p className="text-gray-500">No collections found for this hunt yet. Be the first to start collecting!</p>
       </div>
     );
@@ -82,7 +81,6 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
 
   return (
     <div className="p-4">
-      <h2 className="text-xl font-semibold text-gray-900 mb-6">Hunt Leaderboard</h2>
       
       {/* Top 3 Podium */}
       {topThree.length > 0 && (
@@ -151,9 +149,6 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
 
       {/* Full Leaderboard List */}
       <Card>
-        <div className="p-4 bg-gray-50 border-b border-gray-200">
-          <h3 className="font-semibold text-gray-900">All Hunters</h3>
-        </div>
         
         <div className="divide-y divide-gray-200">
           {leaderboard.map((entry: any, index: number) => {
