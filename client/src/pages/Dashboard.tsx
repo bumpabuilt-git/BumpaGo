@@ -18,6 +18,7 @@ import CompletionModal from "@/components/CompletionModal";
 import ManageCollectors from "@/components/ManageHunters";
 import QRCodeModal from "@/components/QRCodeModal";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
+import SettingsModal from "@/components/SettingsModal";
 import { useProfiles } from "@/hooks/useProfiles";
 import { useCollections } from "@/hooks/useCollections";
 import { useToast } from "@/hooks/use-toast";
@@ -107,6 +108,7 @@ export default function Dashboard() {
   const [showManageHunters, setShowManageHunters] = useState(false);
   const [showQRCodeModal, setShowQRCodeModal] = useState(false);
   const [showCollectionModal, setShowCollectionModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [foundItem, setFoundItem] = useState<any>(null);
   const [foundLocation, setFoundLocation] = useState<any>(null);
   const [currentProfile, setCurrentProfile] = useState(profile);
@@ -352,6 +354,11 @@ export default function Dashboard() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setShowSettingsModal(true)}>
+                    <Settings className="mr-2 h-4 w-4" />
+                    Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
                     <DropdownMenuItem onClick={() => setLocation('/admin')}>
                       <Settings className="mr-2 h-4 w-4" />
@@ -586,6 +593,13 @@ export default function Dashboard() {
         item={foundItem}
         location={foundLocation}
         profileId={currentProfile?.id || profile.id}
+      />
+
+      {/* Settings Modal */}
+      <SettingsModal
+        isOpen={showSettingsModal}
+        onClose={() => setShowSettingsModal(false)}
+        currentProfile={currentProfile}
       />
     </div>
   );

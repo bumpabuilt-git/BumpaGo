@@ -185,6 +185,8 @@ export class FirestoreStorage implements IStorage {
     
     await docRef.set({
       ...profileData,
+      displayNamePreference: "full_name",
+      pseudonym: null,
       createdAt: new Date(),
     });
     
@@ -197,8 +199,55 @@ export class FirestoreStorage implements IStorage {
       firstName: data?.firstName,
       lastName: data?.lastName,
       isSelf: data?.isSelf || true,
+      displayNamePreference: data?.displayNamePreference || "full_name",
+      pseudonym: data?.pseudonym || null,
       createdAt: data?.createdAt?.toDate()
     } as Profile;
+  }
+
+  async updateProfile(id: number, updates: Partial<Profile>): Promise<Profile> {
+    try {
+      const docRef = collections.profiles.doc(id.toString());
+      const doc = await docRef.get();
+      
+      if (!doc.exists) {
+        throw new Error(`Profile with ID ${id} not found`);
+      }
+
+      await docRef.update(updates);
+
+      // Fetch updated profile
+      const updatedDoc = await docRef.get();
+      const data = updatedDoc.data();
+      
+      return {
+        id: id,
+        userId: data?.userId,
+        firebaseUid: data?.firebaseUid,
+        firstName: data?.firstName,
+        lastName: data?.lastName,
+        isSelf: data?.isSelf || true,
+        displayNamePreference: data?.displayNamePreference || "full_name",
+        pseudonym: data?.pseudonym || null,
+        createdAt: data?.createdAt?.toDate()
+      } as Profile;
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      throw error;
+    }
+  }
+
+  async checkPseudonymAvailability(pseudonym: string): Promise<boolean> {
+    try {
+      const querySnapshot = await collections.profiles
+        .where('pseudonym', '==', pseudonym)
+        .get();
+
+      return querySnapshot.empty;
+    } catch (error) {
+      console.error('Error checking pseudonym availability:', error);
+      throw error;
+    }
   }
 
   // Location methods
