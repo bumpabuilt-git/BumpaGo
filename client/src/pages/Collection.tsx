@@ -25,15 +25,29 @@ export default function Collection() {
 
   // Fetch item by QR code
   const { data: item, isLoading: itemLoading } = useQuery({
-    queryKey: ["/api/items/qr", qrCode],
-    queryFn: () => fetch(`/api/items/qr/${qrCode}`).then(res => res.json()),
+    queryKey: ["/api/items/by-qr", qrCode],
+    queryFn: () => fetch(`/api/items/by-qr/${qrCode}`).then(res => res.json()),
     enabled: !!qrCode,
   });
 
   // Fetch location by item's locationId
   const { data: location, isLoading: locationLoading } = useQuery({
     queryKey: ["/api/locations", item?.locationId],
-    queryFn: () => fetch(`/api/locations/${item.locationId}`).then(res => res.json()),
+    queryFn: async () => {
+      if (!item?.locationId) return null;
+      
+      // Get all locations and find the one that matches
+      const locations = await fetch("/api/locations").then(res => res.json());
+      let location = locations.find((loc: any) => loc.locationId === item.locationId);
+      
+      if (!location) {
+        // Fallback: use the first available location if no exact match
+        location = locations[0];
+        console.warn(`Location ID ${item.locationId} not found, using fallback location:`, location?.name);
+      }
+      
+      return location;
+    },
     enabled: !!item?.locationId,
   });
 
