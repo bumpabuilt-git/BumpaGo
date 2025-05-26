@@ -33,38 +33,55 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
       item.huntId === huntId && !item.isExclusive
     );
 
+    // Get all items for this hunt (including exclusive items)
+    const allHuntItems = items.filter((item: any) => item.huntId === huntId);
+    const exclusiveHuntItems = items.filter((item: any) => 
+      item.huntId === huntId && item.isExclusive
+    );
+
     // Create profile stats
     const profileStats = allProfiles.map((profile: any) => {
-      // Get approved collections for this profile and hunt
-      const profileCollections = allCollections.filter((collection: any) => 
+      // Get all approved collections for this profile and hunt
+      const allProfileCollections = allCollections.filter((collection: any) => 
         collection.profileId === profile.id && 
         collection.photoStatus === 'approved' &&
+        allHuntItems.some((item: any) => item.id === collection.itemId)
+      );
+
+      // Separate non-exclusive and exclusive collections
+      const nonExclusiveCollections = allProfileCollections.filter((collection: any) =>
         huntItems.some((item: any) => item.id === collection.itemId)
+      );
+      
+      const exclusiveCollections = allProfileCollections.filter((collection: any) =>
+        exclusiveHuntItems.some((item: any) => item.id === collection.itemId)
       );
 
       // Find earliest submission time for tie-breaking
-      const earliestSubmission = profileCollections.length > 0 
-        ? Math.min(...profileCollections.map((c: any) => new Date(c.submittedAt).getTime()))
+      const earliestSubmission = allProfileCollections.length > 0 
+        ? Math.min(...allProfileCollections.map((c: any) => new Date(c.submittedAt).getTime()))
         : Date.now();
 
       // Check if this profile has completed the hunt (collected all non-exclusive items)
-      const isComplete = profileCollections.length >= huntItems.length && huntItems.length > 0;
+      const isComplete = nonExclusiveCollections.length >= huntItems.length && huntItems.length > 0;
 
       return {
         profile,
-        collectionsCount: profileCollections.length,
-        totalItems: huntItems.length,
+        nonExclusiveCollected: nonExclusiveCollections.length,
+        exclusiveCollected: exclusiveCollections.length,
+        totalCollected: allProfileCollections.length, // For ranking purposes
+        totalNonExclusiveItems: huntItems.length,
         earliestSubmission,
         isComplete
       };
     });
 
-    // Sort by collections count (desc), then by earliest submission (asc)
+    // Sort by total collections count (desc), then by earliest submission (asc)
     return profileStats
-      .filter(stat => stat.collectionsCount > 0) // Only show profiles with at least 1 collection
+      .filter(stat => stat.totalCollected > 0) // Only show profiles with at least 1 collection
       .sort((a, b) => {
-        if (b.collectionsCount !== a.collectionsCount) {
-          return b.collectionsCount - a.collectionsCount;
+        if (b.totalCollected !== a.totalCollected) {
+          return b.totalCollected - a.totalCollected;
         }
         return a.earliestSubmission - b.earliestSubmission;
       })
@@ -100,7 +117,8 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                     {topThree[1].profile.firstName} {topThree[1].profile.lastName[0]}.
                   </p>
                   <p className="text-xs text-gray-600">
-                    {topThree[1].collectionsCount}/{topThree[1].totalItems}
+                    {topThree[1].nonExclusiveCollected}/{topThree[1].totalNonExclusiveItems}
+                    {topThree[1].exclusiveCollected > 0 && ` + ${topThree[1].exclusiveCollected} ex`}
                   </p>
                   <div className="text-xs text-gray-500 mt-1">🥈 2nd</div>
                 </div>
@@ -120,7 +138,8 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                     {topThree[0].profile.firstName} {topThree[0].profile.lastName[0]}.
                   </p>
                   <p className="text-xs text-yellow-800">
-                    {topThree[0].collectionsCount}/{topThree[0].totalItems} ✨
+                    {topThree[0].nonExclusiveCollected}/{topThree[0].totalNonExclusiveItems}
+                    {topThree[0].exclusiveCollected > 0 && ` + ${topThree[0].exclusiveCollected} ex`} ✨
                   </p>
                   <div className="text-xs text-yellow-700 mt-1 font-bold">🏆 1st</div>
                 </div>
@@ -140,7 +159,8 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                     {topThree[2].profile.firstName} {topThree[2].profile.lastName[0]}.
                   </p>
                   <p className="text-xs text-orange-600">
-                    {topThree[2].collectionsCount}/{topThree[2].totalItems}
+                    {topThree[2].nonExclusiveCollected}/{topThree[2].totalNonExclusiveItems}
+                    {topThree[2].exclusiveCollected > 0 && ` + ${topThree[2].exclusiveCollected} ex`}
                   </p>
                   <div className="text-xs text-orange-500 mt-1">🥉 3rd</div>
                 </div>
@@ -182,7 +202,8 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                 </div>
                 <div className="text-right">
                   <p className="font-semibold text-gray-900">
-                    {entry.collectionsCount}/{entry.totalItems}
+                    {entry.nonExclusiveCollected}/{entry.totalNonExclusiveItems}
+                    {entry.exclusiveCollected > 0 && ` + ${entry.exclusiveCollected} exclusives`}
                   </p>
                   <p className="text-xs text-gray-500">items found</p>
                   {entry.isComplete && (
