@@ -11,15 +11,15 @@ export default function Footer() {
             Copyright {currentYear} Bumpa Built LLC
           </p>
           <div className="flex space-x-4">
-            <Link href="/terms">
-              <a className="text-navy hover:underline text-sm">
+            <Link href="/terms-of-service">
+              <span className="text-navy hover:underline text-sm cursor-pointer">
                 Terms of Service
-              </a>
+              </span>
             </Link>
-            <Link href="/privacy">
-              <a className="text-navy hover:underline text-sm">
+            <Link href="/privacy-policy">
+              <span className="text-navy hover:underline text-sm cursor-pointer">
                 Privacy Policy
-              </a>
+              </span>
             </Link>
           </div>
         </div>
