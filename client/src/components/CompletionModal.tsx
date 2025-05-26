@@ -30,6 +30,10 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
   const nonExclusiveItems = huntItems.filter((item: any) => !item.isExclusive);
   const nonExclusiveCount = nonExclusiveItems.length;
 
+  console.log('CompletionModal - huntId:', huntId);
+  console.log('CompletionModal - activeHunt:', activeHunt);
+  console.log('CompletionModal - nonExclusiveCount:', nonExclusiveCount);
+
   // Format end date - we'll need to get this from the hunt data
   const formatEndDate = (dateString: string) => {
     if (!dateString) return "the collection deadline";
