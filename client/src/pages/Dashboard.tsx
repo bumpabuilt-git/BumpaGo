@@ -49,6 +49,11 @@ export default function Dashboard() {
     enabled: !!user?.uid,
   });
 
+  // Get items data for completion logic
+  const { data: items } = useQuery({
+    queryKey: ["/api/admin/items"],
+  });
+
   // Update current profile when allProfiles data changes
   useEffect(() => {
     if (allProfiles && allProfiles.length > 0 && !currentProfile) {
@@ -90,15 +95,23 @@ export default function Dashboard() {
     setLocation("/print-map");
   };
 
-  // Check if hunt is complete (all locations collected and approved)
+  // Check if hunt is complete (all non-exclusive items collected and approved)
   useEffect(() => {
-    if (collections && collections.length >= 8) {
-      const approvedCount = collections.filter(c => c.photoStatus === "approved").length;
-      if (approvedCount >= 8) {
+    if (collections && items) {
+      // Get non-exclusive items only
+      const nonExclusiveItems = items.filter((item: any) => !item.isExclusive);
+      const nonExclusiveItemIds = nonExclusiveItems.map((item: any) => item.id);
+      
+      // Count approved collections for non-exclusive items only
+      const approvedNonExclusiveCollections = collections.filter((c: any) => 
+        c.photoStatus === "approved" && nonExclusiveItemIds.includes(c.itemId)
+      );
+      
+      if (approvedNonExclusiveCollections.length >= nonExclusiveItems.length) {
         setShowCompletion(true);
       }
     }
-  }, [collections]);
+  }, [collections, items]);
 
   if (!user) {
     return null;
