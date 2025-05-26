@@ -23,7 +23,7 @@ import { useProfiles } from "@/hooks/useProfiles";
 import { useCollections } from "@/hooks/useCollections";
 import { useToast } from "@/hooks/use-toast";
 import { Settings, QrCode, Printer, MapPin, Trophy, LogOut, Users, ChevronDown, User, Plus, Menu } from "lucide-react";
-import bumpaLogo from "@assets/bumpa built logo color horizontal.png";
+import bumpaLogo from "@assets/bumpa built logo color horizontal navy.png";
 
 export default function Dashboard() {
   const [location, setLocation] = useLocation();
@@ -282,7 +282,7 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-gray-100 border-b border-gray-200 sticky top-0 z-40">
+      <header className="bg-navy border-b border-gray-200 sticky top-0 z-40">
         <div className="px-4 py-4">
           <div className="flex items-center justify-between">
             <div>
@@ -296,7 +296,7 @@ export default function Dashboard() {
             <div className="flex items-center">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm">
+                  <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
                     <Menu className="h-8 w-8 text-navy" />
                   </Button>
                 </DropdownMenuTrigger>
