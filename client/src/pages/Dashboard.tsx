@@ -33,8 +33,8 @@ export default function Dashboard() {
   const [showManageHunters, setShowManageHunters] = useState(false);
   const [showQRCode, setShowQRCode] = useState(false);
   const [showCollectionModal, setShowCollectionModal] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<any>(null);
-  const [selectedLocation, setSelectedLocation] = useState<any>(null);
+  const [foundItem, setFoundItem] = useState<any>(null);
+  const [foundLocation, setFoundLocation] = useState<any>(null);
   const { data: collections } = useCollections(currentProfile?.id);
   const { toast } = useToast();
 
@@ -62,24 +62,24 @@ export default function Dashboard() {
   }, [currentProfile]); // Re-run when profile loads
 
   const handleItemFound = (item: any, location: any) => {
-    setSelectedItem(item);
-    setSelectedLocation(location);
+    setFoundItem(item);
+    setFoundLocation(location);
     setShowCollectionModal(true);
   };
 
-  const handleCollectionComplete = (profileId: number) => {
-    // Switch to the completed profile's view
-    const completedProfile = allProfiles?.find(p => p.id === profileId);
-    if (completedProfile) {
-      setCurrentProfile(completedProfile);
-    }
+  const handleCollectionComplete = (selectedProfileId?: number) => {
     setShowCollectionModal(false);
-    checkHuntCompletion();
-  };
-
-  const checkHuntCompletion = () => {
-    // This will be handled by the CompletionModal component
-    // which checks completion status automatically
+    
+    setFoundItem(null);
+    setFoundLocation(null);
+    
+    // Switch to the profile that collected the item
+    if (selectedProfileId && allProfiles) {
+      const selectedProfile = allProfiles.find(p => p.id === selectedProfileId);
+      if (selectedProfile) {
+        setCurrentProfile(selectedProfile);
+      }
+    }
   };
 
   const handleQRCodeFromUrl = async (qrCode: string) => {
@@ -135,77 +135,6 @@ export default function Dashboard() {
       });
     }
   };
-  
-  // Get current user data with roles
-  const { data: currentUser } = useQuery({
-    queryKey: [`/api/users/by-firebase/${user?.uid}`],
-    enabled: !!user?.uid,
-  });
-  const { toast } = useToast();
-  const [showCompletion, setShowCompletion] = useState(false);
-  const [showManageHunters, setShowManageHunters] = useState(false);
-  const [showQRCodeModal, setShowQRCodeModal] = useState(false);
-  const [showCollectionModal, setShowCollectionModal] = useState(false);
-  const [foundItem, setFoundItem] = useState<any>(null);
-  const [foundLocation, setFoundLocation] = useState<any>(null);
-  const [currentProfile, setCurrentProfile] = useState(profile);
-  const [selectedHuntId, setSelectedHuntId] = useState<number | null>(null);
-
-  // Get all profiles for profile switching
-  const { data: allProfiles } = useQuery({
-    queryKey: [`/api/profiles/by-firebase/${user?.uid}`],
-    enabled: !!user?.uid,
-  });
-
-  // Get items data for completion logic
-  const { data: items } = useQuery({
-    queryKey: ["/api/admin/items"],
-  });
-
-  // Get all hunts data for hunt selection
-  const { data: hunts } = useQuery({
-    queryKey: ["/api/admin/hunts"],
-  });
-
-  // Update current profile when allProfiles data changes
-  useEffect(() => {
-    if (allProfiles && allProfiles.length > 0 && !currentProfile) {
-      // Default to the "self" profile if available, otherwise first profile
-      const selfProfile = allProfiles.find(p => p.isSelf);
-      setCurrentProfile(selfProfile || allProfiles[0]);
-    }
-  }, [allProfiles, currentProfile]);
-
-  // Set selectedHuntId based on user's currentHunt when data loads
-  useEffect(() => {
-    if (currentUser?.currentHunt && hunts && !selectedHuntId) {
-      setSelectedHuntId(currentUser.currentHunt);
-    } else if (hunts && hunts.length > 0 && !selectedHuntId && !currentUser?.currentHunt) {
-      // If no currentHunt, default to first ongoing hunt that hasn't ended
-      const now = new Date();
-      const ongoingHunts = hunts.filter((hunt: any) => {
-        const endDate = hunt.endDate ? new Date(hunt.endDate) : null;
-        const startDate = hunt.startDate ? new Date(hunt.startDate) : null;
-        
-        return hunt.isActive && 
-               (!endDate || endDate > now) && 
-               (!startDate || startDate <= now);
-      });
-      
-      if (ongoingHunts.length > 0) {
-        setSelectedHuntId(ongoingHunts[0].id);
-      } else {
-        // If no ongoing hunts, fall back to any active hunt
-        const activeHunts = hunts.filter((hunt: any) => hunt.isActive);
-        if (activeHunts.length > 0) {
-          setSelectedHuntId(activeHunts[0].id);
-        }
-      }
-    }
-  }, [currentUser, hunts, selectedHuntId]);
-
-  // Get collections for the currently selected profile
-  const { data: currentCollections } = useCollections(currentProfile?.id);
 
   const handleLogout = async () => {
     try {
@@ -213,88 +142,6 @@ export default function Dashboard() {
       setLocation("/");
     } catch (error) {
       console.error("Logout error:", error);
-    }
-  };
-
-  const handleItemFound = (item: any, location: any) => {
-    setFoundItem(item);
-    setFoundLocation(location);
-    setShowCollectionModal(true);
-  };
-
-  const handleCollectionComplete = (selectedProfileId?: number) => {
-    setShowCollectionModal(false);
-    
-    // Get the hunt ID from the found item before clearing it
-    const itemHuntId = foundItem?.huntId;
-    
-    setFoundItem(null);
-    setFoundLocation(null);
-    
-    // Switch to the profile that collected the item
-    if (selectedProfileId && allProfiles) {
-      const selectedProfile = allProfiles.find((p: any) => p.id === selectedProfileId);
-      if (selectedProfile) {
-        setCurrentProfile(selectedProfile);
-      }
-    }
-    
-    // Check for completion for the specific profile and hunt that collected the item
-    if (selectedProfileId && itemHuntId) {
-      setTimeout(() => {
-        checkForCompletionByProfile(selectedProfileId, itemHuntId);
-      }, 500); // Small delay to allow data to update
-    }
-  };
-
-  const handleQRScan = () => {
-    setShowQRCodeModal(true);
-  };
-
-
-
-  // Check if hunt is complete for a specific profile and hunt
-  const checkForCompletionByProfile = async (profileId: number, huntId?: number | null) => {
-    try {
-      // Fetch the collections for the specific profile
-      const profileCollectionsResponse = await fetch(`/api/collections/${profileId}`);
-      const profileCollections = await profileCollectionsResponse.json();
-      
-      if (items && huntId) {
-        // Get non-exclusive items for this specific hunt only
-        const huntItems = items.filter((item: any) => item.huntId === huntId);
-        const nonExclusiveItems = huntItems.filter((item: any) => !item.isExclusive);
-        const nonExclusiveItemIds = nonExclusiveItems.map((item: any) => item.id);
-        
-        // Count approved collections for non-exclusive items in this hunt only for this specific profile
-        const approvedNonExclusiveCollections = profileCollections.filter((c: any) => 
-          c.photoStatus === "approved" && nonExclusiveItemIds.includes(c.itemId)
-        );
-        
-        if (approvedNonExclusiveCollections.length >= nonExclusiveItems.length && nonExclusiveItems.length > 0) {
-          setShowCompletion(true);
-        }
-      }
-    } catch (error) {
-      console.error('Error checking completion for profile:', profileId, error);
-    }
-  };
-
-  // Check if hunt is complete after collecting an item (legacy function)
-  const checkForCompletion = () => {
-    if (collections && items) {
-      // Get non-exclusive items only
-      const nonExclusiveItems = items.filter((item: any) => !item.isExclusive);
-      const nonExclusiveItemIds = nonExclusiveItems.map((item: any) => item.id);
-      
-      // Count approved collections for non-exclusive items only
-      const approvedNonExclusiveCollections = collections.filter((c: any) => 
-        c.photoStatus === "approved" && nonExclusiveItemIds.includes(c.itemId)
-      );
-      
-      if (approvedNonExclusiveCollections.length >= nonExclusiveItems.length) {
-        setShowCompletion(true);
-      }
     }
   };
 
@@ -386,20 +233,14 @@ export default function Dashboard() {
             <div className="flex items-center">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm">
-                    <Settings className="h-6 w-6 text-white" />
+                  <Button variant="ghost" size="sm" className="text-white hover:bg-navy-700">
+                    <Settings className="h-5 w-5" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
-                    <DropdownMenuItem onClick={() => setLocation('/admin')}>
-                      <Settings className="mr-2 h-4 w-4" />
-                      Admin Tools
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem onClick={handleLogout}>
+                  <DropdownMenuItem onClick={handleLogout} className="text-red-600">
                     <LogOut className="mr-2 h-4 w-4" />
-                    Log Out
+                    Sign Out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -409,216 +250,67 @@ export default function Dashboard() {
       </header>
 
       {/* Hunt Banner */}
-      <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} />
+      <HuntBanner profileId={currentProfile.id} huntId={user?.currentHunt} />
 
-      {/* Navigation Tabs */}
-      <Tabs defaultValue="collection" className="w-full">
-        <div className="bg-white border-b border-gray-200">
-          <TabsList className="grid w-full grid-cols-2 bg-transparent h-auto p-0">
-            <TabsTrigger 
-              value="collection"
-              className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none"
-            >
-              <div className="grid grid-cols-2 gap-1 mr-2">
-                <div className="w-1 h-1 bg-current rounded"></div>
-                <div className="w-1 h-1 bg-current rounded"></div>
-                <div className="w-1 h-1 bg-current rounded"></div>
-                <div className="w-1 h-1 bg-current rounded"></div>
-              </div>
-              {currentProfile?.firstName || profile?.firstName || 'My'}'s Collection
-            </TabsTrigger>
-            <TabsTrigger 
-              value="leaderboard"
-              className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none"
-            >
+      {/* Main Content */}
+      <div className="container mx-auto px-4 py-8">
+        <Tabs defaultValue="collection" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="collection">{currentProfile?.firstName}'s Collection</TabsTrigger>
+            <TabsTrigger value="leaderboard">
               <Trophy className="mr-2 h-4 w-4" />
               Leaderboard
             </TabsTrigger>
           </TabsList>
-        </div>
-
-        <TabsContent value="collection" className="m-0">
-          <CollectionGrid profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} />
-        </TabsContent>
-
-        <TabsContent value="leaderboard" className="m-0">
-          <Leaderboard huntId={selectedHuntId} />
-        </TabsContent>
-      </Tabs>
-
-      {/* Other Active Collections Section */}
-      {(() => {
-        const now = new Date();
-        const otherActiveHunts = hunts?.filter((hunt: any) => {
-          const endDate = new Date(hunt.endDate);
-          return hunt.isActive && endDate > now && hunt.id !== selectedHuntId;
-        }) || [];
-        
-        return otherActiveHunts.length > 0 && (
-          <div className="p-4 bg-gray-50 border-t border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">
-              Want to have more fun? Check out these other collections
-            </h3>
-            <div className="space-y-2">
-              {otherActiveHunts.map((hunt: any) => (
-                <button
-                  key={hunt.id}
-                  onClick={() => setSelectedHuntId(hunt.id)}
-                  className="w-full text-left p-3 bg-white rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
-                        {hunt.bannerImageUrl ? (
-                          <img
-                            src={hunt.bannerImageUrl}
-                            alt={hunt.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
-                            <span className="text-white text-lg">🏆</span>
-                          </div>
-                        )}
-                      </div>
-                      <div>
-                        <h4 className="font-medium text-gray-900">{hunt.name}</h4>
-                        <p className="text-sm text-gray-600">{hunt.description}</p>
-                        {(() => {
-                          const now = new Date();
-                          const startDate = new Date(hunt.startDate);
-                          const endDate = new Date(hunt.endDate);
-                          
-                          if (startDate > now) {
-                            // Upcoming
-                            const daysUntilStart = Math.ceil((startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-                            return (
-                              <p className="text-xs text-blue-600 font-medium">
-                                Starts in {daysUntilStart} day{daysUntilStart !== 1 ? 's' : ''}
-                              </p>
-                            );
-                          } else if (endDate > now) {
-                            // Active/Ongoing
-                            const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-                            return (
-                              <p className="text-xs text-green-600 font-medium">
-                                Ends in {daysLeft} day{daysLeft !== 1 ? 's' : ''}
-                              </p>
-                            );
-                          } else {
-                            // Past
-                            return (
-                              <p className="text-xs text-gray-500 font-medium">
-                                Ended on {endDate.toLocaleDateString()}
-                              </p>
-                            );
-                          }
-                        })()}
-                      </div>
-                    </div>
-                    <ChevronDown className="h-5 w-5 text-gray-400 transform -rotate-90" />
-                  </div>
-                </button>
-              ))}
+          
+          <TabsContent value="collection" className="space-y-6">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button 
+                onClick={() => setShowQRCode(true)}
+                className="flex items-center gap-2 bg-navy hover:bg-navy-700 text-white"
+              >
+                <QrCode className="h-4 w-4" />
+                Scan QR Code
+              </Button>
             </div>
-          </div>
-        );
-      })()}
-
-      {/* Past Collections Section */}
-      {(() => {
-        const now = new Date();
-        const pastHunts = hunts?.filter((hunt: any) => {
-          const endDate = new Date(hunt.endDate);
-          return hunt.isActive && endDate <= now && hunt.id !== selectedHuntId;
-        }) || [];
-        
-        return pastHunts.length > 0 && (
-          <div className="p-4 bg-gray-100 border-t border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">
-              Relive the fun of past collections
-            </h3>
-            <div className="space-y-2">
-              {pastHunts.map((hunt: any) => (
-                <button
-                  key={hunt.id}
-                  onClick={() => setSelectedHuntId(hunt.id)}
-                  className="w-full text-left p-3 bg-white rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors opacity-75"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
-                        {hunt.bannerImageUrl ? (
-                          <img
-                            src={hunt.bannerImageUrl}
-                            alt={hunt.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-r from-gray-400 to-gray-600 flex items-center justify-center">
-                            <span className="text-white text-lg">🏆</span>
-                          </div>
-                        )}
-                      </div>
-                      <div>
-                        <h4 className="font-medium text-gray-900">{hunt.name}</h4>
-                        <p className="text-sm text-gray-600">{hunt.description}</p>
-                        <p className="text-xs text-gray-500 font-medium">
-                          Ended on {new Date(hunt.endDate).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronDown className="h-5 w-5 text-gray-400 transform -rotate-90" />
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* Floating Action Button */}
-      <div className="fixed bottom-6 right-6">
-        <Button
-          onClick={handleQRScan}
-          size="lg"
-          className="rounded-full shadow-lg bg-navy hover:bg-navy/90 text-white"
-        >
-          <QrCode className="h-5 w-5" />
-        </Button>
+            
+            <CollectionGrid profileId={currentProfile.id} huntId={user?.currentHunt} />
+          </TabsContent>
+          
+          <TabsContent value="leaderboard">
+            <Leaderboard huntId={user?.currentHunt} />
+          </TabsContent>
+        </Tabs>
       </div>
 
-      {/* Completion Modal */}
-      <CompletionModal
-        isOpen={showCompletion}
-        onClose={() => setShowCompletion(false)}
-        profileId={currentProfile?.id || profile.id}
-        huntId={selectedHuntId}
-      />
-
-      {/* Manage Collectors Modal */}
-      <ManageCollectors
-        isOpen={showManageHunters}
-        onClose={() => setShowManageHunters(false)}
-        firebaseUid={user.uid}
-        currentProfileId={currentProfile?.id || profile.id}
-      />
-
-      {/* QR Code Modal */}
+      {/* Modals */}
       <QRCodeModal
-        isOpen={showQRCodeModal}
-        onClose={() => setShowQRCodeModal(false)}
-        profileId={currentProfile?.id || profile.id}
+        isOpen={showQRCode}
+        onClose={() => setShowQRCode(false)}
+        profileId={currentProfile.id}
         onItemFound={handleItemFound}
       />
 
-      {/* Collection Confirmation Modal */}
       <CollectionConfirmationModal
         isOpen={showCollectionModal}
         onClose={handleCollectionComplete}
         item={foundItem}
         location={foundLocation}
-        profileId={currentProfile?.id || profile.id}
+        profileId={currentProfile.id}
+      />
+
+      <CompletionModal
+        isOpen={showCompletion}
+        onClose={() => setShowCompletion(false)}
+        profileId={currentProfile.id}
+        huntId={user?.currentHunt}
+      />
+
+      <ManageCollectors
+        isOpen={showManageHunters}
+        onClose={() => setShowManageHunters(false)}
+        firebaseUid={user.uid}
+        currentProfileId={currentProfile.id}
       />
     </div>
   );
