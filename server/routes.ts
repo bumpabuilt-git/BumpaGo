@@ -378,21 +378,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Update user's current hunt based on the collected item
       try {
+        console.log("=== STARTING HUNT UPDATE PROCESS ===");
+        console.log("ItemId:", itemId, "ProfileId:", profileId);
+        
         // Get all items to find the collected item
         const items = await storage.getAllItems();
+        console.log("Total items found:", items.length);
+        
         const collectedItem = items.find(i => i.id === itemId);
+        console.log("Collected item:", collectedItem);
         
         if (collectedItem && collectedItem.huntId) {
+          console.log("Item has huntId:", collectedItem.huntId);
+          
           // Get the profile to find the user ID
           const profile = await storage.getProfile(profileId);
+          console.log("Profile found:", profile);
+          
           if (profile) {
+            console.log("Updating user", profile.userId, "current hunt to", collectedItem.huntId);
             // Update the user's current hunt
-            await storage.updateUserCurrentHunt(profile.userId, collectedItem.huntId);
-            console.log(`Updated user ${profile.userId} current hunt to ${collectedItem.huntId}`);
+            const updatedUser = await storage.updateUserCurrentHunt(profile.userId, collectedItem.huntId);
+            console.log("User hunt updated successfully:", updatedUser);
+          } else {
+            console.log("No profile found for profileId:", profileId);
           }
+        } else {
+          console.log("No collected item found or item has no huntId");
         }
       } catch (huntUpdateError) {
+        console.error("=== HUNT UPDATE ERROR ===");
         console.error("Error updating user current hunt:", huntUpdateError);
+        console.error("Error stack:", (huntUpdateError as any)?.stack);
         // Don't fail the collection creation if hunt update fails
       }
       
