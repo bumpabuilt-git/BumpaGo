@@ -224,6 +224,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User routes
+  app.get("/api/users/by-firebase/:firebaseUid", async (req, res) => {
+    try {
+      const { firebaseUid } = req.params;
+      const user = await storage.getUserByFirebaseUid(firebaseUid);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ error: "Failed to fetch user" });
+    }
+  });
+
+  // Get all profiles route - must come before the dynamic Firebase UID route
   app.get("/api/profiles/all", async (req, res) => {
     try {
       // Get all users first, then get their profiles
@@ -239,21 +255,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching all profiles:", error);
       res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // User routes
-  app.get("/api/users/by-firebase/:firebaseUid", async (req, res) => {
-    try {
-      const { firebaseUid } = req.params;
-      const user = await storage.getUserByFirebaseUid(firebaseUid);
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
-      }
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ error: "Failed to fetch user" });
     }
   });
 
@@ -277,23 +278,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/profiles/:firebaseUid", async (req, res) => {
-    try {
-      const { firebaseUid } = req.params;
-      const user = await storage.getUserByFirebaseUid(firebaseUid);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    const profiles = await storage.getProfilesByUser(user.id);
-    const profile = profiles[0]; // Get the first profile
-      if (!profile) {
-        return res.status(404).json({ message: "Profile not found" });
-      }
-      res.json(profile);
-    } catch (error) {
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
+  // Removed conflicting route - use /api/profiles/by-firebase/:firebaseUid instead
 
   // QR CODE LOOKUP - Different route pattern to test for conflicts
   app.get("/api/qr-lookup/:qrCode", (req, res) => {
