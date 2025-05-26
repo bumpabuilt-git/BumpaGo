@@ -13,6 +13,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
   updateUser(id: number, updates: Partial<User>): Promise<User>;
+  updateUserCurrentHunt(userId: number, huntId: number): Promise<User>;
 
   // Profile methods
   getProfile(id: number): Promise<Profile | undefined>;

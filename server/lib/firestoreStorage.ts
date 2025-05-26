@@ -70,6 +70,7 @@ export class FirestoreStorage implements IStorage {
       roles: data?.roles || ['participant'],
       status: data?.status || 'active',
       requiresPasswordReset: data?.requiresPasswordReset || false,
+      currentHunt: data?.currentHunt || null,
       createdAt: data?.createdAt?.toDate()
     } as User;
   }
@@ -95,6 +96,7 @@ export class FirestoreStorage implements IStorage {
         roles: data.roles || ['participant'],
         status: data.status || 'active',
         requiresPasswordReset: data.requiresPasswordReset || false,
+        currentHunt: data.currentHunt || null,
         createdAt: data.createdAt?.toDate()
       };
     });
@@ -125,6 +127,35 @@ export class FirestoreStorage implements IStorage {
       zipcode: data?.zipcode,
       roles: data?.roles || ['participant'],
       status: data?.status || 'active',
+      requiresPasswordReset: data?.requiresPasswordReset || false,
+      currentHunt: data?.currentHunt || null,
+      createdAt: data?.createdAt?.toDate()
+    } as User;
+  }
+
+  async updateUserCurrentHunt(userId: number, huntId: number): Promise<User> {
+    const docRef = collections.users.doc(userId.toString());
+    const doc = await docRef.get();
+    
+    if (!doc.exists) {
+      throw new Error('User not found');
+    }
+    
+    await docRef.update({ currentHunt: huntId });
+    const updatedDoc = await docRef.get();
+    const data = updatedDoc.data();
+    
+    return {
+      id: userId,
+      firebaseUid: data?.firebaseUid,
+      firstName: data?.firstName,
+      lastName: data?.lastName,
+      email: data?.email,
+      zipcode: data?.zipcode,
+      roles: data?.roles || ['participant'],
+      status: data?.status || 'active',
+      requiresPasswordReset: data?.requiresPasswordReset || false,
+      currentHunt: data?.currentHunt || null,
       createdAt: data?.createdAt?.toDate()
     } as User;
   }

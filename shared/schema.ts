@@ -13,6 +13,7 @@ export const users = pgTable("users", {
   roles: text("roles").array().notNull().default(['participant']),
   status: text("status").notNull().default("active"),
   requiresPasswordReset: boolean("requires_password_reset").notNull().default(false),
+  currentHunt: integer("current_hunt"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

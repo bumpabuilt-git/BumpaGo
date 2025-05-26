@@ -108,7 +108,7 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
               
               // Active hunt with items remaining
               return (
-                <p className="text-gray-700 text-center mt-3 font-medium">
+                <p className="text-gray-600 text-center mt-2">
                   You have <span className="text-red-600 font-bold">{daysLeft}</span> days left to collect <span className="text-blue-600 font-bold">{remainingItems}</span> items
                 </p>
               );
