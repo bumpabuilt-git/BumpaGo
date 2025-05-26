@@ -192,7 +192,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                       </span>
                     )}
                   </p>
-                  <p className="text-xs text-gray-500">items found</p>
+
                 </div>
               </div>
             );
