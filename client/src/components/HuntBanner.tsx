@@ -57,19 +57,21 @@ export default function HuntBanner({ profileId, huntId }: HuntBannerProps) {
           </div>
         )}
         
-
+        {/* Overlay hunt name and description at bottom */}
+        <div className="absolute bottom-0 left-0 right-0 bg-white bg-opacity-90 p-4">
+          <h1 className="text-xl font-bold text-gray-900 text-left mb-1">
+            {activeHunt.name}
+          </h1>
+          {activeHunt.description && (
+            <p className="text-gray-700 text-left text-sm">
+              {activeHunt.description}
+            </p>
+          )}
+        </div>
       </div>
 
-      {/* Hunt Name below the image */}
+      {/* Hunt Status and Countdown */}
       <div className="p-4 bg-white border-b border-gray-200">
-        <h1 className="text-2xl font-bold text-gray-900 text-center">
-          {activeHunt.name}
-        </h1>
-        {activeHunt.description && (
-          <p className="text-gray-600 text-center mt-2">
-            {activeHunt.description}
-          </p>
-        )}
         {/* Dynamic countdown message or collection status banner */}
         {(activeHunt.startDate || activeHunt.endDate) && (
           <>
