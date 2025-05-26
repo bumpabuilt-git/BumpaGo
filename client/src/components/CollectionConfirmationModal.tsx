@@ -3,9 +3,11 @@ import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, MapPin, Camera, Share2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Check, MapPin, Camera, Share2, ChevronDown, User } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface CollectionConfirmationModalProps {
   isOpen: boolean;
@@ -24,6 +26,14 @@ export default function CollectionConfirmationModal({
 }: CollectionConfirmationModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const [selectedProfileId, setSelectedProfileId] = useState(profileId);
+
+  // Get all profiles for the current user
+  const { data: allProfiles } = useQuery({
+    queryKey: [`/api/profiles/by-firebase/${user?.uid}`],
+    enabled: !!user?.uid && isOpen,
+  });
 
   // Fetch all locations to find the correct one
   const { data: locations } = useQuery({
@@ -43,7 +53,7 @@ export default function CollectionConfirmationModal({
   const collectItemMutation = useMutation({
     mutationFn: async () => {
       const collectionData = {
-        profileId: profileId,
+        profileId: selectedProfileId,
         itemId: item.id,
         photoUrl: null,
         photoStatus: "approved",
@@ -128,7 +138,40 @@ export default function CollectionConfirmationModal({
             )}
           </div>
 
-
+          {/* Profile Selection */}
+          {allProfiles && allProfiles.length > 1 && (
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">
+                Collecting for:
+              </label>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className="w-full justify-between">
+                    <div className="flex items-center gap-2">
+                      <User className="h-4 w-4" />
+                      {allProfiles.find((p: any) => p.id === selectedProfileId)?.firstName || 'Select Profile'}
+                    </div>
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-full">
+                  {allProfiles.map((profile: any) => (
+                    <DropdownMenuItem
+                      key={profile.id}
+                      onClick={() => setSelectedProfileId(profile.id)}
+                      className={selectedProfileId === profile.id ? "bg-gray-100" : ""}
+                    >
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        <span>{profile.firstName} {profile.lastName}</span>
+                        {profile.isSelf && <Badge variant="secondary" className="text-xs">You</Badge>}
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex gap-3 pt-2">

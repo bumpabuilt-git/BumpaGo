@@ -24,10 +24,78 @@ import { useToast } from "@/hooks/use-toast";
 import { Settings, QrCode, Printer, MapPin, Trophy, LogOut, Users, ChevronDown, User, Plus } from "lucide-react";
 
 export default function Dashboard() {
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const { user, signOut } = useAuth();
   const { data: profile } = useProfiles(user?.uid);
   const { data: collections } = useCollections(profile?.id);
+
+  // Check for QR code in URL parameters
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrFromUrl = urlParams.get('qr');
+    
+    if (qrFromUrl && profile) {
+      // Clear the URL parameter to avoid repeated processing
+      window.history.replaceState({}, '', window.location.pathname);
+      
+      // Process the QR code automatically like manual entry
+      handleQRCodeFromUrl(qrFromUrl);
+    }
+  }, [profile]); // Re-run when profile loads
+
+  const handleQRCodeFromUrl = async (qrCode: string) => {
+    try {
+      // Same logic as QRCodeModal but for URL-based scanning
+      const response = await fetch(`/api/items/by-qr/${qrCode}`);
+      if (!response.ok) {
+        throw new Error('Item not found');
+      }
+      
+      const item = await response.json();
+      
+      // Check for exclusive item availability
+      if (item.isExclusive && item.quantityAvailable) {
+        const allCollectionsResponse = await fetch('/api/admin/collections');
+        const allCollections = await allCollectionsResponse.json();
+        const collectionsForThisItem = allCollections.filter((c: any) => c.itemId === item.id && c.photoStatus === "approved");
+        const remainingQuantity = Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
+
+        if (remainingQuantity === 0) {
+          toast({
+            title: "Exclusive Item Unavailable",
+            description: `Sorry! All ${item.name} exclusive items have been collected. There are none remaining.`,
+            variant: "destructive",
+            duration: 5000,
+          });
+          return;
+        }
+      }
+
+      // Find the location for this item
+      const locations = await fetch("/api/locations").then(res => res.json());
+      let location = locations.find((loc: any) => loc.locationId === item.locationId);
+
+      if (!location) {
+        location = locations[0];
+        console.warn(`Location ID ${item.locationId} not found, using fallback location:`, location?.name);
+        
+        if (!location) {
+          throw new Error('No locations available');
+        }
+      }
+
+      // Trigger the collection confirmation modal
+      handleItemFound(item, location);
+    } catch (error) {
+      console.error("Error processing QR code from URL:", error);
+      toast({
+        title: "Invalid QR Code",
+        description: "This QR code doesn't match any collection items.",
+        variant: "destructive",
+        duration: 5000,
+      });
+    }
+  };
   
   // Get current user data with roles
   const { data: currentUser } = useQuery({
