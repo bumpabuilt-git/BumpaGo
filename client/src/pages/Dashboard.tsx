@@ -15,7 +15,7 @@ import {
 import CollectionGrid from "@/components/CollectionGrid";
 import HuntBanner from "@/components/HuntBanner";
 import CompletionModal from "@/components/CompletionModal";
-import ManageHunters from "@/components/ManageHunters";
+import ManageCollectors from "@/components/ManageHunters";
 import QRCodeModal from "@/components/QRCodeModal";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
 import { useProfiles } from "@/hooks/useProfiles";
@@ -280,8 +280,8 @@ export default function Dashboard() {
         profileId={currentProfile?.id || profile.id}
       />
 
-      {/* Manage Hunters Modal */}
-      <ManageHunters
+      {/* Manage Collectors Modal */}
+      <ManageCollectors
         isOpen={showManageHunters}
         onClose={() => setShowManageHunters(false)}
         firebaseUid={user.uid}

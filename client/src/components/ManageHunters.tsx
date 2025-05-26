@@ -11,14 +11,14 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Profile } from "@/types";
 
-interface ManageHuntersProps {
+interface ManageCollectorsProps {
   isOpen: boolean;
   onClose: () => void;
   firebaseUid: string;
   currentProfileId: number;
 }
 
-export default function ManageHunters({ isOpen, onClose, firebaseUid, currentProfileId }: ManageHuntersProps) {
+export default function ManageCollectors({ isOpen, onClose, firebaseUid, currentProfileId }: ManageCollectorsProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showAddForm, setShowAddForm] = useState(false);
@@ -145,7 +145,7 @@ export default function ManageHunters({ isOpen, onClose, firebaseUid, currentPro
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
             <Users className="h-5 w-5" />
-            Manage Hunters
+            Manage Collectors
             <Button
               variant="outline"
               size="sm"
@@ -202,12 +202,12 @@ export default function ManageHunters({ isOpen, onClose, firebaseUid, currentPro
               style={{ backgroundColor: '#2563eb', color: 'white' }}
             >
               <Plus className="mr-2 h-4 w-4" />
-              Add Hunter
+              Add Collector
             </Button>
           ) : showWhoQuestion ? (
             <Card className="p-4">
               <div className="space-y-4">
-                <p className="text-center text-gray-700 font-medium">Who will be hunting?</p>
+                <p className="text-center text-gray-700 font-medium">Who will be collecting?</p>
                 <div className="space-y-2">
                   <Button
                     onClick={() => handleWhoSelection(true)}

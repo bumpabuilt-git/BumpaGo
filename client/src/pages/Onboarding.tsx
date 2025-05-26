@@ -209,11 +209,11 @@ export default function Onboarding() {
               {huntingFor === 'other' && (
                 <div className="space-y-4">
                   <div>
-                    <Label htmlFor="profileFirstName">Hunter's First Name *</Label>
+                    <Label htmlFor="profileFirstName">Collector's First Name *</Label>
                     <Input
                       id="profileFirstName"
                       type="text"
-                      placeholder="Enter hunter's first name"
+                      placeholder="Enter collector's first name"
                       value={profileFirstName}
                       onChange={(e) => setProfileFirstName(e.target.value)}
                       required
@@ -221,11 +221,11 @@ export default function Onboarding() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="profileLastName">Hunter's Last Name *</Label>
+                    <Label htmlFor="profileLastName">Collector's Last Name *</Label>
                     <Input
                       id="profileLastName"
                       type="text"
-                      placeholder="Enter hunter's last name"
+                      placeholder="Enter collector's last name"
                       value={profileLastName}
                       onChange={(e) => setProfileLastName(e.target.value)}
                       required
