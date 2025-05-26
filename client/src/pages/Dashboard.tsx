@@ -352,9 +352,6 @@ export default function Dashboard() {
                           <User className="h-4 w-4" />
                           <span>{profile.firstName} {profile.lastName}</span>
                         </div>
-                        {profile.isSelf && (
-                          <Badge variant="secondary" className="text-xs">You</Badge>
-                        )}
                         {currentProfile?.id === profile.id && (
                           <div className="w-2 h-2 bg-primary-600 rounded-full"></div>
                         )}
