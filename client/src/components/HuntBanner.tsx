@@ -58,12 +58,12 @@ export default function HuntBanner({ profileId, huntId }: HuntBannerProps) {
         )}
         
         {/* Overlay hunt name and description at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 bg-white bg-opacity-90 p-4">
-          <h1 className="text-xl font-bold text-gray-900 text-left mb-1">
+        <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-90 p-4">
+          <h1 className="text-xl font-bold text-white text-left mb-1">
             {activeHunt.name}
           </h1>
           {activeHunt.description && (
-            <p className="text-gray-700 text-left text-sm">
+            <p className="text-white text-left text-sm">
               {activeHunt.description}
             </p>
           )}
