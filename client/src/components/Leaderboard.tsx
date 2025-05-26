@@ -142,7 +142,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
       const lastCollected = itemCollections.length > 0
         ? itemCollections.reduce((latest: any, collection: any) => {
             const collectionDate = collection.submittedAt;
-            return !latest || collectionDate.seconds > latest.seconds ? collectionDate : latest;
+            return !latest || collectionDate._seconds > latest._seconds ? collectionDate : latest;
           }, null)
         : null;
 
@@ -163,7 +163,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
         }
         // If same count, sort by most recent collection
         if (a.lastCollected && b.lastCollected) {
-          return b.lastCollected.seconds - a.lastCollected.seconds;
+          return b.lastCollected._seconds - a.lastCollected._seconds;
         }
         return a.lastCollected ? -1 : 1;
       })
@@ -284,7 +284,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                   {item.name}
                 </p>
                 <p className="text-xs text-gray-500">
-                  Last collected: {item.lastCollected ? new Date(item.lastCollected.seconds * 1000).toLocaleDateString() : 'Never'}
+                  Last collected: {item.lastCollected ? new Date(item.lastCollected._seconds * 1000).toLocaleDateString() : 'Never'}
                 </p>
               </div>
               <div className="text-right">
