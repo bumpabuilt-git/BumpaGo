@@ -85,18 +85,20 @@ export default function Dashboard() {
     setShowCollectionModal(false);
     setFoundItem(null);
     setFoundLocation(null);
-  };;
+    // Check for completion after a successful collection
+    setTimeout(() => {
+      checkForCompletion();
+    }, 500); // Small delay to allow data to update
+  };
 
   const handleQRScan = () => {
     setShowQRCodeModal(true);
   };
 
-  const handlePrintMap = () => {
-    setLocation("/print-map");
-  };
 
-  // Check if hunt is complete (all non-exclusive items collected and approved)
-  useEffect(() => {
+
+  // Check if hunt is complete after collecting an item
+  const checkForCompletion = () => {
     if (collections && items) {
       // Get non-exclusive items only
       const nonExclusiveItems = items.filter((item: any) => !item.isExclusive);
@@ -111,7 +113,7 @@ export default function Dashboard() {
         setShowCompletion(true);
       }
     }
-  }, [collections, items]);
+  };
 
   if (!user) {
     return null;
@@ -267,16 +269,8 @@ export default function Dashboard() {
         </TabsContent>
       </Tabs>
 
-      {/* Floating Action Buttons */}
-      <div className="fixed bottom-6 right-6 flex flex-col space-y-3">
-        <Button
-          onClick={handlePrintMap}
-          size="lg"
-          variant="outline"
-          className="rounded-full bg-white shadow-lg border-2 border-primary-200 hover:border-primary-400"
-        >
-          <Printer className="h-5 w-5" />
-        </Button>
+      {/* Floating Action Button */}
+      <div className="fixed bottom-6 right-6">
         <Button
           onClick={handleQRScan}
           size="lg"
