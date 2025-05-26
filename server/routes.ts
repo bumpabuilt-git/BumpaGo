@@ -378,8 +378,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Update user's current hunt based on the collected item
       try {
-        // Get the item to find its hunt ID
-        const item = await storage.getItemByQRCode("");
+        // Get all items to find the collected item
         const items = await storage.getAllItems();
         const collectedItem = items.find(i => i.id === itemId);
         
