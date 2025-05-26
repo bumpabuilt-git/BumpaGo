@@ -79,7 +79,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
   return (
     <div className="p-4">
       {/* Collection Grid */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {items?.sort((a: any, b: any) => {
           // Helper function to get remaining quantity for exclusive items
           const getQuantityLeft = (item: any) => {
