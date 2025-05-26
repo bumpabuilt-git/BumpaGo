@@ -84,8 +84,8 @@ export default function Login() {
             <div className="bg-navy/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
               <MapPin className="text-navy h-8 w-8" />
             </div>
-            <h1 className="font-display text-3xl text-gray-900 mb-2">Bumpa Built Collections</h1>
-            <p className="text-gray-600">Connecting customers to local businesses through fidget fun!</p>
+            <h1 className="text-3xl font-extrabold font-display tracking-wide text-gray-900 mb-2">BumpaGo</h1>
+            <p className="text-gray-600 font-medium">Get out and go find 'em!</p>
           </div>
 
           <div className="space-y-6">
