@@ -55,11 +55,17 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
           </div>
         )}
         
-        {/* Items Remaining Counter - positioned on top of image */}
+        {/* Items Remaining Counter or Collection Complete - positioned on top of image */}
         <div className="absolute top-4 right-4">
-          <Badge variant="secondary" className="bg-white/90 text-gray-900 font-semibold px-3 py-1 text-sm">
-            {remainingItems} items remaining
-          </Badge>
+          {remainingItems === 0 ? (
+            <Badge className="bg-green-500 text-white font-semibold px-3 py-1 text-sm">
+              Collection Complete
+            </Badge>
+          ) : (
+            <Badge variant="secondary" className="bg-white/90 text-gray-900 font-semibold px-3 py-1 text-sm">
+              {remainingItems} items remaining
+            </Badge>
+          )}
         </div>
       </div>
 
