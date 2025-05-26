@@ -23,11 +23,18 @@ export default function Collection() {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Fetch location by QR code
-  const { data: location, isLoading: locationLoading } = useQuery({
-    queryKey: ["/api/locations/qr", qrCode],
-    queryFn: () => fetch(`/api/locations/qr/${qrCode}`).then(res => res.json()),
+  // Fetch item by QR code
+  const { data: item, isLoading: itemLoading } = useQuery({
+    queryKey: ["/api/items/qr", qrCode],
+    queryFn: () => fetch(`/api/items/qr/${qrCode}`).then(res => res.json()),
     enabled: !!qrCode,
+  });
+
+  // Fetch location by item's locationId
+  const { data: location, isLoading: locationLoading } = useQuery({
+    queryKey: ["/api/locations", item?.locationId],
+    queryFn: () => fetch(`/api/locations/${item.locationId}`).then(res => res.json()),
+    enabled: !!item?.locationId,
   });
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -38,47 +45,41 @@ export default function Collection() {
   };
 
   const handleSubmitCollection = async () => {
-    if (!location || !profile) return;
+    if (!item || !profile) return;
 
     try {
       setLoading(true);
 
-      // Upload photo if provided
-      let photoUrl = "";
-      if (photoFile) {
-        const formData = new FormData();
-        formData.append("photo", photoFile);
-        const uploadResponse = await apiRequest("POST", "/api/upload", formData);
-        const uploadData = await uploadResponse.json();
-        photoUrl = uploadData.url;
-      }
-
       // Create collection record
       const collectionData = {
         profileId: profile.id,
-        locationId: location.id,
-        photoUrl,
-        photoStatus: photoFile ? "pending" as const : "approved" as const,
+        itemId: item.id,
+        photoUrl: null,
+        photoStatus: "approved" as const,
         sharedToSocial: false,
         socialPlatforms: [],
       };
+
+      console.log("Creating collection with data:", collectionData);
 
       const result = await apiRequest("POST", "/api/collections", collectionData);
       console.log("Collection created:", result);
 
       // Invalidate cache to refresh the dashboard
       queryClient.invalidateQueries({ queryKey: ["/api/collections"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/collections"] });
 
       toast({
         title: "Item Collected!",
-        description: photoFile ? "Your photo has been submitted for review." : "Item added to your collection!",
+        description: "Item added to your collection!",
       });
 
       setLocation("/dashboard");
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Error collecting item:", error);
       toast({
         title: "Error",
-        description: "Failed to submit collection. Please try again.",
+        description: error?.message || "Failed to submit collection. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -87,11 +88,11 @@ export default function Collection() {
   };
 
   const handleSocialShare = async (platform: "facebook" | "instagram") => {
-    if (!location) return;
+    if (!item || !location) return;
 
     try {
       const shareData = {
-        text: `Just found the ${location.itemName} at ${location.name} in the Bumpa Built scavenger hunt! 🏗️ #BumpaBuilt #ScavengerHunt`,
+        text: `Just found the ${item.name} at ${location.name} in the Bumpa Built scavenger hunt! 🏗️ #BumpaBuilt #ScavengerHunt`,
         url: window.location.origin,
       };
 
@@ -110,24 +111,24 @@ export default function Collection() {
     }
   };
 
-  if (locationLoading) {
+  if (itemLoading || locationLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading location...</p>
+          <p className="text-gray-600">Loading item...</p>
         </div>
       </div>
     );
   }
 
-  if (!location) {
+  if (!item) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <Card className="w-full max-w-md mx-4">
           <CardContent className="p-8 text-center">
             <h2 className="text-xl font-semibold text-gray-900 mb-4">Invalid QR Code</h2>
-            <p className="text-gray-600 mb-6">This QR code doesn't match any hunt locations.</p>
+            <p className="text-gray-600 mb-6">This QR code doesn't match any collection items.</p>
             <Button onClick={() => setLocation("/dashboard")}>
               Return to Dashboard
             </Button>
@@ -151,7 +152,7 @@ export default function Collection() {
           </Button>
           <div>
             <h1 className="text-lg font-semibold text-gray-900">Found Item!</h1>
-            <p className="text-sm text-gray-500">{location.name}</p>
+            <p className="text-sm text-gray-500">{location?.name || "Loading location..."}</p>
           </div>
         </div>
       </header>
@@ -163,14 +164,25 @@ export default function Collection() {
             <div className="bg-emerald-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
               <Star className="text-emerald-600 h-8 w-8" />
             </div>
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">Awesome Discovery!</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">Congratulations!</h2>
             <p className="text-gray-600 mb-4">
-              You found the {location.itemName}! Take a photo to complete this collection.
+              You found the {item.name}! Add it to your collection.
             </p>
             
-            {location.itemDescription && (
+            {item.description && (
               <div className="bg-gray-100 rounded-xl p-4 mb-4">
-                <p className="text-sm text-gray-700">{location.itemDescription}</p>
+                <p className="text-sm text-gray-700">{item.description}</p>
+              </div>
+            )}
+
+            {/* Show item image if available */}
+            {item.imageUrl && (
+              <div className="w-full mb-4">
+                <img 
+                  src={item.imageUrl} 
+                  alt={item.name}
+                  className="w-full h-48 object-cover rounded-xl border-4 border-green-500"
+                />
               </div>
             )}
           </CardContent>
@@ -191,29 +203,7 @@ export default function Collection() {
           </CardContent>
         </Card>
 
-        {/* Photo Upload */}
-        <Card>
-          <CardContent className="p-4">
-            <h3 className="font-semibold text-gray-900 mb-3">Capture Your Find</h3>
-            <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-primary-400 transition-colors duration-200">
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={handlePhotoUpload}
-                className="hidden"
-                id="photo-upload"
-              />
-              <label htmlFor="photo-upload" className="cursor-pointer">
-                <Camera className="text-gray-400 h-12 w-12 mx-auto mb-4" />
-                <p className="text-gray-600 font-medium mb-2">
-                  {photoFile ? "Photo selected!" : "Take a Photo"}
-                </p>
-                <p className="text-sm text-gray-500">Show us your discovery!</p>
-              </label>
-            </div>
-          </CardContent>
-        </Card>
+
 
         {/* Action Buttons */}
         <div className="space-y-4">
