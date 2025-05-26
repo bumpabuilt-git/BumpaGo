@@ -89,14 +89,14 @@ export default function CollectionConfirmationModal({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-center text-green-600">
-            🎉 Item Found!
+            🎉 Congratulations!
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           {/* Item Image */}
           <div className="flex justify-center">
-            <div className="w-32 h-32 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300">
+            <div className="w-64 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-green-500" style={{ aspectRatio: '4/3' }}>
               {item.imageUrl ? (
                 <img 
                   src={item.imageUrl} 
@@ -128,17 +128,7 @@ export default function CollectionConfirmationModal({
             )}
           </div>
 
-          {/* Placeholder sections */}
-          <div className="space-y-3 py-2 border-t border-gray-200">
-            <div className="flex items-center gap-2 text-gray-400">
-              <Camera className="h-4 w-4" />
-              <span className="text-sm">Photo uploads coming soon</span>
-            </div>
-            <div className="flex items-center gap-2 text-gray-400">
-              <Share2 className="h-4 w-4" />
-              <span className="text-sm">Social sharing coming soon</span>
-            </div>
-          </div>
+
 
           {/* Action Buttons */}
           <div className="flex gap-3 pt-2">
