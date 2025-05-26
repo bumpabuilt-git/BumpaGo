@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { HardHat, MapPin, Eye, EyeOff } from "lucide-react";
+import { MapPin, Eye, EyeOff } from "lucide-react";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -66,26 +66,18 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-navy to-blue-900 flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardContent className="p-8">
           <div className="text-center mb-8">
-            <div className="bg-blue-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <MapPin className="text-blue-600 h-8 w-8" />
+            <div className="bg-navy/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <MapPin className="text-navy h-8 w-8" />
             </div>
-            <h1 className="font-display text-3xl text-gray-900 mb-2">Bumpa Built</h1>
-            <p className="text-gray-600">Your construction scavenger hunt adventure!</p>
+            <h1 className="font-display text-3xl text-gray-900 mb-2">Bumpa Built Collections</h1>
+            <p className="text-gray-600">Connecting customers to local businesses through fidget fun!</p>
           </div>
 
           <div className="space-y-6">
-            <div className="text-center">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                {isSignUp ? "Create Account" : "Welcome Back"}
-              </h2>
-              <p className="text-gray-600 text-sm">
-                {isSignUp ? "Sign up to start your hunt" : "Sign in to continue your adventure"}
-              </p>
-            </div>
 
             <form onSubmit={handleAuthSubmit} className="space-y-4">
               <div>
@@ -130,10 +122,9 @@ export default function Login() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 h-auto"
+                className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto"
               >
-                <HardHat className="mr-2 h-5 w-5" />
-                {isSignUp ? "Create Account & Start Hunt" : "Sign In & Continue Hunt"}
+                {isSignUp ? "Start Collecting" : "Start Collecting"}
               </Button>
             </form>
 
@@ -141,7 +132,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setIsSignUp(!isSignUp)}
-                className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                className="text-navy hover:text-navy/80 text-sm font-medium"
               >
                 {isSignUp 
                   ? "Already have an account? Sign in" 
