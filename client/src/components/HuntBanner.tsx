@@ -68,29 +68,51 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
             {activeHunt.description}
           </p>
         )}
-        {/* Dynamic countdown message or collection complete banner */}
+        {/* Dynamic countdown message or collection status banner */}
         {activeHunt.endDate && (
           <>
-            {remainingItems <= 0 ? (
-              <div className="mt-3 mx-auto max-w-md">
-                <div className="bg-green-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
-                  🎉 Collection Complete! 🎉
-                </div>
-              </div>
-            ) : (
-              (() => {
-                const today = new Date();
-                const endDate = new Date(activeHunt.endDate);
-                const timeDiff = endDate.getTime() - today.getTime();
-                const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
-                
+            {(() => {
+              const today = new Date();
+              const endDate = new Date(activeHunt.endDate);
+              const timeDiff = endDate.getTime() - today.getTime();
+              const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
+              const isHuntExpired = daysLeft <= 0;
+              
+              // If hunt is expired
+              if (isHuntExpired) {
                 return (
-                  <p className="text-gray-700 text-center mt-3 font-medium">
-                    You have <span className="text-red-600 font-bold">{daysLeft}</span> days left to collect <span className="text-blue-600 font-bold">{remainingItems}</span> items
-                  </p>
+                  <div className="mt-3 mx-auto max-w-md">
+                    {remainingItems <= 0 ? (
+                      <div className="bg-green-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
+                        🎉 Collection Complete! 🎉
+                      </div>
+                    ) : (
+                      <div className="bg-red-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
+                        ⏰ Collection Ended ⏰
+                      </div>
+                    )}
+                  </div>
                 );
-              })()
-            )}
+              }
+              
+              // If collection is complete but hunt is still active
+              if (remainingItems <= 0) {
+                return (
+                  <div className="mt-3 mx-auto max-w-md">
+                    <div className="bg-green-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
+                      🎉 Collection Complete! 🎉
+                    </div>
+                  </div>
+                );
+              }
+              
+              // Active hunt with items remaining
+              return (
+                <p className="text-gray-700 text-center mt-3 font-medium">
+                  You have <span className="text-red-600 font-bold">{daysLeft}</span> days left to collect <span className="text-blue-600 font-bold">{remainingItems}</span> items
+                </p>
+              );
+            })()}
           </>
         )}
       </div>
