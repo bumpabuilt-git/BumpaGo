@@ -47,6 +47,12 @@ export default function CollectionConfirmationModal({
     enabled: isOpen && !!item
   });
 
+  // Fetch collections for the selected profile to check for duplicates
+  const { data: profileCollections } = useQuery({
+    queryKey: [`/api/collections/${selectedProfileId}`],
+    enabled: isOpen && !!item && !!selectedProfileId
+  });
+
   // Find the correct location using the same logic as CollectionGrid
   const actualLocation = locations?.find((loc: any) => loc.locationId === item?.locationId) || 
                          locations?.[0] || // Fallback to first location if no match
@@ -61,6 +67,11 @@ export default function CollectionConfirmationModal({
   const huntNotEnded = itemHunt ? new Date(itemHunt.endDate) > now : false;
   const huntAvailable = huntStarted && huntNotEnded && itemHunt?.isActive;
 
+  // Check if this item has already been collected by the selected profile
+  const alreadyCollected = profileCollections?.some((collection: any) => 
+    collection.itemId === item?.id && collection.photoStatus === "approved"
+  );
+
   if (actualLocation && actualLocation.locationId !== item?.locationId) {
     console.log(`Location ID ${item?.locationId} not found, using fallback location:`, actualLocation.name);
   }
@@ -70,6 +81,11 @@ export default function CollectionConfirmationModal({
       // Prevent collection if hunt isn't available
       if (!huntAvailable) {
         throw new Error("This collection is not available for items at this time");
+      }
+      
+      // Prevent duplicate collections
+      if (alreadyCollected) {
+        throw new Error("This item has already been collected by this profile");
       }
       
       const collectionData = {
@@ -178,10 +194,10 @@ export default function CollectionConfirmationModal({
             </div>
           )}
 
-          {/* Success Message */}
+          {/* Message - Different based on collection status */}
           <div className="text-center space-y-2">
             <h3 className="font-semibold text-lg">
-              You found the {item.name}!
+              {alreadyCollected ? `You already have the ${item.name}!` : `You found the ${item.name}!`}
             </h3>
             <div className="flex items-center justify-center gap-1 text-gray-600">
               <MapPin className="h-4 w-4" />
@@ -241,18 +257,23 @@ export default function CollectionConfirmationModal({
             </Button>
             <Button
               onClick={handleConfirmCollection}
-              disabled={collectItemMutation.isPending || !huntAvailable}
-              className={`flex-1 flex items-center gap-2 ${huntAvailable 
-                ? 'bg-navy hover:bg-navy/90 text-white' 
-                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected}
+              className={`flex-1 flex items-center gap-2 ${
+                alreadyCollected 
+                  ? 'bg-green-500 text-white cursor-not-allowed' 
+                  : huntAvailable 
+                    ? 'bg-navy hover:bg-navy/90 text-white' 
+                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               }`}
             >
               <Check className="h-4 w-4" />
               {collectItemMutation.isPending 
                 ? "Recording..." 
-                : huntAvailable 
-                  ? "Confirm Collection" 
-                  : "Collection Unavailable"
+                : alreadyCollected
+                  ? "Already Collected"
+                  : huntAvailable 
+                    ? "Confirm Collection" 
+                    : "Collection Unavailable"
               }
             </Button>
           </div>
