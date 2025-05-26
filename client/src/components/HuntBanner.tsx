@@ -73,6 +73,15 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
             {activeHunt.description}
           </p>
         )}
+        {activeHunt.endDate && (
+          <p className="text-gray-500 text-center mt-1 text-sm">
+            Collect them all by {new Date(activeHunt.endDate).toLocaleDateString('en-US', { 
+              year: 'numeric', 
+              month: 'long', 
+              day: 'numeric' 
+            })}
+          </p>
+        )}
       </div>
     </div>
   );
