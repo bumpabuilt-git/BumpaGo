@@ -612,8 +612,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const profileId = parseInt(req.params.id);
       const { displayNamePreference, pseudonym } = req.body;
+      
+      console.log("=== DISPLAY PREFERENCE UPDATE DEBUG ===");
+      console.log("Profile ID:", profileId);
+      console.log("Request body:", req.body);
+      console.log("Display preference:", displayNamePreference);
+      console.log("Pseudonym:", pseudonym);
 
       if (!displayNamePreference || !["full_name", "first_last_initial", "first_name", "anonymous"].includes(displayNamePreference)) {
+        console.log("Invalid display preference provided");
         return res.status(400).json({ error: "Invalid display name preference" });
       }
 
@@ -621,11 +628,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (displayNamePreference === "anonymous" && pseudonym) {
         updates.pseudonym = pseudonym;
       }
-
+      
+      console.log("Updates to apply:", updates);
       const updatedProfile = await storage.updateProfile(profileId, updates);
+      console.log("Profile updated successfully:", updatedProfile);
       res.json(updatedProfile);
     } catch (error: any) {
-      console.error("Error updating profile display preference:", error);
+      console.error("=== DISPLAY PREFERENCE UPDATE ERROR ===");
+      console.error("Error details:", error);
+      console.error("Error message:", error?.message);
+      console.error("Error stack:", error?.stack);
       res.status(500).json({ error: "Failed to update display preference" });
     }
   });
