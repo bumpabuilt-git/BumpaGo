@@ -170,6 +170,10 @@ export default function Dashboard() {
 
   const handleCollectionComplete = (selectedProfileId?: number) => {
     setShowCollectionModal(false);
+    
+    // Get the hunt ID from the found item before clearing it
+    const itemHuntId = foundItem?.huntId;
+    
     setFoundItem(null);
     setFoundLocation(null);
     
@@ -181,10 +185,10 @@ export default function Dashboard() {
       }
     }
     
-    // Check for completion for the specific profile that collected the item
-    if (selectedProfileId) {
+    // Check for completion for the specific profile and hunt that collected the item
+    if (selectedProfileId && itemHuntId) {
       setTimeout(() => {
-        checkForCompletionByProfile(selectedProfileId);
+        checkForCompletionByProfile(selectedProfileId, itemHuntId);
       }, 500); // Small delay to allow data to update
     }
   };
@@ -195,24 +199,25 @@ export default function Dashboard() {
 
 
 
-  // Check if hunt is complete for a specific profile
-  const checkForCompletionByProfile = async (profileId: number) => {
+  // Check if hunt is complete for a specific profile and hunt
+  const checkForCompletionByProfile = async (profileId: number, huntId?: number | null) => {
     try {
       // Fetch the collections for the specific profile
       const profileCollectionsResponse = await fetch(`/api/collections/${profileId}`);
       const profileCollections = await profileCollectionsResponse.json();
       
-      if (items) {
-        // Get non-exclusive items only
-        const nonExclusiveItems = items.filter((item: any) => !item.isExclusive);
+      if (items && huntId) {
+        // Get non-exclusive items for this specific hunt only
+        const huntItems = items.filter((item: any) => item.huntId === huntId);
+        const nonExclusiveItems = huntItems.filter((item: any) => !item.isExclusive);
         const nonExclusiveItemIds = nonExclusiveItems.map((item: any) => item.id);
         
-        // Count approved collections for non-exclusive items only for this specific profile
+        // Count approved collections for non-exclusive items in this hunt only for this specific profile
         const approvedNonExclusiveCollections = profileCollections.filter((c: any) => 
           c.photoStatus === "approved" && nonExclusiveItemIds.includes(c.itemId)
         );
         
-        if (approvedNonExclusiveCollections.length >= nonExclusiveItems.length) {
+        if (approvedNonExclusiveCollections.length >= nonExclusiveItems.length && nonExclusiveItems.length > 0) {
           setShowCompletion(true);
         }
       }
@@ -540,6 +545,7 @@ export default function Dashboard() {
         isOpen={showCompletion}
         onClose={() => setShowCompletion(false)}
         profileId={currentProfile?.id || profile.id}
+        huntId={selectedHuntId}
       />
 
       {/* Manage Collectors Modal */}

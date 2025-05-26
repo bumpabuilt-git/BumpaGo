@@ -7,9 +7,10 @@ interface CompletionModalProps {
   isOpen: boolean;
   onClose: () => void;
   profileId: number;
+  huntId?: number | null;
 }
 
-export default function CompletionModal({ isOpen, onClose, profileId }: CompletionModalProps) {
+export default function CompletionModal({ isOpen, onClose, profileId, huntId }: CompletionModalProps) {
   // Get hunt and items data
   const { data: hunts } = useQuery({
     queryKey: ["/api/admin/hunts"],
@@ -19,11 +20,14 @@ export default function CompletionModal({ isOpen, onClose, profileId }: Completi
     queryKey: ["/api/admin/items"],
   });
 
-  // Get the active hunt
-  const activeHunt = hunts?.find?.((hunt: any) => hunt.isActive) || hunts?.[0];
+  // Get the specific hunt or fall back to active hunt
+  const activeHunt = huntId 
+    ? hunts?.find?.((hunt: any) => hunt.id === huntId)
+    : hunts?.find?.((hunt: any) => hunt.isActive) || hunts?.[0];
   
-  // Calculate non-exclusive items count
-  const nonExclusiveItems = items?.filter?.((item: any) => !item.isExclusive) || [];
+  // Calculate non-exclusive items count for this specific hunt
+  const huntItems = items?.filter?.((item: any) => item.huntId === activeHunt?.id) || [];
+  const nonExclusiveItems = huntItems.filter((item: any) => !item.isExclusive);
   const nonExclusiveCount = nonExclusiveItems.length;
 
   // Format end date - we'll need to get this from the hunt data
