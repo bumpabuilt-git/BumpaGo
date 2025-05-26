@@ -474,7 +474,7 @@ export default function ManageHunts() {
                     <FormItem>
                       <FormLabel>Description</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Enter hunt description..." {...field} />
+                        <Textarea placeholder="Enter collection description..." {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -535,9 +535,9 @@ export default function ManageHunts() {
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                       <div className="space-y-0.5">
-                        <FormLabel className="text-base">Active Hunt</FormLabel>
+                        <FormLabel className="text-base">Active Collection</FormLabel>
                         <div className="text-sm text-muted-foreground">
-                          Hunt is available for participants
+                          Collection is available for participants
                         </div>
                       </div>
                       <FormControl>
@@ -565,7 +565,7 @@ export default function ManageHunts() {
                     type="submit"
                     disabled={editHuntMutation.isPending}
                   >
-                    {editHuntMutation.isPending ? "Updating..." : "Update Hunt"}
+                    {editHuntMutation.isPending ? "Updating..." : "Update Collection"}
                   </Button>
                 </div>
               </form>
