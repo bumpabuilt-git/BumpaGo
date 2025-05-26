@@ -133,6 +133,11 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
 
   return (
     <div className="p-4">
+      {/* Collectors Heading */}
+      <div className="bg-gray-100 py-3 px-4 rounded-lg mb-4">
+        <h2 className="text-lg font-semibold text-gray-800 text-center">Collectors</h2>
+      </div>
+      
       {/* Full Leaderboard List */}
       <Card>
         
