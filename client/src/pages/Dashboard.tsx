@@ -414,9 +414,24 @@ export default function Dashboard() {
                   className="w-full text-left p-3 bg-white rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors"
                 >
                   <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-medium text-gray-900">{hunt.name}</h4>
-                      <p className="text-sm text-gray-600">{hunt.description}</p>
+                    <div className="flex items-center space-x-3">
+                      <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
+                        {hunt.bannerImageUrl ? (
+                          <img
+                            src={hunt.bannerImageUrl}
+                            alt={hunt.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
+                            <span className="text-white text-lg">🏆</span>
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-gray-900">{hunt.name}</h4>
+                        <p className="text-sm text-gray-600">{hunt.description}</p>
+                      </div>
                     </div>
                     <ChevronDown className="h-5 w-5 text-gray-400 transform -rotate-90" />
                   </div>
@@ -448,10 +463,25 @@ export default function Dashboard() {
                   className="w-full text-left p-3 bg-white rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors opacity-75"
                 >
                   <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-medium text-gray-900">{hunt.name}</h4>
-                      <p className="text-sm text-gray-600">{hunt.description}</p>
-                      <p className="text-xs text-gray-500 mt-1">Collection ended</p>
+                    <div className="flex items-center space-x-3">
+                      <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
+                        {hunt.bannerImageUrl ? (
+                          <img
+                            src={hunt.bannerImageUrl}
+                            alt={hunt.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-r from-gray-400 to-gray-600 flex items-center justify-center">
+                            <span className="text-white text-lg">🏆</span>
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-gray-900">{hunt.name}</h4>
+                        <p className="text-sm text-gray-600">{hunt.description}</p>
+                        <p className="text-xs text-gray-500 mt-1">Collection ended</p>
+                      </div>
                     </div>
                     <ChevronDown className="h-5 w-5 text-gray-400 transform -rotate-90" />
                   </div>
