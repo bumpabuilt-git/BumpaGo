@@ -81,8 +81,24 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
 
       // Find most recent submission time for tie-breaking
       const mostRecentSubmission = uniqueCollections.length > 0 
-        ? Math.max(...uniqueCollections.map((c: any) => new Date(c.submittedAt).getTime()))
+        ? Math.max(...uniqueCollections.map((c: any) => {
+            const timestamp = c.submittedAt;
+            const date = timestamp._seconds ? new Date(timestamp._seconds * 1000) : new Date(timestamp);
+            return date.getTime();
+          }))
         : Date.now();
+
+      // Debug logging for tie-breaker
+      if (profile.firstName === 'Gabe' || profile.firstName === 'Test') {
+        console.log(`${profile.firstName} ${profile.lastName} - Total collected: ${uniqueCollections.length}, Most recent: ${new Date(mostRecentSubmission).toLocaleString()}`);
+        if (uniqueCollections.length > 0) {
+          uniqueCollections.forEach((c: any) => {
+            const timestamp = c.submittedAt;
+            const date = timestamp._seconds ? new Date(timestamp._seconds * 1000) : new Date(timestamp);
+            console.log(`  - Collection submitted: ${date.toLocaleString()}`);
+          });
+        }
+      }
 
       // Check if this profile has completed the hunt (collected all non-exclusive items)
       const isComplete = nonExclusiveCollections.length >= huntItems.length && huntItems.length > 0;
