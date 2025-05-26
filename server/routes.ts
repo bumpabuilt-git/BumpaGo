@@ -8,7 +8,7 @@ import { collections } from "./lib/firestore";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
-  // Profile settings routes - MUST BE FIRST to avoid route conflicts
+  // Profile display preference update route - MUST be before generic profile routes
   app.patch("/api/profiles/:id/display-preference", async (req, res) => {
     try {
       const profileId = parseInt(req.params.id);
@@ -22,7 +22,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!displayNamePreference || !["full_name", "first_last_initial", "first_name", "anonymous"].includes(displayNamePreference)) {
         console.log("Invalid display preference provided");
-        return res.status(400).json({ error: "Invalid display name preference" });
+        return res.status(400).json({ message: "Invalid display name preference" });
       }
 
       const updates: any = { displayNamePreference };
@@ -39,10 +39,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error details:", error);
       console.error("Error message:", error?.message);
       console.error("Error stack:", error?.stack);
-      res.status(500).json({ error: "Failed to update display preference" });
+      res.status(500).json({ message: "Failed to update display preference" });
     }
   });
 
+  // Pseudonym availability check route
   app.get("/api/profiles/check-pseudonym/:pseudonym", async (req, res) => {
     try {
       const pseudonym = decodeURIComponent(req.params.pseudonym);
@@ -50,7 +51,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ isAvailable });
     } catch (error: any) {
       console.error("Error checking pseudonym availability:", error);
-      res.status(500).json({ error: "Failed to check pseudonym availability" });
+      res.status(500).json({ message: "Failed to check pseudonym availability" });
     }
   });
   
