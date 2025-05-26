@@ -289,14 +289,14 @@ export default function Dashboard() {
               <img 
                 src={bumpaLogo} 
                 alt="Bumpa Built" 
-                className="h-8"
+                className="h-10"
               />
             </div>
             
             <div className="flex items-center">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
+                  <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100 p-1">
                     <Menu className="h-8 w-8 text-navy" />
                   </Button>
                 </DropdownMenuTrigger>
