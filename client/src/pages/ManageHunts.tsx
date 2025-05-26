@@ -211,9 +211,9 @@ export default function ManageHunts() {
             </DialogTrigger>
             <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Create New Hunt</DialogTitle>
+                <DialogTitle>Create New Collection</DialogTitle>
                 <DialogDescription>
-                  Add a new scavenger hunt with details and schedule.
+                  Add a new scavenger collection with details and schedule.
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>
@@ -223,9 +223,9 @@ export default function ManageHunts() {
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Hunt Name</FormLabel>
+                        <FormLabel>Collection Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="Enter hunt name..." {...field} />
+                          <Input placeholder="Enter collection name..." {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -239,7 +239,7 @@ export default function ManageHunts() {
                       <FormItem>
                         <FormLabel>Description</FormLabel>
                         <FormControl>
-                          <Textarea placeholder="Enter hunt description..." {...field} />
+                          <Textarea placeholder="Enter collection description..." {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -300,9 +300,9 @@ export default function ManageHunts() {
                     render={({ field }) => (
                       <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                         <div className="space-y-0.5">
-                          <FormLabel className="text-base">Active Hunt</FormLabel>
+                          <FormLabel className="text-base">Active Collection</FormLabel>
                           <div className="text-sm text-muted-foreground">
-                            Hunt is available for participants
+                            Collection is available for participants
                           </div>
                         </div>
                         <FormControl>
@@ -330,7 +330,7 @@ export default function ManageHunts() {
                       type="submit"
                       disabled={addHuntMutation.isPending}
                     >
-                      {addHuntMutation.isPending ? "Creating..." : "Create Hunt"}
+                      {addHuntMutation.isPending ? "Creating..." : "Create Collection"}
                     </Button>
                   </div>
                 </form>
@@ -446,9 +446,9 @@ export default function ManageHunts() {
         }}>
           <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Edit Hunt</DialogTitle>
+              <DialogTitle>Edit Collection</DialogTitle>
               <DialogDescription>
-                Update hunt details and schedule.
+                Update collection details and schedule.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -458,9 +458,9 @@ export default function ManageHunts() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Hunt Name</FormLabel>
+                      <FormLabel>Collection Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="Enter hunt name..." {...field} />
+                        <Input placeholder="Enter collection name..." {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
