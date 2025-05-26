@@ -72,18 +72,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
         return item && item.isExclusive;
       });
 
-      // Debug logging for Skyler
-      if (profile.firstName === 'Skyler') {
-        console.log('Skyler collections debug:', {
-          totalCollections: uniqueCollections.length,
-          nonExclusiveCollections: nonExclusiveCollections.length,
-          exclusiveCollections: exclusiveCollections.length,
-          totalNonExclusiveItems: huntItems.length,
-          uniqueCollections: uniqueCollections.map(c => c.itemId),
-          nonExclusiveItems: huntItems.map(i => i.id),
-          exclusiveItems: exclusiveHuntItems.map(i => i.id)
-        });
-      }
+
 
       // Find earliest submission time for tie-breaking
       const earliestSubmission = uniqueCollections.length > 0 
