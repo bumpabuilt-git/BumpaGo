@@ -297,7 +297,7 @@ export default function Dashboard() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm">
-                    <Menu className="h-6 w-6 text-navy" />
+                    <Menu className="h-8 w-8 text-navy" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
