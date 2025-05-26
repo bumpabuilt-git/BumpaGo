@@ -8,8 +8,8 @@ import { collections } from "./lib/firestore";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
-  // Profile display preference update route - MUST be before generic profile routes
-  app.patch("/api/profiles/:id/display-preference", async (req, res) => {
+  // Profile settings routes using admin pattern for reliable routing
+  app.patch("/api/admin/profiles/:id/display-preference", async (req, res) => {
     try {
       const profileId = parseInt(req.params.id);
       const { displayNamePreference, pseudonym } = req.body;
@@ -44,7 +44,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Pseudonym availability check route
-  app.get("/api/profiles/check-pseudonym/:pseudonym", async (req, res) => {
+  app.get("/api/admin/profiles/check-pseudonym/:pseudonym", async (req, res) => {
     try {
       const pseudonym = decodeURIComponent(req.params.pseudonym);
       const isAvailable = await storage.checkPseudonymAvailability(pseudonym);
@@ -59,6 +59,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/test", (req, res) => {
     console.log("=== TEST ROUTE HIT ===");
     res.json({ message: "API routing works!", timestamp: new Date().toISOString() });
+  });
+
+  // Test PATCH route to verify PATCH method works
+  app.patch("/api/test-patch", (req, res) => {
+    console.log("=== TEST PATCH ROUTE HIT ===");
+    console.log("Request body:", req.body);
+    res.json({ 
+      message: "PATCH routing works!", 
+      body: req.body,
+      timestamp: new Date().toISOString() 
+    });
   });
   
 

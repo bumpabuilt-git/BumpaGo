@@ -44,7 +44,7 @@ const generateUniquePseudonym = async (): Promise<string> => {
   
   // Check if this pseudonym is already taken
   try {
-    const response = await fetch(`/api/profiles/check-pseudonym/${encodeURIComponent(pseudonym)}`);
+    const response = await fetch(`/api/admin/profiles/check-pseudonym/${encodeURIComponent(pseudonym)}`);
     const { isAvailable } = await response.json();
     
     if (isAvailable) {
@@ -70,7 +70,7 @@ export default function SettingsModal({ isOpen, onClose, currentProfile }: Setti
     mutationFn: async (data: { displayNamePreference: string; pseudonym?: string }) => {
       console.log('Sending update request with data:', data);
       
-      const response = await fetch(`/api/profiles/${currentProfile.id}/display-preference`, {
+      const response = await fetch(`/api/admin/profiles/${currentProfile.id}/display-preference`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
