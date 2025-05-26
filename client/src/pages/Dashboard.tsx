@@ -379,7 +379,7 @@ export default function Dashboard() {
         <Button
           onClick={handleQRScan}
           size="lg"
-          className="rounded-full shadow-lg"
+          className="rounded-full shadow-lg bg-navy hover:bg-navy/90 text-white"
         >
           <QrCode className="h-5 w-5" />
         </Button>

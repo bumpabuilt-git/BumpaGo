@@ -180,7 +180,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
             <Button
               type="submit"
               disabled={isSearching || !qrCode.trim()}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 bg-navy hover:bg-navy/90 text-white"
             >
               <Scan className="h-4 w-4" />
               {isSearching ? "Searching..." : "Find Item"}
