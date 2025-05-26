@@ -81,6 +81,26 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         return;
       }
 
+      // Check if this is an exclusive item with no remaining quantity
+      if (item.isExclusive && item.quantityAvailable) {
+        // Get all collections to calculate remaining quantity
+        const allCollectionsResponse = await fetch('/api/admin/collections');
+        const allCollections = await allCollectionsResponse.json();
+        const collectionsForThisItem = allCollections.filter((c: any) => c.itemId === item.id && c.photoStatus === "approved");
+        const remainingQuantity = Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
+
+        if (remainingQuantity === 0) {
+          toast({
+            title: "Exclusive Item Unavailable",
+            description: `Sorry! All ${item.name} exclusive items have been collected. There are none remaining.`,
+            variant: "destructive",
+          });
+          setQrCode("");
+          setIsSearching(false);
+          return;
+        }
+      }
+
       // Then, find the location for this item
       const locations = await fetch("/api/locations").then(res => res.json());
       console.log("Item locationId:", item.locationId);
