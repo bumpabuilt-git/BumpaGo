@@ -401,53 +401,7 @@ export default function Dashboard() {
           return hunt.isActive && endDate > now && hunt.id !== selectedHuntId;
         }) || [];
         
-        // Check if user has no currentHunt (new user)
-        const isNewUser = currentUser && (!currentUser.currentHunt || currentUser.currentHunt === null);
-        
-        if (isNewUser && otherActiveHunts.length > 0) {
-          // Show welcome message for new users
-          return (
-            <div className="p-4 bg-blue-50 border-t border-blue-200">
-              <h3 className="text-lg font-semibold text-blue-900 mb-3">
-                Welcome to the fun! Select a collection to get started.
-              </h3>
-              <div className="space-y-2">
-                {otherActiveHunts.map((hunt: any) => (
-                  <button
-                    key={hunt.id}
-                    onClick={() => setSelectedHuntId(hunt.id)}
-                    className="w-full text-left p-3 bg-white rounded-lg border border-blue-200 hover:border-blue-300 hover:bg-blue-50 transition-colors"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
-                          {hunt.bannerImageUrl ? (
-                            <img
-                              src={hunt.bannerImageUrl}
-                              alt={hunt.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
-                              <span className="text-white text-lg">🏆</span>
-                            </div>
-                          )}
-                        </div>
-                        <div>
-                          <h4 className="font-medium text-gray-900">{hunt.name}</h4>
-                          <p className="text-sm text-gray-600">{hunt.description}</p>
-                        </div>
-                      </div>
-                      <ChevronDown className="h-5 w-5 text-gray-400 transform -rotate-90" />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          );
-        }
-        
-        return otherActiveHunts.length > 0 && !isNewUser && (
+        return otherActiveHunts.length > 0 && (
           <div className="p-4 bg-gray-50 border-t border-gray-200">
             <h3 className="text-lg font-semibold text-gray-900 mb-3">
               Want to have more fun? Check out these other collections
