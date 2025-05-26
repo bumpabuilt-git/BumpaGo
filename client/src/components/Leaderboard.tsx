@@ -121,6 +121,55 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
       .slice(0, 10); // Top 10 only
   }, [allProfiles, allCollections, items, huntId]);
 
+  // Calculate item leaderboard data
+  const itemLeaderboard = React.useMemo(() => {
+    if (!allCollections || !items || !huntId) return [];
+
+    // Get non-exclusive items for this hunt only
+    const huntItems = items.filter((item: any) => 
+      item.huntId === huntId && !item.isExclusive
+    );
+
+    // Calculate collection stats for each item
+    const itemStats = huntItems.map((item: any) => {
+      // Get all approved collections for this item
+      const itemCollections = allCollections.filter((collection: any) => 
+        collection.itemId === item.id && 
+        collection.photoStatus === 'approved'
+      );
+
+      // Find the most recent collection date
+      const lastCollected = itemCollections.length > 0
+        ? itemCollections.reduce((latest: any, collection: any) => {
+            const collectionDate = collection.submittedAt;
+            return !latest || collectionDate.seconds > latest.seconds ? collectionDate : latest;
+          }, null)
+        : null;
+
+      return {
+        id: item.id,
+        name: item.name,
+        imageUrl: item.imageUrl,
+        collectionCount: itemCollections.length,
+        lastCollected: lastCollected
+      };
+    });
+
+    // Sort by collection count (descending), then by last collected date (most recent first)
+    return itemStats
+      .sort((a, b) => {
+        if (b.collectionCount !== a.collectionCount) {
+          return b.collectionCount - a.collectionCount;
+        }
+        // If same count, sort by most recent collection
+        if (a.lastCollected && b.lastCollected) {
+          return b.lastCollected.seconds - a.lastCollected.seconds;
+        }
+        return a.lastCollected ? -1 : 1;
+      })
+      .slice(0, 10); // Top 10 only
+  }, [allCollections, items, huntId]);
+
 
 
   if (!huntId || leaderboard.length === 0) {
@@ -202,6 +251,49 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
               </div>
             );
           })}
+        </div>
+      </Card>
+
+      {/* Item Popularity Heading */}
+      <div className="py-3 px-4 rounded-t-lg mt-6" style={{ backgroundColor: 'hsl(var(--navy))' }}>
+        <h2 className="text-lg font-semibold text-white text-center">Most Popular Items</h2>
+      </div>
+      
+      {/* Item Popularity List */}
+      <Card className="rounded-t-none border-t-0">
+        <div className="divide-y divide-gray-200">
+          {itemLeaderboard.map((item: any, index: number) => (
+            <div key={item.id} className="p-4 flex items-center space-x-4">
+              <div className="flex-shrink-0">
+                <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400 text-xs">
+                      No Image
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-gray-900 truncate">
+                  {item.name}
+                </p>
+                <p className="text-xs text-gray-500">
+                  Last collected: {item.lastCollected ? new Date(item.lastCollected.seconds * 1000).toLocaleDateString() : 'Never'}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="font-semibold text-gray-900">
+                  {item.collectionCount}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </Card>
     </div>
