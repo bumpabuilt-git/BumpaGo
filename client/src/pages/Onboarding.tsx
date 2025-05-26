@@ -120,7 +120,7 @@ export default function Onboarding() {
             profileId: createdProfile.id,
             itemId: pendingItem.id,
             photoUrl: null,
-            photoStatus: "pending",
+            photoStatus: "approved",
             sharedToSocial: false,
             socialPlatforms: [],
           };
