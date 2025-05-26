@@ -16,6 +16,8 @@ import ManageLocations from "@/pages/ManageLocations";
 import ManageUsers from "@/pages/ManageUsers";
 import ManageItems from "@/pages/ManageItems";
 import ManageHunts from "@/pages/ManageHunts";
+import TermsOfService from "@/pages/TermsOfService";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import NotFound from "@/pages/not-found";
 import { useAuth } from "@/contexts/AuthContext";
 import PasswordResetDialog from "@/components/PasswordResetDialog";
@@ -64,6 +66,8 @@ function Router() {
       <Route path="/admin/users" component={ManageUsers} />
       <Route path="/admin/items" component={ManageItems} />
       <Route path="/admin/collections" component={ManageHunts} />
+      <Route path="/terms" component={TermsOfService} />
+      <Route path="/privacy" component={PrivacyPolicy} />
       <Route component={NotFound} />
     </Switch>
   );
