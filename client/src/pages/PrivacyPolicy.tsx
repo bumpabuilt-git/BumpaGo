@@ -1,6 +1,18 @@
+import { Link } from "wouter";
+import Layout from "@/components/Layout";
+
 export default function PrivacyPolicy() {
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white min-h-screen">
+    <Layout>
+      <div className="max-w-4xl mx-auto p-6 bg-white min-h-screen">
+        {/* Return to Collection Link */}
+        <div className="mb-6">
+          <Link href="/dashboard">
+            <span className="text-navy hover:underline font-medium cursor-pointer">
+              ← Return to Collection
+            </span>
+          </Link>
+        </div>
       <div className="prose max-w-none">
         <h1 className="text-3xl font-bold text-navy mb-6">Privacy Policy for Bumpa Built LLC</h1>
         <p className="text-gray-600 mb-8"><strong>Effective Date:</strong> January 1, 2025</p>
@@ -70,7 +82,17 @@ export default function PrivacyPolicy() {
           Connecticut, United States<br/>
           Email: <a href="mailto:hello@bumpabuilt.com" className="text-navy hover:underline">hello@bumpabuilt.com</a>
         </p>
+
+        {/* Bottom Return to Collection Link */}
+        <div className="mt-12 pt-6 border-t border-gray-200">
+          <Link href="/dashboard">
+            <span className="text-navy hover:underline font-medium cursor-pointer">
+              ← Return to Collection
+            </span>
+          </Link>
+        </div>
+        </div>
       </div>
-    </div>
+    </Layout>
   );
 }

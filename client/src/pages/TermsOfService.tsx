@@ -1,34 +1,9 @@
 import { Link } from "wouter";
-import { Settings } from "lucide-react";
-import Footer from "@/components/Footer";
+import Layout from "@/components/Layout";
 
 export default function TermsOfService() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-navy border-b border-gray-200 sticky top-0 z-40">
-        <div className="px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link href="/dashboard">
-              <div className="flex flex-col cursor-pointer">
-                <h1 className="text-white text-2xl font-extrabold font-display tracking-wide">
-                  BUMPAbles
-                </h1>
-                <p className="text-white text-sm font-medium opacity-90 -mt-1">
-                  Get out and have fun!
-                </p>
-              </div>
-            </Link>
-            
-            <div className="flex items-center">
-              <div className="h-8 w-8 bg-white rounded-lg flex items-center justify-center">
-                <Settings className="h-5 w-5 text-navy" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-
+    <Layout>
       <div className="max-w-4xl mx-auto p-6 bg-white min-h-screen">
         {/* Return to Collection Link */}
         <div className="mb-6">
@@ -101,9 +76,6 @@ export default function TermsOfService() {
           </div>
         </div>
       </div>
-
-      {/* Footer */}
-      <Footer />
-    </div>
+    </Layout>
   );
 }

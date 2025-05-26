@@ -66,8 +66,8 @@ function Router() {
       <Route path="/admin/users" component={ManageUsers} />
       <Route path="/admin/items" component={ManageItems} />
       <Route path="/admin/collections" component={ManageHunts} />
-      <Route path="/terms" component={TermsOfService} />
-      <Route path="/privacy" component={PrivacyPolicy} />
+      <Route path="/terms-of-service" component={TermsOfService} />
+      <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route component={NotFound} />
     </Switch>
   );
