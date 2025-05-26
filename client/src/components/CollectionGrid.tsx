@@ -48,9 +48,9 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
   };
 
   const getAssignedLocation = (item: any, index: number) => {
-    // Only return the actual assigned location by locationId
+    // Only return the actual assigned location by locationId text field
     if (item.locationId && locations && Array.isArray(locations)) {
-      const actualLocation = locations.find((loc: any) => loc.id === item.locationId);
+      const actualLocation = locations.find((loc: any) => loc.locationId === item.locationId);
       return actualLocation || null;
     }
     

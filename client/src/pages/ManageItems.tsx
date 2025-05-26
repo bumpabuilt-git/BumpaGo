@@ -40,6 +40,7 @@ interface Hunt {
 
 interface Location {
   id: number;
+  locationId: string;
   name: string;
   street: string;
   city: string;
@@ -621,15 +622,15 @@ export default function ManageItems() {
                 <div>
                   <Label htmlFor="edit-location">Location *</Label>
                   <Select
-                    value={formData.locationId?.toString() || ""}
-                    onValueChange={(value) => setFormData({ ...formData, locationId: parseInt(value) })}
+                    value={formData.locationId || ""}
+                    onValueChange={(value) => setFormData({ ...formData, locationId: value })}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select location" />
                     </SelectTrigger>
                     <SelectContent>
                       {locations?.map((location: Location) => (
-                        <SelectItem key={location.id} value={location.id.toString()}>
+                        <SelectItem key={location.locationId} value={location.locationId}>
                           {location.name}
                         </SelectItem>
                       ))}
