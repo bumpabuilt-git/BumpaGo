@@ -11,7 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 interface CollectionConfirmationModalProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose: (selectedProfileId?: number) => void;
   item: any;
   location: any;
   profileId: number;
@@ -75,7 +75,7 @@ export default function CollectionConfirmationModal({
         description: `You found the ${item.name}! Great job!`,
         duration: 5000,
       });
-      onClose();
+      onClose(selectedProfileId);
     },
     onError: (error) => {
       console.error("Error collecting item:", error);
@@ -95,7 +95,7 @@ export default function CollectionConfirmationModal({
   if (!item || !location) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-center text-green-600">
@@ -177,7 +177,7 @@ export default function CollectionConfirmationModal({
           <div className="flex gap-3 pt-2">
             <Button
               variant="outline"
-              onClick={onClose}
+              onClick={() => onClose()}
               disabled={collectItemMutation.isPending}
               className="flex-1"
             >

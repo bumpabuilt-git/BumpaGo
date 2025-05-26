@@ -149,10 +149,19 @@ export default function Dashboard() {
     setShowCollectionModal(true);
   };
 
-  const handleCollectionComplete = () => {
+  const handleCollectionComplete = (selectedProfileId?: number) => {
     setShowCollectionModal(false);
     setFoundItem(null);
     setFoundLocation(null);
+    
+    // Switch to the profile that collected the item
+    if (selectedProfileId && allProfiles) {
+      const selectedProfile = allProfiles.find((p: any) => p.id === selectedProfileId);
+      if (selectedProfile) {
+        setCurrentProfile(selectedProfile);
+      }
+    }
+    
     // Check for completion after a successful collection
     setTimeout(() => {
       checkForCompletion();
