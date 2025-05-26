@@ -47,12 +47,15 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
         ? Math.min(...profileCollections.map((c: any) => new Date(c.submittedAt).getTime()))
         : Date.now();
 
+      // Check if this profile has completed the hunt (collected all non-exclusive items)
+      const isComplete = profileCollections.length >= huntItems.length && huntItems.length > 0;
+
       return {
         profile,
         collectionsCount: profileCollections.length,
         totalItems: huntItems.length,
         earliestSubmission,
-        isComplete: profileCollections.length === huntItems.length && huntItems.length > 0
+        isComplete
       };
     });
 
