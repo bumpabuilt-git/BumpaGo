@@ -470,6 +470,14 @@ export class FirestoreStorage implements IStorage {
     })) as Collection[];
   }
 
+  async getAllCollections(): Promise<Collection[]> {
+    const snapshot = await collections.collections.get();
+    return snapshot.docs.map(doc => ({ 
+      id: parseInt(doc.id), 
+      ...doc.data() 
+    })) as Collection[];
+  }
+
   async getPendingCollections(): Promise<any[]> {
     const snapshot = await collections.collections.where('photoStatus', '==', 'pending').get();
     return snapshot.docs.map(doc => ({ 

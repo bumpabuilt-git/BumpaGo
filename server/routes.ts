@@ -399,6 +399,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/admin/collections", async (req, res) => {
+    try {
+      const allCollections = await storage.getAllCollections();
+      res.json(allCollections);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.get("/api/collections/pending", async (req, res) => {
     try {
       const pendingCollections = await storage.getPendingCollections();

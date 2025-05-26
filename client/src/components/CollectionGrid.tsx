@@ -36,6 +36,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
   console.log("CollectionGrid - locations:", locations);
   console.log("CollectionGrid - items:", items);
   console.log("CollectionGrid - collections:", collections);
+  console.log("CollectionGrid - allCollections:", allCollections);
 
   const getCollectionForItem = (itemId: number) => {
     return collections?.find((c: any) => 

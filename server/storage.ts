@@ -44,6 +44,7 @@ export interface IStorage {
   // Collection methods
   createCollection(collection: InsertCollection): Promise<Collection>;
   getCollectionsByProfile(profileId: number): Promise<Collection[]>;
+  getAllCollections(): Promise<Collection[]>;
   getPendingCollections(): Promise<any[]>;
   moderateCollection(id: number, action: "approve" | "reject"): Promise<Collection>;
 
@@ -301,6 +302,10 @@ export class MemStorage implements IStorage {
     return Array.from(this.collections.values()).filter(
       collection => collection.profileId === profileId
     );
+  }
+
+  async getAllCollections(): Promise<Collection[]> {
+    return Array.from(this.collections.values());
   }
 
   async getPendingCollections(): Promise<any[]> {
