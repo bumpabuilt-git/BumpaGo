@@ -212,7 +212,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                     <p className="font-medium text-gray-900">
                       {entry.profile.firstName} {entry.profile.lastName[0]}.
                     </p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-xs text-gray-500">
                       {entry.isComplete && entry.mostRecentNonExclusiveCollection ? 
                         `Completed on ${(() => {
                           const timestamp = entry.mostRecentNonExclusiveCollection.submittedAt;
