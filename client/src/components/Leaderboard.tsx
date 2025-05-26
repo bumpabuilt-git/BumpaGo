@@ -82,6 +82,20 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
       // Check if this profile has completed the hunt (collected all non-exclusive items)
       const isComplete = nonExclusiveCollections.length >= huntItems.length && huntItems.length > 0;
 
+      // Find most recent non-exclusive collection for status display
+      const mostRecentNonExclusiveCollection = nonExclusiveCollections.length > 0 
+        ? nonExclusiveCollections.reduce((latest: any, current: any) => {
+            const currentTime = new Date(current.submittedAt).getTime();
+            const latestTime = new Date(latest.submittedAt).getTime();
+            return currentTime > latestTime ? current : latest;
+          })
+        : null;
+
+      // Get the item name for the most recent collection
+      const mostRecentItemName = mostRecentNonExclusiveCollection
+        ? huntItems.find((item: any) => item.id === mostRecentNonExclusiveCollection.itemId)?.name || 'Unknown Item'
+        : null;
+
       return {
         profile,
         nonExclusiveCollected: nonExclusiveCollections.length,
@@ -89,7 +103,9 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
         totalCollected: uniqueCollections.length, // For ranking purposes
         totalNonExclusiveItems: huntItems.length,
         earliestSubmission,
-        isComplete
+        isComplete,
+        mostRecentNonExclusiveCollection,
+        mostRecentItemName
       };
     });
 
@@ -153,9 +169,14 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                     {entry.exclusiveCollected > 0 && ` + ${entry.exclusiveCollected} ${entry.exclusiveCollected === 1 ? 'exclusive' : 'exclusives'}`}
                   </p>
                   <p className="text-xs text-gray-500">items found</p>
-                  {entry.isComplete && (
+                  {entry.isComplete && entry.mostRecentNonExclusiveCollection && (
                     <Badge className="bg-emerald-100 text-emerald-800 text-xs mt-1">
-                      Complete
+                      Completed on {new Date(entry.mostRecentNonExclusiveCollection.submittedAt).toLocaleDateString()}
+                    </Badge>
+                  )}
+                  {!entry.isComplete && entry.mostRecentNonExclusiveCollection && entry.mostRecentItemName && (
+                    <Badge className="bg-blue-100 text-blue-800 text-xs mt-1">
+                      {entry.mostRecentItemName} collected on {new Date(entry.mostRecentNonExclusiveCollection.submittedAt).toLocaleDateString()}
                     </Badge>
                   )}
                 </div>
