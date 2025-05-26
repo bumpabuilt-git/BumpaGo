@@ -227,7 +227,7 @@ export default function Dashboard() {
                 <div className="w-1 h-1 bg-current rounded"></div>
                 <div className="w-1 h-1 bg-current rounded"></div>
               </div>
-              My Collection
+              {currentProfile?.firstName || profile?.firstName || 'My'}'s Collection
             </TabsTrigger>
             <TabsTrigger 
               value="leaderboard"
