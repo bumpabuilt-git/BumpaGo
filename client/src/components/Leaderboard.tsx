@@ -79,9 +79,9 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
 
 
 
-      // Find earliest submission time for tie-breaking
-      const earliestSubmission = uniqueCollections.length > 0 
-        ? Math.min(...uniqueCollections.map((c: any) => new Date(c.submittedAt).getTime()))
+      // Find most recent submission time for tie-breaking
+      const mostRecentSubmission = uniqueCollections.length > 0 
+        ? Math.max(...uniqueCollections.map((c: any) => new Date(c.submittedAt).getTime()))
         : Date.now();
 
       // Check if this profile has completed the hunt (collected all non-exclusive items)
@@ -107,21 +107,21 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
         exclusiveCollected: exclusiveCollections.length,
         totalCollected: uniqueCollections.length, // For ranking purposes
         totalNonExclusiveItems: huntItems.length,
-        earliestSubmission,
+        mostRecentSubmission,
         isComplete,
         mostRecentNonExclusiveCollection,
         mostRecentItemName
       };
     });
 
-    // Sort by total collections count (desc), then by earliest submission (asc)
+    // Sort by total collections count (desc), then by most recent submission (asc - earlier dates win)
     return profileStats
       .filter(stat => stat.totalCollected > 0) // Only show profiles with at least 1 collection
       .sort((a, b) => {
         if (b.totalCollected !== a.totalCollected) {
           return b.totalCollected - a.totalCollected;
         }
-        return a.earliestSubmission - b.earliestSubmission;
+        return a.mostRecentSubmission - b.mostRecentSubmission;
       })
       .slice(0, 10); // Top 10 only
   }, [allProfiles, allCollections, items, huntId]);
