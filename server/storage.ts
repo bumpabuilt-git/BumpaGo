@@ -19,8 +19,6 @@ export interface IStorage {
   getProfile(id: number): Promise<Profile | undefined>;
   getProfilesByUser(userId: number): Promise<Profile[]>;
   createProfile(profile: InsertProfile): Promise<Profile>;
-  updateProfile(id: number, updates: Partial<Profile>): Promise<Profile>;
-  checkPseudonymAvailability(pseudonym: string): Promise<boolean>;
 
   // Location methods
   getAllLocations(): Promise<Location[]>;

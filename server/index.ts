@@ -48,12 +48,6 @@ app.use((req, res, next) => {
   });
   
   const server = await registerRoutes(app);
-  
-  // Add a catch-all for API routes that weren't matched to prevent Vite from handling them
-  app.use('/api/*', (req, res) => {
-    console.log(`Unmatched API route: ${req.method} ${req.path}`);
-    res.status(404).json({ error: 'API route not found' });
-  });
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

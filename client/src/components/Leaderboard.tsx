@@ -12,24 +12,6 @@ export default function Leaderboard() {
     queryKey: ["/api/locations/popular"],
   });
 
-  const formatDisplayName = (profile: any) => {
-    if (!profile) return "Unknown";
-    
-    const { firstName, lastName, displayNamePreference, pseudonym } = profile;
-    
-    switch (displayNamePreference) {
-      case "first_last_initial":
-        return `${firstName} ${lastName?.[0] || ""}.`;
-      case "first_name":
-        return firstName;
-      case "anonymous":
-        return pseudonym || "Anonymous";
-      case "full_name":
-      default:
-        return `${firstName} ${lastName || ""}`.trim();
-    }
-  };
-
   const getLocationIcon = (itemName: string) => {
     switch (itemName?.toLowerCase()) {
       case "tower crane":
@@ -62,7 +44,7 @@ export default function Leaderboard() {
               <div className="bg-gray-200 rounded-lg p-3 h-20 flex items-end">
                 <div className="text-center w-full">
                   <p className="text-sm font-semibold text-gray-700">
-                    {formatDisplayName(topThree[1].profile)}
+                    {topThree[1].profile?.firstName} {topThree[1].profile?.lastName?.[0]}.
                   </p>
                   <p className="text-xs text-gray-600">
                     {topThree[1].collectionsCount}/8
@@ -81,7 +63,7 @@ export default function Leaderboard() {
               <div className="bg-amber-400 rounded-lg p-4 h-24 flex items-end">
                 <div className="text-center w-full">
                   <p className="text-sm font-bold text-amber-900">
-                    {formatDisplayName(topThree[0].profile)}
+                    {topThree[0].profile?.firstName} {topThree[0].profile?.lastName?.[0]}.
                   </p>
                   <p className="text-xs text-amber-800">
                     {topThree[0].collectionsCount}/8 ✨
@@ -100,7 +82,7 @@ export default function Leaderboard() {
               <div className="bg-amber-100 rounded-lg p-2 h-16 flex items-end">
                 <div className="text-center w-full">
                   <p className="text-sm font-semibold text-amber-700">
-                    {formatDisplayName(topThree[2].profile)}
+                    {topThree[2].profile?.firstName} {topThree[2].profile?.lastName?.[0]}.
                   </p>
                   <p className="text-xs text-amber-600">
                     {topThree[2].collectionsCount}/8
@@ -127,7 +109,7 @@ export default function Leaderboard() {
                 </div>
                 <div>
                   <p className="font-medium text-gray-900">
-                    {formatDisplayName(entry.profile)}
+                    {entry.profile?.firstName} {entry.profile?.lastName?.[0]}.
                   </p>
                   <p className="text-sm text-gray-500">
                     {entry.completedAt ? 

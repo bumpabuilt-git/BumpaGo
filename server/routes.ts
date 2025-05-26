@@ -8,68 +8,10 @@ import { collections } from "./lib/firestore";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
-  // Profile settings routes using POST method for reliable routing in Vite dev environment
-  app.post("/api/admin/profiles/:id/display-preference", async (req, res) => {
-    try {
-      const profileId = parseInt(req.params.id);
-      const { displayNamePreference, pseudonym } = req.body;
-      
-      console.log("=== DISPLAY PREFERENCE UPDATE DEBUG ===");
-      console.log("Profile ID:", profileId);
-      console.log("Request body:", req.body);
-      console.log("Display preference:", displayNamePreference);
-      console.log("Pseudonym:", pseudonym);
-
-      if (!displayNamePreference || !["full_name", "first_last_initial", "first_name", "anonymous"].includes(displayNamePreference)) {
-        console.log("Invalid display preference provided");
-        return res.status(400).json({ message: "Invalid display name preference" });
-      }
-
-      const updates: any = { displayNamePreference };
-      if (displayNamePreference === "anonymous" && pseudonym) {
-        updates.pseudonym = pseudonym;
-      }
-      
-      console.log("Updates to apply:", updates);
-      const updatedProfile = await storage.updateProfile(profileId, updates);
-      console.log("Profile updated successfully:", updatedProfile);
-      res.json(updatedProfile);
-    } catch (error: any) {
-      console.error("=== DISPLAY PREFERENCE UPDATE ERROR ===");
-      console.error("Error details:", error);
-      console.error("Error message:", error?.message);
-      console.error("Error stack:", error?.stack);
-      res.status(500).json({ message: "Failed to update display preference" });
-    }
-  });
-
-  // Pseudonym availability check route
-  app.get("/api/admin/profiles/check-pseudonym/:pseudonym", async (req, res) => {
-    try {
-      const pseudonym = decodeURIComponent(req.params.pseudonym);
-      const isAvailable = await storage.checkPseudonymAvailability(pseudonym);
-      res.json({ isAvailable });
-    } catch (error: any) {
-      console.error("Error checking pseudonym availability:", error);
-      res.status(500).json({ message: "Failed to check pseudonym availability" });
-    }
-  });
-  
   // Simple test route to verify API routing works
   app.get("/api/test", (req, res) => {
     console.log("=== TEST ROUTE HIT ===");
     res.json({ message: "API routing works!", timestamp: new Date().toISOString() });
-  });
-
-  // Test PATCH route to verify PATCH method works
-  app.patch("/api/test-patch", (req, res) => {
-    console.log("=== TEST PATCH ROUTE HIT ===");
-    console.log("Request body:", req.body);
-    res.json({ 
-      message: "PATCH routing works!", 
-      body: req.body,
-      timestamp: new Date().toISOString() 
-    });
   });
   
 
@@ -664,8 +606,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
-
-  // Profile settings routes moved to top for routing priority
 
   app.get("/api/admin/locations", async (req, res) => {
     try {

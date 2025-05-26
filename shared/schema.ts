@@ -24,8 +24,6 @@ export const profiles = pgTable("profiles", {
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
   isSelf: boolean("is_self").notNull().default(false),
-  displayNamePreference: text("display_name_preference").notNull().default("full_name"), // "full_name", "first_last_initial", "first_name", "anonymous"
-  pseudonym: text("pseudonym"), // Generated pseudonym for anonymous display
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
