@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
+import { useQRCode } from "@/contexts/QRCodeContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ export default function Onboarding() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
+  const { pendingQRCode, pendingItem, clearPendingData } = useQRCode();
   const [step, setStep] = useState(1);
   const [huntingFor, setHuntingFor] = useState<'self' | 'other' | null>(null);
   const [firstName, setFirstName] = useState("");
@@ -79,12 +81,43 @@ export default function Onboarding() {
         isSelf: huntingFor === 'self',
       };
 
-      await apiRequest("POST", "/api/profiles", profileData);
+      const profileResult = await apiRequest("POST", "/api/profiles", profileData);
+      const createdProfile = await profileResult.json();
       
-      toast({
-        title: "Welcome to Bumpa Built!",
-        description: `${huntingFor === 'self' ? 'Your' : 'The hunter\'s'} profile has been created. Let's start the scavenger hunt adventure!`,
-      });
+      // Process pending QR code scan if exists
+      if (pendingQRCode && pendingItem) {
+        try {
+          const collectionData = {
+            profileId: createdProfile.id,
+            itemId: pendingItem.id,
+            photoUrl: null,
+            photoStatus: "pending",
+            sharedToSocial: false,
+            socialPlatforms: [],
+          };
+
+          await apiRequest("POST", "/api/collections", collectionData);
+          
+          toast({
+            title: `Welcome to BumpaGo!`,
+            description: `Profile created and ${pendingItem.name} has been added to your collection!`,
+          });
+          
+          // Clear the pending data
+          clearPendingData();
+        } catch (error) {
+          console.error("Error collecting pending item:", error);
+          toast({
+            title: "Welcome to BumpaGo!",
+            description: `Profile created! You can now scan QR codes to collect items.`,
+          });
+        }
+      } else {
+        toast({
+          title: "Welcome to BumpaGo!",
+          description: `${huntingFor === 'self' ? 'Your' : 'The hunter\'s'} profile has been created. Let's start the scavenger hunt adventure!`,
+        });
+      }
       
       setLocation("/dashboard");
     } catch (error) {
@@ -105,7 +138,7 @@ export default function Onboarding() {
           <div className="bg-navy/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
             <MapPin className="text-navy h-8 w-8" />
           </div>
-          <CardTitle className="text-2xl text-gray-900">Welcome to Bumpa Built Collections!</CardTitle>
+          <CardTitle className="text-2xl text-gray-900">Welcome to BumpaGo!</CardTitle>
           <CardDescription>
             {step === 1 
               ? "Let's start by getting your account information." 
