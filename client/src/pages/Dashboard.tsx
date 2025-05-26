@@ -287,7 +287,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-white text-2xl font-extrabold font-display tracking-wide">
-                Bumpa Collectibles
+                BUMPA Collectibles
               </h1>
             </div>
             
