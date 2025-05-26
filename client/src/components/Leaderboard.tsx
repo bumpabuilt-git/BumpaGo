@@ -159,7 +159,24 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                       {entry.profile.firstName} {entry.profile.lastName[0]}.
                     </p>
                     <p className="text-sm text-gray-500">
-                      {entry.isComplete ? "Hunt Complete!" : "In progress"}
+                      {entry.isComplete && entry.mostRecentNonExclusiveCollection ? 
+                        `Completed on ${(() => {
+                          const timestamp = entry.mostRecentNonExclusiveCollection.submittedAt;
+                          if (timestamp && timestamp._seconds) {
+                            return new Date(timestamp._seconds * 1000).toLocaleDateString();
+                          }
+                          return new Date(timestamp).toLocaleDateString();
+                        })()}` :
+                        !entry.isComplete && entry.mostRecentNonExclusiveCollection && entry.mostRecentItemName ?
+                        `${entry.mostRecentItemName} collected on ${(() => {
+                          const timestamp = entry.mostRecentNonExclusiveCollection.submittedAt;
+                          if (timestamp && timestamp._seconds) {
+                            return new Date(timestamp._seconds * 1000).toLocaleDateString();
+                          }
+                          return new Date(timestamp).toLocaleDateString();
+                        })()}` :
+                        entry.isComplete ? "Hunt Complete!" : "In progress"
+                      }
                     </p>
                   </div>
                 </div>
@@ -169,28 +186,6 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                     {entry.exclusiveCollected > 0 && ` + ${entry.exclusiveCollected} ${entry.exclusiveCollected === 1 ? 'exclusive' : 'exclusives'}`}
                   </p>
                   <p className="text-xs text-gray-500">items found</p>
-                  {entry.isComplete && entry.mostRecentNonExclusiveCollection && (
-                    <Badge className="bg-emerald-100 text-emerald-800 text-xs mt-1">
-                      Completed on {(() => {
-                        const timestamp = entry.mostRecentNonExclusiveCollection.submittedAt;
-                        if (timestamp && timestamp._seconds) {
-                          return new Date(timestamp._seconds * 1000).toLocaleDateString();
-                        }
-                        return new Date(timestamp).toLocaleDateString();
-                      })()}
-                    </Badge>
-                  )}
-                  {!entry.isComplete && entry.mostRecentNonExclusiveCollection && entry.mostRecentItemName && (
-                    <Badge className="bg-blue-100 text-blue-800 text-xs mt-1">
-                      {entry.mostRecentItemName} collected on {(() => {
-                        const timestamp = entry.mostRecentNonExclusiveCollection.submittedAt;
-                        if (timestamp && timestamp._seconds) {
-                          return new Date(timestamp._seconds * 1000).toLocaleDateString();
-                        }
-                        return new Date(timestamp).toLocaleDateString();
-                      })()}
-                    </Badge>
-                  )}
                 </div>
               </div>
             );
