@@ -142,10 +142,25 @@ export default function Dashboard() {
     if (currentUser?.currentHunt && hunts && !selectedHuntId) {
       setSelectedHuntId(currentUser.currentHunt);
     } else if (hunts && hunts.length > 0 && !selectedHuntId && !currentUser?.currentHunt) {
-      // If no currentHunt, default to first active hunt
-      const activeHunts = hunts.filter((hunt: any) => hunt.isActive);
-      if (activeHunts.length > 0) {
-        setSelectedHuntId(activeHunts[0].id);
+      // If no currentHunt, default to first ongoing hunt that hasn't ended
+      const now = new Date();
+      const ongoingHunts = hunts.filter((hunt: any) => {
+        const endDate = hunt.endDate ? new Date(hunt.endDate) : null;
+        const startDate = hunt.startDate ? new Date(hunt.startDate) : null;
+        
+        return hunt.isActive && 
+               (!endDate || endDate > now) && 
+               (!startDate || startDate <= now);
+      });
+      
+      if (ongoingHunts.length > 0) {
+        setSelectedHuntId(ongoingHunts[0].id);
+      } else {
+        // If no ongoing hunts, fall back to any active hunt
+        const activeHunts = hunts.filter((hunt: any) => hunt.isActive);
+        if (activeHunts.length > 0) {
+          setSelectedHuntId(activeHunts[0].id);
+        }
       }
     }
   }, [currentUser, hunts, selectedHuntId]);
