@@ -286,63 +286,6 @@ export default function Dashboard() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="font-display font-black text-xl text-white">Bumpa Built</h1>
-              {/* Hunter Selector Dropdown */}
-              {currentProfile && (
-                allProfiles && allProfiles.length > 1 ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm" className="h-auto p-0 text-left justify-start hover:bg-transparent">
-                        <div className="flex items-center gap-2 text-sm text-white">
-                          <User className="h-4 w-4" />
-                          <span>{currentProfile?.firstName} {currentProfile?.lastName}</span>
-                          {currentProfile?.isSelf && (
-                            <Badge variant="secondary" className="text-xs">You</Badge>
-                          )}
-                          <ChevronDown className="h-3 w-3" />
-                        </div>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-48">
-                      {allProfiles.map((profile) => (
-                        <DropdownMenuItem
-                          key={profile.id}
-                          onClick={() => setCurrentProfile(profile)}
-                          className={`flex items-center justify-between ${
-                            currentProfile?.id === profile.id ? 'bg-primary-50' : ''
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <User className="h-4 w-4" />
-                            <span>{profile.firstName} {profile.lastName}</span>
-                          </div>
-                          {profile.isSelf && (
-                            <Badge variant="secondary" className="text-xs">You</Badge>
-                          )}
-                          {currentProfile?.id === profile.id && (
-                            <div className="w-2 h-2 bg-primary-600 rounded-full"></div>
-                          )}
-                        </DropdownMenuItem>
-                      ))}
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        onClick={() => setShowManageHunters(true)}
-                        className="flex items-center gap-2 text-primary-600"
-                      >
-                        <Plus className="h-4 w-4" />
-                        <span>Add Collector</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : (
-                  <p className="text-sm text-gray-500">
-                    <User className="h-4 w-4 inline mr-2" />
-                    {currentProfile?.firstName} {currentProfile?.lastName}
-                    {currentProfile?.isSelf && (
-                      <Badge variant="secondary" className="ml-2 text-xs">You</Badge>
-                    )}
-                  </p>
-                )
-              )}
             </div>
             
             <div className="flex items-center">
@@ -376,18 +319,55 @@ export default function Dashboard() {
       {/* Navigation Tabs */}
       <Tabs defaultValue="collection" className="w-full">
         <div className="bg-white border-b border-gray-200">
-          <TabsList className="grid w-full grid-cols-2 bg-transparent h-auto p-0">
+          <TabsList className="grid w-full grid-cols-2 bg-transparent h-auto p-0" style={{ gridTemplateColumns: '2fr 1fr' }}>
             <TabsTrigger 
               value="collection"
-              className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none"
+              className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none flex items-center justify-between"
             >
-              <div className="grid grid-cols-2 gap-1 mr-2">
-                <div className="w-1 h-1 bg-current rounded"></div>
-                <div className="w-1 h-1 bg-current rounded"></div>
-                <div className="w-1 h-1 bg-current rounded"></div>
-                <div className="w-1 h-1 bg-current rounded"></div>
-              </div>
-              {currentProfile?.firstName || profile?.firstName || 'My'}'s Collection
+              <span>{currentProfile?.firstName || profile?.firstName || 'My'}'s Collection</span>
+              {currentProfile && allProfiles && allProfiles.length > 1 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className="h-auto p-1 hover:bg-gray-100 ml-2"
+                    >
+                      <ChevronDown className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    {allProfiles.map((profile) => (
+                      <DropdownMenuItem
+                        key={profile.id}
+                        onClick={() => setCurrentProfile(profile)}
+                        className={`flex items-center justify-between ${
+                          currentProfile?.id === profile.id ? 'bg-primary-50' : ''
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <User className="h-4 w-4" />
+                          <span>{profile.firstName} {profile.lastName}</span>
+                        </div>
+                        {profile.isSelf && (
+                          <Badge variant="secondary" className="text-xs">You</Badge>
+                        )}
+                        {currentProfile?.id === profile.id && (
+                          <div className="w-2 h-2 bg-primary-600 rounded-full"></div>
+                        )}
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => setShowManageHunters(true)}
+                      className="flex items-center gap-2 text-primary-600"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <span>Add Collector</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </TabsTrigger>
             <TabsTrigger 
               value="leaderboard"
