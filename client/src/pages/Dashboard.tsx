@@ -296,19 +296,8 @@ export default function Dashboard() {
             <div className="flex items-center">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="bg-white rounded-lg hover:bg-gray-100 p-0.5 h-12 w-12">
-                    <svg
-                      width="44"
-                      height="44"
-                      viewBox="0 0 44 44"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="text-navy"
-                    >
-                      <rect x="4" y="8" width="36" height="6" rx="3" fill="currentColor" />
-                      <rect x="4" y="19" width="36" height="6" rx="3" fill="currentColor" />
-                      <rect x="4" y="30" width="36" height="6" rx="3" fill="currentColor" />
-                    </svg>
+                  <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
+                    <Settings className="h-5 w-5 text-navy" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
