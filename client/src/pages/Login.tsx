@@ -79,8 +79,12 @@ export default function Login() {
           title: "Account Created!",
           description: "Welcome to Bumpa Built! Now let's set up your profile.",
         });
-        // New users go to onboarding
-        setLocation("/onboarding");
+        // New users go to onboarding, preserve QR code if present
+        if (pendingItem) {
+          setLocation(`/onboarding?qr=${pendingItem.qrCode}`);
+        } else {
+          setLocation("/onboarding");
+        }
       } else {
         await signIn(email, password);
         // Existing users go to dashboard, with QR code if pending

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQRCode } from "@/contexts/QRCodeContext";
@@ -14,7 +14,7 @@ export default function Onboarding() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
-  const { pendingQRCode, pendingItem, clearPendingData } = useQRCode();
+  const { pendingQRCode, pendingItem, clearPendingData, setPendingQRCode, setPendingItem } = useQRCode();
   const [step, setStep] = useState(1);
   const [huntingFor, setHuntingFor] = useState<'self' | 'other' | null>(null);
   const [firstName, setFirstName] = useState("");
@@ -23,6 +23,35 @@ export default function Onboarding() {
   const [profileFirstName, setProfileFirstName] = useState("");
   const [profileLastName, setProfileLastName] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Check for QR code in URL when onboarding component loads
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrFromUrl = urlParams.get('qr');
+    
+    if (qrFromUrl && !pendingItem) {
+      // Store the QR code for later processing
+      setPendingQRCode(qrFromUrl);
+      
+      // Fetch item information
+      const fetchItemInfo = async () => {
+        try {
+          const response = await fetch(`/api/items/by-qr/${qrFromUrl}`);
+          if (response.ok) {
+            const item = await response.json();
+            setPendingItem(item);
+          }
+        } catch (error) {
+          console.error("Error fetching item info for QR code:", error);
+        }
+      };
+      
+      fetchItemInfo();
+      
+      // Clear the URL parameter to avoid repeated processing
+      window.history.replaceState({}, '', '/onboarding');
+    }
+  }, [setPendingQRCode, setPendingItem, pendingItem]);
 
   const handleUserDetailsSubmit = (e: React.FormEvent) => {
     e.preventDefault();
