@@ -19,7 +19,7 @@ import ManageCollectors from "@/components/ManageHunters";
 import QRCodeModal from "@/components/QRCodeModal";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
 import Leaderboard from "@/components/Leaderboard";
-import Footer from "@/components/Footer";
+import Layout from "@/components/Layout";
 import { useProfiles } from "@/hooks/useProfiles";
 import { useCollections } from "@/hooks/useCollections";
 import { useToast } from "@/hooks/use-toast";
@@ -281,44 +281,7 @@ export default function Dashboard() {
   const totalItems = 8;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-navy border-b border-gray-200 sticky top-0 z-40">
-        <div className="px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-white text-2xl font-extrabold font-display tracking-wide">
-                BUMPAbles
-              </h1>
-              <p className="text-white text-sm font-medium opacity-90 -mt-1">
-                Have fun supporting local!
-              </p>
-            </div>
-            
-            <div className="flex items-center">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
-                    <Settings className="h-5 w-5 text-navy" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
-                    <DropdownMenuItem onClick={() => setLocation('/admin')}>
-                      <Settings className="mr-2 h-4 w-4" />
-                      Admin Tools
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem onClick={handleLogout}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Log Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-        </div>
-      </header>
+    <Layout>
 
       {/* Hunt Banner */}
       <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} />
@@ -569,6 +532,6 @@ export default function Dashboard() {
         location={foundLocation}
         profileId={currentProfile?.id || profile.id}
       />
-    </div>
+    </Layout>
   );
 }

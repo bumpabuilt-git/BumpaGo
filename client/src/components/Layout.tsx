@@ -1,5 +1,14 @@
-import { Link } from "wouter";
-import { Settings } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { Settings, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/contexts/AuthContext";
+import { useQuery } from "@tanstack/react-query";
 import Footer from "@/components/Footer";
 
 interface LayoutProps {
@@ -7,6 +16,24 @@ interface LayoutProps {
 }
 
 export default function Layout({ children }: LayoutProps) {
+  const [location, setLocation] = useLocation();
+  const { user, signOut } = useAuth();
+
+  // Get current user data with roles
+  const { data: currentUser } = useQuery({
+    queryKey: [`/api/users/by-firebase/${user?.uid}`],
+    enabled: !!user?.uid,
+  });
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+      setLocation("/");
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -25,9 +52,25 @@ export default function Layout({ children }: LayoutProps) {
             </Link>
             
             <div className="flex items-center">
-              <div className="h-8 w-8 bg-white rounded-lg flex items-center justify-center">
-                <Settings className="h-5 w-5 text-navy" />
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
+                    <Settings className="h-5 w-5 text-navy" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
+                    <DropdownMenuItem onClick={() => setLocation('/admin')}>
+                      <Settings className="mr-2 h-4 w-4" />
+                      Admin Tools
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Log Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
