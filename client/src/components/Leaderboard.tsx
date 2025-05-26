@@ -280,7 +280,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
+                <p className="text-base font-medium text-gray-900 truncate">
                   {item.name}
                 </p>
                 <p className="text-xs text-gray-500">
