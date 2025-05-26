@@ -376,6 +376,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const collection = await storage.createCollection(req.body);
       console.log("Collection created successfully:", JSON.stringify(collection, null, 2));
       
+      console.log("About to start hunt update process...");
+      
       // Update user's current hunt based on the collected item
       try {
         console.log("=== STARTING HUNT UPDATE PROCESS ===");
