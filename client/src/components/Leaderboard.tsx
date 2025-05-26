@@ -171,12 +171,24 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                   <p className="text-xs text-gray-500">items found</p>
                   {entry.isComplete && entry.mostRecentNonExclusiveCollection && (
                     <Badge className="bg-emerald-100 text-emerald-800 text-xs mt-1">
-                      Completed on {new Date(entry.mostRecentNonExclusiveCollection.submittedAt).toLocaleDateString()}
+                      Completed on {(() => {
+                        const timestamp = entry.mostRecentNonExclusiveCollection.submittedAt;
+                        if (timestamp && timestamp._seconds) {
+                          return new Date(timestamp._seconds * 1000).toLocaleDateString();
+                        }
+                        return new Date(timestamp).toLocaleDateString();
+                      })()}
                     </Badge>
                   )}
                   {!entry.isComplete && entry.mostRecentNonExclusiveCollection && entry.mostRecentItemName && (
                     <Badge className="bg-blue-100 text-blue-800 text-xs mt-1">
-                      {entry.mostRecentItemName} collected on {new Date(entry.mostRecentNonExclusiveCollection.submittedAt).toLocaleDateString()}
+                      {entry.mostRecentItemName} collected on {(() => {
+                        const timestamp = entry.mostRecentNonExclusiveCollection.submittedAt;
+                        if (timestamp && timestamp._seconds) {
+                          return new Date(timestamp._seconds * 1000).toLocaleDateString();
+                        }
+                        return new Date(timestamp).toLocaleDateString();
+                      })()}
                     </Badge>
                   )}
                 </div>
