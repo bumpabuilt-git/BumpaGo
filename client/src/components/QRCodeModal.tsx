@@ -75,6 +75,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         toast({
           title: "Already Collected!",
           description: `You've already found the ${item.name}! Try scanning a different QR code to find more items.`,
+          duration: 5000,
         });
         setQrCode("");
         setIsSearching(false);
@@ -94,6 +95,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
             title: "Exclusive Item Unavailable",
             description: `Sorry! All ${item.name} exclusive items have been collected. There are none remaining.`,
             variant: "destructive",
+            duration: 5000,
           });
           setQrCode("");
           setIsSearching(false);
@@ -130,6 +132,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         title: "Item Not Found",
         description: error?.message || "The QR code you entered doesn't match any items in the current hunt.",
         variant: "destructive",
+        duration: 5000,
       });
     } finally {
       setIsSearching(false);

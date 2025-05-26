@@ -48,6 +48,7 @@ export default function CollectionConfirmationModal({
       toast({
         title: "Item Collected!",
         description: `You found the ${item.name}! Great job!`,
+        duration: 5000,
       });
       onClose();
     },
@@ -57,6 +58,7 @@ export default function CollectionConfirmationModal({
         title: "Collection Failed",
         description: "There was an error recording your find. Please try again.",
         variant: "destructive",
+        duration: 5000,
       });
     },
   });
