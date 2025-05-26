@@ -332,7 +332,7 @@ export default function Dashboard() {
               className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none flex items-center justify-between"
             >
               <span>{currentProfile?.firstName || profile?.firstName || 'My'}'s Collection</span>
-              {currentProfile && allProfiles && allProfiles.length > 1 && (
+              {currentProfile && allProfiles && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button 
