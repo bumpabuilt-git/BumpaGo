@@ -213,7 +213,7 @@ export default function Collection() {
             className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 h-auto font-semibold"
           >
             <Check className="mr-2 h-5 w-5" />
-            Submit Collection
+            {loading ? "Adding..." : "Add to Collection"}
           </Button>
 
           {/* Social Sharing */}
