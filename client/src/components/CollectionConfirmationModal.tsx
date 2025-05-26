@@ -187,7 +187,7 @@ export default function CollectionConfirmationModal({
             <Button
               onClick={handleConfirmCollection}
               disabled={collectItemMutation.isPending}
-              className="flex-1 flex items-center gap-2"
+              className="flex-1 flex items-center gap-2 bg-navy hover:bg-navy/90 text-white"
             >
               <Check className="h-4 w-4" />
               {collectItemMutation.isPending ? "Recording..." : "Confirm Collection"}

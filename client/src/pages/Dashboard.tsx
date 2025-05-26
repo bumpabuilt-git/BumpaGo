@@ -241,18 +241,18 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+      <header className="bg-navy border-b border-gray-200 sticky top-0 z-40">
         <div className="px-4 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="font-display text-xl text-gray-900">Bumpa Built</h1>
+              <h1 className="font-display font-black text-xl text-white">Bumpa Built</h1>
               {/* Hunter Selector Dropdown */}
               {currentProfile && (
                 allProfiles && allProfiles.length > 1 ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="sm" className="h-auto p-0 text-left justify-start hover:bg-transparent">
-                        <div className="flex items-center gap-2 text-sm text-gray-500">
+                        <div className="flex items-center gap-2 text-sm text-white">
                           <User className="h-4 w-4" />
                           <span>{currentProfile?.firstName} {currentProfile?.lastName}</span>
                           {currentProfile?.isSelf && (
@@ -309,7 +309,7 @@ export default function Dashboard() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm">
-                    <Settings className="h-6 w-6" />
+                    <Settings className="h-6 w-6 text-white" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
