@@ -99,13 +99,13 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-navy to-blue-900 flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="bg-blue-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-            <MapPin className="text-blue-600 h-8 w-8" />
+          <div className="bg-navy/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <MapPin className="text-navy h-8 w-8" />
           </div>
-          <CardTitle className="text-2xl text-gray-900">Welcome to Bumpa Built!</CardTitle>
+          <CardTitle className="text-2xl text-gray-900">Welcome to Bumpa Built Collections!</CardTitle>
           <CardDescription>
             {step === 1 
               ? "Let's start by getting your account information." 
@@ -159,12 +159,12 @@ export default function Onboarding() {
                 </div>
               </div>
 
-              <div className="bg-blue-50 p-4 rounded-lg">
+              <div className="bg-navy/5 p-4 rounded-lg">
                 <div className="flex items-start space-x-3">
-                  <User className="text-blue-600 h-5 w-5 mt-0.5" />
+                  <User className="text-navy h-5 w-5 mt-0.5" />
                   <div>
-                    <h3 className="font-medium text-blue-900">Your Information</h3>
-                    <p className="text-sm text-blue-700 mt-1">
+                    <h3 className="font-medium text-navy">Your Information</h3>
+                    <p className="text-sm text-navy/70 mt-1">
                       Email: {user?.email}
                     </p>
                   </div>
@@ -173,7 +173,7 @@ export default function Onboarding() {
               
               <Button 
                 type="submit" 
-                className="w-full bg-blue-600 hover:bg-blue-700"
+                className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto"
               >
                 Continue
               </Button>
@@ -188,7 +188,7 @@ export default function Onboarding() {
                   <Button
                     type="button"
                     variant={huntingFor === 'self' ? 'default' : 'outline'}
-                    className="w-full justify-start"
+                    className={`w-full justify-start ${huntingFor === 'self' ? 'bg-navy hover:bg-navy/90 text-white' : 'border-navy text-navy hover:bg-navy/5'}`}
                     onClick={() => setHuntingFor('self')}
                   >
                     <User className="w-4 h-4 mr-2" />
@@ -197,7 +197,7 @@ export default function Onboarding() {
                   <Button
                     type="button"
                     variant={huntingFor === 'other' ? 'default' : 'outline'}
-                    className="w-full justify-start"
+                    className={`w-full justify-start ${huntingFor === 'other' ? 'bg-navy hover:bg-navy/90 text-white' : 'border-navy text-navy hover:bg-navy/5'}`}
                     onClick={() => setHuntingFor('other')}
                   >
                     <User className="w-4 h-4 mr-2" />
@@ -238,14 +238,14 @@ export default function Onboarding() {
                 <Button 
                   type="button"
                   variant="outline"
-                  className="flex-1"
+                  className="flex-1 border-navy text-navy hover:bg-navy/5"
                   onClick={() => setStep(1)}
                 >
                   Back
                 </Button>
                 <Button 
                   type="button"
-                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  className="flex-1 bg-navy hover:bg-navy/90 text-white py-4 h-auto"
                   disabled={!huntingFor || loading}
                   onClick={handleFinalSubmit}
                 >
