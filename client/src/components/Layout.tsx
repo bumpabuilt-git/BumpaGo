@@ -43,10 +43,10 @@ export default function Layout({ children }: LayoutProps) {
             <Link href="/dashboard">
               <div className="flex flex-col cursor-pointer">
                 <h1 className="text-white text-2xl font-extrabold font-display tracking-wide">
-                  BUMPAbles
+                  BumpaGo
                 </h1>
                 <p className="text-white text-sm font-medium opacity-90 -mt-1">
-                  Have fun supporting local!
+                  Get out and go find 'em!
                 </p>
               </div>
             </Link>
