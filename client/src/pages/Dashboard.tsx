@@ -432,7 +432,7 @@ export default function Dashboard() {
         const now = new Date();
         const pastHunts = hunts?.filter((hunt: any) => {
           const endDate = new Date(hunt.endDate);
-          return hunt.isActive && endDate <= now;
+          return hunt.isActive && endDate <= now && hunt.id !== selectedHuntId;
         }) || [];
         
         return pastHunts.length > 0 && (
