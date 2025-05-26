@@ -186,7 +186,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                     {entry.exclusiveCollected > 0 && (
                       <span className="ml-2">
                         +{' '}
-                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">
+                        <span className="inline-flex items-center px-2 py-1 rounded-full text-sm font-semibold bg-yellow-100 text-yellow-800 border border-yellow-200">
                           {entry.exclusiveCollected} {entry.exclusiveCollected === 1 ? 'Exclusive' : 'Exclusives'}
                         </span>
                       </span>
