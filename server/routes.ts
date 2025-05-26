@@ -397,9 +397,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           if (profile) {
             console.log("Updating user", profile.userId, "current hunt to", collectedItem.huntId);
-            // Update the user's current hunt
-            const updatedUser = await storage.updateUserCurrentHunt(profile.userId, collectedItem.huntId);
-            console.log("User hunt updated successfully:", updatedUser);
+            
+            // Use direct Firestore update (same pattern as working updates in this app)
+            const { adminDb } = await import("./lib/firestore.js");
+            const userRef = adminDb.collection('users').doc(profile.userId.toString());
+            
+            await userRef.update({
+              currentHunt: collectedItem.huntId
+            });
+            
+            console.log("User hunt updated successfully via direct Firestore update");
           } else {
             console.log("No profile found for profileId:", profileId);
           }
