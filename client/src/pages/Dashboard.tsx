@@ -27,22 +27,60 @@ import { Settings, QrCode, Printer, MapPin, Trophy, LogOut, Users, ChevronDown, 
 export default function Dashboard() {
   const [location, setLocation] = useLocation();
   const { user, signOut } = useAuth();
-  const { data: profile } = useProfiles(user?.uid);
-  const { data: collections } = useCollections(profile?.id);
+  const { data: allProfiles } = useProfiles(user?.uid);
+  const [currentProfile, setCurrentProfile] = useState<any>(null);
+  const [showCompletion, setShowCompletion] = useState(false);
+  const [showManageHunters, setShowManageHunters] = useState(false);
+  const [showQRCode, setShowQRCode] = useState(false);
+  const [showCollectionModal, setShowCollectionModal] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [selectedLocation, setSelectedLocation] = useState<any>(null);
+  const { data: collections } = useCollections(currentProfile?.id);
+  const { toast } = useToast();
+
+  // Set initial profile when profiles load
+  useEffect(() => {
+    if (allProfiles && allProfiles.length > 0 && !currentProfile) {
+      // Set to the self profile if available, otherwise first profile
+      const selfProfile = allProfiles.find(p => p.isSelf);
+      setCurrentProfile(selfProfile || allProfiles[0]);
+    }
+  }, [allProfiles, currentProfile]);
 
   // Check for QR code in URL parameters
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     
-    if (qrFromUrl && profile) {
+    if (qrFromUrl && currentProfile) {
       // Clear the URL parameter to avoid repeated processing
       window.history.replaceState({}, '', window.location.pathname);
       
       // Process the QR code automatically like manual entry
       handleQRCodeFromUrl(qrFromUrl);
     }
-  }, [profile]); // Re-run when profile loads
+  }, [currentProfile]); // Re-run when profile loads
+
+  const handleItemFound = (item: any, location: any) => {
+    setSelectedItem(item);
+    setSelectedLocation(location);
+    setShowCollectionModal(true);
+  };
+
+  const handleCollectionComplete = (profileId: number) => {
+    // Switch to the completed profile's view
+    const completedProfile = allProfiles?.find(p => p.id === profileId);
+    if (completedProfile) {
+      setCurrentProfile(completedProfile);
+    }
+    setShowCollectionModal(false);
+    checkHuntCompletion();
+  };
+
+  const checkHuntCompletion = () => {
+    // This will be handled by the CompletionModal component
+    // which checks completion status automatically
+  };
 
   const handleQRCodeFromUrl = async (qrCode: string) => {
     try {
@@ -264,7 +302,7 @@ export default function Dashboard() {
     return null;
   }
 
-  if (!profile) {
+  if (!currentProfile) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
