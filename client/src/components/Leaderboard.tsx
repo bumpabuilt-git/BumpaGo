@@ -199,7 +199,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
               <div key={entry.profile.id} className={`p-4 flex items-center justify-between ${
                 isTopThree ? 'bg-gray-50' : ''
               }`}>
-                <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-3 flex-1">
                   <div className={`rounded-full w-10 h-10 flex items-center justify-center ${
                     position === 1 ? 'bg-yellow-100 text-yellow-600' :
                     position === 2 ? 'bg-gray-200 text-gray-600' :
@@ -208,10 +208,23 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                   }`}>
                     <span className="font-semibold text-sm">{position}</span>
                   </div>
-                  <div>
-                    <p className="font-medium text-gray-900">
-                      {entry.profile.firstName} {entry.profile.lastName[0]}.
-                    </p>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between">
+                      <p className="font-medium text-gray-900">
+                        {entry.profile.firstName} {entry.profile.lastName[0]}.
+                      </p>
+                      <p className="font-semibold text-gray-900">
+                        {entry.nonExclusiveCollected}/{entry.totalNonExclusiveItems}
+                        {entry.exclusiveCollected > 0 && (
+                          <span className="ml-2">
+                            +{' '}
+                            <span className="inline-flex items-center px-2 py-1 rounded-full text-sm font-semibold bg-yellow-100 text-yellow-800 border border-yellow-200">
+                              {entry.exclusiveCollected} {entry.exclusiveCollected === 1 ? 'Exclusive' : 'Exclusives'}
+                            </span>
+                          </span>
+                        )}
+                      </p>
+                    </div>
                     <p className="text-xs text-gray-500">
                       {entry.isComplete && entry.mostRecentNonExclusiveCollection ? 
                         `Completed on ${(() => {
@@ -233,20 +246,6 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                       }
                     </p>
                   </div>
-                </div>
-                <div className="text-right">
-                  <p className="font-semibold text-gray-900">
-                    {entry.nonExclusiveCollected}/{entry.totalNonExclusiveItems}
-                    {entry.exclusiveCollected > 0 && (
-                      <span className="ml-2">
-                        +{' '}
-                        <span className="inline-flex items-center px-2 py-1 rounded-full text-sm font-semibold bg-yellow-100 text-yellow-800 border border-yellow-200">
-                          {entry.exclusiveCollected} {entry.exclusiveCollected === 1 ? 'Exclusive' : 'Exclusives'}
-                        </span>
-                      </span>
-                    )}
-                  </p>
-
                 </div>
               </div>
             );
