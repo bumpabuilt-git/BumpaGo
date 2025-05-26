@@ -296,8 +296,8 @@ export default function Dashboard() {
             <div className="flex items-center">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100 p-1">
-                    <Menu className="h-8 w-8 text-navy" />
+                  <Button variant="ghost" className="bg-white rounded-lg hover:bg-gray-100 p-2 h-12 w-12">
+                    <Menu className="h-10 w-10 text-navy" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
