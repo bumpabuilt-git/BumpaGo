@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
+import { useQRCode } from "@/contexts/QRCodeContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ export default function Login() {
   const [, setLocation] = useLocation();
   const { signUp, signIn } = useAuth();
   const { toast } = useToast();
+  const { pendingItem } = useQRCode();
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -86,6 +88,25 @@ export default function Login() {
             </div>
             <h1 className="text-3xl font-extrabold font-display tracking-wide text-gray-900 mb-2">BumpaGo</h1>
             <p className="text-gray-600 font-medium">Get out and go find 'em!</p>
+            
+            {/* Show congratulatory message for QR code scan */}
+            {pendingItem && (
+              <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+                <div className="flex items-center justify-center mb-3">
+                  {pendingItem.imageUrl && (
+                    <img 
+                      src={pendingItem.imageUrl} 
+                      alt={pendingItem.name}
+                      className="w-16 h-16 object-cover rounded-lg mr-3"
+                    />
+                  )}
+                  <div className="text-left">
+                    <h3 className="font-semibold text-green-800">Congrats on finding the {pendingItem.name}!</h3>
+                    <p className="text-sm text-green-600">Please login or sign-up to log your collection.</p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="space-y-6">

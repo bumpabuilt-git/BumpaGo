@@ -4,6 +4,7 @@ import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "./contexts/AuthContext";
+import { QRCodeProvider } from "./contexts/QRCodeContext";
 import Login from "@/pages/Login";
 import Onboarding from "@/pages/Onboarding";
 import Dashboard from "@/pages/Dashboard";
@@ -20,12 +21,44 @@ import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import NotFound from "@/pages/not-found";
 import { useAuth } from "@/contexts/AuthContext";
+import { useQRCode } from "@/contexts/QRCodeContext";
 import PasswordResetDialog from "@/components/PasswordResetDialog";
 import { usePasswordReset } from "@/hooks/usePasswordReset";
+import { useEffect } from "react";
 
 function Router() {
   const { loading, user } = useAuth();
   const { showPasswordReset, handlePasswordResetComplete } = usePasswordReset();
+  const { setPendingQRCode, setPendingItem } = useQRCode();
+
+  // Check for QR code in URL when app loads
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrFromUrl = urlParams.get('qr');
+    
+    if (qrFromUrl && !user) {
+      // User is not authenticated, store the QR code for later processing
+      setPendingQRCode(qrFromUrl);
+      
+      // Fetch item information to show on login screen
+      const fetchItemInfo = async () => {
+        try {
+          const response = await fetch(`/api/items/by-qr/${qrFromUrl}`);
+          if (response.ok) {
+            const item = await response.json();
+            setPendingItem(item);
+          }
+        } catch (error) {
+          console.error("Error fetching item info for QR code:", error);
+        }
+      };
+      
+      fetchItemInfo();
+      
+      // Clear the URL parameter to avoid repeated processing
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, [user, setPendingQRCode, setPendingItem]);
 
   if (loading) {
     return (
@@ -77,10 +110,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+        <QRCodeProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </QRCodeProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
