@@ -607,6 +607,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Profile settings routes
+  app.patch("/api/profiles/:id/display-preference", async (req, res) => {
+    try {
+      const profileId = parseInt(req.params.id);
+      const { displayNamePreference, pseudonym } = req.body;
+
+      if (!displayNamePreference || !["full_name", "first_last_initial", "first_name", "anonymous"].includes(displayNamePreference)) {
+        return res.status(400).json({ error: "Invalid display name preference" });
+      }
+
+      const updates: any = { displayNamePreference };
+      if (displayNamePreference === "anonymous" && pseudonym) {
+        updates.pseudonym = pseudonym;
+      }
+
+      const updatedProfile = await storage.updateProfile(profileId, updates);
+      res.json(updatedProfile);
+    } catch (error: any) {
+      console.error("Error updating profile display preference:", error);
+      res.status(500).json({ error: "Failed to update display preference" });
+    }
+  });
+
+  app.get("/api/profiles/check-pseudonym/:pseudonym", async (req, res) => {
+    try {
+      const pseudonym = decodeURIComponent(req.params.pseudonym);
+      const isAvailable = await storage.checkPseudonymAvailability(pseudonym);
+      res.json({ isAvailable });
+    } catch (error: any) {
+      console.error("Error checking pseudonym availability:", error);
+      res.status(500).json({ error: "Failed to check pseudonym availability" });
+    }
+  });
+
   app.get("/api/admin/locations", async (req, res) => {
     try {
       const locations = await storage.getAllLocations();
