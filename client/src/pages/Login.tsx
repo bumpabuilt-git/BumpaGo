@@ -83,8 +83,12 @@ export default function Login() {
         setLocation("/onboarding");
       } else {
         await signIn(email, password);
-        // Existing users go directly to dashboard
-        setLocation("/dashboard");
+        // Existing users go to dashboard, with QR code if pending
+        if (pendingItem) {
+          setLocation(`/dashboard?qr=${pendingItem.qrCode}`);
+        } else {
+          setLocation("/dashboard");
+        }
       }
     } catch (error: any) {
       const message = error.code === 'auth/email-already-in-use' 
