@@ -534,6 +534,9 @@ export default function Dashboard() {
         </Button>
       </div>
 
+      {/* Footer */}
+      <Footer />
+
       {/* Completion Modal */}
       <CompletionModal
         isOpen={showCompletion}
