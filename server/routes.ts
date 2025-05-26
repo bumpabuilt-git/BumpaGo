@@ -375,6 +375,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Attempting collection creation...");
       const collection = await storage.createCollection(req.body);
       console.log("Collection created successfully:", JSON.stringify(collection, null, 2));
+      
+      // Update user's current hunt based on the collected item
+      try {
+        // Get the item to find its hunt ID
+        const item = await storage.getItemByQRCode("");
+        const items = await storage.getAllItems();
+        const collectedItem = items.find(i => i.id === itemId);
+        
+        if (collectedItem && collectedItem.huntId) {
+          // Get the profile to find the user ID
+          const profile = await storage.getProfile(profileId);
+          if (profile) {
+            // Update the user's current hunt
+            await storage.updateUserCurrentHunt(profile.userId, collectedItem.huntId);
+            console.log(`Updated user ${profile.userId} current hunt to ${collectedItem.huntId}`);
+          }
+        }
+      } catch (huntUpdateError) {
+        console.error("Error updating user current hunt:", huntUpdateError);
+        // Don't fail the collection creation if hunt update fails
+      }
+      
       res.json(collection);
     } catch (error) {
       console.error("=== COLLECTION CREATION ERROR ===");
