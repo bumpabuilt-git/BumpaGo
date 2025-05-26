@@ -24,6 +24,11 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
     queryKey: ["/api/admin/items"],
   });
 
+  // Get all locations
+  const { data: locations } = useQuery({
+    queryKey: ["/api/locations"],
+  });
+
   // Calculate leaderboard data
   const leaderboard = React.useMemo(() => {
     if (!allProfiles || !allCollections || !items || !huntId) return [];
@@ -123,7 +128,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
 
   // Calculate item leaderboard data
   const itemLeaderboard = React.useMemo(() => {
-    if (!allCollections || !items || !huntId) return [];
+    if (!allCollections || !items || !locations || !huntId) return [];
 
     // Get non-exclusive items for this hunt only
     const huntItems = items.filter((item: any) => 
@@ -146,12 +151,16 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
           }, null)
         : null;
 
+      // Find the location for this item
+      const location = locations.find((loc: any) => loc.locationId === item.locationId);
+
       return {
         id: item.id,
         name: item.name,
         imageUrl: item.imageUrl,
         collectionCount: itemCollections.length,
-        lastCollected: lastCollected
+        lastCollected: lastCollected,
+        location: location
       };
     });
 
@@ -168,7 +177,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
         return a.lastCollected ? -1 : 1;
       })
       .slice(0, 10); // Top 10 only
-  }, [allCollections, items, huntId]);
+  }, [allCollections, items, locations, huntId]);
 
 
 
@@ -279,6 +288,20 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                 <p className="text-base font-medium text-gray-900 truncate">
                   {item.name}
                 </p>
+                {item.location && (
+                  <p className="text-xs text-gray-500 mb-1">
+                    <a
+                      href={`https://www.google.com/maps?q=${encodeURIComponent(
+                        `${item.location.name}, ${item.location.street}, ${item.location.city}, ${item.location.state} ${item.location.zip}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:text-blue-800 hover:underline"
+                    >
+                      {item.location.name}
+                    </a>
+                  </p>
+                )}
                 <p className="text-xs text-gray-500">
                   Last collected: {item.lastCollected ? new Date(item.lastCollected._seconds * 1000).toLocaleDateString() : 'Never'}
                 </p>
