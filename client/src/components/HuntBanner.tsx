@@ -24,8 +24,9 @@ export default function HuntBanner({ profileId, huntId }: HuntBannerProps) {
   // Use the specified huntId or fall back to the first active hunt
   const activeHunt = huntId ? hunts?.find((hunt: any) => hunt.id === huntId) : hunts?.find((hunt: any) => hunt.isActive) || hunts?.[0];
   
-  // Calculate remaining items (excluding exclusive items)
-  const nonExclusiveItems = items?.filter((item: any) => !item.isExclusive) || [];
+  // Filter items for the active hunt first, then calculate remaining items (excluding exclusive items)
+  const huntItems = items?.filter((item: any) => item.huntId === activeHunt?.id) || [];
+  const nonExclusiveItems = huntItems.filter((item: any) => !item.isExclusive);
   const nonExclusiveItemIds = nonExclusiveItems.map((item: any) => item.id);
   const collectedNonExclusiveCount = collections?.filter((c: any) => 
     nonExclusiveItemIds.includes(c.itemId)
