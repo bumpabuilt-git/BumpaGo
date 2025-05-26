@@ -5,6 +5,7 @@ import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHu
 import { sendRewardEmail } from "./lib/sendgrid";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections } from "./lib/firestore";
+import { requireAdmin } from "./adminAuth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -18,7 +19,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // ALL ADMIN ENDPOINTS - MUST BE FIRST FOR ROUTING PRIORITY
   // Hunt management endpoints
-  app.get("/api/admin/hunts", async (req, res) => {
+  app.get("/api/admin/hunts", requireAdmin, async (req, res) => {
     try {
       console.log("Hunt API called - fetching hunts...");
       const hunts = await storage.getAllHunts();
@@ -30,7 +31,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/admin/hunts", async (req, res) => {
+  app.post("/api/admin/hunts", requireAdmin, async (req, res) => {
     try {
       console.log("Hunt creation request:", req.body);
       const huntData = req.body;
@@ -56,7 +57,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Item management endpoints
-  app.get("/api/admin/items", async (req, res) => {
+  app.get("/api/admin/items", requireAdmin, async (req, res) => {
     try {
       console.log("=== ITEMS API ROUTE HIT ===");
       console.log("Items API called - fetching items...", new Date().toISOString());
