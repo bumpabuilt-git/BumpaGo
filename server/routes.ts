@@ -224,6 +224,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/profiles/all", async (req, res) => {
+    try {
+      // Get all users first, then get their profiles
+      const users = await storage.getAllUsers();
+      const allProfiles = [];
+      
+      for (const user of users) {
+        const userProfiles = await storage.getProfilesByUser(user.id);
+        allProfiles.push(...userProfiles);
+      }
+      
+      res.json(allProfiles);
+    } catch (error) {
+      console.error("Error fetching all profiles:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // User routes
   app.get("/api/users/by-firebase/:firebaseUid", async (req, res) => {
     try {

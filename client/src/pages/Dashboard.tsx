@@ -403,13 +403,7 @@ export default function Dashboard() {
         </TabsContent>
 
         <TabsContent value="leaderboard" className="m-0">
-          <div className="p-4">
-            <div className="text-center py-12">
-              <Trophy className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Leaderboard Coming Soon</h3>
-              <p className="text-gray-500">See how you rank against other hunters!</p>
-            </div>
-          </div>
+          <Leaderboard huntId={selectedHuntId} />
         </TabsContent>
       </Tabs>
 
