@@ -1,0 +1,23 @@
+import { useAuth } from "@/contexts/AuthContext";
+import { useQuery } from "@tanstack/react-query";
+
+export function useAdminAuth() {
+  const { user, loading: authLoading } = useAuth();
+
+  const { data: userData, isLoading: userDataLoading } = useQuery({
+    queryKey: ["/api/users", user?.uid],
+    queryFn: () => fetch(`/api/users/${user?.uid}`).then(res => res.json()),
+    enabled: !!user?.uid,
+  });
+
+  const isAdmin = userData?.roles?.includes("admin") || false;
+  const loading = authLoading || userDataLoading;
+
+  return {
+    user,
+    userData,
+    isAdmin,
+    loading,
+    isAuthenticated: !!user,
+  };
+}

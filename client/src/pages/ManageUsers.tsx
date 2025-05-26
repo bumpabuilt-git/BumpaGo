@@ -13,6 +13,7 @@ import { ArrowLeft, Plus, User, Edit, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { generateRewardCode } from "@/lib/utils";
+import AdminRoute from "@/components/AdminRoute";
 
 // User interface based on schema
 interface User {
