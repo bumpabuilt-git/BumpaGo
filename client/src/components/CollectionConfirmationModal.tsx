@@ -41,10 +41,19 @@ export default function CollectionConfirmationModal({
     enabled: isOpen && !!item
   });
 
+  // Fetch all hunts to find the hunt this item belongs to
+  const { data: hunts } = useQuery({
+    queryKey: ["/api/admin/hunts"],
+    enabled: isOpen && !!item
+  });
+
   // Find the correct location using the same logic as CollectionGrid
   const actualLocation = locations?.find((loc: any) => loc.locationId === item?.locationId) || 
                          locations?.[0] || // Fallback to first location if no match
                          location; // Final fallback to passed location
+
+  // Find the hunt this item belongs to
+  const itemHunt = hunts?.find((hunt: any) => hunt.id === item?.huntId);
 
   if (actualLocation && actualLocation.locationId !== item?.locationId) {
     console.log(`Location ID ${item?.locationId} not found, using fallback location:`, actualLocation.name);
@@ -64,7 +73,20 @@ export default function CollectionConfirmationModal({
       console.log("Creating collection with data:", collectionData);
       return apiRequest("POST", "/api/collections", collectionData);
     },
-    onSuccess: () => {
+    onSuccess: async () => {
+      // Update user's currentHunt to this item's hunt if needed
+      if (user?.uid && item?.huntId) {
+        try {
+          await apiRequest("PATCH", `/api/users/${user.uid}/current-hunt`, {
+            huntId: item.huntId
+          });
+          // Invalidate user data to refresh currentHunt
+          queryClient.invalidateQueries({ queryKey: [`/api/users/${user.uid}`] });
+        } catch (error) {
+          console.log("Failed to update currentHunt:", error);
+        }
+      }
+      
       // Invalidate collections cache to refresh the UI
       queryClient.invalidateQueries({ queryKey: ["/api/collections", selectedProfileId] });
       queryClient.invalidateQueries({ queryKey: ["/api/collections", profileId] });
@@ -122,6 +144,15 @@ export default function CollectionConfirmationModal({
               )}
             </div>
           </div>
+
+          {/* Hunt Collection Info */}
+          {itemHunt && (
+            <div className="text-center bg-blue-50 p-3 rounded-lg border border-blue-200">
+              <p className="text-sm text-blue-700 font-medium">
+                Collection: {itemHunt.name}
+              </p>
+            </div>
+          )}
 
           {/* Success Message */}
           <div className="text-center space-y-2">
