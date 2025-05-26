@@ -81,10 +81,36 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
       {/* Collection Grid */}
       <div className="grid grid-cols-2 gap-4">
         {items?.sort((a: any, b: any) => {
-          // Sort exclusive items to the top
-          if (a.isExclusive && !b.isExclusive) return -1;
-          if (!a.isExclusive && b.isExclusive) return 1;
-          // If both are exclusive or both are not exclusive, maintain original order
+          // Helper function to get remaining quantity for exclusive items
+          const getQuantityLeft = (item: any) => {
+            if (!item.isExclusive || !item.quantityAvailable) return 0;
+            const collectionsForThisItem = allCollections?.filter((c: any) => c.itemId === item.id && c.photoStatus === "approved") || [];
+            return Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
+          };
+          
+          // Helper function to check if item is collected by current profile
+          const isCollected = (item: any) => {
+            return collections?.some((c: any) => c.itemId === item.id && c.photoStatus === "approved") || false;
+          };
+          
+          const aQuantityLeft = getQuantityLeft(a);
+          const bQuantityLeft = getQuantityLeft(b);
+          const aCollected = isCollected(a);
+          const bCollected = isCollected(b);
+          
+          // 1. Exclusive items with quantity > 0 go first (regardless of collection status)
+          if (a.isExclusive && aQuantityLeft > 0 && (!b.isExclusive || bQuantityLeft === 0)) return -1;
+          if (b.isExclusive && bQuantityLeft > 0 && (!a.isExclusive || aQuantityLeft === 0)) return 1;
+          
+          // 2. Among non-exclusive items or exclusive items with 0 quantity, collected items go next
+          if (aCollected && !bCollected && (!a.isExclusive || aQuantityLeft === 0) && (!b.isExclusive || bQuantityLeft === 0)) return -1;
+          if (bCollected && !aCollected && (!a.isExclusive || aQuantityLeft === 0) && (!b.isExclusive || bQuantityLeft === 0)) return 1;
+          
+          // 3. Exclusive items with 0 quantity go to bottom
+          if (a.isExclusive && aQuantityLeft === 0 && (!b.isExclusive || bQuantityLeft > 0 || bCollected)) return 1;
+          if (b.isExclusive && bQuantityLeft === 0 && (!a.isExclusive || aQuantityLeft > 0 || aCollected)) return -1;
+          
+          // 4. If same status, maintain original order
           return 0;
         }).map((item: any, index: number) => {
           const collection = getCollectionForItem(item.id);
