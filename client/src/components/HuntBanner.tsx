@@ -30,7 +30,7 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
     nonExclusiveItemIds.includes(c.itemId)
   ).length || 0;
   const totalNonExclusiveItems = nonExclusiveItems.length;
-  const remainingItems = totalNonExclusiveItems - collectedNonExclusiveCount;
+  const remainingItems = Math.max(0, totalNonExclusiveItems - collectedNonExclusiveCount);
 
   if (!activeHunt) {
     return null;
