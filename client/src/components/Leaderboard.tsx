@@ -41,27 +41,53 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
 
     // Create profile stats
     const profileStats = allProfiles.map((profile: any) => {
-      // Get all approved collections for this profile and hunt
+      // Get all approved collections for this profile and hunt (remove duplicates)
       const allProfileCollections = allCollections.filter((collection: any) => 
         collection.profileId === profile.id && 
         collection.photoStatus === 'approved' &&
         allHuntItems.some((item: any) => item.id === collection.itemId)
       );
 
-      // Separate non-exclusive and exclusive collections
-      const nonExclusiveCollections = allProfileCollections.filter((collection: any) => {
+      // Remove duplicate collections by itemId (keep most recent)
+      const uniqueCollections = allProfileCollections.reduce((acc: any[], current: any) => {
+        const existing = acc.find(c => c.itemId === current.itemId);
+        if (!existing) {
+          acc.push(current);
+        } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+          // Replace with more recent submission
+          const index = acc.indexOf(existing);
+          acc[index] = current;
+        }
+        return acc;
+      }, []);
+
+      // Separate non-exclusive and exclusive collections using unique collections
+      const nonExclusiveCollections = uniqueCollections.filter((collection: any) => {
         const item = allHuntItems.find((item: any) => item.id === collection.itemId);
         return item && !item.isExclusive;
       });
       
-      const exclusiveCollections = allProfileCollections.filter((collection: any) => {
+      const exclusiveCollections = uniqueCollections.filter((collection: any) => {
         const item = allHuntItems.find((item: any) => item.id === collection.itemId);
         return item && item.isExclusive;
       });
 
+      // Debug logging for Skyler
+      if (profile.firstName === 'Skyler') {
+        console.log('Skyler collections debug:', {
+          totalCollections: uniqueCollections.length,
+          nonExclusiveCollections: nonExclusiveCollections.length,
+          exclusiveCollections: exclusiveCollections.length,
+          totalNonExclusiveItems: huntItems.length,
+          uniqueCollections: uniqueCollections.map(c => c.itemId),
+          nonExclusiveItems: huntItems.map(i => i.id),
+          exclusiveItems: exclusiveHuntItems.map(i => i.id)
+        });
+      }
+
       // Find earliest submission time for tie-breaking
-      const earliestSubmission = allProfileCollections.length > 0 
-        ? Math.min(...allProfileCollections.map((c: any) => new Date(c.submittedAt).getTime()))
+      const earliestSubmission = uniqueCollections.length > 0 
+        ? Math.min(...uniqueCollections.map((c: any) => new Date(c.submittedAt).getTime()))
         : Date.now();
 
       // Check if this profile has completed the hunt (collected all non-exclusive items)
@@ -71,7 +97,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
         profile,
         nonExclusiveCollected: nonExclusiveCollections.length,
         exclusiveCollected: exclusiveCollections.length,
-        totalCollected: allProfileCollections.length, // For ranking purposes
+        totalCollected: uniqueCollections.length, // For ranking purposes
         totalNonExclusiveItems: huntItems.length,
         earliestSubmission,
         isComplete
@@ -90,8 +116,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
       .slice(0, 10); // Top 10 only
   }, [allProfiles, allCollections, items, huntId]);
 
-  const topThree = leaderboard.slice(0, 3);
-  const remaining = leaderboard.slice(3);
+
 
   if (!huntId || leaderboard.length === 0) {
     return (
@@ -103,75 +128,6 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
 
   return (
     <div className="p-4">
-      
-      {/* Top 3 Podium */}
-      {topThree.length > 0 && (
-        <div className="flex items-end justify-center space-x-2 mb-8">
-          {/* 2nd Place */}
-          {topThree[1] && (
-            <div className="text-center">
-              <div className="bg-gray-300 rounded-full w-16 h-16 flex items-center justify-center mb-2 shadow-lg">
-                <Medal className="text-gray-600 h-6 w-6" />
-              </div>
-              <div className="bg-gray-300 rounded-lg p-3 h-20 flex items-end shadow-md">
-                <div className="text-center w-full">
-                  <p className="text-sm font-semibold text-gray-700">
-                    {topThree[1].profile.firstName} {topThree[1].profile.lastName[0]}.
-                  </p>
-                  <p className="text-xs text-gray-600">
-                    {topThree[1].nonExclusiveCollected}/{topThree[1].totalNonExclusiveItems}
-                    {topThree[1].exclusiveCollected > 0 && ` + ${topThree[1].exclusiveCollected} ${topThree[1].exclusiveCollected === 1 ? 'ex' : 'ex'}`}
-                  </p>
-                  <div className="text-xs text-gray-500 mt-1">🥈 2nd</div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 1st Place */}
-          {topThree[0] && (
-            <div className="text-center">
-              <div className="bg-yellow-400 rounded-full w-20 h-20 flex items-center justify-center mb-2 animate-pulse shadow-lg">
-                <Crown className="text-yellow-800 h-8 w-8" />
-              </div>
-              <div className="bg-yellow-400 rounded-lg p-4 h-24 flex items-end shadow-lg">
-                <div className="text-center w-full">
-                  <p className="text-sm font-bold text-yellow-900">
-                    {topThree[0].profile.firstName} {topThree[0].profile.lastName[0]}.
-                  </p>
-                  <p className="text-xs text-yellow-800">
-                    {topThree[0].nonExclusiveCollected}/{topThree[0].totalNonExclusiveItems}
-                    {topThree[0].exclusiveCollected > 0 && ` + ${topThree[0].exclusiveCollected} ${topThree[0].exclusiveCollected === 1 ? 'ex' : 'ex'}`} ✨
-                  </p>
-                  <div className="text-xs text-yellow-700 mt-1 font-bold">🏆 1st</div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 3rd Place */}
-          {topThree[2] && (
-            <div className="text-center">
-              <div className="bg-orange-300 rounded-full w-14 h-14 flex items-center justify-center mb-2 shadow-lg">
-                <Trophy className="text-orange-600 h-5 w-5" />
-              </div>
-              <div className="bg-orange-300 rounded-lg p-2 h-16 flex items-end shadow-md">
-                <div className="text-center w-full">
-                  <p className="text-sm font-semibold text-orange-700">
-                    {topThree[2].profile.firstName} {topThree[2].profile.lastName[0]}.
-                  </p>
-                  <p className="text-xs text-orange-600">
-                    {topThree[2].nonExclusiveCollected}/{topThree[2].totalNonExclusiveItems}
-                    {topThree[2].exclusiveCollected > 0 && ` + ${topThree[2].exclusiveCollected} ${topThree[2].exclusiveCollected === 1 ? 'ex' : 'ex'}`}
-                  </p>
-                  <div className="text-xs text-orange-500 mt-1">🥉 3rd</div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Full Leaderboard List */}
       <Card>
         
