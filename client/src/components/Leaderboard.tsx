@@ -134,12 +134,12 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
   return (
     <div className="p-4">
       {/* Top Collectors Heading */}
-      <div className="bg-gray-100 py-3 px-4 rounded-lg mb-4">
-        <h2 className="text-lg font-semibold text-gray-800 text-center">Top Collectors</h2>
+      <div className="py-3 px-4 rounded-t-lg" style={{ backgroundColor: 'hsl(var(--navy))' }}>
+        <h2 className="text-lg font-semibold text-white text-center">Top Collectors</h2>
       </div>
       
       {/* Full Leaderboard List */}
-      <Card>
+      <Card className="rounded-t-none border-t-0">
         
         <div className="divide-y divide-gray-200">
           {leaderboard.map((entry: any, index: number) => {

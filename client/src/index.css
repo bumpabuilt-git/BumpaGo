@@ -36,6 +36,9 @@
   --chart-3: 38 92% 50%;
   --chart-4: 358 75% 59%;
   --chart-5: 220 70% 50%;
+  
+  /* Navy branding color */
+  --navy: 213 94% 20%; /* #1e3a8a - navy blue */
 }
 
 .dark {
