@@ -162,10 +162,12 @@ export default function Dashboard() {
       }
     }
     
-    // Check for completion after a successful collection
-    setTimeout(() => {
-      checkForCompletion();
-    }, 500); // Small delay to allow data to update
+    // Check for completion for the specific profile that collected the item
+    if (selectedProfileId) {
+      setTimeout(() => {
+        checkForCompletionByProfile(selectedProfileId);
+      }, 500); // Small delay to allow data to update
+    }
   };
 
   const handleQRScan = () => {
@@ -174,7 +176,33 @@ export default function Dashboard() {
 
 
 
-  // Check if hunt is complete after collecting an item
+  // Check if hunt is complete for a specific profile
+  const checkForCompletionByProfile = async (profileId: number) => {
+    try {
+      // Fetch the collections for the specific profile
+      const profileCollectionsResponse = await fetch(`/api/collections/${profileId}`);
+      const profileCollections = await profileCollectionsResponse.json();
+      
+      if (items) {
+        // Get non-exclusive items only
+        const nonExclusiveItems = items.filter((item: any) => !item.isExclusive);
+        const nonExclusiveItemIds = nonExclusiveItems.map((item: any) => item.id);
+        
+        // Count approved collections for non-exclusive items only for this specific profile
+        const approvedNonExclusiveCollections = profileCollections.filter((c: any) => 
+          c.photoStatus === "approved" && nonExclusiveItemIds.includes(c.itemId)
+        );
+        
+        if (approvedNonExclusiveCollections.length >= nonExclusiveItems.length) {
+          setShowCompletion(true);
+        }
+      }
+    } catch (error) {
+      console.error('Error checking completion for profile:', profileId, error);
+    }
+  };
+
+  // Check if hunt is complete after collecting an item (legacy function)
   const checkForCompletion = () => {
     if (collections && items) {
       // Get non-exclusive items only

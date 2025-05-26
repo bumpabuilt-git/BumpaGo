@@ -66,6 +66,7 @@ export default function CollectionConfirmationModal({
     },
     onSuccess: () => {
       // Invalidate collections cache to refresh the UI
+      queryClient.invalidateQueries({ queryKey: ["/api/collections", selectedProfileId] });
       queryClient.invalidateQueries({ queryKey: ["/api/collections", profileId] });
       // Also invalidate all collections cache for exclusive item quantity calculations
       queryClient.invalidateQueries({ queryKey: ["/api/admin/collections"] });
