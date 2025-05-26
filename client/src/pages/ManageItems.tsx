@@ -49,7 +49,7 @@ interface Location {
 interface Item {
   id: number;
   huntId: number;
-  locationId: number;
+  locationId: string;
   name: string;
   description: string;
   qrCode: string;
@@ -65,7 +65,7 @@ interface Item {
 
 interface ItemFormData {
   huntId: number | null;
-  locationId: number | null;
+  locationId: string | null;
   name: string;
   description: string;
   qrCode: string;
@@ -457,15 +457,15 @@ export default function ManageItems() {
                 <div>
                   <Label htmlFor="add-location">Location *</Label>
                   <Select
-                    value={formData.locationId?.toString() || ""}
-                    onValueChange={(value) => setFormData({ ...formData, locationId: parseInt(value) })}
+                    value={formData.locationId || ""}
+                    onValueChange={(value) => setFormData({ ...formData, locationId: value })}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select location" />
                     </SelectTrigger>
                     <SelectContent>
                       {locations?.map((location: Location) => (
-                        <SelectItem key={location.id} value={location.id.toString()}>
+                        <SelectItem key={location.locationId} value={location.locationId}>
                           {location.name}
                         </SelectItem>
                       ))}

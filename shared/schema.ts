@@ -59,7 +59,7 @@ export const hunts = pgTable("hunts", {
 export const items = pgTable("items", {
   id: serial("id").primaryKey(),
   huntId: integer("hunt_id").notNull().references(() => hunts.id),
-  locationId: integer("location_id").notNull().references(() => locations.id),
+  locationId: text("location_id").notNull().references(() => locations.locationId),
   name: text("name").notNull(),
   description: text("description"),
   qrCode: text("qr_code").notNull().unique(),
