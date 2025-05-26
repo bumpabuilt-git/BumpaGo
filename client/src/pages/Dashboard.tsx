@@ -286,11 +286,9 @@ export default function Dashboard() {
         <div className="px-4 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <img 
-                src={bumpaLogo} 
-                alt="Bumpa Built" 
-                className="h-10"
-              />
+              <h1 className="text-white text-2xl font-bold font-['Barlow'] tracking-wide">
+                Bumpa Collectibles
+              </h1>
             </div>
             
             <div className="flex items-center">
