@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,21 @@ export default function CollectionConfirmationModal({
 }: CollectionConfirmationModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Fetch all locations to find the correct one
+  const { data: locations } = useQuery({
+    queryKey: ["/api/locations"],
+    enabled: isOpen && !!item
+  });
+
+  // Find the correct location using the same logic as CollectionGrid
+  const actualLocation = locations?.find((loc: any) => loc.locationId === item?.locationId) || 
+                         locations?.[0] || // Fallback to first location if no match
+                         location; // Final fallback to passed location
+
+  if (actualLocation && actualLocation.locationId !== item?.locationId) {
+    console.log(`Location ID ${item?.locationId} not found, using fallback location:`, actualLocation.name);
+  }
 
   const collectItemMutation = useMutation({
     mutationFn: async () => {
@@ -104,7 +119,7 @@ export default function CollectionConfirmationModal({
             </h3>
             <div className="flex items-center justify-center gap-1 text-gray-600">
               <MapPin className="h-4 w-4" />
-              <span>at {location.name}</span>
+              <span>at {actualLocation?.name || 'Unknown Location'}</span>
             </div>
             {item.description && (
               <p className="text-sm text-gray-500 italic">
