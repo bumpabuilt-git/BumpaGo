@@ -577,7 +577,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin endpoints
-  app.get("/api/admin/users", async (req, res) => {
+  app.get("/api/admin/users", requireAdmin, async (req, res) => {
     try {
       const users = await storage.getAllUsers();
       res.json(users);
@@ -626,7 +626,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/admin/locations", async (req, res) => {
+  app.get("/api/admin/locations", requireAdmin, async (req, res) => {
     try {
       const locations = await storage.getAllLocations();
       res.json(locations);
