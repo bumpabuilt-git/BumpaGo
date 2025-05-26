@@ -71,9 +71,9 @@ export default function HuntBanner({ profileId, huntId }: HuntBannerProps) {
       </div>
 
       {/* Hunt Status and Countdown */}
-      <div className="p-4 bg-white border-b border-gray-200">
-        {/* Dynamic countdown message or collection status banner */}
-        {(activeHunt.startDate || activeHunt.endDate) && (
+      {(activeHunt.startDate || activeHunt.endDate) && (
+        <div className="p-4 bg-white border-b border-gray-200">
+          {/* Dynamic countdown message or collection status banner */}
           <>
             {(() => {
               const today = new Date();
@@ -142,8 +142,8 @@ export default function HuntBanner({ profileId, huntId }: HuntBannerProps) {
               return null;
             })()}
           </>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
