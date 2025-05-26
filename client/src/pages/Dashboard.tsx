@@ -402,7 +402,7 @@ export default function Dashboard() {
         }) || [];
         
         // Check if user has no currentHunt (new user)
-        const isNewUser = !user?.currentHunt;
+        const isNewUser = currentUser && (!currentUser.currentHunt || currentUser.currentHunt === null);
         
         if (isNewUser && otherActiveHunts.length > 0) {
           // Show welcome message for new users
