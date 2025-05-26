@@ -18,6 +18,7 @@ import CompletionModal from "@/components/CompletionModal";
 import ManageCollectors from "@/components/ManageHunters";
 import QRCodeModal from "@/components/QRCodeModal";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
+import Leaderboard from "@/components/Leaderboard";
 import { useProfiles } from "@/hooks/useProfiles";
 import { useCollections } from "@/hooks/useCollections";
 import { useToast } from "@/hooks/use-toast";
