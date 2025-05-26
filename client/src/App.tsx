@@ -63,7 +63,7 @@ function Router() {
       <Route path="/admin/locations" component={ManageLocations} />
       <Route path="/admin/users" component={ManageUsers} />
       <Route path="/admin/items" component={ManageItems} />
-      <Route path="/admin/hunts" component={ManageHunts} />
+      <Route path="/admin/collections" component={ManageHunts} />
       <Route component={NotFound} />
     </Switch>
   );

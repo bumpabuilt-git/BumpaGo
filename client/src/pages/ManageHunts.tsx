@@ -194,8 +194,8 @@ export default function ManageHunts() {
               Back to Admin
             </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Manage Hunts</h1>
-              <p className="text-gray-600 dark:text-gray-400">Create and manage scavenger hunts</p>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Manage Collections</h1>
+              <p className="text-gray-600 dark:text-gray-400">Create and manage scavenger collections</p>
             </div>
           </div>
 
@@ -344,7 +344,7 @@ export default function ManageHunts() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
             <Input
-              placeholder="Search hunts..."
+              placeholder="Search collections..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
