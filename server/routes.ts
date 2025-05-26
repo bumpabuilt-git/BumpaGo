@@ -119,6 +119,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Update data:", JSON.stringify(updates, null, 2));
       console.log("LocationId in updates:", updates.locationId);
       
+      // Get all locations to show what's available
+      const allLocations = await storage.getAllLocations();
+      console.log("Available locations:", allLocations.map(loc => ({ id: loc.id, locationId: loc.locationId, name: loc.name })));
+      
+      // If locationId is being updated, find the matching location
+      if (updates.locationId) {
+        const matchingLocation = allLocations.find(loc => loc.id === updates.locationId);
+        console.log("Selected location match:", matchingLocation ? { id: matchingLocation.id, locationId: matchingLocation.locationId, name: matchingLocation.name } : "NO MATCH FOUND");
+        
+        // Also check if user selected a locationId that doesn't exist
+        if (!matchingLocation) {
+          console.log("ERROR: No location found with id:", updates.locationId);
+          console.log("This means the form selected a location ID that doesn't exist in the database!");
+        }
+      }
+      
       const item = await storage.updateItem(id, updates);
       console.log("Item updated successfully:", JSON.stringify(item, null, 2));
       res.json(item);
