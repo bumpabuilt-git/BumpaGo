@@ -68,6 +68,8 @@ export default function SettingsModal({ isOpen, onClose, currentProfile }: Setti
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: { displayNamePreference: string; pseudonym?: string }) => {
+      console.log('Sending update request with data:', data);
+      
       const response = await fetch(`/api/profiles/${currentProfile.id}/display-preference`, {
         method: 'PATCH',
         headers: {
@@ -76,11 +78,28 @@ export default function SettingsModal({ isOpen, onClose, currentProfile }: Setti
         body: JSON.stringify(data),
       });
       
+      console.log('Response status:', response.status);
+      console.log('Response headers:', response.headers);
+      
       if (!response.ok) {
-        throw new Error('Failed to update display preference');
+        const errorText = await response.text();
+        console.error('Response error:', errorText);
+        throw new Error(`Failed to update display preference: ${errorText}`);
       }
       
-      return response.json();
+      const responseText = await response.text();
+      console.log('Response text:', responseText);
+      
+      if (!responseText) {
+        throw new Error('Empty response from server');
+      }
+      
+      try {
+        return JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('JSON parse error:', parseError);
+        throw new Error('Invalid JSON response from server');
+      }
     },
     onSuccess: () => {
       toast({
