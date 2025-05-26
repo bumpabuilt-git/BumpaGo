@@ -112,7 +112,7 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
             >
               <CardContent className="p-4">
                 {/* Item image container with star outside grayscale area */}
-                <div className="w-full aspect-square rounded-lg mb-3 overflow-hidden flex items-center justify-center relative">
+                <div className="w-full aspect-[4/3] rounded-lg mb-3 overflow-hidden flex items-center justify-center relative">
                   <div className={`w-full h-full ${!isCollected ? "grayscale" : ""}`}>
                     {item.imageUrl ? (
                       <img
