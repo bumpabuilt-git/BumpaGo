@@ -287,8 +287,11 @@ export default function Dashboard() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-white text-2xl font-extrabold font-display tracking-wide">
-                BUMPA Collectibles
+                BUMPAbles
               </h1>
+              <p className="text-white text-sm font-medium opacity-90 -mt-1">
+                Get out and have fun!
+              </p>
             </div>
             
             <div className="flex items-center">
