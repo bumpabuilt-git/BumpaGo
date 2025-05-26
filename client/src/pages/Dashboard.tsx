@@ -291,7 +291,7 @@ export default function Dashboard() {
                 BUMPAbles
               </h1>
               <p className="text-white text-sm font-medium opacity-90 -mt-1">
-                Get out and have fun!
+                Have fun supporting local!
               </p>
             </div>
             
