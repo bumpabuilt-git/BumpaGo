@@ -22,7 +22,8 @@ import Leaderboard from "@/components/Leaderboard";
 import { useProfiles } from "@/hooks/useProfiles";
 import { useCollections } from "@/hooks/useCollections";
 import { useToast } from "@/hooks/use-toast";
-import { Settings, QrCode, Printer, MapPin, Trophy, LogOut, Users, ChevronDown, User, Plus } from "lucide-react";
+import { Settings, QrCode, Printer, MapPin, Trophy, LogOut, Users, ChevronDown, User, Plus, Menu } from "lucide-react";
+import bumpaLogo from "@assets/bumpa built logo color horizontal.png";
 
 export default function Dashboard() {
   const [location, setLocation] = useLocation();
@@ -281,18 +282,22 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-navy border-b border-gray-200 sticky top-0 z-40">
+      <header className="bg-gray-100 border-b border-gray-200 sticky top-0 z-40">
         <div className="px-4 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="font-display font-black text-xl text-white">Bumpa Built</h1>
+              <img 
+                src={bumpaLogo} 
+                alt="Bumpa Built" 
+                className="h-8"
+              />
             </div>
             
             <div className="flex items-center">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm">
-                    <Settings className="h-6 w-6 text-white" />
+                    <Menu className="h-6 w-6 text-navy" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
