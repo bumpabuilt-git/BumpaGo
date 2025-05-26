@@ -146,15 +146,6 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
           <DialogTitle className="flex items-center gap-3">
             <Users className="h-5 w-5" />
             Manage Collectors
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => queryClient.invalidateQueries({ queryKey: [`/api/profiles/by-firebase/${firebaseUid}`] })}
-              className="text-xs ml-2"
-            >
-              <RefreshCw className="h-3 w-3 mr-1" />
-              Refresh
-            </Button>
           </DialogTitle>
         </DialogHeader>
 
@@ -263,7 +254,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
                     className="flex-1 bg-blue-600 hover:bg-blue-700 text-white border-0"
                     style={{ backgroundColor: '#2563eb', color: 'white' }}
                   >
-                    {createProfileMutation.isPending ? "Adding..." : "Add Hunter"}
+                    {createProfileMutation.isPending ? "Adding..." : "Add Collector"}
                   </Button>
                   <Button
                     type="button"
