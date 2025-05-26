@@ -55,12 +55,23 @@ export default function CollectionConfirmationModal({
   // Find the hunt this item belongs to
   const itemHunt = hunts?.find((hunt: any) => hunt.id === item?.huntId);
 
+  // Check if hunt is available for collection
+  const now = new Date();
+  const huntStarted = itemHunt ? new Date(itemHunt.startDate) <= now : false;
+  const huntNotEnded = itemHunt ? new Date(itemHunt.endDate) > now : false;
+  const huntAvailable = huntStarted && huntNotEnded && itemHunt?.isActive;
+
   if (actualLocation && actualLocation.locationId !== item?.locationId) {
     console.log(`Location ID ${item?.locationId} not found, using fallback location:`, actualLocation.name);
   }
 
   const collectItemMutation = useMutation({
     mutationFn: async () => {
+      // Prevent collection if hunt isn't available
+      if (!huntAvailable) {
+        throw new Error("This collection is not available for items at this time");
+      }
+      
       const collectionData = {
         profileId: selectedProfileId,
         itemId: item.id,
@@ -147,10 +158,23 @@ export default function CollectionConfirmationModal({
 
           {/* Hunt Collection Info */}
           {itemHunt && (
-            <div className="text-center bg-blue-50 p-3 rounded-lg border border-blue-200">
-              <p className="text-sm text-blue-700 font-medium">
+            <div className={`text-center p-3 rounded-lg border ${huntAvailable 
+              ? 'bg-blue-50 border-blue-200' 
+              : 'bg-red-50 border-red-200'
+            }`}>
+              <p className={`text-sm font-medium ${huntAvailable 
+                ? 'text-blue-700' 
+                : 'text-red-700'
+              }`}>
                 Collection: {itemHunt.name}
               </p>
+              {!huntAvailable && (
+                <p className="text-xs text-red-600 mt-1">
+                  {!huntStarted ? 'This collection hasn\'t started yet' : 
+                   !huntNotEnded ? 'This collection has ended' : 
+                   'This collection is not active'}
+                </p>
+              )}
             </div>
           )}
 
@@ -217,11 +241,19 @@ export default function CollectionConfirmationModal({
             </Button>
             <Button
               onClick={handleConfirmCollection}
-              disabled={collectItemMutation.isPending}
-              className="flex-1 flex items-center gap-2 bg-navy hover:bg-navy/90 text-white"
+              disabled={collectItemMutation.isPending || !huntAvailable}
+              className={`flex-1 flex items-center gap-2 ${huntAvailable 
+                ? 'bg-navy hover:bg-navy/90 text-white' 
+                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              }`}
             >
               <Check className="h-4 w-4" />
-              {collectItemMutation.isPending ? "Recording..." : "Confirm Collection"}
+              {collectItemMutation.isPending 
+                ? "Recording..." 
+                : huntAvailable 
+                  ? "Confirm Collection" 
+                  : "Collection Unavailable"
+              }
             </Button>
           </div>
         </div>
