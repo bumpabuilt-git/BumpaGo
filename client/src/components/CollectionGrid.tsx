@@ -5,9 +5,10 @@ import { Check, Lock } from "lucide-react";
 
 interface CollectionGridProps {
   profileId: number;
+  huntId?: number | null;
 }
 
-export default function CollectionGrid({ profileId }: CollectionGridProps) {
+export default function CollectionGrid({ profileId, huntId }: CollectionGridProps) {
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
   });
@@ -31,10 +32,17 @@ export default function CollectionGrid({ profileId }: CollectionGridProps) {
     queryKey: ["/api/admin/hunts"],
   });
 
+  // Filter items by hunt if huntId is provided
+  const filteredItems = huntId 
+    ? items?.filter((item: any) => item.huntId === huntId) 
+    : items;
+
   // Debug logging
   console.log("CollectionGrid - profileId:", profileId);
+  console.log("CollectionGrid - huntId:", huntId);
   console.log("CollectionGrid - locations:", locations);
   console.log("CollectionGrid - items:", items);
+  console.log("CollectionGrid - filteredItems:", filteredItems);
   console.log("CollectionGrid - collections:", collections);
   console.log("CollectionGrid - allCollections:", allCollections);
 

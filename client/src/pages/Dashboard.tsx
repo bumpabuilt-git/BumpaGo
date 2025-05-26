@@ -350,7 +350,7 @@ export default function Dashboard() {
       </header>
 
       {/* Hunt Banner */}
-      <HuntBanner profileId={currentProfile?.id || profile.id} />
+      <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} />
 
       {/* Navigation Tabs */}
       <Tabs defaultValue="collection" className="w-full">
@@ -379,7 +379,7 @@ export default function Dashboard() {
         </div>
 
         <TabsContent value="collection" className="m-0">
-          <CollectionGrid profileId={currentProfile?.id || profile.id} />
+          <CollectionGrid profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} />
         </TabsContent>
 
         <TabsContent value="leaderboard" className="m-0">
@@ -392,6 +392,39 @@ export default function Dashboard() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Other Collections Section */}
+      {hunts && hunts.length > 1 && (
+        <div className="p-4 bg-gray-50 border-t border-gray-200">
+          <h3 className="text-lg font-semibold text-gray-900 mb-3">
+            Want to have more fun? Check out these other collections
+          </h3>
+          <div className="space-y-2">
+            {hunts
+              .filter((hunt: any) => {
+                const now = new Date();
+                const endDate = new Date(hunt.endDate);
+                return hunt.isActive && endDate > now && hunt.id !== selectedHuntId;
+              })
+              .map((hunt: any) => (
+                <button
+                  key={hunt.id}
+                  onClick={() => setSelectedHuntId(hunt.id)}
+                  className="w-full text-left p-3 bg-white rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-medium text-gray-900">{hunt.name}</h4>
+                      <p className="text-sm text-gray-600">{hunt.description}</p>
+                    </div>
+                    <ChevronDown className="h-5 w-5 text-gray-400 transform -rotate-90" />
+                  </div>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      )}
 
       {/* Floating Action Button */}
       <div className="fixed bottom-6 right-6">

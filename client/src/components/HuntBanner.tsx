@@ -3,9 +3,10 @@ import { Badge } from "@/components/ui/badge";
 
 interface HuntBannerProps {
   profileId: number;
+  huntId?: number | null;
 }
 
-export default function HuntBanner({ profileId }: HuntBannerProps) {
+export default function HuntBanner({ profileId, huntId }: HuntBannerProps) {
   const { data: hunts } = useQuery({
     queryKey: ["/api/admin/hunts"],
   });
@@ -20,8 +21,8 @@ export default function HuntBanner({ profileId }: HuntBannerProps) {
     enabled: !!profileId,
   });
 
-  // Get the active hunt (assuming there's only one active hunt)
-  const activeHunt = hunts?.find((hunt: any) => hunt.isActive) || hunts?.[0];
+  // Use the specified huntId or fall back to the first active hunt
+  const activeHunt = huntId ? hunts?.find((hunt: any) => hunt.id === huntId) : hunts?.find((hunt: any) => hunt.isActive) || hunts?.[0];
   
   // Calculate remaining items (excluding exclusive items)
   const nonExclusiveItems = items?.filter((item: any) => !item.isExclusive) || [];
