@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Mail, Send, CheckCircle, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
+import AdminRoute from '@/components/AdminRoute';
 
 export default function EmailTest() {
   const [testEmail, setTestEmail] = useState('');
@@ -112,8 +113,9 @@ export default function EmailTest() {
   };
 
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
-      <div className="mb-6">
+    <AdminRoute>
+      <div className="container mx-auto p-6 max-w-4xl">
+        <div className="mb-6">
         <h1 className="text-3xl font-bold flex items-center gap-2">
           <Mail className="h-8 w-8" />
           Email Testing
@@ -257,5 +259,6 @@ export default function EmailTest() {
         </Card>
       </div>
     </div>
+    </AdminRoute>
   );
 }
