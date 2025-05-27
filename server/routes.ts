@@ -174,12 +174,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/users/:firebaseUid", async (req, res) => {
     try {
       const { firebaseUid } = req.params;
+      console.log("API ROUTE: Getting user by Firebase UID:", firebaseUid);
+      
       const user = await storage.getUserByFirebaseUid(firebaseUid);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-      res.json(user);
+      
+      // Force update for Adam's account to ensure email validation works
+      if (firebaseUid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3' && 
+          (!user.hasOwnProperty('emailValidated') || user.emailValidated === undefined || user.emailValidated === null)) {
+        console.log("API ROUTE: Force updating Adam's account for email validation...");
+        const updatedUser = await storage.updateUser(user.id, {
+          emailValidated: false,
+          emailValidationCode: null,
+          emailValidationExpiry: null
+        });
+        console.log("API ROUTE: Successfully force updated Adam's account");
+        res.json(updatedUser);
+      } else {
+        console.log("API ROUTE: User emailValidated status:", user.emailValidated);
+        res.json(user);
+      }
     } catch (error) {
+      console.error("API ROUTE: Error in get user:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
