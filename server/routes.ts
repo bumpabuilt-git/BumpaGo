@@ -648,6 +648,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Email validation routes
+  app.post('/api/auth/send-validation-code', async (req, res) => {
+    try {
+      const { firebaseUid } = req.body;
+      if (!firebaseUid) {
+        return res.status(400).json({ error: 'Firebase UID is required' });
+      }
+
+      const user = await storage.getUserByFirebaseUid(firebaseUid);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      const code = await storage.generateEmailValidationCode(user.id);
+      const { sendEmailValidationCode } = await import('./lib/emailService');
+      const success = await sendEmailValidationCode(user.email, user.firstName, code);
+
+      if (success) {
+        res.json({ success: true, message: 'Validation code sent successfully' });
+      } else {
+        res.status(500).json({ error: 'Failed to send validation code' });
+      }
+    } catch (error) {
+      console.error('Send validation code error:', error);
+      res.status(500).json({ error: 'Failed to send validation code' });
+    }
+  });
+
+  app.post('/api/auth/verify-email-code', async (req, res) => {
+    try {
+      const { firebaseUid, code } = req.body;
+      if (!firebaseUid || !code) {
+        return res.status(400).json({ error: 'Firebase UID and code are required' });
+      }
+
+      const user = await storage.getUserByFirebaseUid(firebaseUid);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      const isValid = await storage.validateEmailCode(user.id, code);
+      if (isValid) {
+        res.json({ success: true, message: 'Email verified successfully' });
+      } else {
+        res.status(400).json({ error: 'Invalid or expired code' });
+      }
+    } catch (error) {
+      console.error('Verify email code error:', error);
+      res.status(500).json({ error: 'Failed to verify code' });
+    }
+  });
+
   app.get("/api/admin/users", requireAdmin, async (req, res) => {
     try {
       const users = await storage.getAllUsers();

@@ -25,12 +25,15 @@ import NotFound from "@/pages/not-found";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQRCode } from "@/contexts/QRCodeContext";
 import PasswordResetDialog from "@/components/PasswordResetDialog";
+import EmailVerificationDialog from "@/components/EmailVerificationDialog";
 import { usePasswordReset } from "@/hooks/usePasswordReset";
+import { useEmailVerification } from "@/hooks/useEmailVerification";
 import { useEffect } from "react";
 
 function Router() {
   const { loading, user } = useAuth();
   const { showPasswordReset, handlePasswordResetComplete } = usePasswordReset();
+  const { showEmailVerification, handleEmailVerificationComplete } = useEmailVerification();
   const { setPendingQRCode, setPendingItem } = useQRCode();
 
   // Check for QR code in URL when app loads
@@ -81,6 +84,19 @@ function Router() {
         <PasswordResetDialog
           isOpen={showPasswordReset}
           onComplete={handlePasswordResetComplete}
+        />
+      </>
+    );
+  }
+
+  // Show email verification dialog for authenticated users who need to verify their email
+  if (user && showEmailVerification) {
+    return (
+      <>
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900" />
+        <EmailVerificationDialog
+          isOpen={showEmailVerification}
+          onVerificationComplete={handleEmailVerificationComplete}
         />
       </>
     );
