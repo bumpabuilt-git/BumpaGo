@@ -36,16 +36,16 @@ export class FirestoreStorage implements IStorage {
     
     // Handle existing users who don't have email validation fields
     if (data.emailValidated === undefined || data.emailValidated === null) {
-      // For existing users, assume they are validated to avoid disruption
+      // For existing users, set them as not validated so they must verify
       await doc.ref.update({
-        emailValidated: true,
+        emailValidated: false,
         emailValidationCode: null,
         emailValidationExpiry: null
       });
-      data.emailValidated = true;
+      data.emailValidated = false;
       data.emailValidationCode = null;
       data.emailValidationExpiry = null;
-      console.log("Firestore: Updated existing user with email validation fields");
+      console.log("Firestore: Updated existing user to require email validation");
     }
     
     const user = { 
@@ -54,7 +54,7 @@ export class FirestoreStorage implements IStorage {
       roles: data.roles || ['participant'],
       status: data.status || 'active',
       requiresPasswordReset: data.requiresPasswordReset || false,
-      emailValidated: data.emailValidated !== undefined ? data.emailValidated : true,
+      emailValidated: data.emailValidated !== undefined ? data.emailValidated : false,
       emailValidationCode: data.emailValidationCode || null,
       emailValidationExpiry: data.emailValidationExpiry || null
     } as User;
@@ -72,6 +72,9 @@ export class FirestoreStorage implements IStorage {
       roles: userData.roles || ['participant'],
       status: userData.status || 'active',
       requiresPasswordReset: userData.requiresPasswordReset || false,
+      emailValidated: false,
+      emailValidationCode: null,
+      emailValidationExpiry: null,
       createdAt: new Date(),
     });
     
