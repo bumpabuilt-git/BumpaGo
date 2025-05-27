@@ -14,6 +14,8 @@ export interface IStorage {
   getAllUsers(): Promise<User[]>;
   updateUser(id: number, updates: Partial<User>): Promise<User>;
   updateUserCurrentHunt(userId: number, huntId: number): Promise<User>;
+  generateEmailValidationCode(userId: number): Promise<string>;
+  validateEmailCode(userId: number, code: string): Promise<boolean>;
 
   // Profile methods
   getProfile(id: number): Promise<Profile | undefined>;

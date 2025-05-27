@@ -128,6 +128,9 @@ export class FirestoreStorage implements IStorage {
       roles: data?.roles || ['participant'],
       status: data?.status || 'active',
       requiresPasswordReset: data?.requiresPasswordReset || false,
+      emailValidated: data?.emailValidated || false,
+      emailValidationCode: data?.emailValidationCode || null,
+      emailValidationExpiry: data?.emailValidationExpiry ? data.emailValidationExpiry.toDate() : null,
       currentHunt: data?.currentHunt || null,
       createdAt: data?.createdAt?.toDate()
     } as User;
@@ -155,9 +158,54 @@ export class FirestoreStorage implements IStorage {
       roles: data?.roles || ['participant'],
       status: data?.status || 'active',
       requiresPasswordReset: data?.requiresPasswordReset || false,
+      emailValidated: data?.emailValidated || false,
+      emailValidationCode: data?.emailValidationCode || null,
+      emailValidationExpiry: data?.emailValidationExpiry || null,
       currentHunt: data?.currentHunt || null,
       createdAt: data?.createdAt?.toDate()
     } as User;
+  }
+
+  async generateEmailValidationCode(userId: number): Promise<string> {
+    const code = Math.floor(100000 + Math.random() * 900000).toString(); // 6-digit code
+    const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes from now
+    
+    const docRef = collections.users.doc(userId.toString());
+    await docRef.update({
+      emailValidationCode: code,
+      emailValidationExpiry: expiry
+    });
+    
+    return code;
+  }
+
+  async validateEmailCode(userId: number, code: string): Promise<boolean> {
+    const docRef = collections.users.doc(userId.toString());
+    const doc = await docRef.get();
+    
+    if (!doc.exists) {
+      return false;
+    }
+    
+    const data = doc.data();
+    const storedCode = data?.emailValidationCode;
+    const expiry = data?.emailValidationExpiry?.toDate();
+    
+    if (!storedCode || !expiry || new Date() > expiry) {
+      return false;
+    }
+    
+    if (storedCode === code) {
+      // Code is valid, mark email as validated and clear validation fields
+      await docRef.update({
+        emailValidated: true,
+        emailValidationCode: null,
+        emailValidationExpiry: null
+      });
+      return true;
+    }
+    
+    return false;
   }
 
   // Profile methods

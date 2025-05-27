@@ -13,6 +13,9 @@ export const users = pgTable("users", {
   roles: text("roles").array().notNull().default(['participant']),
   status: text("status").notNull().default("active"),
   requiresPasswordReset: boolean("requires_password_reset").notNull().default(false),
+  emailValidated: boolean("email_validated").notNull().default(false),
+  emailValidationCode: text("email_validation_code"),
+  emailValidationExpiry: timestamp("email_validation_expiry"),
   currentHunt: integer("current_hunt"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
