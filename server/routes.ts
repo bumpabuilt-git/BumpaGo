@@ -577,6 +577,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin endpoints
+  // Admin email testing routes
+  app.post('/api/admin/email/test-connection', requireAdmin, async (req, res) => {
+    try {
+      const { verifyEmailConnection } = await import('./lib/emailService');
+      const isConnected = await verifyEmailConnection();
+      res.json({ success: isConnected, message: isConnected ? 'Email connection verified' : 'Email connection failed' });
+    } catch (error) {
+      console.error('Email connection test error:', error);
+      res.status(500).json({ error: 'Failed to test email connection' });
+    }
+  });
+
+  app.post('/api/admin/email/send-test', requireAdmin, async (req, res) => {
+    try {
+      const { to, subject, message } = req.body;
+      if (!to || !subject || !message) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      const { sendEmail } = await import('./lib/emailService');
+      const html = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+          <h2 style="color: #6366F1;">Test Email from Bumpa Built</h2>
+          <p>${message}</p>
+          <hr style="margin: 20px 0; border: none; border-top: 1px solid #e5e7eb;">
+          <p style="color: #6b7280; font-size: 14px;">This is a test email sent from the Bumpa Built admin panel.</p>
+        </div>
+      `;
+      
+      const success = await sendEmail(to, subject, html, message);
+      res.json({ success, message: success ? 'Test email sent successfully' : 'Failed to send test email' });
+    } catch (error) {
+      console.error('Test email sending error:', error);
+      res.status(500).json({ error: 'Failed to send test email' });
+    }
+  });
+
+  app.post('/api/admin/email/test-reward', requireAdmin, async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ error: 'Email address is required' });
+      }
+
+      const { sendRewardEmail } = await import('./lib/emailService');
+      
+      // Create a test profile for the reward email
+      const testProfile = {
+        id: 999999,
+        userId: 999999,
+        firstName: 'Test',
+        lastName: 'User',
+        isSelf: true,
+        createdAt: new Date(),
+        email: email
+      };
+
+      const testRewardCode = 'TEST-REWARD-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+      const success = await sendRewardEmail(testProfile as any, testRewardCode);
+      
+      res.json({ 
+        success, 
+        message: success ? 'Test reward email sent successfully' : 'Failed to send test reward email',
+        rewardCode: testRewardCode
+      });
+    } catch (error) {
+      console.error('Test reward email sending error:', error);
+      res.status(500).json({ error: 'Failed to send test reward email' });
+    }
+  });
+
   app.get("/api/admin/users", requireAdmin, async (req, res) => {
     try {
       const users = await storage.getAllUsers();
