@@ -1,0 +1,29 @@
+Auth state changed: User logged in
+Console.js:61 CollectionGrid - profileId: 1043621683
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (12) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: (14) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - allCollections: (40) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: (4) [{…}, {…}, {…}, {…}]
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Password reset check - userData: {id: 984029698, firebaseUid: 'dOQtde91Z7SStyMGZSfnb8ndWyI3', firstName: 'Adam', email: 'adamlrivard@gmail.com', zipcode: '06071', …}
+Console.js:61 Requires password reset: false
+Console.js:61 CollectionGrid - profileId: 1735152201
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (12) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: (9) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - allCollections: (40) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: (4) [{…}, {…}, {…}, {…}]
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Email verification check - userData: {id: 984029698, firebaseUid: 'dOQtde91Z7SStyMGZSfnb8ndWyI3', firstName: 'Adam', email: 'adamlrivard@gmail.com', zipcode: '06071', …}
+Console.js:61 Email validated: undefined
