@@ -116,16 +116,16 @@ export default function EmailTest() {
     <AdminRoute>
       <div className="container mx-auto p-6 max-w-4xl">
         <div className="mb-6">
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <Mail className="h-8 w-8" />
-          Email Testing
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          Test your email configuration and send sample emails
-        </p>
-      </div>
+          <h1 className="text-3xl font-bold flex items-center gap-2">
+            <Mail className="h-8 w-8" />
+            Email Testing
+          </h1>
+          <p className="text-muted-foreground mt-2">
+            Test your email configuration and send sample emails
+          </p>
+        </div>
 
-      <div className="grid gap-6">
+        <div className="grid gap-6">
         {/* Connection Test */}
         <Card>
           <CardHeader>
