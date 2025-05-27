@@ -7,8 +7,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Mail, Send, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import AdminRoute from '@/components/AdminRoute';
-
 export default function EmailTest() {
   const [testEmail, setTestEmail] = useState('');
   const [subject, setSubject] = useState('Test Email from Bumpa Built');
@@ -111,8 +109,7 @@ export default function EmailTest() {
   };
 
   return (
-    <AdminRoute>
-      <div className="container mx-auto p-6 max-w-4xl">
+    <div className="container mx-auto p-6 max-w-4xl">
         <div className="mb-6">
           <h1 className="text-3xl font-bold flex items-center gap-2">
             <Mail className="h-8 w-8" />
@@ -239,6 +236,5 @@ export default function EmailTest() {
           </Card>
         </div>
       </div>
-    </AdminRoute>
   );
 }
