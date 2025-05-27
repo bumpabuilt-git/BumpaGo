@@ -67,13 +67,19 @@ export class FirestoreStorage implements IStorage {
     
     const user = { 
       id: parseInt(doc.id), 
-      ...data,
+      firebaseUid: data.firebaseUid,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      zipcode: data.zipcode,
       roles: data.roles || ['participant'],
       status: data.status || 'active',
       requiresPasswordReset: data.requiresPasswordReset || false,
       emailValidated: data.emailValidated !== undefined ? data.emailValidated : false,
       emailValidationCode: data.emailValidationCode || null,
-      emailValidationExpiry: data.emailValidationExpiry || null
+      emailValidationExpiry: data.emailValidationExpiry || null,
+      currentHunt: data.currentHunt || null,
+      createdAt: data.createdAt?.toDate() || new Date()
     } as User;
     console.log("Firestore: Found user:", user);
     return user;
