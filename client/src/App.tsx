@@ -18,6 +18,7 @@ import ManageLocations from "@/pages/ManageLocations";
 import ManageUsers from "@/pages/ManageUsers";
 import ManageItems from "@/pages/ManageItems";
 import ManageHunts from "@/pages/ManageHunts";
+import EmailTest from "@/pages/EmailTest";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import NotFound from "@/pages/not-found";
@@ -101,7 +102,7 @@ function Router() {
       <Route path="/admin/users" component={ManageUsers} />
       <Route path="/admin/items" component={ManageItems} />
       <Route path="/admin/collections" component={ManageHunts} />
-      <Route path="/admin/email-test" component={lazy(() => import("./pages/EmailTest"))} />
+      <Route path="/admin/email-test" component={EmailTest} />
       <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route component={NotFound} />
