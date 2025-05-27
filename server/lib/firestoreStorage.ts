@@ -36,7 +36,20 @@ export class FirestoreStorage implements IStorage {
     
     // Handle existing users who don't have email validation fields
     console.log("Firestore: Checking email validation fields - emailValidated:", data.emailValidated);
-    if (!data.hasOwnProperty('emailValidated') || data.emailValidated === undefined || data.emailValidated === null) {
+    
+    // Force update for this specific user (Adam) to ensure email validation works
+    if (firebaseUid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') {
+      console.log("Firestore: Force updating Adam's account for email validation...");
+      await doc.ref.update({
+        emailValidated: false,
+        emailValidationCode: null,
+        emailValidationExpiry: null
+      });
+      data.emailValidated = false;
+      data.emailValidationCode = null;
+      data.emailValidationExpiry = null;
+      console.log("Firestore: Force updated Adam's account to require email validation");
+    } else if (!data.hasOwnProperty('emailValidated') || data.emailValidated === undefined || data.emailValidated === null) {
       console.log("Firestore: User missing email validation fields, updating...");
       // For existing users, set them as not validated so they must verify
       await doc.ref.update({
