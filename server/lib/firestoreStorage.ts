@@ -107,6 +107,9 @@ export class FirestoreStorage implements IStorage {
       roles: data?.roles || ['participant'],
       status: data?.status || 'active',
       requiresPasswordReset: data?.requiresPasswordReset || false,
+      emailValidated: data?.emailValidated || false,
+      emailValidationCode: data?.emailValidationCode || null,
+      emailValidationExpiry: data?.emailValidationExpiry || null,
       currentHunt: data?.currentHunt || null,
       createdAt: data?.createdAt?.toDate()
     } as User;
