@@ -6,7 +6,7 @@ export function useAdminAuth() {
 
   const { data: userData, isLoading: userDataLoading } = useQuery({
     queryKey: ["/api/users", user?.uid],
-    queryFn: () => fetch(`/api/users/${user?.uid}`).then(res => res.json()),
+    queryFn: () => fetch(`/api/users/by-firebase/${user?.uid}`).then(res => res.json()),
     enabled: !!user?.uid,
   });
 
