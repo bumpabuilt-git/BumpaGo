@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Users, MapPin, Package, Calendar } from "lucide-react";
+import { ArrowLeft, Users, MapPin, Package, Calendar, Mail } from "lucide-react";
 import AdminRoute from "@/components/AdminRoute";
 
 export default function Admin() {
@@ -113,6 +113,27 @@ export default function Admin() {
             <CardContent>
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 Click to manage scavenger collections
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Email Test Card */}
+          <Card 
+            className="cursor-pointer hover:shadow-lg transition-shadow" 
+            onClick={() => setLocation('/admin/email-test')}
+          >
+            <CardHeader className="flex flex-row items-center space-y-0 pb-2">
+              <div className="flex-1">
+                <CardTitle className="text-lg">Email Testing</CardTitle>
+                <CardDescription>
+                  Test email configuration and send sample emails
+                </CardDescription>
+              </div>
+              <Mail className="h-8 w-8 text-blue-600" />
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Click to test email functionality
               </p>
             </CardContent>
           </Card>
