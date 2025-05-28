@@ -74,8 +74,7 @@ export default function Dashboard() {
       console.log("Found QR code in URL, storing in localStorage:", qrFromUrl);
       localStorage.setItem('pendingQrCode', qrFromUrl);
       setQrCodeFromUrl(qrFromUrl);
-      // Clear the URL parameter immediately to prevent loss on refresh
-      window.history.replaceState({}, '', window.location.pathname);
+      // Keep QR parameter in URL - don't clear it
     } else if (storedQrCode) {
       console.log("Found stored QR code from localStorage:", storedQrCode);
       setQrCodeFromUrl(storedQrCode);
