@@ -168,9 +168,9 @@ export default function Dashboard() {
   // Get the active hunt for countdown logic
   const activeHunt = selectedHuntId ? hunts?.find((hunt: any) => hunt.id === selectedHuntId) : hunts?.find((hunt: any) => hunt.isActive) || hunts?.[0];
 
-  // Update current profile when allProfiles data changes
+  // Update current profile when allProfiles data changes - but avoid during QR processing
   useEffect(() => {
-    if (allProfiles && allProfiles.length > 0) {
+    if (allProfiles && allProfiles.length > 0 && !hasProcessedQrCode.current) {
       // Always prioritize the "self" profile if available
       const selfProfile = allProfiles.find(p => p.isSelf);
       if (selfProfile && (!currentProfile || currentProfile.id !== selfProfile.id)) {
