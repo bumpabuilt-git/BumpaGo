@@ -82,6 +82,16 @@ function Router() {
     }
   }, [user, pendingItem]);
 
+  // Clear QR context when user logs out
+  useEffect(() => {
+    if (!user) {
+      console.log("App: User logged out, clearing QR context");
+      setPendingQRCode(null);
+      setPendingItem(null);
+      localStorage.removeItem('pendingQrCode');
+    }
+  }, [user, setPendingQRCode, setPendingItem]);
+
   // Skip profile checking loading screen if we have a QR code - go directly to dashboard
   const urlParams = new URLSearchParams(window.location.search);
   const hasQRCode = urlParams.has('qr');
