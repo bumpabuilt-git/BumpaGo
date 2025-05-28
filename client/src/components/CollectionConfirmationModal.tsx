@@ -204,7 +204,7 @@ export default function CollectionConfirmationModal({
               </div>
 
               {/* Item Image with exclusive badge overlay */}
-              <div className="flex-1 mb-0 mt-1 relative">
+              <div className="mb-2 mt-1 relative">
                 <div className="w-full bg-white overflow-hidden" style={{ aspectRatio: '4/2.5' }}>
                   {item.imageUrl ? (
                     <img 
@@ -231,16 +231,16 @@ export default function CollectionConfirmationModal({
                     </div>
                   )}
                 </div>
+                
+                {/* Item Description - flows directly below image */}
+                {item.description && (
+                  <div className="mt-1">
+                    <p className="text-black leading-tight item-description">
+                      {item.description}
+                    </p>
+                  </div>
+                )}
               </div>
-
-              {/* Item Description - moved right below image */}
-              {item.description && (
-                <div className="mb-1">
-                  <p className="text-black leading-tight item-description">
-                    {item.description}
-                  </p>
-                </div>
-              )}
 
               {/* Location Card */}
               <a 
