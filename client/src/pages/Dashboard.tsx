@@ -145,7 +145,10 @@ export default function Dashboard() {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     
-    if (qrFromUrl && profile && allProfiles && !processedQRRef.current) {
+    console.log("QR useEffect triggered - qrFromUrl:", qrFromUrl, "profile:", !!profile, "allProfiles:", !!allProfiles, "processedQRRef:", processedQRRef.current);
+    
+    if (qrFromUrl && profile && !processedQRRef.current) {
+      console.log("Processing QR code from URL - conditions met");
       processedQRRef.current = true;
       
       // Clear the URL parameter immediately to avoid repeated processing
@@ -153,6 +156,7 @@ export default function Dashboard() {
       
       // Add a small delay to ensure all initial loading is complete
       setTimeout(() => {
+        console.log("About to call handleQRCodeFromUrl with:", qrFromUrl);
         handleQRCodeFromUrl(qrFromUrl);
       }, 500);
     }
