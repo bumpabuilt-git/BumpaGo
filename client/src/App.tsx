@@ -38,10 +38,37 @@ function Router() {
   const { needsOnboarding, checkingProfiles } = useProfileCheck();
   const { setPendingQRCode, setPendingItem, pendingItem } = useQRCode();
 
-  // Check for QR code in URL when app loads - only for non-authenticated users
+  // Check for QR code and email verification redirect in URL when app loads
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
+    const verified = urlParams.get('verified');
+    const redirectTo = urlParams.get('redirect');
+    
+    // Handle email verification redirect
+    if (verified === 'true' && redirectTo && user) {
+      console.log("App.tsx: Email verified, redirecting to:", redirectTo);
+      // Clear the verification parameters from URL
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete('verified');
+      newUrl.searchParams.delete('redirect');
+      
+      // Redirect to the appropriate page
+      if (redirectTo === 'onboarding') {
+        if (qrFromUrl) {
+          window.location.href = `/onboarding?qr=${qrFromUrl}`;
+        } else {
+          window.location.href = '/onboarding';
+        }
+      } else if (redirectTo === 'dashboard') {
+        if (qrFromUrl) {
+          window.location.href = `/dashboard?qr=${qrFromUrl}`;
+        } else {
+          window.location.href = '/dashboard';
+        }
+      }
+      return;
+    }
     
     // Handle QR codes for both authenticated and non-authenticated users
     if (qrFromUrl && !user) {

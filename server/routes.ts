@@ -781,10 +781,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ? `https://${req.get('host')}` 
           : `http://${req.get('host')}`;
         
-        if (qr) {
-          res.redirect(`${baseUrl}/onboarding?qr=${qr}`);
+        // Check if user has existing profiles to determine redirect destination
+        const profiles = await storage.getProfilesByUser(user.id);
+        
+        if (profiles.length > 0) {
+          // Existing user with profiles - go to dashboard
+          if (qr) {
+            res.redirect(`${baseUrl}/?verified=true&redirect=dashboard&qr=${qr}`);
+          } else {
+            res.redirect(`${baseUrl}/?verified=true&redirect=dashboard`);
+          }
         } else {
-          res.redirect(`${baseUrl}/onboarding`);
+          // New user without profiles - go to onboarding
+          if (qr) {
+            res.redirect(`${baseUrl}/?verified=true&redirect=onboarding&qr=${qr}`);
+          } else {
+            res.redirect(`${baseUrl}/?verified=true&redirect=onboarding`);
+          }
         }
       } else {
         res.status(400).json({ error: 'Invalid or expired validation link' });
