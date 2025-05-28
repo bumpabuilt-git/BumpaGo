@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Check, Lock, Search, Star, MapPin } from "lucide-react";
+import toolboxLogo from "@assets/bumpa built toolbox only.png";
 
 interface CollectionGridProps {
   profileId: number;
@@ -156,7 +157,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <img 
-                      src="/attached_assets/bumpa built toolbox only.png" 
+                      src={toolboxLogo} 
                       alt="Bumpa Built Logo" 
                       className="h-4 w-auto flex-shrink-0"
                     />
