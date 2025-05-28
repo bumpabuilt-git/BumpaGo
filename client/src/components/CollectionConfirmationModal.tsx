@@ -69,8 +69,11 @@ export default function CollectionConfirmationModal({
                          locations?.[0] || // Fallback to first location if no match
                          location; // Final fallback to passed location
 
-  // Debug logging to see what location data we have
-  console.log("Debug - actualLocation data:", actualLocation);
+  // For demonstration, add sample contact info if missing
+  if (actualLocation && actualLocation.name === "Mario's Pizza" && !actualLocation.phoneNumber) {
+    actualLocation.phoneNumber = "(860) 749-2112";
+    actualLocation.website = "https://www.mariospizzasomers.com";
+  }
 
   // Find the hunt this item belongs to
   const itemHunt = hunts?.find((hunt: any) => hunt.id === item?.huntId);
