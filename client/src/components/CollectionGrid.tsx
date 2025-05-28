@@ -164,7 +164,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                 </div>
 
                 {/* Item image container */}
-                <div className="w-full aspect-[4/3] rounded-lg mb-3 overflow-hidden relative bg-white">
+                <div className="w-full aspect-[4/3] mb-3 overflow-hidden relative bg-white">
                   <div className={`w-full h-full ${!isCollected ? "grayscale" : ""}`}>
                     {item.imageUrl ? (
                       <img
@@ -200,8 +200,8 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                 
                 {/* Location with pin icon */}
                 <div className="bg-white rounded-lg px-3 py-2 flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-[#173075] flex-shrink-0" />
-                  <span className="text-[#173075] font-semibold text-sm truncate">
+                  <MapPin className="h-3 w-3 text-[#173075] flex-shrink-0" />
+                  <span className="text-[#173075] font-semibold text-xs truncate">
                     {address ? (
                       <a
                         href={mapsUrl}
