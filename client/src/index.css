@@ -43,21 +43,21 @@
 
 /* Trading Card Responsive Typography */
 .trading-card h2 { 
-  font-size: calc(1rem + 1vw); 
-  max-font-size: 1.6rem;
-  min-font-size: 0.9rem;
+  font-size: calc(1.1rem + 1.1vw); 
+  max-font-size: 1.76rem;
+  min-font-size: 0.99rem;
 }
 
 .trading-card .collection-count { 
-  font-size: calc(0.7rem + 0.8vw); 
-  max-font-size: 1.1rem;
-  min-font-size: 0.7rem;
+  font-size: calc(0.77rem + 0.88vw); 
+  max-font-size: 1.21rem;
+  min-font-size: 0.77rem;
 }
 
 .trading-card .item-description { 
-  font-size: calc(0.625rem + 0.6vw); 
-  max-font-size: 0.975rem;
-  min-font-size: 0.625rem;
+  font-size: calc(0.6875rem + 0.66vw); 
+  max-font-size: 1.0725rem;
+  min-font-size: 0.6875rem;
 }
 
 .trading-card .location-name { 
@@ -127,7 +127,7 @@
 
 /* Adjust item description to fit within the space */
 .trading-card .item-description { 
-  font-size: clamp(12px, 2.75vw, 16.5px); 
+  font-size: clamp(13.2px, 3.025vw, 18.15px); 
   line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
