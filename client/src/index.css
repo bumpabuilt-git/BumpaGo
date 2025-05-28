@@ -42,64 +42,82 @@
 }
 
 /* Trading Card Responsive Typography */
-.trading-card {
-  container-type: inline-size;
+.trading-card h2 { 
+  font-size: calc(1rem + 1vw); 
+  max-font-size: 1.6rem;
+  min-font-size: 0.9rem;
 }
 
-@container (min-width: 200px) {
-  .trading-card h2 { font-size: 1rem; }
-  .trading-card .collection-count { font-size: 0.75rem; }
-  .trading-card .item-description { font-size: 0.65rem; }
-  .trading-card .location-name { font-size: 0.7rem; }
-  .trading-card .location-details { font-size: 0.55rem; }
-  .trading-card .hunt-badge { font-size: 0.7rem; }
-  .trading-card .exclusive-badge { font-size: 0.6rem; }
-  .trading-card .logo-small { width: 1rem; height: 1rem; }
-  .trading-card .logo-location { width: 2.5rem; height: 2.5rem; }
-  .trading-card .icon-small { width: 0.75rem; height: 0.75rem; }
-  .trading-card .icon-medium { width: 1rem; height: 1rem; }
+.trading-card .collection-count { 
+  font-size: calc(0.7rem + 0.8vw); 
+  max-font-size: 1.1rem;
+  min-font-size: 0.7rem;
 }
 
-@container (min-width: 300px) {
-  .trading-card h2 { font-size: 1.1rem; }
-  .trading-card .collection-count { font-size: 0.8rem; }
-  .trading-card .item-description { font-size: 0.7rem; }
-  .trading-card .location-name { font-size: 0.75rem; }
-  .trading-card .location-details { font-size: 0.6rem; }
-  .trading-card .hunt-badge { font-size: 0.75rem; }
-  .trading-card .exclusive-badge { font-size: 0.65rem; }
-  .trading-card .logo-small { width: 1.25rem; height: 1.25rem; }
-  .trading-card .logo-location { width: 3rem; height: 3rem; }
-  .trading-card .icon-small { width: 0.8rem; height: 0.8rem; }
-  .trading-card .icon-medium { width: 1.1rem; height: 1.1rem; }
+.trading-card .item-description { 
+  font-size: calc(0.6rem + 0.6vw); 
+  max-font-size: 0.9rem;
+  min-font-size: 0.6rem;
 }
 
-@container (min-width: 400px) {
-  .trading-card h2 { font-size: 1.25rem; }
-  .trading-card .collection-count { font-size: 0.9rem; }
-  .trading-card .item-description { font-size: 0.75rem; }
-  .trading-card .location-name { font-size: 0.85rem; }
-  .trading-card .location-details { font-size: 0.65rem; }
-  .trading-card .hunt-badge { font-size: 0.85rem; }
-  .trading-card .exclusive-badge { font-size: 0.7rem; }
-  .trading-card .logo-small { width: 1.5rem; height: 1.5rem; }
-  .trading-card .logo-location { width: 3.5rem; height: 3.5rem; }
-  .trading-card .icon-small { width: 0.9rem; height: 0.9rem; }
-  .trading-card .icon-medium { width: 1.25rem; height: 1.25rem; }
+.trading-card .location-name { 
+  font-size: calc(0.65rem + 0.7vw); 
+  max-font-size: 1rem;
+  min-font-size: 0.65rem;
 }
 
-@container (min-width: 500px) {
-  .trading-card h2 { font-size: 1.4rem; }
-  .trading-card .collection-count { font-size: 1rem; }
-  .trading-card .item-description { font-size: 0.8rem; }
-  .trading-card .location-name { font-size: 0.9rem; }
-  .trading-card .location-details { font-size: 0.7rem; }
-  .trading-card .hunt-badge { font-size: 0.9rem; }
-  .trading-card .exclusive-badge { font-size: 0.75rem; }
-  .trading-card .logo-small { width: 1.75rem; height: 1.75rem; }
-  .trading-card .logo-location { width: 4rem; height: 4rem; }
-  .trading-card .icon-small { width: 1rem; height: 1rem; }
-  .trading-card .icon-medium { width: 1.4rem; height: 1.4rem; }
+.trading-card .location-details { 
+  font-size: calc(0.5rem + 0.5vw); 
+  max-font-size: 0.75rem;
+  min-font-size: 0.5rem;
+}
+
+.trading-card .hunt-badge { 
+  font-size: calc(0.7rem + 0.6vw); 
+  max-font-size: 1rem;
+  min-font-size: 0.7rem;
+}
+
+.trading-card .exclusive-badge { 
+  font-size: calc(0.55rem + 0.5vw); 
+  max-font-size: 0.8rem;
+  min-font-size: 0.55rem;
+}
+
+.trading-card .logo-small { 
+  width: calc(1rem + 1vw); 
+  height: calc(1rem + 1vw);
+  max-width: 2rem;
+  max-height: 2rem;
+  min-width: 1rem;
+  min-height: 1rem;
+}
+
+.trading-card .logo-location { 
+  width: calc(2.5rem + 2vw); 
+  height: calc(2.5rem + 2vw);
+  max-width: 5rem;
+  max-height: 5rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+}
+
+.trading-card .icon-small { 
+  width: calc(0.7rem + 0.8vw); 
+  height: calc(0.7rem + 0.8vw);
+  max-width: 1.2rem;
+  max-height: 1.2rem;
+  min-width: 0.7rem;
+  min-height: 0.7rem;
+}
+
+.trading-card .icon-medium { 
+  width: calc(1rem + 1vw); 
+  height: calc(1rem + 1vw);
+  max-width: 1.8rem;
+  max-height: 1.8rem;
+  min-width: 1rem;
+  min-height: 1rem;
 }
 
 .dark {
