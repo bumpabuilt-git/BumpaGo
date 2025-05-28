@@ -5,7 +5,7 @@ import { auth, signUpUser, signInUser, signOutUser } from "@/lib/firebase";
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signUp: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string, dateOfBirth?: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
