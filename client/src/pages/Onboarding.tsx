@@ -91,12 +91,14 @@ export default function Onboarding() {
     try {
       setLoading(true);
       
-      // Get existing user (from email verification) and update with onboarding details
+      // Create or update user document with onboarding details
       let currentUser;
+      console.log('Starting onboarding for Firebase UID:', user?.uid);
+      
+      // First try to get existing user
       try {
-        console.log('Fetching user with Firebase UID:', user?.uid);
         const userResponse = await fetch(`/api/users/${user?.uid}`);
-        console.log('User fetch response status:', userResponse.status);
+        console.log('User lookup response status:', userResponse.status);
         
         if (userResponse.ok) {
           currentUser = await userResponse.json();
@@ -109,7 +111,7 @@ export default function Onboarding() {
             zipcode: zipcode.trim(),
           };
           
-          console.log('Updating user with data:', updateData);
+          console.log('Updating existing user with data:', updateData);
           const updateResponse = await apiRequest("PUT", `/api/users/${currentUser.id}`, updateData);
           
           if (updateResponse.ok) {
@@ -120,32 +122,29 @@ export default function Onboarding() {
             console.error('Failed to update user:', updateResponse.status, updateErrorText);
             throw new Error(`Failed to update user: ${updateErrorText}`);
           }
+        } else if (userResponse.status === 404) {
+          console.log('User not found - creating new user document');
+          // Create new user document
+          const userData = {
+            firebaseUid: user?.uid || "",
+            firstName: firstName.trim(),
+            lastName: lastName.trim(),
+            email: user?.email || "",
+            zipcode: zipcode.trim(),
+          };
+
+          console.log('Creating new user with data:', userData);
+          const userResult = await apiRequest("POST", "/api/users", userData);
+          currentUser = await userResult.json();
+          console.log('User created successfully:', currentUser);
         } else {
           const errorText = await userResponse.text();
           console.error('Failed to fetch user:', userResponse.status, errorText);
-          if (userResponse.status === 404) {
-            console.log('User not found, will create new user in fallback');
-          } else {
-            throw new Error(`Failed to fetch user: ${errorText}`);
-          }
+          throw new Error(`Failed to fetch user: ${errorText}`);
         }
       } catch (error) {
-        console.error('Error getting or updating existing user:', error);
-        // Don't throw here - let it fall through to the fallback user creation
-      }
-
-      // Fallback: create user if somehow doesn't exist
-      if (!currentUser) {
-        const userData = {
-          firebaseUid: user?.uid || "",
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
-          email: user?.email || "",
-          zipcode: zipcode.trim(),
-        };
-
-        const userResult = await apiRequest("POST", "/api/users", userData);
-        currentUser = await userResult.json();
+        console.error('Error during user creation/update:', error);
+        throw error; // Re-throw to trigger error toast
       }
 
       // Create profile with appropriate name based on who is hunting
