@@ -120,19 +120,17 @@
   min-height: 1rem;
 }
 
-/* Fixed pixel height container for description to ensure consistent layout */
+/* Dynamic height container for description */
 .trading-card .description-container {
-  height: 70px; /* Fixed space for description text */
   overflow: hidden;
   display: flex;
   align-items: flex-start;
 }
 
-/* Adjust item description to fit within the fixed space */
+/* Adjust item description to fit within the space */
 .trading-card .item-description { 
   font-size: clamp(11px, 2.5vw, 15px); 
   line-height: 1.3;
-  max-height: 70px;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
