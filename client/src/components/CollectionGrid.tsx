@@ -159,7 +159,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                     <img 
                       src={toolboxLogo} 
                       alt="Bumpa Built Logo" 
-                      className="h-3 w-auto flex-shrink-0"
+                      className={`h-3 w-auto flex-shrink-0 ${!isCollected ? 'grayscale' : ''}`}
                     />
                     <h3 className="font-bold text-xs text-black leading-none truncate max-w-32">
                       {item.name}
