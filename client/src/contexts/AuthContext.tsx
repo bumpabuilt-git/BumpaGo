@@ -41,9 +41,31 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const signUp = async (email: string, password: string) => {
     try {
-      await signUpUser(email, password);
-      // User document creation will happen during onboarding process
-      // This prevents duplicate user creation and email verification
+      const userCredential = await signUpUser(email, password);
+      
+      // Create user document in our database immediately after Firebase signup
+      if (userCredential.user) {
+        const userData = {
+          firebaseUid: userCredential.user.uid,
+          firstName: "", // Will be filled during onboarding
+          lastName: "", // Will be filled during onboarding
+          email: userCredential.user.email || email,
+          zipcode: "", // Will be filled during onboarding
+        };
+        
+        try {
+          await fetch("/api/users", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(userData),
+          });
+        } catch (dbError) {
+          console.error("Error creating user document:", dbError);
+          // Don't throw here - let the user continue even if DB creation fails
+        }
+      }
     } catch (error) {
       console.error("Error signing up:", error);
       throw error;
