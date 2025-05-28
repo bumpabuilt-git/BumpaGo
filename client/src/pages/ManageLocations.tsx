@@ -78,6 +78,24 @@ export default function ManageLocations() {
     },
   });
 
+  // Fetch hunts to map hunt IDs to hunt names
+  const { data: hunts } = useQuery({
+    queryKey: ["/api/admin/hunts"],
+    queryFn: async () => {
+      const response = await fetch("/api/admin/hunts", {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to fetch hunts");
+      return response.json();
+    },
+  });
+
+  // Helper function to get hunt name by ID
+  const getHuntName = (huntId: number) => {
+    const hunt = hunts?.find((h: any) => h.id === huntId);
+    return hunt ? hunt.name : `Hunt ${huntId}`;
+  };
+
   // Add location mutation
   const addLocationMutation = useMutation({
     mutationFn: async (data: LocationFormData) => {
