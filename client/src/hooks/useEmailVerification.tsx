@@ -35,7 +35,9 @@ export function useEmailVerification() {
       }
     };
 
-    checkEmailVerification();
+    // Add a small delay for new users coming from onboarding to ensure data is ready
+    const timer = setTimeout(checkEmailVerification, 500);
+    return () => clearTimeout(timer);
   }, [user]);
 
   const handleEmailVerificationComplete = () => {
