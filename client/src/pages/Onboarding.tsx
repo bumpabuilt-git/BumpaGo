@@ -384,24 +384,14 @@ export default function Onboarding() {
                 </div>
               )}
 
-              <div className="flex space-x-2">
-                <Button 
-                  type="button"
-                  variant="outline"
-                  className="flex-1 border-navy text-navy hover:bg-navy/5"
-                  onClick={() => setStep(1)}
-                >
-                  Back
-                </Button>
-                <Button 
-                  type="button"
-                  className="flex-1 bg-navy hover:bg-navy/90 text-white"
-                  disabled={!huntingFor || loading}
-                  onClick={handleFinalSubmit}
-                >
-                  {loading ? "Creating Profile..." : "Start Collecting"}
-                </Button>
-              </div>
+              <Button 
+                type="button"
+                className="w-full bg-navy hover:bg-navy/90 text-white font-medium"
+                disabled={!huntingFor || loading}
+                onClick={handleFinalSubmit}
+              >
+                {loading ? "Creating Profile..." : "Start Collecting"}
+              </Button>
             </div>
           )}
         </CardContent>
