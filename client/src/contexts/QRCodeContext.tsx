@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
+import { useAuth } from "./AuthContext";
 
 interface QRCodeContextType {
   pendingQRCode: string | null;
@@ -14,6 +15,7 @@ interface QRCodeContextType {
 const QRCodeContext = createContext<QRCodeContextType | undefined>(undefined);
 
 export function QRCodeProvider({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
   const [pendingQRCode, setPendingQRCode] = useState<string | null>(null);
   const [pendingItem, setPendingItem] = useState<any | null>(null);
   const [pendingModalData, setPendingModalData] = useState<any | null>(null);
@@ -63,23 +65,35 @@ export function QRCodeProvider({ children }: { children: ReactNode }) {
     }
   }, [processedQRCodes, setPendingModalData]);
 
-  // Check for QR codes in URL and localStorage immediately when provider loads
+  // Check for QR codes in URL and localStorage only after authentication is complete
   useEffect(() => {
+    // Wait for authentication to complete before processing QR codes
+    if (loading) {
+      console.log("QRCodeContext: Waiting for authentication to complete...");
+      return;
+    }
+
+    // Only process QR codes if user is authenticated
+    if (!user) {
+      console.log("QRCodeContext: User not authenticated, skipping QR processing");
+      return;
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     const storedQrCode = localStorage.getItem('pendingQrCode');
     
     if (qrFromUrl) {
-      console.log("QRCodeContext: Found QR code in URL, processing immediately:", qrFromUrl);
+      console.log("QRCodeContext: Found QR code in URL, processing after auth:", qrFromUrl);
       processQRCodeImmediately(qrFromUrl);
       // Don't clear URL parameter - keep it for subsequent refreshes
     } else if (storedQrCode) {
-      console.log("QRCodeContext: Found stored QR code, processing immediately:", storedQrCode);
+      console.log("QRCodeContext: Found stored QR code, processing after auth:", storedQrCode);
       processQRCodeImmediately(storedQrCode);
       // Clear from localStorage after processing
       localStorage.removeItem('pendingQrCode');
     }
-  }, [processQRCodeImmediately]);
+  }, [processQRCodeImmediately, user, loading]);
 
   const clearPendingData = () => {
     setPendingQRCode(null);
