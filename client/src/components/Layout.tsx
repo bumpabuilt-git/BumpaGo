@@ -52,25 +52,27 @@ export default function Layout({ children }: LayoutProps) {
             </Link>
             
             <div className="flex items-center">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
-                    <Settings className="h-5 w-5 text-navy" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
-                    <DropdownMenuItem onClick={() => setLocation('/admin')}>
-                      <Settings className="mr-2 h-4 w-4" />
-                      Admin Tools
+              {user && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
+                      <Settings className="h-5 w-5 text-navy" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
+                      <DropdownMenuItem onClick={() => setLocation('/admin')}>
+                        <Settings className="mr-2 h-4 w-4" />
+                        Admin Tools
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem onClick={handleLogout}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Log Out
                     </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem onClick={handleLogout}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Log Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </div>
           </div>
         </div>
