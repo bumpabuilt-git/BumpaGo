@@ -256,9 +256,9 @@ export default function CollectionConfirmationModal({
                     <h3 className="font-bold text-black text-sm mb-1">
                       {actualLocation?.name || 'Unknown Location'}
                     </h3>
-                    <div className="text-xs text-gray-600 space-y-0.5">
+                    <div className="text-[10px] text-gray-600 space-y-0.5">
                       {actualLocation?.street && (
-                        <div>{actualLocation.street}, {actualLocation.city}, {actualLocation.state} {actualLocation.zip}</div>
+                        <div>{actualLocation.street}, {actualLocation.city}, {actualLocation.state}</div>
                       )}
                       {actualLocation?.phoneNumber && (
                         <div>{actualLocation.phoneNumber}</div>
