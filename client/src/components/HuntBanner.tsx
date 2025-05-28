@@ -21,6 +21,12 @@ export default function HuntBanner({ profileId, huntId }: HuntBannerProps) {
     enabled: !!profileId,
   });
 
+  const { data: profile } = useQuery({
+    queryKey: ["/api/profiles", profileId],
+    queryFn: () => fetch(`/api/profiles/${profileId}`).then(res => res.json()),
+    enabled: !!profileId,
+  });
+
   // Use the specified huntId or fall back to the first active hunt
   const activeHunt = huntId ? hunts?.find((hunt: any) => hunt.id === huntId) : hunts?.find((hunt: any) => hunt.isActive) || hunts?.[0];
   
@@ -133,7 +139,7 @@ export default function HuntBanner({ profileId, huntId }: HuntBannerProps) {
                 // Active hunt with items remaining
                 return (
                   <p className="text-gray-600 text-center mt-2">
-                    You have <span className="text-red-600 font-bold">{daysLeft}</span> days left to collect <span className="text-blue-600 font-bold">{remainingItems}</span> items
+                    {profile?.firstName || 'You'} {profile?.firstName ? 'has' : 'have'} <span className="text-red-600 font-bold">{daysLeft}</span> days left to collect <span className="text-blue-600 font-bold">{remainingItems}</span> items
                   </p>
                 );
               }
