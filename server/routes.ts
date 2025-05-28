@@ -222,10 +222,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       const updates = req.body;
       
+      console.log("PUT /api/users/:id - Updating user ID:", id);
+      console.log("PUT /api/users/:id - Update data:", updates);
+      
       const updatedUser = await storage.updateUser(parseInt(id), updates);
+      console.log("PUT /api/users/:id - Updated user result:", updatedUser);
       res.json(updatedUser);
     } catch (error) {
-      console.error("Error updating user:", error);
+      console.error("PUT /api/users/:id - Error updating user:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
