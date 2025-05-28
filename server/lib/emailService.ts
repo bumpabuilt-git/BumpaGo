@@ -112,6 +112,69 @@ export async function sendEmail(to: string, subject: string, html: string, text?
   }
 }
 
+// Email validation link sending function
+export async function sendEmailValidationLink(userEmail: string, firstName: string, code: string, baseUrl: string, qrCode?: string): Promise<boolean> {
+  const subject = "Verify Your Email - Bumpa Built";
+  
+  // Build validation URL
+  let validationUrl = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
+  if (qrCode) {
+    validationUrl += `&qr=${qrCode}`;
+  }
+  
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: #173075; font-size: 28px; margin-bottom: 10px;">🏗️ Bumpa Built</h1>
+        <h2 style="color: #1F2937; font-size: 24px; margin-bottom: 20px;">Email Verification</h2>
+      </div>
+      
+      <div style="background: #F0F9FF; padding: 25px; border-radius: 10px; margin-bottom: 25px;">
+        <h3 style="color: #0369A1; font-size: 20px; margin-bottom: 15px;">Hello ${firstName}!</h3>
+        <p style="color: #0C4A6E; font-size: 16px; line-height: 1.6;">
+          Welcome to Bumpa Built! Please verify your email address to start your adventure.
+        </p>
+      </div>
+      
+      <div style="background: #173075; padding: 30px; border-radius: 15px; text-align: center; margin-bottom: 30px;">
+        <p style="color: white; font-size: 16px; margin-bottom: 20px;">Ready to begin your journey?</p>
+        <a href="${validationUrl}" style="background: #B2DCF6; color: #173075; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block; border: 2px solid #173075;">
+          Click here to start your journey
+        </a>
+        <p style="color: #B2DCF6; font-size: 14px; margin-top: 15px;">This link will expire in 5 minutes.</p>
+      </div>
+      
+      <div style="background: #FEE2E2; padding: 20px; border-radius: 10px; margin-bottom: 25px;">
+        <p style="color: #991B1B; font-size: 14px; margin: 0;">
+          If you didn't request this verification, please ignore this email.
+        </p>
+      </div>
+      
+      <div style="text-align: center; color: #6B7280; font-size: 14px;">
+        <p>The Bumpa Built Team</p>
+        <p style="margin-top: 10px; font-style: italic;">"Explore - Discover - Collect"</p>
+      </div>
+    </div>
+  `;
+  
+  const text = `
+Hello ${firstName}!
+
+Welcome to Bumpa Built! Please verify your email address to start your adventure.
+
+Click this link to verify your email: ${validationUrl}
+
+This link will expire in 5 minutes.
+
+If you didn't request this verification, please ignore this email.
+
+The Bumpa Built Team
+"Explore - Discover - Collect"
+  `.trim();
+  
+  return await sendEmail(userEmail, subject, html, text);
+}
+
 // Email validation code sending function
 export async function sendEmailValidationCode(userEmail: string, firstName: string, code: string): Promise<boolean> {
   const subject = "Verify Your Email - Bumpa Built";

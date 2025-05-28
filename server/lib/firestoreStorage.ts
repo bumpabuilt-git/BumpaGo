@@ -103,6 +103,52 @@ export class FirestoreStorage implements IStorage {
     return user;
   }
 
+  async getUserByValidationCode(code: string): Promise<User | undefined> {
+    console.log("Firestore: Looking up user by validation code:", code);
+    
+    const snapshot = await collections.users
+      .where('emailValidationCode', '==', code)
+      .limit(1)
+      .get();
+
+    if (snapshot.empty) {
+      console.log("Firestore: No user found with validation code:", code);
+      return undefined;
+    }
+
+    const doc = snapshot.docs[0];
+    const data = doc.data();
+    const id = parseInt(doc.id);
+
+    // Check if the validation code is expired
+    const expiry = data?.emailValidationExpiry?.toDate();
+    if (!expiry || new Date() > expiry) {
+      console.log("Firestore: Validation code expired for user:", id);
+      return undefined;
+    }
+
+    const user = {
+      id,
+      firebaseUid: data.firebaseUid,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      dateOfBirth: data.dateOfBirth,
+      zipcode: data.zipcode,
+      roles: data.roles || ['participant'],
+      status: data.status || 'active',
+      requiresPasswordReset: data.requiresPasswordReset || false,
+      emailValidated: data.emailValidated || false,
+      emailValidationCode: data.emailValidationCode,
+      emailValidationExpiry: data.emailValidationExpiry,
+      currentHunt: data.currentHunt,
+      createdAt: data.createdAt?.toDate() || new Date()
+    } as User;
+    
+    console.log("Firestore: Found user by validation code:", user);
+    return user;
+  }
+
   async createUser(userData: InsertUser): Promise<User> {
     console.log("=== FIRESTORE CREATE USER DEBUG ===");
     console.log("Input userData:", JSON.stringify(userData, null, 2));

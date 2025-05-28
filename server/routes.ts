@@ -722,7 +722,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Email validation routes
   app.post('/api/auth/send-validation-code', async (req, res) => {
     try {
-      const { firebaseUid } = req.body;
+      const { firebaseUid, qrCode } = req.body;
       if (!firebaseUid) {
         return res.status(400).json({ error: 'Firebase UID is required' });
       }
@@ -733,17 +733,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const code = await storage.generateEmailValidationCode(user.id);
-      const { sendEmailValidationCode } = await import('./lib/emailService');
-      const success = await sendEmailValidationCode(user.email, user.firstName, code);
+      const { sendEmailValidationLink } = await import('./lib/emailService');
+      
+      // Build validation link with host info
+      const baseUrl = process.env.NODE_ENV === 'production' 
+        ? `https://${req.get('host')}` 
+        : `http://${req.get('host')}`;
+      
+      const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
 
       if (success) {
-        res.json({ success: true, message: 'Validation code sent successfully' });
+        res.json({ success: true, message: 'Validation link sent successfully' });
       } else {
-        res.status(500).json({ error: 'Failed to send validation code' });
+        res.status(500).json({ error: 'Failed to send validation link' });
       }
     } catch (error) {
-      console.error('Send validation code error:', error);
-      res.status(500).json({ error: 'Failed to send validation code' });
+      console.error('Send validation link error:', error);
+      res.status(500).json({ error: 'Failed to send validation link' });
+    }
+  });
+
+  // Email validation link route
+  app.get('/api/auth/verify-email-link', async (req, res) => {
+    try {
+      const { code, qr } = req.query;
+      if (!code) {
+        return res.status(400).json({ error: 'Validation code is required' });
+      }
+
+      // Find user by validation code
+      const user = await storage.getUserByValidationCode(code as string);
+      if (!user) {
+        return res.status(400).json({ error: 'Invalid or expired validation link' });
+      }
+
+      const isValid = await storage.validateEmailCode(user.id, code as string);
+      if (isValid) {
+        // Redirect to onboarding or dashboard based on QR code presence
+        const baseUrl = process.env.NODE_ENV === 'production' 
+          ? `https://${req.get('host')}` 
+          : `http://${req.get('host')}`;
+        
+        if (qr) {
+          res.redirect(`${baseUrl}/onboarding?qr=${qr}`);
+        } else {
+          res.redirect(`${baseUrl}/onboarding`);
+        }
+      } else {
+        res.status(400).json({ error: 'Invalid or expired validation link' });
+      }
+    } catch (error) {
+      console.error('Verify email link error:', error);
+      res.status(500).json({ error: 'Failed to verify email link' });
     }
   });
 
