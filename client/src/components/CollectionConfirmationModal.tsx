@@ -180,7 +180,7 @@ export default function CollectionConfirmationModal({
             <div className="bg-[#B2DCF6] h-full rounded-lg p-3 flex flex-col">
               
               {/* Header with logo and item name */}
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <img 
                     src={bumpaBuiltLogo} 
@@ -208,7 +208,7 @@ export default function CollectionConfirmationModal({
               )}
 
               {/* Item Image */}
-              <div className="flex-1 mb-3">
+              <div className="flex-1 mb-1">
                 <div className="w-full bg-white overflow-hidden border-2 border-white" style={{ aspectRatio: '4/3' }}>
                   {item.imageUrl ? (
                     <img 
@@ -229,7 +229,7 @@ export default function CollectionConfirmationModal({
 
               {/* Item Description */}
               {item.description && (
-                <div className="mb-3">
+                <div className="mb-1">
                   <p className="text-black text-sm leading-relaxed">
                     {item.description}
                   </p>
