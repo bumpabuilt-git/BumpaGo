@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Check, MapPin, Camera, Share2, ChevronDown, User } from "lucide-react";
+import { Check, MapPin, Camera, Share2, ChevronDown, User, X } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
@@ -148,16 +148,22 @@ export default function CollectionConfirmationModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="p-4 sm:p-6 max-w-xs sm:max-w-sm mx-4" style={{ aspectRatio: '2.5/3.5' }}>
-        <DialogHeader>
-          <DialogTitle className="text-center text-green-600">
-            🎉 Congratulations!
-          </DialogTitle>
-        </DialogHeader>
-
+      <DialogContent className="p-4 sm:p-6 max-w-xs sm:max-w-sm mx-4">
         <div className="space-y-3">
           {/* Trading Card */}
-          <div className="bg-white border rounded-lg p-3 space-y-3" style={{ aspectRatio: '2.5/3.5' }}>
+          <div className="bg-white border rounded-lg p-3 space-y-3 relative" style={{ aspectRatio: '2.5/3.5' }}>
+            {/* Close Button */}
+            <button
+              onClick={() => onClose()}
+              className="absolute top-2 right-2 text-gray-400 hover:text-gray-600 z-10"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            
+            {/* Congratulations Header */}
+            <div className="text-center text-green-600 font-semibold text-sm mb-2">
+              🎉 Congratulations!
+            </div>
             {/* Item Image */}
             <div className="flex justify-center flex-1">
               <div className="w-full max-w-48 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-green-500" style={{ aspectRatio: '4/3' }}>
