@@ -99,7 +99,9 @@ export default function Dashboard() {
       }
 
       // Trigger the collection confirmation modal
+      console.log("QR Scan - About to trigger modal with:", { item: item.name, location: location.name });
       handleItemFound(item, location, true);
+      console.log("QR Scan - Modal triggered, showCollectionModal should be true");
     } catch (error) {
       console.error("Error processing QR code from URL:", error);
       toast({
