@@ -33,6 +33,8 @@ export default function Dashboard() {
   const { data: collections } = useCollections(profile?.id);
   const processedQRRef = useRef(false);
 
+
+
   // Check for QR code in URL parameters - only after initial loading is complete
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -121,11 +123,7 @@ export default function Dashboard() {
   const [selectedHuntId, setSelectedHuntId] = useState<number | null>(null);
   const [isFromQRScan, setIsFromQRScan] = useState(false);
 
-  // Get all profiles for profile switching
-  const { data: allProfiles } = useQuery({
-    queryKey: [`/api/profiles/by-firebase/${user?.uid}`],
-    enabled: !!user?.uid,
-  });
+  // Remove duplicate - allProfiles is declared later
 
   // Get items data for completion logic
   const { data: items } = useQuery({
