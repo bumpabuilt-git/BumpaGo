@@ -49,13 +49,22 @@ export default function EmailVerificationDialog({ isOpen, onVerificationComplete
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Send verification code mutation
+  // Send verification link mutation
   const sendCodeMutation = useMutation({
-    mutationFn: () => fetch('/api/auth/send-validation-code', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ firebaseUid: user?.uid }),
-    }).then(res => res.json()),
+    mutationFn: () => {
+      // Get QR code from URL if present
+      const urlParams = new URLSearchParams(window.location.search);
+      const qrCode = urlParams.get('qr');
+      
+      return fetch('/api/auth/send-validation-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          firebaseUid: user?.uid,
+          qrCode: qrCode || undefined
+        }),
+      }).then(res => res.json());
+    },
     onSuccess: () => {
       setTimeLeft(300); // Reset timer to 5 minutes
       setCanResend(false);
@@ -125,7 +134,7 @@ export default function EmailVerificationDialog({ isOpen, onVerificationComplete
           <div className="flex items-center justify-between">
             <DialogTitle className="flex items-center gap-2">
               <Mail className="h-5 w-5 text-blue-600" />
-              Verify Your Email
+              Check Your Email
             </DialogTitle>
             <Button
               variant="ghost"
@@ -137,30 +146,25 @@ export default function EmailVerificationDialog({ isOpen, onVerificationComplete
             </Button>
           </div>
           <DialogDescription>
-            We've sent a 6-digit verification code to your email address. Please enter it below to continue.
+            We've sent a verification email with a "Click here to start your journey" button. Please check your email and click the button to continue.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="verification-code">Verification Code</Label>
-            <Input
-              id="verification-code"
-              type="text"
-              placeholder="Enter 6-digit code"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className="text-center text-lg tracking-widest"
-              maxLength={6}
-              autoComplete="one-time-code"
-              autoFocus
-            />
+        <div className="space-y-4">
+          <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+            <div className="flex items-center gap-2 text-blue-800 font-medium mb-2">
+              <Mail className="h-4 w-4" />
+              Email Sent!
+            </div>
+            <p className="text-blue-700 text-sm">
+              Look for an email from Bumpa Built and click the "Click here to start your journey" button to verify your account.
+            </p>
           </div>
 
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <div className="flex items-center gap-1">
               <Clock className="h-4 w-4" />
-              {timeLeft > 0 ? `Expires in ${formatTime(timeLeft)}` : 'Code expired'}
+              {timeLeft > 0 ? `Link expires in ${formatTime(timeLeft)}` : 'Link expired'}
             </div>
             
             <Button
@@ -177,22 +181,14 @@ export default function EmailVerificationDialog({ isOpen, onVerificationComplete
                   Sending...
                 </>
               ) : (
-                'Resend Code'
+                'Resend Email'
               )}
             </Button>
           </div>
-
-          <Button 
-            type="submit" 
-            className="w-full" 
-            disabled={code.length !== 6 || verifyCodeMutation.isPending}
-          >
-            {verifyCodeMutation.isPending ? 'Verifying...' : 'Verify Email'}
-          </Button>
-        </form>
-
-        <div className="text-center text-sm text-muted-foreground">
-          Didn't receive the code? Check your spam folder or try resending.
+        
+          <div className="text-center text-sm text-muted-foreground">
+            Didn't receive the email? Check your spam folder or try resending.
+          </div>
         </div>
       </DialogContent>
     </Dialog>
