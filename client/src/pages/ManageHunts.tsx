@@ -184,21 +184,15 @@ export default function ManageHunts() {
       <div className="p-6">
         {/* Inline Navigation Header */}
         <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setLocation('/admin')}
-              className="flex items-center gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back
-            </Button>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Manage Collections</h1>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Create and manage scavenger collections</p>
-            </div>
-          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setLocation('/admin')}
+            className="flex items-center gap-2"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back
+          </Button>
 
           <Dialog open={showAddDialog} onOpenChange={(open) => {
             setShowAddDialog(open);
