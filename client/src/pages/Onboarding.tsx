@@ -165,7 +165,8 @@ export default function Onboarding() {
         
         // If user already has profiles, redirect to dashboard
         if (hasProfiles) {
-          setLocation("/dashboard");
+          const qrParam = pendingQRCode ? `?qr=${pendingQRCode}` : '';
+          setLocation(`/dashboard${qrParam}`);
           return;
         }
         
@@ -244,7 +245,8 @@ export default function Onboarding() {
         });
       }
       
-      setLocation("/dashboard");
+      const qrParam = pendingQRCode ? `?qr=${pendingQRCode}` : '';
+      setLocation(`/dashboard${qrParam}`);
     } catch (error) {
       toast({
         title: "Error",
