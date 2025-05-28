@@ -29,7 +29,7 @@ export default function CollectionConfirmationModal({
   profileId,
   isFromQRScan = true
 }: CollectionConfirmationModalProps) {
-  console.log("CollectionConfirmationModal render - isOpen:", isOpen, "item:", item?.name, "location:", location?.name);
+  console.log("CollectionConfirmationModal render - isOpen:", isOpen, "item:", item?.name, "location:", location?.name, "item exists:", !!item, "location exists:", !!location);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
