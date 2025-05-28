@@ -34,14 +34,22 @@ export default function Onboarding() {
       if (!user?.uid) return;
 
       try {
-        // Get current user data
-        const userResponse = await fetch(`/api/users/${user.uid}`);
+        // Get current user data and profile status simultaneously
+        const [userResponse, profileResponse] = await Promise.all([
+          fetch(`/api/users/${user.uid}`),
+          fetch(`/api/profiles/by-firebase/${user.uid}`)
+        ]);
+
+        let userData = null;
+        let needsInfo = false;
+        let userHasProfiles = false;
+
         if (userResponse.ok) {
-          const userData = await userResponse.json();
+          userData = await userResponse.json();
           setCurrentUser(userData);
           
           // Check if user info is complete
-          const needsInfo = !userData.firstName?.trim() || !userData.lastName?.trim() || !userData.zipcode?.trim();
+          needsInfo = !userData.firstName?.trim() || !userData.lastName?.trim() || !userData.zipcode?.trim();
           setNeedsUserInfo(needsInfo);
           
           // Pre-populate form if user has existing data
@@ -50,12 +58,27 @@ export default function Onboarding() {
           if (userData.zipcode) setZipcode(userData.zipcode);
         }
 
-        // Check if user has existing profiles
-        const profileResponse = await fetch(`/api/profiles/by-firebase/${user.uid}`);
         if (profileResponse.ok) {
           const profiles = await profileResponse.json();
-          setHasProfiles(profiles.length > 0);
+          userHasProfiles = profiles.length > 0;
+          setHasProfiles(userHasProfiles);
         }
+
+        // Determine which step to show based on user info completeness and profile existence
+        if (!needsInfo && !userHasProfiles) {
+          // User info complete but no profiles - skip to profile creation
+          console.log('User info complete, no profiles - showing profile creation step');
+          setStep(2);
+        } else if (needsInfo) {
+          // User info incomplete - start with user info step
+          console.log('User info incomplete - showing user info step');
+          setStep(1);
+        } else {
+          // User info complete and has profiles - shouldn't be here, but default to step 1
+          console.log('User info complete, has profiles - showing user info step');
+          setStep(1);
+        }
+
       } catch (error) {
         console.error("Error checking user status:", error);
       }
