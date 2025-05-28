@@ -154,14 +154,14 @@ export default function CollectionConfirmationModal({
         <DialogOverlay />
         <DialogPrimitive.Content
           className={cn(
-            "fixed left-[50%] top-[50%] z-50 grid w-full max-w-xs sm:max-w-sm translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-4 sm:p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg mx-4"
+            "fixed left-[50%] top-[50%] z-50 grid w-full max-w-xs sm:max-w-sm translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-2 sm:p-3 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg mx-4"
           )}
           onPointerDownOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
         >
           <div className="space-y-3">
           {/* Trading Card */}
-          <div className="bg-white border rounded-lg p-3 space-y-3" style={{ aspectRatio: '2.5/3.5' }}>
+          <div className="bg-white border rounded-lg p-1.5 space-y-1.5" style={{ aspectRatio: '2.5/3.5' }}>
             {/* Congratulations Header */}
             <div className="text-center text-green-600 font-semibold text-sm mb-2">
               🎉 Congratulations!
