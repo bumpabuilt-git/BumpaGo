@@ -235,7 +235,7 @@ export default function CollectionConfirmationModal({
 
               {/* Item Description - moved right below image */}
               {item.description && (
-                <div className="mb-1">
+                <div className="mb-2">
                   <p className="text-black text-xs leading-tight">
                     {item.description}
                   </p>
@@ -251,7 +251,7 @@ export default function CollectionConfirmationModal({
               >
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0 self-stretch flex items-center">
-                    <div className="w-16 h-16 border border-[#173075]">
+                    <div className="w-16 h-16">
                       {actualLocation?.logoUrl ? (
                         <img 
                           src={actualLocation.logoUrl} 
@@ -271,7 +271,7 @@ export default function CollectionConfirmationModal({
                     </h3>
                     <div className="text-[10px] text-gray-600 space-y-0">
                       {actualLocation?.street && (
-                        <div className="text-blue-600 block">
+                        <div className="block">
                           {actualLocation.street}, {actualLocation.city}, {actualLocation.state}
                         </div>
                       )}
@@ -279,7 +279,7 @@ export default function CollectionConfirmationModal({
                         <div>{actualLocation.phoneNumber}</div>
                       )}
                       {actualLocation?.website && (
-                        <div className="text-blue-600">{actualLocation.website.replace(/^https?:\/\//, '')}</div>
+                        <div>{actualLocation.website.replace(/^https?:\/\//, '')}</div>
                       )}
                     </div>
                   </div>
