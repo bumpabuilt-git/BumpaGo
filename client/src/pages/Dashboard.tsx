@@ -136,12 +136,17 @@ export default function Dashboard() {
 
   // Update current profile when allProfiles data changes
   useEffect(() => {
-    if (allProfiles && allProfiles.length > 0 && !currentProfile) {
-      // Default to the "self" profile if available, otherwise first profile
+    if (allProfiles && allProfiles.length > 0) {
+      // Always prioritize the "self" profile if available
       const selfProfile = allProfiles.find(p => p.isSelf);
-      setCurrentProfile(selfProfile || allProfiles[0]);
+      if (selfProfile && (!currentProfile || currentProfile.id !== selfProfile.id)) {
+        setCurrentProfile(selfProfile);
+      } else if (!currentProfile && !selfProfile) {
+        // Only fallback to first profile if no self profile exists
+        setCurrentProfile(allProfiles[0]);
+      }
     }
-  }, [allProfiles, currentProfile]);
+  }, [allProfiles]);
 
   // Set selectedHuntId based on user's currentHunt when data loads
   useEffect(() => {
