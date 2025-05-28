@@ -185,20 +185,22 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                     <p className={`text-xs truncate ${
                       isCollected ? "text-emerald-600" : "text-gray-400"
                     }`}>
-                      {isCollected ? `Collected at ${locationName}` : locationName}
+                      {isCollected ? "Collected at " : "Find at "}
+                      {address ? (
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`hover:underline ${
+                            isCollected ? "text-blue-600" : "text-blue-500"
+                          }`}
+                        >
+                          {locationName}
+                        </a>
+                      ) : (
+                        <span>{locationName}</span>
+                      )}
                     </p>
-                    {address && (
-                      <a
-                        href={mapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`text-xs truncate block hover:underline ${
-                          isCollected ? "text-blue-600" : "text-blue-500"
-                        }`}
-                      >
-                        {address}
-                      </a>
-                    )}
                   </div>
                   <div className={`p-2 rounded-full ml-2 ${
                     isCollected ? "bg-emerald-100" : "bg-gray-100"
