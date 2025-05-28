@@ -175,15 +175,15 @@ export default function CollectionConfirmationModal({
         <DialogOverlay />
         <DialogPrimitive.Content
           className={cn(
-            "fixed left-[50%] top-[50%] z-50 grid w-[calc(100vw-2rem)] max-w-[400px] translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-4 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg"
+            "fixed left-[50%] top-[50%] z-50 grid w-[calc(100vw-1rem)] max-w-[400px] translate-x-[-50%] translate-y-[-50%] gap-2 border bg-background p-2 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg"
           )}
           onPointerDownOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
         >
-          <div className="space-y-3">
+          <div className="space-y-2">
           {/* Trading Card - Navy border with light blue interior */}
-          <div className="bg-[#173075] p-3 rounded-xl trading-card">
-            <div className="bg-[#B2DCF6] rounded-lg p-2 flex flex-col min-h-0">
+          <div className="bg-[#173075] p-2 rounded-xl trading-card">
+            <div className="bg-[#B2DCF6] rounded-lg p-1.5 flex flex-col min-h-0">
               
               {/* Header with logo and item name */}
               <div className="flex items-center justify-between mb-0.5">
