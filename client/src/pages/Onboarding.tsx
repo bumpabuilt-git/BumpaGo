@@ -122,8 +122,8 @@ export default function Onboarding() {
       
       fetchItemInfo();
       
-      // Clear the URL parameter to avoid repeated processing
-      window.history.replaceState({}, '', '/onboarding');
+      // Keep the QR parameter in URL to preserve it throughout onboarding
+      // Don't clear URL here as we need the QR code for final redirection
     }
   }, [setPendingQRCode, setPendingItem, pendingItem]);
 
