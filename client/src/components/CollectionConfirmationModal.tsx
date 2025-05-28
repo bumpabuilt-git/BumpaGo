@@ -177,7 +177,7 @@ export default function CollectionConfirmationModal({
           <div className="space-y-3">
           {/* Trading Card - Navy border with light blue interior */}
           <div className="bg-[#173075] p-3 rounded-xl" style={{ aspectRatio: '2.5/3.5' }}>
-            <div className="bg-[#B2DCF6] h-full rounded-lg p-3 flex flex-col">
+            <div className="bg-[#B2DCF6] h-full rounded-lg p-2 flex flex-col">
               
               {/* Header with logo and item name */}
               <div className="flex items-center justify-between mb-0.5">
@@ -208,7 +208,7 @@ export default function CollectionConfirmationModal({
               )}
 
               {/* Item Image */}
-              <div className="flex-1 mb-1">
+              <div className="flex-1 mb-1 mt-2">
                 <div className="w-full bg-white overflow-hidden border-2 border-white" style={{ aspectRatio: '4/2.5' }}>
                   {item.imageUrl ? (
                     <img 
