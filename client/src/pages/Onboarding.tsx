@@ -199,6 +199,10 @@ export default function Onboarding() {
     try {
       setLoading(true);
       
+      // Save QR code before any processing that might clear it
+      const qrCodeForRedirect = pendingQRCode;
+      console.log("Onboarding: QR code for redirect:", qrCodeForRedirect);
+      
       // Create profile with appropriate name based on who is hunting
       const profileData = {
         userId: currentUser.id,
@@ -211,7 +215,7 @@ export default function Onboarding() {
       const createdProfile = await profileResult.json();
       
       // Process pending QR code scan if exists
-      if (pendingQRCode && pendingItem) {
+      if (qrCodeForRedirect && pendingItem) {
         try {
           const collectionData = {
             profileId: createdProfile.id,
@@ -229,12 +233,11 @@ export default function Onboarding() {
             description: `Profile created and ${pendingItem.name} has been added to your collection!`,
           });
           
-          // Don't clear pending data yet - save QR code for redirect
-          const qrCodeForRedirect = pendingQRCode;
           clearPendingData();
           
           // Redirect with QR code preserved
           const qrParam = qrCodeForRedirect ? `?qr=${qrCodeForRedirect}` : '';
+          console.log("Onboarding: Redirecting with QR (success):", qrParam);
           setLocation(`/dashboard${qrParam}`);
           return;
         } catch (error) {
@@ -243,6 +246,11 @@ export default function Onboarding() {
             title: "Welcome to BumpaGo!",
             description: `Profile created! You can now scan QR codes to collect items.`,
           });
+          // Still redirect with QR code even if collection failed
+          const qrParam = qrCodeForRedirect ? `?qr=${qrCodeForRedirect}` : '';
+          console.log("Onboarding: Redirecting with QR (error):", qrParam);
+          setLocation(`/dashboard${qrParam}`);
+          return;
         }
       } else {
         toast({
@@ -251,7 +259,9 @@ export default function Onboarding() {
         });
       }
       
-      const qrParam = pendingQRCode ? `?qr=${pendingQRCode}` : '';
+      // Final redirect (for cases without pending items)
+      const qrParam = qrCodeForRedirect ? `?qr=${qrCodeForRedirect}` : '';
+      console.log("Onboarding: Redirecting with QR (final):", qrParam);
       setLocation(`/dashboard${qrParam}`);
     } catch (error) {
       toast({
