@@ -110,15 +110,28 @@ export default function Onboarding() {
           };
           
           console.log('Updating user with data:', updateData);
-          const updateResult = await apiRequest("PUT", `/api/users/${currentUser.id}`, updateData);
-          currentUser = await updateResult.json();
-          console.log('Updated user:', currentUser);
+          const updateResponse = await apiRequest("PUT", `/api/users/${currentUser.id}`, updateData);
+          
+          if (updateResponse.ok) {
+            currentUser = await updateResponse.json();
+            console.log('User updated successfully:', currentUser);
+          } else {
+            const updateErrorText = await updateResponse.text();
+            console.error('Failed to update user:', updateResponse.status, updateErrorText);
+            throw new Error(`Failed to update user: ${updateErrorText}`);
+          }
         } else {
           const errorText = await userResponse.text();
           console.error('Failed to fetch user:', userResponse.status, errorText);
+          if (userResponse.status === 404) {
+            console.log('User not found, will create new user in fallback');
+          } else {
+            throw new Error(`Failed to fetch user: ${errorText}`);
+          }
         }
       } catch (error) {
-        console.error('Error getting existing user:', error);
+        console.error('Error getting or updating existing user:', error);
+        // Don't throw here - let it fall through to the fallback user creation
       }
 
       // Fallback: create user if somehow doesn't exist

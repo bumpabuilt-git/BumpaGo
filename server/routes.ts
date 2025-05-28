@@ -102,7 +102,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const item = await storage.createItem(itemData);
       console.log("Item created successfully:", item);
       res.json(item);
-    } catch (error) {
+    } catch (error: any) {
       console.error("=== ITEM CREATION ERROR ===");
       console.error("Error:", error);
       console.error("Error message:", error?.message);
