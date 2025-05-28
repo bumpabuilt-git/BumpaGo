@@ -223,9 +223,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updates = req.body;
       console.log(`=== USER UPDATE DEBUG (Regular) ===`);
       console.log(`Updating user ${id} with:`, JSON.stringify(updates, null, 2));
+      console.log(`Request body received:`, req.body);
+      console.log(`Update keys:`, Object.keys(updates));
+      
+      // Before update - let's see what the current user looks like
+      const currentUser = await storage.getUser(id);
+      console.log(`Current user before update:`, JSON.stringify(currentUser, null, 2));
       
       const user = await storage.updateUser(id, updates);
       console.log("User updated successfully:", JSON.stringify(user, null, 2));
+      
+      // Verify the update actually took effect
+      const verifyUser = await storage.getUser(id);
+      console.log("User after update verification:", JSON.stringify(verifyUser, null, 2));
+      
       res.json(user);
     } catch (error: any) {
       console.error("=== USER UPDATE ERROR (Regular) ===");
