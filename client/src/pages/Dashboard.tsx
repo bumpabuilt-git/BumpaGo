@@ -37,7 +37,12 @@ export default function Dashboard() {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     
-    console.log("Dashboard QR check:", { qrFromUrl, profile: !!profile });
+    console.log("Dashboard QR check:", { 
+      qrFromUrl, 
+      profile: !!profile,
+      fullUrl: window.location.href,
+      search: window.location.search
+    });
     
     if (qrFromUrl && profile) {
       console.log("Processing QR code from URL:", qrFromUrl);
@@ -46,6 +51,8 @@ export default function Dashboard() {
       
       // Process the QR code automatically like manual entry
       handleQRCodeFromUrl(qrFromUrl);
+    } else if (qrFromUrl && !profile) {
+      console.log("QR code found but profile not loaded yet:", qrFromUrl);
     }
   }, [profile]); // Re-run when profile loads
 
