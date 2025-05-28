@@ -148,17 +148,17 @@ export default function CollectionConfirmationModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="p-4 sm:p-6 max-w-xs sm:max-w-sm mx-4" style={{ aspectRatio: '2.5/3.5' }}>
         <DialogHeader>
           <DialogTitle className="text-center text-green-600">
             🎉 Congratulations!
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="flex flex-col h-full space-y-3">
           {/* Item Image */}
-          <div className="flex justify-center">
-            <div className="w-64 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-green-500" style={{ aspectRatio: '4/3' }}>
+          <div className="flex justify-center flex-1">
+            <div className="w-full max-w-48 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-green-500" style={{ aspectRatio: '4/3' }}>
               {item.imageUrl ? (
                 <img 
                   src={item.imageUrl} 
@@ -167,7 +167,7 @@ export default function CollectionConfirmationModal({
                 />
               ) : (
                 <div className="text-center text-gray-500">
-                  <div className="text-2xl mb-1">📦</div>
+                  <div className="text-xl mb-1">📦</div>
                   <div className="text-xs">No Image</div>
                 </div>
               )}
@@ -176,11 +176,11 @@ export default function CollectionConfirmationModal({
 
           {/* Hunt Collection Info */}
           {itemHunt && (
-            <div className={`text-center p-3 rounded-lg border ${huntAvailable 
+            <div className={`text-center p-2 rounded-md border ${huntAvailable 
               ? 'bg-blue-50 border-blue-200' 
               : 'bg-red-50 border-red-200'
             }`}>
-              <p className={`text-sm font-medium ${huntAvailable 
+              <p className={`text-xs font-medium ${huntAvailable 
                 ? 'text-blue-700' 
                 : 'text-red-700'
               }`}>
@@ -197,16 +197,16 @@ export default function CollectionConfirmationModal({
           )}
 
           {/* Message - Different based on collection status */}
-          <div className="text-center space-y-2">
-            <h3 className="font-semibold text-lg">
+          <div className="text-center space-y-1">
+            <h3 className="font-semibold text-sm">
               {alreadyCollected ? `You already have the ${item.name}!` : `You found the ${item.name}!`}
             </h3>
             <div className="flex items-center justify-center gap-1 text-gray-600">
-              <MapPin className="h-4 w-4" />
-              <span>at {actualLocation?.name || 'Unknown Location'}</span>
+              <MapPin className="h-3 w-3" />
+              <span className="text-xs">at {actualLocation?.name || 'Unknown Location'}</span>
             </div>
             {item.description && (
-              <p className="text-sm text-gray-500 italic">
+              <p className="text-xs text-gray-500 italic line-clamp-2">
                 {item.description}
               </p>
             )}
@@ -214,18 +214,18 @@ export default function CollectionConfirmationModal({
 
           {/* Profile Selection */}
           {allProfiles && allProfiles.length > 1 && (
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-gray-700">
                 Collecting for:
               </label>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="w-full justify-between">
-                    <div className="flex items-center gap-2">
-                      <User className="h-4 w-4" />
+                  <Button variant="outline" className="w-full justify-between h-8 text-xs">
+                    <div className="flex items-center gap-1">
+                      <User className="h-3 w-3" />
                       {allProfiles.find((p: any) => p.id === selectedProfileId)?.firstName || 'Select Profile'}
                     </div>
-                    <ChevronDown className="h-4 w-4" />
+                    <ChevronDown className="h-3 w-3" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-full">
@@ -236,8 +236,8 @@ export default function CollectionConfirmationModal({
                       className={selectedProfileId === profile.id ? "bg-gray-100" : ""}
                     >
                       <div className="flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        <span>{profile.firstName} {profile.lastName}</span>
+                        <User className="h-3 w-3" />
+                        <span className="text-xs">{profile.firstName} {profile.lastName}</span>
                         {profile.isSelf && <Badge variant="secondary" className="text-xs">You</Badge>}
                       </div>
                     </DropdownMenuItem>
@@ -248,19 +248,19 @@ export default function CollectionConfirmationModal({
           )}
 
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-2 mt-auto">
             <Button
               variant="outline"
               onClick={() => onClose()}
               disabled={collectItemMutation.isPending}
-              className="flex-1"
+              className="flex-1 h-8 text-xs"
             >
               Cancel
             </Button>
             <Button
               onClick={handleConfirmCollection}
               disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan}
-              className={`flex-1 flex items-center gap-2 ${
+              className={`flex-1 h-8 text-xs flex items-center gap-1 ${
                 alreadyCollected 
                   ? 'bg-green-500 text-white cursor-not-allowed' 
                   : !isFromQRScan
@@ -270,16 +270,16 @@ export default function CollectionConfirmationModal({
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               }`}
             >
-              <Check className="h-4 w-4" />
+              <Check className="h-3 w-3" />
               {collectItemMutation.isPending 
                 ? "Recording..." 
                 : alreadyCollected
-                  ? "Already Collected"
+                  ? "Collected"
                   : !isFromQRScan
-                    ? "Scan QR Code to Collect"
+                    ? "Scan QR Code"
                     : huntAvailable 
-                      ? "Confirm Collection" 
-                      : "Collection Unavailable"
+                      ? "Collect" 
+                      : "Cannot Collect"
               }
             </Button>
           </div>
