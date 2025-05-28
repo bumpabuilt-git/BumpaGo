@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Settings, LogOut, User } from "lucide-react";
+import { Settings, LogOut, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -64,7 +64,7 @@ export default function Layout({ children }: LayoutProps) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
-                      <User className="h-5 w-5 text-navy" />
+                      <Menu className="h-5 w-5 text-navy" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
