@@ -259,7 +259,7 @@ export default function CollectionConfirmationModal({
                     )}
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-black text-sm mb-1">
+                    <h3 className="font-bold text-black text-sm mb-0.5">
                       {actualLocation?.name || 'Unknown Location'}
                     </h3>
                     <div className="text-[10px] text-gray-600 space-y-0">
