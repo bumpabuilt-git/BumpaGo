@@ -25,16 +25,30 @@ import { useCollections } from "@/hooks/useCollections";
 import { useToast } from "@/hooks/use-toast";
 import { Settings, QrCode, Printer, MapPin, Trophy, LogOut, Users, ChevronDown, User, Plus, Menu } from "lucide-react";
 import bumpaLogo from "@assets/bumpa built logo color horizontal navy.png";
+import { useQRCode } from "@/contexts/QRCodeContext";
 
 export default function Dashboard() {
   const [location, setLocation] = useLocation();
   const { user, signOut } = useAuth();
   const { data: profile } = useProfiles(user?.uid);
   const { data: collections } = useCollections(profile?.id);
+  const { pendingModalData, setPendingModalData } = useQRCode();
 
   // Store QR code immediately on component mount (before any redirects)
   const [qrCodeFromUrl, setQrCodeFromUrl] = useState<string | null>(null);
   const hasProcessedQrCode = useRef(false);
+
+  // Watch for QR code modal data from context and trigger collection modal
+  useEffect(() => {
+    if (pendingModalData) {
+      console.log("Dashboard: Received QR modal data, triggering collection modal:", pendingModalData);
+      setFoundItem(pendingModalData.item);
+      setFoundLocation(pendingModalData.location);
+      setShowCollectionModal(true);
+      // Clear the modal data after processing
+      setPendingModalData(null);
+    }
+  }, [pendingModalData, setPendingModalData]);
   
   useEffect(() => {
     console.log("=== DASHBOARD QR CHECK ===");
