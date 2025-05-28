@@ -270,7 +270,7 @@ export default function CollectionConfirmationModal({
                         <div>{actualLocation.phoneNumber}</div>
                       )}
                       {actualLocation?.website && (
-                        <div className="text-blue-600 underline">{actualLocation.website}</div>
+                        <div className="text-blue-600 underline">{actualLocation.website.replace(/^https?:\/\//, '')}</div>
                       )}
                     </div>
                   </div>
