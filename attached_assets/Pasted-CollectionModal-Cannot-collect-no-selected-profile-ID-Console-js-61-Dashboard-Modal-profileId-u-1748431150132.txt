@@ -1,0 +1,40 @@
+CollectionModal: Cannot collect - no selected profile ID
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined profile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (49) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined profile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (49) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined profile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (49) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []

@@ -169,10 +169,20 @@ export default function Dashboard() {
   const [isFromQRScan, setIsFromQRScan] = useState(false);
 
   // Get all profiles for profile switching
-  const { data: allProfiles } = useQuery({
+  const { data: allProfiles, isLoading: profilesLoading } = useQuery({
     queryKey: [`/api/profiles/by-firebase/${user?.uid}`],
     enabled: !!user?.uid,
   });
+
+  // Debug profile loading
+  useEffect(() => {
+    console.log("Dashboard: Profiles loading status:", {
+      profilesLoading,
+      allProfilesLength: allProfiles?.length || 0,
+      userUid: user?.uid,
+      allProfiles
+    });
+  }, [allProfiles, profilesLoading, user?.uid]);
 
   // Get items data for completion logic
   const { data: items } = useQuery({
