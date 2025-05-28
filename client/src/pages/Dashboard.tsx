@@ -373,10 +373,10 @@ export default function Dashboard() {
                   
                   if (daysUntilStart > 0) {
                     return (
-                      <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                        <p className="text-blue-800 text-center font-medium">
+                      <div className="mt-3 mx-auto max-w-md">
+                        <div className="bg-blue-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
                           Collection begins in {daysUntilStart} {daysUntilStart === 1 ? 'day' : 'days'}
-                        </p>
+                        </div>
                       </div>
                     );
                   }
@@ -418,11 +418,11 @@ export default function Dashboard() {
                   // Active hunt with items remaining
                   const remainingItems = Math.max(0, totalItems - collectedCount);
                   return (
-                    <p className="text-gray-600 text-center py-2">
-                      <span className="text-sm">
+                    <div className="mt-3 mx-auto max-w-md">
+                      <div className="bg-gray-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
                         {remainingItems} item{remainingItems !== 1 ? 's' : ''} remaining • Ends in {daysUntilEnd} day{daysUntilEnd !== 1 ? 's' : ''}
-                      </span>
-                    </p>
+                      </div>
+                    </div>
                   );
                 }
                 
