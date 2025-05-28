@@ -348,16 +348,22 @@ export class FirestoreStorage implements IStorage {
   }
 
   async createProfile(profileData: InsertProfile): Promise<Profile> {
+    console.log("Creating profile with data:", profileData);
     const id = Math.floor(Math.random() * 2147483647);
     const docRef = collections.profiles.doc(id.toString());
     
-    await docRef.set({
+    const dataToSave = {
       ...profileData,
       createdAt: new Date(),
-    });
+    };
+    console.log("Data being saved to Firestore:", dataToSave);
+    
+    await docRef.set(dataToSave);
     
     const doc = await docRef.get();
     const data = doc.data();
+    console.log("Data retrieved from Firestore:", data);
+    
     return { 
       id: id, 
       userId: data?.userId,
