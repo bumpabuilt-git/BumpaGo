@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Plus, User, Users, RefreshCw } from "lucide-react";
@@ -25,6 +26,8 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
   const [showWhoQuestion, setShowWhoQuestion] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [birthMonth, setBirthMonth] = useState<number | undefined>(undefined);
+  const [birthDay, setBirthDay] = useState<number | undefined>(undefined);
   const [isForSelf, setIsForSelf] = useState(false);
 
   // Get all profiles for this user
@@ -57,7 +60,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
   const hasSelfProfile = profiles?.some((profile: Profile) => profile.isSelf) || false;
 
   const createProfileMutation = useMutation({
-    mutationFn: async (profileData: { userId: number; firstName: string; lastName: string; isSelf: boolean }) => {
+    mutationFn: async (profileData: { userId: number; firstName: string; lastName: string; birthMonth?: number; birthDay?: number; isSelf: boolean }) => {
       return apiRequest("POST", `/api/profiles`, profileData);
     },
     onSuccess: () => {
@@ -67,6 +70,8 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
       setShowWhoQuestion(false);
       setFirstName("");
       setLastName("");
+      setBirthMonth(undefined);
+      setBirthDay(undefined);
       setIsForSelf(false);
       toast({
         title: "Success",
@@ -122,10 +127,27 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
       return;
     }
 
+    // Extract birth month and day for profile
+    let profileBirthMonth = undefined;
+    let profileBirthDay = undefined;
+    
+    if (isForSelf && (userData as any)?.dateOfBirth) {
+      // Auto-populate from user's date of birth (YYYY-MM-DD format)
+      const [year, month, day] = (userData as any).dateOfBirth.split('-');
+      profileBirthMonth = parseInt(month);
+      profileBirthDay = parseInt(day);
+    } else if (!isForSelf) {
+      // Use manually selected values for other profiles
+      profileBirthMonth = birthMonth;
+      profileBirthDay = birthDay;
+    }
+
     createProfileMutation.mutate({
       userId: userId,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
+      birthMonth: profileBirthMonth,
+      birthDay: profileBirthDay,
       isSelf: isForSelf,
     });
   };
@@ -247,6 +269,56 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
                     required
                   />
                 </div>
+                
+                {!isForSelf && (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="birthMonth">Birth Month (Optional)</Label>
+                      <Select 
+                        value={birthMonth?.toString() || ""} 
+                        onValueChange={(value) => setBirthMonth(value ? parseInt(value) : undefined)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select month" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">January</SelectItem>
+                          <SelectItem value="2">February</SelectItem>
+                          <SelectItem value="3">March</SelectItem>
+                          <SelectItem value="4">April</SelectItem>
+                          <SelectItem value="5">May</SelectItem>
+                          <SelectItem value="6">June</SelectItem>
+                          <SelectItem value="7">July</SelectItem>
+                          <SelectItem value="8">August</SelectItem>
+                          <SelectItem value="9">September</SelectItem>
+                          <SelectItem value="10">October</SelectItem>
+                          <SelectItem value="11">November</SelectItem>
+                          <SelectItem value="12">December</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="birthDay">Birth Day (Optional)</Label>
+                      <Select 
+                        value={birthDay?.toString() || ""} 
+                        onValueChange={(value) => setBirthDay(value ? parseInt(value) : undefined)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select day" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
+                            <SelectItem key={day} value={day.toString()}>
+                              {day}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                )}
+                
                 <div className="flex gap-2">
                   <Button
                     type="submit"
