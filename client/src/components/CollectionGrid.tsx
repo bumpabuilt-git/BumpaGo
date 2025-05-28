@@ -191,12 +191,16 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                   </div>
                   
                   {/* Exclusive Item Badge */}
-                  {(item.isExclusive === true) && (
-                    <div className="absolute top-2 left-2 bg-[#E7A74F] text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-                      <Star className="h-3 w-3" />
-                      Exclusive
-                    </div>
-                  )}
+                  {(item.isExclusive === true) && (() => {
+                    const totalCollected = allCollections?.filter(c => c.itemId === item.id && c.photoStatus === 'approved').length || 0;
+                    const remaining = (item.quantityAvailable || 0) - totalCollected;
+                    return remaining > 0 ? (
+                      <div className="absolute top-2 left-2 bg-[#E7A74F] text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                        <Star className="h-2 w-2" />
+                        {remaining} left
+                      </div>
+                    ) : null;
+                  })()}
 
                   {/* Collection Status Badge */}
                   {isCollected && (
