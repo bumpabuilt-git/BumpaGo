@@ -1,0 +1,299 @@
+Onboarding: QR code for redirect: QRGNSSWQAXW7 from URL: QRGNSSWQAXW7 from context: null
+Console.js:61 Onboarding: Redirecting with QR (success): ?qr=QRGNSSWQAXW7
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined profile: undefined allProfiles count: 0
+Console.js:61 Warning: validateDOMNesting(...): <button> cannot appear as a descendant of <button>.
+    at button
+    at _c (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/ui/button.tsx:47:11)
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:79:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:56:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=5b29be7c:42:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:79:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:56:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=5b29be7c:42:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-7JNMCKEM.js?v=5b29be7c:1927:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-dropdown-menu.js?v=5b29be7c:140:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-dropdown-menu.js?v=5b29be7c:939:13
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-VIFX6DEG.js?v=5b29be7c:48:15)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-VIFX6DEG.js?v=5b29be7c:48:15)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-VIFX6DEG.js?v=5b29be7c:48:15)
+    at Popper (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-7JNMCKEM.js?v=5b29be7c:1919:11)
+    at Menu (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-dropdown-menu.js?v=5b29be7c:94:11)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-VIFX6DEG.js?v=5b29be7c:48:15)
+    at DropdownMenu (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-dropdown-menu.js?v=5b29be7c:905:5)
+    at button
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=5b29be7c:42:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:79:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:56:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=5b29be7c:42:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:79:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:56:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-MEF5UGQU.js?v=5b29be7c:51:15
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-YSG5BQLD.js?v=5b29be7c:143:7
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tabs.js?v=5b29be7c:119:13
+    at _c3 (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/ui/tabs.tsx:47:12)
+    at div
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=5b29be7c:42:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:79:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:56:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=5b29be7c:42:13
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-VIFX6DEG.js?v=5b29be7c:48:15)
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-YSG5BQLD.js?v=5b29be7c:52:5
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:79:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=5b29be7c:56:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-MEF5UGQU.js?v=5b29be7c:39:15
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-VIFX6DEG.js?v=5b29be7c:48:15)
+    at CollectionProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-MEF5UGQU.js?v=5b29be7c:29:13)
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-YSG5BQLD.js?v=5b29be7c:46:76
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tabs.js?v=5b29be7c:91:13
+    at _c (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/ui/tabs.tsx:22:11)
+    at div
+    at div
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=5b29be7c:42:13
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-VIFX6DEG.js?v=5b29be7c:48:15)
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tabs.js?v=5b29be7c:49:7
+    at div
+    at div
+    at Layout (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/Layout.tsx:31:34)
+    at Dashboard (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/pages/Dashboard.tsx?t=1748430656002:46:35)
+    at Route (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=5b29be7c:323:16)
+    at Switch (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=5b29be7c:379:17)
+    at Router (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/App.tsx?t=1748430656002&v=kvJ0f0QA0UvUbMKsuwwoy:51:29)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-VIFX6DEG.js?v=5b29be7c:48:15)
+    at TooltipProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=5b29be7c:59:5)
+    at QRCodeProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/contexts/QRCodeContext.tsx:21:34)
+    at AuthProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/contexts/AuthContext.tsx:31:32)
+    at QueryClientProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=5b29be7c:2805:3)
+    at App
+Mt.forEach.n.<computed> @ Console.js:61
+printWarning @ chunk-WERSD76P.js?v=5b29be7c:521
+error @ chunk-WERSD76P.js?v=5b29be7c:505
+validateDOMNesting @ chunk-WERSD76P.js?v=5b29be7c:8256
+createInstance @ chunk-WERSD76P.js?v=5b29be7c:8328
+completeWork @ chunk-WERSD76P.js?v=5b29be7c:16290
+completeUnitOfWork @ chunk-WERSD76P.js?v=5b29be7c:19224
+performUnitOfWork @ chunk-WERSD76P.js?v=5b29be7c:19206
+workLoopSync @ chunk-WERSD76P.js?v=5b29be7c:19137
+renderRootSync @ chunk-WERSD76P.js?v=5b29be7c:19116
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=5b29be7c:18874
+flushSyncCallbacks @ chunk-WERSD76P.js?v=5b29be7c:9119
+(anonymous) @ chunk-WERSD76P.js?v=5b29be7c:18627Understand this error
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (48) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 CollectionModal: profileId prop changed: undefined selectedProfileId: undefined
+Console.js:61 === DASHBOARD QR CHECK ===
+Console.js:61 Current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/dashboard?qr=QRGNSSWQAXW7
+Console.js:61 Search params: ?qr=QRGNSSWQAXW7
+Console.js:61 Dashboard QR check: {qrFromUrl: 'QRGNSSWQAXW7', storedQrCode: null, profile: true, fullUrl: 'https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o…k5qa0qc.worf.replit.dev/dashboard?qr=QRGNSSWQAXW7', search: '?qr=QRGNSSWQAXW7'}
+Console.js:61 === END QR CHECK ===
+Console.js:61 Found QR code in URL, storing in localStorage: QRGNSSWQAXW7
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined profile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (48) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Processing stored QR code: QRGNSSWQAXW7
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined profile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (48) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined profile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (48) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 `DialogContent` requires a `DialogTitle` for the component to be accessible for screen reader users.
+
+If you want to hide the `DialogTitle`, you can wrap it with our VisuallyHidden component.
+
+For more information, see https://radix-ui.com/primitives/docs/components/dialog
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ @radix-ui_react-dialog.js?v=5b29be7c:324
+commitHookEffectListMount @ chunk-WERSD76P.js?v=5b29be7c:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=5b29be7c:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=5b29be7c:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=5b29be7c:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=5b29be7c:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=5b29be7c:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=5b29be7c:19447
+commitRootImpl @ chunk-WERSD76P.js?v=5b29be7c:19416
+commitRoot @ chunk-WERSD76P.js?v=5b29be7c:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=5b29be7c:18895
+flushSyncCallbacks @ chunk-WERSD76P.js?v=5b29be7c:9119
+commitRootImpl @ chunk-WERSD76P.js?v=5b29be7c:19432
+commitRoot @ chunk-WERSD76P.js?v=5b29be7c:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=5b29be7c:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=5b29be7c:18718
+workLoop @ chunk-WERSD76P.js?v=5b29be7c:197
+flushWork @ chunk-WERSD76P.js?v=5b29be7c:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=5b29be7c:384Understand this error
+Console.js:61 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ @radix-ui_react-dialog.js?v=5b29be7c:338
+commitHookEffectListMount @ chunk-WERSD76P.js?v=5b29be7c:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=5b29be7c:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=5b29be7c:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=5b29be7c:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=5b29be7c:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=5b29be7c:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=5b29be7c:19447
+commitRootImpl @ chunk-WERSD76P.js?v=5b29be7c:19416
+commitRoot @ chunk-WERSD76P.js?v=5b29be7c:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=5b29be7c:18895
+flushSyncCallbacks @ chunk-WERSD76P.js?v=5b29be7c:9119
+commitRootImpl @ chunk-WERSD76P.js?v=5b29be7c:19432
+commitRoot @ chunk-WERSD76P.js?v=5b29be7c:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=5b29be7c:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=5b29be7c:18718
+workLoop @ chunk-WERSD76P.js?v=5b29be7c:197
+flushWork @ chunk-WERSD76P.js?v=5b29be7c:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=5b29be7c:384Understand this warning
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined profile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (48) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 User info check - needs info: false
+Console.js:61 Profile check - found profiles: 1
+Console.js:61 Profiles found and user info complete, user can stay on dashboard
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined profile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (48) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Creating collection with data: {profileId: undefined, itemId: 1748181571853, photoUrl: null, photoStatus: 'approved', sharedToSocial: false, …}
+Console.js:61 CollectionModal DEBUG - profileId prop: undefined selectedProfileId: undefined item.id: 1748181571853
+queryClient.ts:15 
+            
+            
+           POST https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/api/collections 400 (Bad Request)
+window.fetch @ Network.js:219
+apiRequest @ queryClient.ts:15
+mutationFn @ CollectionConfirmationModal.tsx:135
+fn @ @tanstack_react-query.js?v=5b29be7c:1189
+run @ @tanstack_react-query.js?v=5b29be7c:494
+start @ @tanstack_react-query.js?v=5b29be7c:536
+execute @ @tanstack_react-query.js?v=5b29be7c:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=5b29be7c:2630
+(anonymous) @ @tanstack_react-query.js?v=5b29be7c:3295
+handleConfirmCollection @ CollectionConfirmationModal.tsx:176
+callCallback2 @ chunk-WERSD76P.js?v=5b29be7c:3674
+invokeGuardedCallbackDev @ chunk-WERSD76P.js?v=5b29be7c:3699
+invokeGuardedCallback @ chunk-WERSD76P.js?v=5b29be7c:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-WERSD76P.js?v=5b29be7c:3736
+executeDispatch @ chunk-WERSD76P.js?v=5b29be7c:7014
+processDispatchQueueItemsInOrder @ chunk-WERSD76P.js?v=5b29be7c:7034
+processDispatchQueue @ chunk-WERSD76P.js?v=5b29be7c:7043
+dispatchEventsForPlugins @ chunk-WERSD76P.js?v=5b29be7c:7051
+(anonymous) @ chunk-WERSD76P.js?v=5b29be7c:7174
+batchedUpdates$1 @ chunk-WERSD76P.js?v=5b29be7c:18913
+batchedUpdates @ chunk-WERSD76P.js?v=5b29be7c:3579
+dispatchEventForPluginEventSystem @ chunk-WERSD76P.js?v=5b29be7c:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-WERSD76P.js?v=5b29be7c:5478
+dispatchEvent @ chunk-WERSD76P.js?v=5b29be7c:5472
+dispatchDiscreteEvent @ chunk-WERSD76P.js?v=5b29be7c:5449Understand this error
+Console.js:61 Error collecting item: Error: 400: {"message":"Missing required fields: profileId and itemId"}
+    at throwIfResNotOk (queryClient.ts:6:11)
+    at async apiRequest (queryClient.ts:22:3)
+Mt.forEach.n.<computed> @ Console.js:61
+onError @ CollectionConfirmationModal.tsx:165
+execute @ @tanstack_react-query.js?v=5b29be7c:1254
+await in execute
+mutate @ @tanstack_react-query.js?v=5b29be7c:2630
+(anonymous) @ @tanstack_react-query.js?v=5b29be7c:3295
+handleConfirmCollection @ CollectionConfirmationModal.tsx:176
+callCallback2 @ chunk-WERSD76P.js?v=5b29be7c:3674
+invokeGuardedCallbackDev @ chunk-WERSD76P.js?v=5b29be7c:3699
+invokeGuardedCallback @ chunk-WERSD76P.js?v=5b29be7c:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-WERSD76P.js?v=5b29be7c:3736
+executeDispatch @ chunk-WERSD76P.js?v=5b29be7c:7014
+processDispatchQueueItemsInOrder @ chunk-WERSD76P.js?v=5b29be7c:7034
+processDispatchQueue @ chunk-WERSD76P.js?v=5b29be7c:7043
+dispatchEventsForPlugins @ chunk-WERSD76P.js?v=5b29be7c:7051
+(anonymous) @ chunk-WERSD76P.js?v=5b29be7c:7174
+batchedUpdates$1 @ chunk-WERSD76P.js?v=5b29be7c:18913
+batchedUpdates @ chunk-WERSD76P.js?v=5b29be7c:3579
+dispatchEventForPluginEventSystem @ chunk-WERSD76P.js?v=5b29be7c:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-WERSD76P.js?v=5b29be7c:5478
+dispatchEvent @ chunk-WERSD76P.js?v=5b29be7c:5472
+dispatchDiscreteEvent @ chunk-WERSD76P.js?v=5b29be7c:5449Understand this error
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined profile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (48) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined profile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (48) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []

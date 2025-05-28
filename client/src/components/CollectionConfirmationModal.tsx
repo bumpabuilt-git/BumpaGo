@@ -34,14 +34,6 @@ export default function CollectionConfirmationModal({
   const { user } = useAuth();
   const [selectedProfileId, setSelectedProfileId] = useState(profileId);
 
-  // Update selectedProfileId when profileId prop changes
-  useEffect(() => {
-    console.log("CollectionModal: profileId prop changed:", profileId, "selectedProfileId:", selectedProfileId);
-    if (profileId !== undefined) {
-      setSelectedProfileId(profileId);
-    }
-  }, [profileId, selectedProfileId]);
-
   // Get all profiles for the current user
   const { data: allProfiles } = useQuery({
     queryKey: [`/api/profiles/by-firebase/${user?.uid}`],
@@ -71,6 +63,18 @@ export default function CollectionConfirmationModal({
     queryKey: ["/api/admin/collections"],
     enabled: isOpen && !!item
   });
+
+  // Update selectedProfileId when profileId prop changes or when allProfiles loads
+  useEffect(() => {
+    console.log("CollectionModal: profileId prop changed:", profileId, "selectedProfileId:", selectedProfileId, "allProfiles:", allProfiles?.length);
+    if (profileId !== undefined) {
+      setSelectedProfileId(profileId);
+    } else if (allProfiles && allProfiles.length > 0 && !selectedProfileId) {
+      // Fallback: if no profileId prop but we have profiles, use the first one
+      console.log("CollectionModal: Using fallback profile:", allProfiles[0].id);
+      setSelectedProfileId(allProfiles[0].id);
+    }
+  }, [profileId, selectedProfileId, allProfiles]);
 
   // Find the correct location using the same logic as CollectionGrid
   const actualLocation = locations?.find((loc: any) => loc.locationId === item?.locationId) || 
@@ -173,6 +177,15 @@ export default function CollectionConfirmationModal({
   });
 
   const handleConfirmCollection = () => {
+    if (!selectedProfileId) {
+      console.log("CollectionModal: Cannot collect - no selected profile ID");
+      toast({
+        title: "Unable to Collect",
+        description: "Please wait for your profile to load before collecting items.",
+        variant: "destructive",
+      });
+      return;
+    }
     collectItemMutation.mutate();
   };
 
