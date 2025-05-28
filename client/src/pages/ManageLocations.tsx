@@ -119,6 +119,8 @@ export default function ManageLocations() {
         owners: data.owners,
         locationImageUrl: data.locationImageUrl || null,
         logoUrl: data.logoUrl || null,
+        website: data.website || null,
+        phoneNumber: data.phoneNumber || null,
         facebookHandle: data.facebookHandle || null,
         instagramHandle: data.instagramHandle || null,
       };
