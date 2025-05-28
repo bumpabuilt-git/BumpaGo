@@ -174,7 +174,7 @@ export default function Login() {
               <MapPin className="text-navy h-8 w-8" />
             </div>
             <CardTitle className="text-3xl font-black text-navy tracking-wide mb-2">BumpaGo</CardTitle>
-            <p className="text-gray-600">Get out and go find 'em!</p>
+            <p className="text-gray-600">Scan the code. Join the hunt. Earn your prize!</p>
             
             {/* Show congratulatory message for QR code scan */}
             {pendingItem && (
@@ -265,8 +265,7 @@ export default function Login() {
                 </div>
                 
                 <div>
-                  <Label htmlFor="dateOfBirth" className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4" />
+                  <Label htmlFor="dateOfBirth">
                     Date of Birth
                   </Label>
                   <Input
@@ -275,6 +274,7 @@ export default function Login() {
                     value={dateOfBirth}
                     onChange={(e) => handleDateOfBirthChange(e.target.value)}
                     max={new Date().toISOString().split('T')[0]}
+                    className="text-gray-500"
                     required
                   />
                   <p className="text-sm text-gray-600 mt-1">
