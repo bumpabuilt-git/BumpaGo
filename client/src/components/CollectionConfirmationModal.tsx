@@ -32,7 +32,6 @@ export default function CollectionConfirmationModal({
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const [selectedProfileId, setSelectedProfileId] = useState(profileId);
 
   // Get all profiles for the current user
   const { data: allProfiles, isLoading: profilesLoading } = useQuery({
@@ -40,8 +39,16 @@ export default function CollectionConfirmationModal({
     enabled: !!user?.uid && isOpen,
   });
 
-  // If no profileId provided, use the first profile from the fetched profiles
-  const actualProfileId = profileId || (allProfiles && allProfiles.length > 0 ? allProfiles[0].id : undefined);
+  // Use provided profileId or default to first available profile
+  const [selectedProfileId, setSelectedProfileId] = useState(profileId);
+  
+  // Update selectedProfileId when profiles load and no profileId was provided
+  useEffect(() => {
+    if (!profileId && allProfiles && allProfiles.length > 0) {
+      console.log("CollectionModal: Setting profile ID from loaded profiles:", allProfiles[0].id);
+      setSelectedProfileId(allProfiles[0].id);
+    }
+  }, [profileId, allProfiles]);
 
   // Fetch all locations to find the correct one
   const { data: locations } = useQuery({
