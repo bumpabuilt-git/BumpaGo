@@ -332,7 +332,7 @@ export class FirestoreStorage implements IStorage {
       }
 
       const id = data.id || Math.floor(Math.random() * 2147483647);
-      return { 
+      const locationData = { 
         id: id,
         locationId: data.locationId || doc.id,
         name: data.name,
@@ -351,7 +351,14 @@ export class FirestoreStorage implements IStorage {
         instagramHandle: data.instagramHandle,
         lastUpdated: data.lastUpdated?.toDate ? data.lastUpdated.toDate() : data.lastUpdated
       };
-    }) as Location[];
+      
+      // Debug: Log the mapped data for Bumpa Built
+      if (data.name === "Bumpa Built") {
+        console.log('getAllLocations - Bumpa Built mapped data:', JSON.stringify(locationData, null, 2));
+      }
+      
+      return locationData;
+    });
   }
 
   async getLocationByQRCode(qrCode: string): Promise<Location | undefined> {
