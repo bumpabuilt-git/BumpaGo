@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { ArrowLeft, Plus, MapPin, Edit, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
+import AdminRoute from "@/components/AdminRoute";
+import Layout from "@/components/Layout";
 
 // Location interface based on planning document
 interface Location {
@@ -259,43 +261,40 @@ export default function ManageLocations() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">Loading locations...</p>
-        </div>
-      </div>
+      <AdminRoute>
+        <Layout>
+          <div className="flex items-center justify-center min-h-96">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-navy mx-auto mb-4"></div>
+              <p className="text-gray-600 dark:text-gray-400">Loading locations...</p>
+            </div>
+          </div>
+        </Layout>
+      </AdminRoute>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-4">
+    <AdminRoute>
+      <Layout>
+        <div className="p-6 max-w-7xl mx-auto">
+          {/* Navigation Header */}
+          <div className="flex items-center justify-between mb-6">
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={() => setLocation('/admin')}
+              className="text-navy hover:bg-navy/10"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Admin
+              Back
             </Button>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-                Manage Locations
-              </h1>
-              <p className="text-gray-600 dark:text-gray-400">
-                Configure hunt locations for scavenger hunts
-              </p>
-            </div>
+            
+            <Button onClick={openAddDialog} className="flex items-center gap-2 bg-navy hover:bg-navy/90">
+              <Plus className="h-4 w-4" />
+              Add Location
+            </Button>
           </div>
-          <Button onClick={openAddDialog}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add Location
-          </Button>
-        </div>
 
         {/* Locations Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -668,7 +667,8 @@ export default function ManageLocations() {
             </div>
           </DialogContent>
         </Dialog>
-      </div>
-    </div>
+        </div>
+      </Layout>
+    </AdminRoute>
   );
 }

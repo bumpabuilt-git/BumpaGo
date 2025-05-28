@@ -27,6 +27,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import ImageUpload from "@/components/ImageUpload";
+import AdminRoute from "@/components/AdminRoute";
+import Layout from "@/components/Layout";
 
 interface Hunt {
   id: number;
