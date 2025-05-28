@@ -21,17 +21,22 @@ export function useEmailVerification() {
             console.log('Email verification check - userData:', userData);
             console.log('Email validated:', userData.emailValidated);
             
-            // If user exists and email is not validated, show verification dialog
+            // Only show verification if user exists and email is explicitly false (not true or null)
             if (userData && userData.emailValidated === false) {
+              console.log('User needs email verification - showing dialog');
               setUserNeedsVerification(true);
               setShowEmailVerification(true);
             } else {
+              console.log('User email already verified or validation not needed');
               setUserNeedsVerification(false);
               setShowEmailVerification(false);
             }
           }
         } catch (error) {
           console.error('Error checking email verification status:', error);
+          // On error, don't show verification dialog
+          setUserNeedsVerification(false);
+          setShowEmailVerification(false);
         }
       } else {
         setUserNeedsVerification(false);
