@@ -39,7 +39,7 @@ export default function Layout({ children }: LayoutProps) {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-navy border-b border-gray-200 sticky top-0 z-40">
-        <div className="px-4 py-4">
+        <div className="max-w-md mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link href="/dashboard">
               <div className="flex items-center gap-3 cursor-pointer">
@@ -87,7 +87,9 @@ export default function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      {children}
+      <div className="max-w-md mx-auto">
+        {children}
+      </div>
 
       {/* Footer */}
       <Footer />
