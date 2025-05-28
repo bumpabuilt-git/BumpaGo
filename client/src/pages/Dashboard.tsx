@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
@@ -31,13 +31,16 @@ export default function Dashboard() {
   const { user, signOut } = useAuth();
   const { data: profile } = useProfiles(user?.uid);
   const { data: collections } = useCollections(profile?.id);
+  const processedQRRef = useRef(false);
 
   // Check for QR code in URL parameters
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     
-    if (qrFromUrl && profile && !showCollectionModal) {
+    if (qrFromUrl && profile && !processedQRRef.current) {
+      processedQRRef.current = true;
+      
       // Clear the URL parameter immediately to avoid repeated processing
       window.history.replaceState({}, '', window.location.pathname);
       
