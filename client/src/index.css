@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fredoka+One&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -17,8 +17,8 @@
   --border: 20 5.9% 90%;
   --input: 20 5.9% 90%;
   
-  /* Primary - Indigo/Blue theme to match design */
-  --primary: 239 84% 67%; /* #6366F1 - indigo-500 */
+  /* Primary - Bumpa Built Navy theme */
+  --primary: 225 67% 27%; /* #173075 - Bumpa Built Navy */
   --primary-foreground: 0 0% 98%;
   
   --secondary: 60 4.8% 95.9%;
@@ -27,7 +27,7 @@
   --accent-foreground: 24 9.8% 10%;
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 60 9.1% 97.8%;
-  --ring: 239 84% 67%; /* Match primary */
+  --ring: 225 67% 27%; /* Match primary */
   --radius: 0.75rem;
   
   /* Chart colors */

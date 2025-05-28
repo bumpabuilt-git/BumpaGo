@@ -261,10 +261,10 @@ export default function Onboarding() {
       <div className="flex items-center justify-center p-4 min-h-[calc(100vh-200px)]">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl text-gray-900">
+            <CardTitle className="text-2xl font-black text-navy">
               {step === 1 ? "Welcome to BumpaGo!" : "Let's add your first collector!"}
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-gray-600">
               {step === 1 
                 ? (needsUserInfo 
                   ? "Please update your account information to continue." 
