@@ -27,6 +27,17 @@ export default function Onboarding() {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [needsUserInfo, setNeedsUserInfo] = useState(false);
   const [hasProfiles, setHasProfiles] = useState(false);
+  const [urlQRCode, setUrlQRCode] = useState<string | null>(null);
+
+  // Capture QR code from URL when component loads
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrFromUrl = urlParams.get('qr');
+    if (qrFromUrl) {
+      console.log("Onboarding: Captured QR from URL:", qrFromUrl);
+      setUrlQRCode(qrFromUrl);
+    }
+  }, []);
 
   // Check user info and profile status when component loads
   useEffect(() => {
@@ -199,9 +210,9 @@ export default function Onboarding() {
     try {
       setLoading(true);
       
-      // Save QR code before any processing that might clear it
-      const qrCodeForRedirect = pendingQRCode;
-      console.log("Onboarding: QR code for redirect:", qrCodeForRedirect);
+      // Use QR code from URL (more reliable than context)
+      const qrCodeForRedirect = urlQRCode || pendingQRCode;
+      console.log("Onboarding: QR code for redirect:", qrCodeForRedirect, "from URL:", urlQRCode, "from context:", pendingQRCode);
       
       // Create profile with appropriate name based on who is hunting
       const profileData = {
