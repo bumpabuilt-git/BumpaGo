@@ -91,21 +91,44 @@ export default function Onboarding() {
     try {
       setLoading(true);
       
-      // First create the user document
-      const userData = {
-        firebaseUid: user?.uid || "",
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: user?.email || "",
-        zipcode: zipcode.trim(),
-      };
+      // Get existing user (from email verification) and update with onboarding details
+      let currentUser;
+      try {
+        const userResponse = await fetch(`/api/users/${user?.uid}`);
+        if (userResponse.ok) {
+          currentUser = await userResponse.json();
+          
+          // Update existing user with onboarding details
+          const updateData = {
+            firstName: firstName.trim(),
+            lastName: lastName.trim(),
+            zipcode: zipcode.trim(),
+          };
+          
+          const updateResult = await apiRequest("PUT", `/api/users/${currentUser.id}`, updateData);
+          currentUser = await updateResult.json();
+        }
+      } catch (error) {
+        console.error('Error getting existing user:', error);
+      }
 
-      const userResult = await apiRequest("POST", "/api/users", userData);
-      const createdUser = await userResult.json();
+      // Fallback: create user if somehow doesn't exist
+      if (!currentUser) {
+        const userData = {
+          firebaseUid: user?.uid || "",
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          email: user?.email || "",
+          zipcode: zipcode.trim(),
+        };
+
+        const userResult = await apiRequest("POST", "/api/users", userData);
+        currentUser = await userResult.json();
+      }
 
       // Create profile with appropriate name based on who is hunting
       const profileData = {
-        userId: createdUser.id,
+        userId: currentUser.id,
         firstName: huntingFor === 'self' ? firstName.trim() : profileFirstName.trim(),
         lastName: huntingFor === 'self' ? lastName.trim() : profileLastName.trim(),
         isSelf: huntingFor === 'self',
