@@ -287,8 +287,8 @@ export default function ManageUsers() {
     <AdminRoute>
       <Layout>
         <div className="p-6 max-w-7xl mx-auto">
-          {/* Back to Admin Button */}
-          <div className="mb-4">
+          {/* Navigation Header */}
+          <div className="flex items-center justify-between mb-6">
             <Button
               variant="ghost"
               size="sm"
@@ -296,12 +296,9 @@ export default function ManageUsers() {
               className="text-navy hover:bg-navy/10"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Admin
+              Back
             </Button>
-          </div>
-          
-          {/* Add User Button */}
-          <div className="mb-6">
+            
             <Button onClick={openAddDialog} className="flex items-center gap-2 bg-navy hover:bg-navy/90">
               <Plus className="h-4 w-4" />
               Add User
