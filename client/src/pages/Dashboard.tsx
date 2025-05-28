@@ -346,7 +346,7 @@ export default function Dashboard() {
     return null;
   }
 
-  if (!profile) {
+  if (profilesLoading || !allProfiles) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
