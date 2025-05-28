@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Settings, LogOut, Menu } from "lucide-react";
+import { Settings, LogOut, Menu, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -68,6 +68,10 @@ export default function Layout({ children }: LayoutProps) {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => window.open('https://bumpabuilt.com/', '_blank')}>
+                      <ExternalLink className="mr-2 h-4 w-4" />
+                      Visit the Store
+                    </DropdownMenuItem>
                     {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
                       <DropdownMenuItem onClick={() => setLocation('/admin')}>
                         <Settings className="mr-2 h-4 w-4" />
