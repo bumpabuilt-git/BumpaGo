@@ -419,8 +419,10 @@ export default function Dashboard() {
                   const remainingItems = Math.max(0, totalItems - collectedCount);
                   return (
                     <div className="mt-3 mx-auto max-w-md">
-                      <div className="bg-[#d9d9d9] text-[#737373] text-center py-3 px-4 rounded-lg font-semibold">
-                        {remainingItems} item{remainingItems !== 1 ? 's' : ''} remaining • Ends in {daysUntilEnd} day{daysUntilEnd !== 1 ? 's' : ''}
+                      <div className="bg-[#d9d9d9] text-center py-3 px-4 rounded-lg font-semibold">
+                        <span className="text-[#173075]">{remainingItems} item{remainingItems !== 1 ? 's' : ''} remaining</span>
+                        <span className="text-[#737373]"> • </span>
+                        <span className="text-red-600">Ends in {daysUntilEnd} day{daysUntilEnd !== 1 ? 's' : ''}</span>
                       </div>
                     </div>
                   );
