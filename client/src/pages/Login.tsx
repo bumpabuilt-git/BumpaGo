@@ -122,7 +122,7 @@ export default function Login() {
     try {
       setLoading(true);
       if (isSignUp) {
-        await signUp(email, password);
+        await signUp(email, password, dateOfBirth);
         toast({
           title: "Account Created!",
           description: "Please check your email to verify your account before continuing.",

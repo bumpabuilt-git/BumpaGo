@@ -39,7 +39,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return unsubscribe;
   }, []);
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (email: string, password: string, dateOfBirth?: string) => {
     try {
       const userCredential = await signUpUser(email, password);
       
@@ -50,6 +50,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           firstName: "", // Will be filled during onboarding
           lastName: "", // Will be filled during onboarding
           email: userCredential.user.email || email,
+          dateOfBirth: dateOfBirth || "", // Date of birth from signup form
           zipcode: "", // Will be filled during onboarding
         };
         
