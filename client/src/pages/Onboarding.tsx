@@ -24,6 +24,45 @@ export default function Onboarding() {
   const [profileFirstName, setProfileFirstName] = useState("");
   const [profileLastName, setProfileLastName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [needsUserInfo, setNeedsUserInfo] = useState(false);
+  const [hasProfiles, setHasProfiles] = useState(false);
+
+  // Check user info and profile status when component loads
+  useEffect(() => {
+    const checkUserStatus = async () => {
+      if (!user?.uid) return;
+
+      try {
+        // Get current user data
+        const userResponse = await fetch(`/api/users/${user.uid}`);
+        if (userResponse.ok) {
+          const userData = await userResponse.json();
+          setCurrentUser(userData);
+          
+          // Check if user info is complete
+          const needsInfo = !userData.firstName?.trim() || !userData.lastName?.trim() || !userData.zipcode?.trim();
+          setNeedsUserInfo(needsInfo);
+          
+          // Pre-populate form if user has existing data
+          if (userData.firstName) setFirstName(userData.firstName);
+          if (userData.lastName) setLastName(userData.lastName);
+          if (userData.zipcode) setZipcode(userData.zipcode);
+        }
+
+        // Check if user has existing profiles
+        const profileResponse = await fetch(`/api/profiles/by-firebase/${user.uid}`);
+        if (profileResponse.ok) {
+          const profiles = await profileResponse.json();
+          setHasProfiles(profiles.length > 0);
+        }
+      } catch (error) {
+        console.error("Error checking user status:", error);
+      }
+    };
+
+    checkUserStatus();
+  }, [user?.uid]);
 
   // Check for QR code in URL when onboarding component loads
   useEffect(() => {
@@ -54,7 +93,7 @@ export default function Onboarding() {
     }
   }, [setPendingQRCode, setPendingItem, pendingItem]);
 
-  const handleUserDetailsSubmit = (e: React.FormEvent) => {
+  const handleUserDetailsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!firstName.trim() || !lastName.trim() || !zipcode.trim()) {
@@ -75,6 +114,51 @@ export default function Onboarding() {
       return;
     }
 
+    // If user info needs updating, update it first
+    if (needsUserInfo && currentUser) {
+      try {
+        setLoading(true);
+        
+        const updateData = {
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          zipcode: zipcode.trim(),
+        };
+        
+        const updateResponse = await apiRequest("PUT", `/api/users/${currentUser.id}`, updateData);
+        
+        if (!updateResponse.ok) {
+          const updateErrorText = await updateResponse.text();
+          console.error('Failed to update user:', updateResponse.status, updateErrorText);
+          throw new Error(`Failed to update user information`);
+        }
+        
+        toast({
+          title: "Information Updated",
+          description: "Your user information has been successfully updated.",
+        });
+        
+        setNeedsUserInfo(false);
+        
+        // If user already has profiles, redirect to dashboard
+        if (hasProfiles) {
+          setLocation("/dashboard");
+          return;
+        }
+        
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to update your information. Please try again.",
+          variant: "destructive",
+        });
+        return;
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // Move to profile creation step
     setStep(2);
   };
 
@@ -91,41 +175,6 @@ export default function Onboarding() {
     try {
       setLoading(true);
       
-      // Update existing user document with onboarding details
-      console.log('Starting onboarding for Firebase UID:', user?.uid);
-      
-      // Get existing user (should always exist after signup)
-      const userResponse = await fetch(`/api/users/${user?.uid}`);
-      console.log('User lookup response status:', userResponse.status);
-      
-      if (!userResponse.ok) {
-        const errorText = await userResponse.text();
-        console.error('Failed to fetch user:', userResponse.status, errorText);
-        throw new Error(`User not found. Please try signing out and back in.`);
-      }
-      
-      const currentUser = await userResponse.json();
-      console.log('Found existing user:', currentUser);
-      
-      // Update existing user with onboarding details
-      const updateData = {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        zipcode: zipcode.trim(),
-      };
-      
-      console.log('Updating existing user with data:', updateData);
-      const updateResponse = await apiRequest("PUT", `/api/users/${currentUser.id}`, updateData);
-      
-      if (!updateResponse.ok) {
-        const updateErrorText = await updateResponse.text();
-        console.error('Failed to update user:', updateResponse.status, updateErrorText);
-        throw new Error(`Failed to update user: ${updateErrorText}`);
-      }
-      
-      const updatedUser = await updateResponse.json();
-      console.log('User updated successfully:', updatedUser);
-
       // Create profile with appropriate name based on who is hunting
       const profileData = {
         userId: currentUser.id,
@@ -192,7 +241,10 @@ export default function Onboarding() {
             <CardTitle className="text-2xl text-gray-900">Welcome to BumpaGo!</CardTitle>
             <CardDescription>
               {step === 1 
-                ? "Let's start by getting your account information." 
+                ? (needsUserInfo 
+                  ? "Please update your account information to continue." 
+                  : "Let's start by getting your account information."
+                )
                 : "Now, who will be doing the scavenger hunt?"
               }
             </CardDescription>
@@ -247,8 +299,9 @@ export default function Onboarding() {
               <Button 
                 type="submit" 
                 className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto"
+                disabled={loading}
               >
-                Continue
+                {loading ? "Updating..." : (needsUserInfo ? "Update User Info" : "Continue")}
               </Button>
             </form>
           )}
