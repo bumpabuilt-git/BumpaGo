@@ -259,6 +259,13 @@ export default function Dashboard() {
       }
     }
     
+    // Clear QR code from URL after successful collection to prevent re-processing
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('qr')) {
+      window.history.replaceState({}, '', window.location.pathname);
+      localStorage.removeItem('pendingQrCode');
+    }
+    
     // Check for completion for the specific profile and hunt that collected the item
     if (selectedProfileId && itemHuntId) {
       setTimeout(() => {
