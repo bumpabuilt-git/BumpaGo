@@ -203,18 +203,8 @@ export default function CollectionConfirmationModal({
                 </div>
               </div>
 
-              {/* Exclusive badge if applicable */}
-              {item.isExclusive && (
-                <div className="mb-3">
-                  <div className="inline-flex items-center gap-1 bg-[#E7A74F] text-white px-3 py-1 rounded-full text-sm font-semibold">
-                    <Star className="w-4 h-4 fill-current" />
-                    Exclusive
-                  </div>
-                </div>
-              )}
-
-              {/* Item Image */}
-              <div className="flex-1 mb-1 mt-2">
+              {/* Item Image with exclusive badge overlay */}
+              <div className="flex-1 mb-1 mt-2 relative">
                 <div className="w-full bg-white overflow-hidden border-2 border-white" style={{ aspectRatio: '4/2.5' }}>
                   {item.imageUrl ? (
                     <img 
@@ -227,6 +217,16 @@ export default function CollectionConfirmationModal({
                       <div className="text-center">
                         <div className="text-4xl mb-2">📦</div>
                         <div className="text-sm">No Image</div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Exclusive badge overlay on top-left of image */}
+                  {item.isExclusive && (
+                    <div className="absolute top-2 left-2">
+                      <div className="inline-flex items-center gap-1 bg-[#E7A74F] text-white px-2 py-1 rounded-full text-xs font-semibold shadow-lg">
+                        <Star className="w-3 h-3 fill-current" />
+                        Exclusive
                       </div>
                     </div>
                   )}
