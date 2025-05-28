@@ -101,6 +101,26 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
 
   const handleWhoSelection = (isSelf: boolean) => {
     setIsForSelf(isSelf);
+    
+    if (isSelf && userData) {
+      // Auto-populate all fields from user document
+      setFirstName((userData as any).firstName || "");
+      setLastName((userData as any).lastName || "");
+      
+      // Extract birth month and day from dateOfBirth
+      if ((userData as any).dateOfBirth) {
+        const [year, month, day] = (userData as any).dateOfBirth.split('-');
+        setBirthMonth(parseInt(month));
+        setBirthDay(parseInt(day));
+      }
+    } else {
+      // Clear fields for someone else
+      setFirstName("");
+      setLastName("");
+      setBirthMonth(undefined);
+      setBirthDay(undefined);
+    }
+    
     setShowWhoQuestion(false);
     setShowAddForm(true);
   };
@@ -249,74 +269,102 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
           ) : (
             <Card className="p-4">
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <Label htmlFor="firstName">First Name</Label>
-                  <Input
-                    id="firstName"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Enter first name"
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="lastName">Last Name</Label>
-                  <Input
-                    id="lastName"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Enter last name"
-                    required
-                  />
-                </div>
-                
-                {!isForSelf && (
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="birthMonth">Birth Month (Optional)</Label>
-                      <Select 
-                        value={birthMonth?.toString() || ""} 
-                        onValueChange={(value) => setBirthMonth(value ? parseInt(value) : undefined)}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select month" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="1">January</SelectItem>
-                          <SelectItem value="2">February</SelectItem>
-                          <SelectItem value="3">March</SelectItem>
-                          <SelectItem value="4">April</SelectItem>
-                          <SelectItem value="5">May</SelectItem>
-                          <SelectItem value="6">June</SelectItem>
-                          <SelectItem value="7">July</SelectItem>
-                          <SelectItem value="8">August</SelectItem>
-                          <SelectItem value="9">September</SelectItem>
-                          <SelectItem value="10">October</SelectItem>
-                          <SelectItem value="11">November</SelectItem>
-                          <SelectItem value="12">December</SelectItem>
-                        </SelectContent>
-                      </Select>
+                {isForSelf ? (
+                  // Show confirmation for self profile with auto-populated data
+                  <div className="space-y-4">
+                    <div className="text-center">
+                      <h3 className="text-lg font-semibold text-gray-800">Create Your Profile</h3>
+                      <p className="text-sm text-gray-600 mt-2">
+                        We'll use your account information to create your collector profile:
+                      </p>
                     </div>
                     
-                    <div>
-                      <Label htmlFor="birthDay">Birth Day (Optional)</Label>
-                      <Select 
-                        value={birthDay?.toString() || ""} 
-                        onValueChange={(value) => setBirthDay(value ? parseInt(value) : undefined)}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select day" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
-                            <SelectItem key={day} value={day.toString()}>
-                              {day}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                    <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-700">Name:</span>
+                        <span className="text-gray-900">{firstName} {lastName}</span>
+                      </div>
+                      {birthMonth && birthDay && (
+                        <div className="flex justify-between">
+                          <span className="font-medium text-gray-700">Birthday:</span>
+                          <span className="text-gray-900">
+                            {new Date(0, birthMonth - 1).toLocaleString('default', { month: 'long' })} {birthDay}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
+                ) : (
+                  // Show form fields for someone else
+                  <>
+                    <div>
+                      <Label htmlFor="firstName">First Name</Label>
+                      <Input
+                        id="firstName"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        placeholder="Enter first name"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="lastName">Last Name</Label>
+                      <Input
+                        id="lastName"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        placeholder="Enter last name"
+                        required
+                      />
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="birthMonth">Birth Month (Optional)</Label>
+                        <Select 
+                          value={birthMonth?.toString() || ""} 
+                          onValueChange={(value) => setBirthMonth(value ? parseInt(value) : undefined)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select month" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="1">January</SelectItem>
+                            <SelectItem value="2">February</SelectItem>
+                            <SelectItem value="3">March</SelectItem>
+                            <SelectItem value="4">April</SelectItem>
+                            <SelectItem value="5">May</SelectItem>
+                            <SelectItem value="6">June</SelectItem>
+                            <SelectItem value="7">July</SelectItem>
+                            <SelectItem value="8">August</SelectItem>
+                            <SelectItem value="9">September</SelectItem>
+                            <SelectItem value="10">October</SelectItem>
+                            <SelectItem value="11">November</SelectItem>
+                            <SelectItem value="12">December</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="birthDay">Birth Day (Optional)</Label>
+                        <Select 
+                          value={birthDay?.toString() || ""} 
+                          onValueChange={(value) => setBirthDay(value ? parseInt(value) : undefined)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select day" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
+                              <SelectItem key={day} value={day.toString()}>
+                                {day}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </>
                 )}
                 
                 <div className="flex gap-2">
