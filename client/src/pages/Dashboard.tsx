@@ -280,10 +280,15 @@ export default function Dashboard() {
     );
   }
 
-  const collectedCount = currentCollections?.filter(c => c.photoStatus === "approved").length || 0;
   const huntItems = selectedHuntId ? items?.filter((item: any) => item.huntId === selectedHuntId) : items?.filter((item: any) => item.isActive) || [];
   const activeNonExclusiveItems = huntItems?.filter((item: any) => item.isActive && !item.isExclusive) || [];
   const totalItems = activeNonExclusiveItems?.length || 0;
+  
+  // Only count collections of non-exclusive items
+  const nonExclusiveItemIds = activeNonExclusiveItems?.map((item: any) => item.id) || [];
+  const collectedCount = currentCollections?.filter(c => 
+    c.photoStatus === "approved" && nonExclusiveItemIds.includes(c.itemId)
+  ).length || 0;
 
   return (
     <Layout>
