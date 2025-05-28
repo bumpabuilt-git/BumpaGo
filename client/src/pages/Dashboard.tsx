@@ -319,7 +319,7 @@ export default function Dashboard() {
                       >
                         <div className="flex items-center gap-2">
                           <User className="h-4 w-4" />
-                          <span>{profile.firstName} {profile.lastName}</span>
+                          <span>{profile.isSelf ? 'You' : `${profile.firstName} ${profile.lastName}`}</span>
                         </div>
                         {currentProfile?.id === profile.id && (
                           <div className="w-2 h-2 bg-primary-600 rounded-full"></div>
