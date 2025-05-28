@@ -27,6 +27,8 @@ export const profiles = pgTable("profiles", {
   userId: integer("user_id").references(() => users.id).notNull(),
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
+  birthMonth: integer("birth_month"), // 1-12, optional
+  birthDay: integer("birth_day"), // 1-31, optional
   isSelf: boolean("is_self").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

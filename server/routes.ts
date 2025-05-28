@@ -798,6 +798,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         firstName,
         lastName,
         email,
+        dateOfBirth: "", // Admin created users don't have date of birth
         zipcode,
         roles: roles || ['participant'],
         status: status || 'active',

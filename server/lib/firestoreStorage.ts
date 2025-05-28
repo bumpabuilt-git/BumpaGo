@@ -104,11 +104,14 @@ export class FirestoreStorage implements IStorage {
   }
 
   async createUser(userData: InsertUser): Promise<User> {
+    console.log("=== FIRESTORE CREATE USER DEBUG ===");
+    console.log("Input userData:", JSON.stringify(userData, null, 2));
+    
     // Use a smaller numeric ID that fits within 32-bit integer limits
     const id = Math.floor(Math.random() * 2147483647);
     const docRef = collections.users.doc(id.toString());
     
-    await docRef.set({
+    const dataToStore = {
       ...userData,
       roles: userData.roles || ['participant'],
       status: userData.status || 'active',
@@ -117,7 +120,11 @@ export class FirestoreStorage implements IStorage {
       emailValidationCode: null,
       emailValidationExpiry: null,
       createdAt: new Date(),
-    });
+    };
+    
+    console.log("Data to store in Firestore:", JSON.stringify(dataToStore, null, 2));
+    
+    await docRef.set(dataToStore);
     
     const doc = await docRef.get();
     const data = doc.data();
