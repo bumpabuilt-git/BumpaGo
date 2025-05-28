@@ -76,7 +76,7 @@ export default function Dashboard() {
 
       // Find the location for this item
       const locations = await fetch("/api/locations").then(res => res.json());
-      let location = locations.find((loc: any) => loc.locationId === item.locationId);
+      let location = locations.find((loc: any) => loc.id === item.locationId);
 
       if (!location) {
         location = locations[0];
