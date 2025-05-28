@@ -131,6 +131,9 @@ export default function Dashboard() {
     queryKey: ["/api/admin/hunts"],
   });
 
+  // Get the active hunt for countdown logic
+  const activeHunt = selectedHuntId ? hunts?.find((hunt: any) => hunt.id === selectedHuntId) : hunts?.find((hunt: any) => hunt.isActive) || hunts?.[0];
+
   // Update current profile when allProfiles data changes
   useEffect(() => {
     if (allProfiles && allProfiles.length > 0 && !currentProfile) {
@@ -284,7 +287,7 @@ export default function Dashboard() {
     <Layout>
 
       {/* Hunt Banner Image Section */}
-      <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} currentProfile={currentProfile || profile} section="image" />
+      <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} currentProfile={currentProfile || profile} />
 
       {/* Navigation Tabs */}
       <Tabs defaultValue="collection" className="w-full">
@@ -346,8 +349,78 @@ export default function Dashboard() {
           </TabsList>
         </div>
 
-        {/* Hunt Banner Countdown Section */}
-        <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} currentProfile={currentProfile || profile} section="countdown" />
+        {/* Hunt Countdown Section */}
+        {activeHunt && (activeHunt.startDate || activeHunt.endDate) && (
+          <div className="p-4 bg-white border-b border-gray-200">
+            {(() => {
+              const today = new Date();
+              
+              // Check if hunt hasn't started yet
+              if (activeHunt.startDate) {
+                const startDate = new Date(activeHunt.startDate);
+                const startTimeDiff = startDate.getTime() - today.getTime();
+                const daysUntilStart = Math.ceil(startTimeDiff / (1000 * 3600 * 24));
+                
+                if (daysUntilStart > 0) {
+                  return (
+                    <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                      <p className="text-blue-800 text-center font-medium">
+                        Collection begins in {daysUntilStart} {daysUntilStart === 1 ? 'day' : 'days'}
+                      </p>
+                    </div>
+                  );
+                }
+              }
+              
+              // Check end date for active/expired hunts
+              if (activeHunt.endDate) {
+                const endDate = new Date(activeHunt.endDate);
+                const timeDiff = endDate.getTime() - today.getTime();
+                const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                const isHuntExpired = daysLeft <= 0;
+              
+                // If hunt is expired
+                if (isHuntExpired) {
+                  return (
+                    <div className="mt-3 mx-auto max-w-md">
+                      {collectedCount >= totalItems ? (
+                        <div className="bg-green-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
+                          🎉 Collection Complete! 🎉
+                        </div>
+                      ) : (
+                        <div className="bg-red-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
+                          ⏰ Collection Ended ⏰
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+                
+                // If collection is complete but hunt is still active
+                if (collectedCount >= totalItems) {
+                  return (
+                    <div className="mt-3 mx-auto max-w-md">
+                      <div className="bg-green-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
+                        🎉 Collection Complete! 🎉
+                      </div>
+                    </div>
+                  );
+                }
+                
+                // Active hunt with items remaining
+                const remainingItems = Math.max(0, totalItems - collectedCount);
+                return (
+                  <p className="text-gray-600 text-center mt-2">
+                    {currentProfile?.firstName || 'You'} {currentProfile?.firstName ? 'has' : 'have'} <span className="text-red-600 font-bold">{daysLeft}</span> days left to collect <span className="text-blue-600 font-bold">{remainingItems}</span> items
+                  </p>
+                );
+              }
+              
+              // Fallback for when no end date is set
+              return null;
+            })()}
+          </div>
+        )}
 
         <TabsContent value="collection" className="m-0">
           <CollectionGrid profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} />
