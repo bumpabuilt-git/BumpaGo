@@ -88,7 +88,7 @@ export default function Dashboard() {
       }
 
       // Trigger the collection confirmation modal
-      handleItemFound(item, location);
+      handleItemFound(item, location, true);
     } catch (error) {
       console.error("Error processing QR code from URL:", error);
       toast({
@@ -114,6 +114,7 @@ export default function Dashboard() {
   const [foundLocation, setFoundLocation] = useState<any>(null);
   const [currentProfile, setCurrentProfile] = useState(profile);
   const [selectedHuntId, setSelectedHuntId] = useState<number | null>(null);
+  const [isFromQRScan, setIsFromQRScan] = useState(false);
 
   // Get all profiles for profile switching
   const { data: allProfiles } = useQuery({
@@ -188,9 +189,10 @@ export default function Dashboard() {
     }
   };
 
-  const handleItemFound = (item: any, location: any) => {
+  const handleItemFound = (item: any, location: any, fromQRScan: boolean = false) => {
     setFoundItem(item);
     setFoundLocation(location);
+    setIsFromQRScan(fromQRScan);
     setShowCollectionModal(true);
   };
 

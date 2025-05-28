@@ -7,6 +7,7 @@ import toolboxLogo from "@assets/bumpa built toolbox only.png";
 interface CollectionGridProps {
   profileId: number;
   huntId?: number | null;
+  onItemClick?: (item: any, location: any) => void;
 }
 
 export default function CollectionGrid({ profileId, huntId }: CollectionGridProps) {

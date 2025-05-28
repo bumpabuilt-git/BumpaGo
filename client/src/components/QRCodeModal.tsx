@@ -12,7 +12,7 @@ interface QRCodeModalProps {
   isOpen: boolean;
   onClose: () => void;
   profileId: number;
-  onItemFound: (item: any, location: any) => void;
+  onItemFound: (item: any, location: any, fromQRScan?: boolean) => void;
 }
 
 export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }: QRCodeModalProps) {
@@ -122,7 +122,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
 
       // Close this modal and open the collection confirmation
       onClose();
-      onItemFound(item, location);
+      onItemFound(item, location, true);
       setQrCode("");
     } catch (error) {
       console.error("Error finding item:", error);
