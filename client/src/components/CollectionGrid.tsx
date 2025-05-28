@@ -185,7 +185,6 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                     <p className={`text-xs truncate ${
                       isCollected ? "text-emerald-600" : "text-gray-400"
                     }`}>
-                      {!isCollected && "Find at "}
                       {address ? (
                         <a
                           href={mapsUrl}
@@ -202,15 +201,11 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                       )}
                     </p>
                   </div>
-                  <div className={`p-2 rounded-full ml-2 ${
-                    isCollected ? "bg-emerald-100" : "bg-gray-100"
-                  }`}>
-                    {isCollected ? (
+                  {isCollected && (
+                    <div className="p-2 rounded-full ml-2 bg-emerald-100">
                       <Check className="text-emerald-600 h-4 w-4" />
-                    ) : (
-                      <Lock className="text-gray-400 h-4 w-4" />
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
