@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Check, Lock } from "lucide-react";
+import { Check, Lock, Search, Star, MapPin } from "lucide-react";
 
 interface CollectionGridProps {
   profileId: number;
@@ -48,6 +48,12 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
 
   const getCollectionForItem = (itemId: number) => {
     return collections?.find((c: any) => c.itemId === itemId);
+  };
+
+  // Get global collection count for an item
+  const getGlobalCollectionCount = (itemId: number) => {
+    if (!allCollections) return 0;
+    return allCollections.filter((c: any) => c.itemId === itemId).length;
   };
 
   const getItemForLocation = (locationId: number) => {
@@ -134,78 +140,75 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
             return Math.max(0, totalQuantity - collectionsForThisItem.length);
           };
           
+          const globalCollectionCount = getGlobalCollectionCount(item.id);
+          
           return (
             <Card 
               key={item.id}
-              className={`${
-                isCollected 
-                  ? "border-2 border-emerald-200 bg-white" 
-                  : "border-2 border-gray-200 bg-white opacity-60"
-              }`}
+              className="bg-[#82DCF6] border-4 border-[#173075] rounded-xl overflow-hidden shadow-lg"
             >
-              <CardContent className="p-2">
-                {/* Item image container with star outside grayscale area */}
-                <div className="w-full aspect-[4/3] rounded-lg mb-2 overflow-hidden flex items-center justify-center relative">
-                  <div className={`w-full h-full ${!isCollected ? "grayscale" : ""}`}>
-                    {item.imageUrl ? (
-                      <img
-                        src={item.imageUrl}
-                        alt={item.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className={`w-full h-full flex items-center justify-center ${
-                        isCollected ? "bg-gray-200" : "bg-gray-300"
-                      }`}>
-                        <div className="text-center">
-                          <div className="text-2xl mb-1">📦</div>
-                          <div className={`text-xs ${
-                            isCollected ? "text-gray-500" : "text-gray-400"
-                          }`}>No Image</div>
-                        </div>
-                      </div>
-                    )}
+              <CardContent className="p-3">
+                {/* Header with item name and collection count */}
+                <div className="flex items-start justify-between mb-3">
+                  <h3 className="font-bold text-lg text-[#173075] leading-tight pr-2">
+                    {item.name}
+                  </h3>
+                  <div className="flex items-center gap-1 text-[#173075] font-bold">
+                    <span className="text-lg">{globalCollectionCount}</span>
+                    <Search className="h-5 w-5" />
                   </div>
+                </div>
+
+                {/* Item image container */}
+                <div className="w-full aspect-[4/3] rounded-lg mb-3 overflow-hidden relative bg-white">
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                      <div className="text-center">
+                        <div className="text-3xl mb-2">📦</div>
+                        <div className="text-sm text-gray-500">No Image</div>
+                      </div>
+                    </div>
+                  )}
                   
-                  {/* Exclusive Item Badge - Outside grayscale filter */}
+                  {/* Exclusive Item Badge */}
                   {(item.isExclusive === true) && (
-                    <div className="absolute top-1 right-1 bg-yellow-400 text-black text-xs font-bold px-2 py-1 rounded-full shadow-sm z-10">
-                      EXCLUSIVE: {getExclusiveQuantityLeft(item.id, item.quantityAvailable)} Left
+                    <div className="absolute top-2 left-2 bg-[#E7A74F] text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                      <Star className="h-3 w-3" />
+                      Exclusive
+                    </div>
+                  )}
+
+                  {/* Collection Status Badge */}
+                  {isCollected && (
+                    <div className="absolute top-2 right-2 bg-green-500 text-white rounded-full p-1">
+                      <Check className="h-4 w-4" />
                     </div>
                   )}
                 </div>
                 
-                <div className="flex items-center justify-between">
-                  <div className="flex-1 min-w-0">
-                    <h3 className={`font-semibold text-xs truncate ${
-                      isCollected ? "text-gray-900" : "text-gray-600"
-                    }`}>
-                      {item.name}
-                    </h3>
-                    <p className={`text-xs truncate ${
-                      isCollected ? "text-emerald-600" : "text-gray-400"
-                    }`}>
-                      {address ? (
-                        <a
-                          href={mapsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`hover:underline ${
-                            isCollected ? "text-blue-600" : "text-blue-500"
-                          }`}
-                        >
-                          {locationName}
-                        </a>
-                      ) : (
-                        <span>{locationName}</span>
-                      )}
-                    </p>
-                  </div>
-                  {isCollected && (
-                    <div className="p-2 rounded-full ml-2 bg-emerald-100">
-                      <Check className="text-emerald-600 h-4 w-4" />
-                    </div>
-                  )}
+                {/* Location with pin icon */}
+                <div className="bg-white rounded-lg px-3 py-2 flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-[#173075] flex-shrink-0" />
+                  <span className="text-[#173075] font-semibold text-sm truncate">
+                    {address ? (
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:underline"
+                      >
+                        {locationName}
+                      </a>
+                    ) : (
+                      locationName
+                    )}
+                  </span>
                 </div>
               </CardContent>
             </Card>
