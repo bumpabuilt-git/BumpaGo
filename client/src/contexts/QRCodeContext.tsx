@@ -17,10 +17,20 @@ export function QRCodeProvider({ children }: { children: ReactNode }) {
   const [pendingQRCode, setPendingQRCode] = useState<string | null>(null);
   const [pendingItem, setPendingItem] = useState<any | null>(null);
   const [pendingModalData, setPendingModalData] = useState<any | null>(null);
+  const [processedQRCodes, setProcessedQRCodes] = useState<Set<string>>(new Set());
 
   const processQRCodeImmediately = useCallback(async (qrCode: string) => {
+    // Prevent duplicate processing
+    if (processedQRCodes.has(qrCode)) {
+      console.log("QRCodeContext: QR code already processed, skipping:", qrCode);
+      return;
+    }
+    
     try {
       console.log("QRCodeContext: Processing QR code immediately:", qrCode);
+      
+      // Mark as processed immediately
+      setProcessedQRCodes(prev => new Set(prev.add(qrCode)));
       
       // Fetch item data
       const response = await fetch(`/api/items/by-qr/${qrCode}`);
@@ -51,7 +61,7 @@ export function QRCodeProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("QRCodeContext: Error processing QR code:", error);
     }
-  }, [setPendingModalData]);
+  }, [processedQRCodes, setPendingModalData]);
 
   // Check for QR codes in URL and localStorage immediately when provider loads
   useEffect(() => {
@@ -62,9 +72,7 @@ export function QRCodeProvider({ children }: { children: ReactNode }) {
     if (qrFromUrl) {
       console.log("QRCodeContext: Found QR code in URL, processing immediately:", qrFromUrl);
       processQRCodeImmediately(qrFromUrl);
-      // Clear URL parameter and localStorage
-      window.history.replaceState({}, '', window.location.pathname);
-      localStorage.removeItem('pendingQrCode');
+      // Don't clear URL parameter - keep it for subsequent refreshes
     } else if (storedQrCode) {
       console.log("QRCodeContext: Found stored QR code, processing immediately:", storedQrCode);
       processQRCodeImmediately(storedQrCode);
