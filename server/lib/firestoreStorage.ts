@@ -326,8 +326,7 @@ export class FirestoreStorage implements IStorage {
     return snapshot.docs.map(doc => {
       const data = doc.data();
       
-      // Debug: Log all locations to find phone number issue
-      console.log(`getAllLocations - ${data.name}: phoneNumber = ${data.phoneNumber}`);
+
 
       const id = data.id || Math.floor(Math.random() * 2147483647);
       const locationData = { 

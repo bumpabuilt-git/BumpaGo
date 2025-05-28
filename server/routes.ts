@@ -818,18 +818,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/admin/locations", requireAdmin, async (req, res) => {
     try {
-      console.log("=== ADMIN LOCATIONS API CALLED ===");
       const locations = await storage.getAllLocations();
-      console.log("Retrieved locations count:", locations.length);
-      
-      // Log first location to check phone number field
-      if (locations.length > 0) {
-        console.log("First location phone number:", locations[0].phoneNumber);
-        console.log("First location website:", locations[0].website);
-        console.log("First location structure:", JSON.stringify(locations[0], null, 2));
-      }
-      
-      console.log("=== SENDING LOCATIONS TO CLIENT ===");
       res.json(locations);
     } catch (error) {
       console.error("Get admin locations error:", error);

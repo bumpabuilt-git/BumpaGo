@@ -6,10 +6,11 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Check, MapPin, Camera, Share2, ChevronDown, User, X } from "lucide-react";
+import { Check, MapPin, Camera, Share2, ChevronDown, User, X, Star } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import bumpaBuiltLogo from "@assets/bumpa built toolbox only.png";
 
 interface CollectionConfirmationModalProps {
   isOpen: boolean;
@@ -160,66 +161,109 @@ export default function CollectionConfirmationModal({
           onEscapeKeyDown={(e) => e.preventDefault()}
         >
           <div className="space-y-3">
-          {/* Trading Card */}
-          <div className="bg-white border rounded-lg p-1.5 space-y-1.5" style={{ aspectRatio: '2.5/3.5' }}>
-            {/* Congratulations Header */}
-            <div className="text-center text-green-600 font-semibold text-sm mb-2">
-              🎉 Congratulations!
-            </div>
-            {/* Item Image */}
-            <div className="flex justify-center flex-1">
-              <div className="w-full max-w-48 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-green-500" style={{ aspectRatio: '4/3' }}>
-                {item.imageUrl ? (
+          {/* Trading Card - Navy border with light blue interior */}
+          <div className="bg-[#173075] p-3 rounded-xl" style={{ aspectRatio: '2.5/3.5' }}>
+            <div className="bg-[#82DCF6] h-full rounded-lg p-3 flex flex-col">
+              
+              {/* Header with logo and item name */}
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
                   <img 
-                    src={item.imageUrl} 
-                    alt={item.name}
-                    className="w-full h-full object-cover rounded-lg"
+                    src={bumpaBuiltLogo} 
+                    alt="Bumpa Built" 
+                    className="w-8 h-8 object-contain"
                   />
-                ) : (
-                  <div className="text-center text-gray-500">
-                    <div className="text-xl mb-1">📦</div>
-                    <div className="text-xs">No Image</div>
+                  <div>
+                    <h2 className="text-black font-bold text-lg leading-tight">{item.name}</h2>
                   </div>
-                )}
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-[#173075]">37</div>
+                  <div className="text-sm text-[#173075]">♢</div>
+                </div>
               </div>
-            </div>
 
-            {/* Hunt Collection Info */}
-            {itemHunt && (
-              <div className={`text-center p-2 rounded-md border ${huntAvailable 
-                ? 'bg-blue-50 border-blue-200' 
-                : 'bg-red-50 border-red-200'
-              }`}>
-                <p className={`text-xs font-medium ${huntAvailable 
-                  ? 'text-blue-700' 
-                  : 'text-red-700'
-                }`}>
-                  Collection: {itemHunt.name}
-                </p>
-                {!huntAvailable && (
-                  <p className="text-xs text-red-600 mt-1">
-                    {!huntStarted ? 'This collection hasn\'t started yet' : 
-                     !huntNotEnded ? 'This collection has ended' : 
-                     'This collection is not active'}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {/* Message - Different based on collection status */}
-            <div className="text-center space-y-1">
-              <h3 className="font-semibold text-sm">
-                {alreadyCollected ? `You already have the ${item.name}!` : `You found the ${item.name}!`}
-              </h3>
-              <div className="flex items-center justify-center gap-1 text-gray-600">
-                <MapPin className="h-3 w-3" />
-                <span className="text-xs">at {actualLocation?.name || 'Unknown Location'}</span>
-              </div>
-              {item.description && (
-                <p className="text-xs text-gray-500 italic line-clamp-2">
-                  {item.description}
-                </p>
+              {/* Exclusive badge if applicable */}
+              {item.isExclusive && (
+                <div className="mb-3">
+                  <div className="inline-flex items-center gap-1 bg-[#E7A74F] text-white px-3 py-1 rounded-full text-sm font-semibold">
+                    <Star className="w-4 h-4 fill-current" />
+                    Exclusive
+                  </div>
+                </div>
               )}
+
+              {/* Item Image */}
+              <div className="flex-1 mb-3">
+                <div className="w-full bg-white rounded-lg overflow-hidden border-2 border-white" style={{ aspectRatio: '4/3' }}>
+                  {item.imageUrl ? (
+                    <img 
+                      src={item.imageUrl} 
+                      alt={item.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-400">
+                      <div className="text-center">
+                        <div className="text-4xl mb-2">📦</div>
+                        <div className="text-sm">No Image</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Item Description */}
+              {item.description && (
+                <div className="mb-3">
+                  <p className="text-black text-sm leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              )}
+
+              {/* Location Card */}
+              <div className="bg-white rounded-lg p-3 mb-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-12 h-12 flex-shrink-0">
+                    {actualLocation?.logoUrl ? (
+                      <img 
+                        src={actualLocation.logoUrl} 
+                        alt={actualLocation.name}
+                        className="w-full h-full object-cover rounded-lg"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-[#173075] rounded-lg flex items-center justify-center">
+                        <MapPin className="w-6 h-6 text-white" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-black text-sm mb-1">
+                      {actualLocation?.name || 'Unknown Location'}
+                    </h3>
+                    <div className="text-xs text-gray-600 space-y-0.5">
+                      {actualLocation?.street && (
+                        <div>{actualLocation.street}, {actualLocation.city}, {actualLocation.state} {actualLocation.zip}</div>
+                      )}
+                      {actualLocation?.phoneNumber && (
+                        <div>{actualLocation.phoneNumber}</div>
+                      )}
+                      {actualLocation?.website && (
+                        <div className="text-blue-600 underline">{actualLocation.website}</div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Hunt Badge */}
+              {itemHunt && (
+                <div className="bg-[#E7A74F] text-white text-center py-2 px-4 rounded-lg font-bold">
+                  {itemHunt.name}
+                </div>
+              )}
+
             </div>
           </div>
 

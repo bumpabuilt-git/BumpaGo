@@ -80,19 +80,11 @@ export default function ManageLocations() {
   const { data: locations, isLoading } = useQuery({
     queryKey: ["/api/admin/locations"],
     queryFn: async () => {
-      console.log("=== FRONTEND: Fetching locations from /api/admin/locations ===");
       const response = await fetch("/api/admin/locations", {
         credentials: "include",
       });
-      console.log("=== FRONTEND: Response status:", response.status);
       if (!response.ok) throw new Error("Failed to fetch locations");
-      const data = await response.json();
-      console.log("=== FRONTEND: Received locations count:", data.length);
-      if (data.length > 0) {
-        console.log("=== FRONTEND: First location phone number:", data[0].phoneNumber);
-        console.log("=== FRONTEND: First location structure:", data[0]);
-      }
-      return data;
+      return response.json();
     },
   });
 
@@ -245,14 +237,6 @@ export default function ManageLocations() {
   };
 
   const openEditDialog = (location: Location) => {
-    console.log("=== EDIT DIALOG DEBUG ===");
-    console.log("Full location object:", location);
-    console.log("Location phone number:", location.phoneNumber);
-    console.log("Location website:", location.website);
-    console.log("Location phoneNumber type:", typeof location.phoneNumber);
-    console.log("Location website type:", typeof location.website);
-    console.log("=========================");
-    
     setSelectedLocation(location);
     setFormData({
       name: location.name,
