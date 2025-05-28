@@ -129,7 +129,7 @@ export default function ImageUpload({
               <img
                 src={displayImageUrl}
                 alt="Preview"
-                className="w-full h-48 object-cover rounded-lg"
+                className="w-full h-48 object-contain rounded-lg bg-gray-50 dark:bg-gray-800"
               />
               {!disabled && (
                 <Button
