@@ -80,11 +80,19 @@ export default function ManageLocations() {
   const { data: locations, isLoading } = useQuery({
     queryKey: ["/api/admin/locations"],
     queryFn: async () => {
+      console.log("=== FRONTEND: Fetching locations from /api/admin/locations ===");
       const response = await fetch("/api/admin/locations", {
         credentials: "include",
       });
+      console.log("=== FRONTEND: Response status:", response.status);
       if (!response.ok) throw new Error("Failed to fetch locations");
-      return response.json();
+      const data = await response.json();
+      console.log("=== FRONTEND: Received locations count:", data.length);
+      if (data.length > 0) {
+        console.log("=== FRONTEND: First location phone number:", data[0].phoneNumber);
+        console.log("=== FRONTEND: First location structure:", data[0]);
+      }
+      return data;
     },
   });
 
