@@ -25,17 +25,15 @@ export default function Admin() {
               Back to Dashboard
             </Button>
           </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {/* Users Card */}
           <Card 
             className="cursor-pointer hover:shadow-lg transition-shadow" 
             onClick={() => setLocation('/admin/users')}
           >
-            <CardHeader className="flex flex-row items-center justify-center space-y-0 py-6">
-              <div className="flex-1 text-center">
-                <CardTitle className="text-lg">Users</CardTitle>
-              </div>
-              <Users className="h-8 w-8 text-blue-600" />
+            <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
+              <Users className="h-6 w-6 text-blue-600 mr-3" />
+              <CardTitle className="text-lg">Users</CardTitle>
             </CardHeader>
           </Card>
 
@@ -44,11 +42,9 @@ export default function Admin() {
             className="cursor-pointer hover:shadow-lg transition-shadow" 
             onClick={() => setLocation('/admin/locations')}
           >
-            <CardHeader className="flex flex-row items-center justify-center space-y-0 py-6">
-              <div className="flex-1 text-center">
-                <CardTitle className="text-lg">Locations</CardTitle>
-              </div>
-              <MapPin className="h-8 w-8 text-blue-600" />
+            <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
+              <MapPin className="h-6 w-6 text-blue-600 mr-3" />
+              <CardTitle className="text-lg">Locations</CardTitle>
             </CardHeader>
           </Card>
 
@@ -57,11 +53,9 @@ export default function Admin() {
             className="cursor-pointer hover:shadow-lg transition-shadow" 
             onClick={() => setLocation('/admin/items')}
           >
-            <CardHeader className="flex flex-row items-center justify-center space-y-0 py-6">
-              <div className="flex-1 text-center">
-                <CardTitle className="text-lg">Items</CardTitle>
-              </div>
-              <Package className="h-8 w-8 text-blue-600" />
+            <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
+              <Package className="h-6 w-6 text-blue-600 mr-3" />
+              <CardTitle className="text-lg">Items</CardTitle>
             </CardHeader>
           </Card>
 
@@ -70,11 +64,9 @@ export default function Admin() {
             className="cursor-pointer hover:shadow-lg transition-shadow" 
             onClick={() => setLocation('/admin/collections')}
           >
-            <CardHeader className="flex flex-row items-center justify-center space-y-0 py-6">
-              <div className="flex-1 text-center">
-                <CardTitle className="text-lg">Collections</CardTitle>
-              </div>
-              <Calendar className="h-8 w-8 text-blue-600" />
+            <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
+              <Calendar className="h-6 w-6 text-blue-600 mr-3" />
+              <CardTitle className="text-lg">Collections</CardTitle>
             </CardHeader>
           </Card>
 
@@ -83,11 +75,9 @@ export default function Admin() {
             className="cursor-pointer hover:shadow-lg transition-shadow" 
             onClick={() => setLocation('/admin/email-test')}
           >
-            <CardHeader className="flex flex-row items-center justify-center space-y-0 py-6">
-              <div className="flex-1 text-center">
-                <CardTitle className="text-lg">Email Testing</CardTitle>
-              </div>
-              <Mail className="h-8 w-8 text-blue-600" />
+            <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
+              <Mail className="h-6 w-6 text-blue-600 mr-3" />
+              <CardTitle className="text-lg">Email Testing</CardTitle>
             </CardHeader>
           </Card>
         </div>
