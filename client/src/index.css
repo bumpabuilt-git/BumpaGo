@@ -120,6 +120,16 @@
   min-height: 1rem;
 }
 
+/* Fixed height container for description to ensure consistent layout */
+.trading-card .description-container {
+  height: calc(4 * (0.625rem + 0.6vw) * 1.2); /* 4 lines × font-size × line-height */
+  max-height: calc(4 * 0.975rem * 1.2); /* 4 lines × max-font-size × line-height */
+  min-height: calc(4 * 0.625rem * 1.2); /* 4 lines × min-font-size × line-height */
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+}
+
 .dark {
   --background: 240 10% 3.9%;
   --foreground: 0 0% 98%;

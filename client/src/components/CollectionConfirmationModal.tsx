@@ -232,14 +232,12 @@ export default function CollectionConfirmationModal({
                   )}
                 </div>
                 
-                {/* Item Description - flows directly below image */}
-                {item.description && (
-                  <div className="mt-1">
-                    <p className="text-black leading-tight item-description">
-                      {item.description}
-                    </p>
-                  </div>
-                )}
+                {/* Item Description - flows directly below image with fixed height for 4 lines */}
+                <div className="mt-1 description-container">
+                  <p className="text-black leading-tight item-description">
+                    {item.description || ''}
+                  </p>
+                </div>
               </div>
 
               {/* Location Card */}
