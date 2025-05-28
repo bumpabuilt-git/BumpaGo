@@ -11,8 +11,12 @@ const transporter = nodemailer.createTransport({
     pass: process.env.SMTP_PASSWORD,
   },
   tls: {
+    ciphers: 'SSLv3',
     rejectUnauthorized: false
-  }
+  },
+  requireTLS: true,
+  logger: true,
+  debug: true
 });
 
 // Verify SMTP connection configuration
