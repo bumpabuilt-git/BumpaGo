@@ -13,7 +13,24 @@ export class FirestoreStorage implements IStorage {
   async getUser(id: number): Promise<User | undefined> {
     const doc = await collections.users.doc(id.toString()).get();
     if (!doc.exists) return undefined;
-    return { id, ...doc.data() } as User;
+    const data = doc.data();
+    return { 
+      id,
+      firebaseUid: data?.firebaseUid,
+      firstName: data?.firstName,
+      lastName: data?.lastName,
+      email: data?.email,
+      dateOfBirth: data?.dateOfBirth,
+      zipcode: data?.zipcode,
+      roles: data?.roles || ['participant'],
+      status: data?.status || 'active',
+      requiresPasswordReset: data?.requiresPasswordReset || false,
+      emailValidated: data?.emailValidated || false,
+      emailValidationCode: data?.emailValidationCode || null,
+      emailValidationExpiry: data?.emailValidationExpiry || null,
+      currentHunt: data?.currentHunt || null,
+      createdAt: data?.createdAt?.toDate()
+    } as User;
   }
 
   async getUserByFirebaseUid(firebaseUid: string): Promise<User | undefined> {
@@ -140,10 +157,14 @@ export class FirestoreStorage implements IStorage {
         firstName: data.firstName,
         lastName: data.lastName,
         email: data.email,
+        dateOfBirth: data.dateOfBirth,
         zipcode: data.zipcode,
         roles: data.roles || ['participant'],
         status: data.status || 'active',
         requiresPasswordReset: data.requiresPasswordReset || false,
+        emailValidated: data.emailValidated || false,
+        emailValidationCode: data.emailValidationCode || null,
+        emailValidationExpiry: data.emailValidationExpiry || null,
         currentHunt: data.currentHunt || null,
         createdAt: data.createdAt?.toDate()
       };

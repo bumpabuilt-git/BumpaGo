@@ -163,8 +163,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User routes
   app.post("/api/users", async (req, res) => {
     try {
+      console.log("=== USER CREATION DEBUG ===");
+      console.log("Raw request body:", JSON.stringify(req.body, null, 2));
       const userData = insertUserSchema.parse(req.body);
+      console.log("Parsed user data:", JSON.stringify(userData, null, 2));
       const user = await storage.createUser(userData);
+      console.log("Created user result:", JSON.stringify(user, null, 2));
       
       // Automatically send verification email for new users
       try {
