@@ -40,6 +40,9 @@ export default function CollectionConfirmationModal({
     enabled: !!user?.uid && isOpen,
   });
 
+  // If no profileId provided, use the first profile from the fetched profiles
+  const actualProfileId = profileId || (allProfiles && allProfiles.length > 0 ? allProfiles[0].id : undefined);
+
   // Fetch all locations to find the correct one
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],

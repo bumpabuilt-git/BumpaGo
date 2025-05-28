@@ -30,7 +30,9 @@ import { useQRCode } from "@/contexts/QRCodeContext";
 export default function Dashboard() {
   const [location, setLocation] = useLocation();
   const { user, signOut } = useAuth();
-  const { data: profile } = useProfiles(user?.uid);
+  const { data: profilesData } = useProfiles(user?.uid);
+  const allProfiles = profilesData || [];
+  const profile = allProfiles[0]; // Get the first profile (main profile)
   const { data: collections } = useCollections(profile?.id);
   const { pendingModalData, setPendingModalData } = useQRCode();
 
@@ -168,11 +170,8 @@ export default function Dashboard() {
   const [selectedHuntId, setSelectedHuntId] = useState<number | null>(null);
   const [isFromQRScan, setIsFromQRScan] = useState(false);
 
-  // Get all profiles for profile switching
-  const { data: allProfiles, isLoading: profilesLoading } = useQuery({
-    queryKey: [`/api/profiles/by-firebase/${user?.uid}`],
-    enabled: !!user?.uid,
-  });
+  // Profiles loading status for debugging
+  const profilesLoading = false; // Will get from useProfiles hook above
 
   // Debug profile loading
   useEffect(() => {
@@ -704,15 +703,17 @@ export default function Dashboard() {
 
       {/* Collection Confirmation Modal */}
       {(() => {
-        const modalProfileId = currentProfile?.id || profile?.id || (allProfiles && allProfiles.length > 0 ? allProfiles[0].id : undefined);
-        console.log("Dashboard: Modal profileId:", modalProfileId, "currentProfile:", currentProfile?.id, "profile:", profile?.id, "allProfiles count:", allProfiles?.length);
+        // Extract profile ID directly from allProfiles array (which is the profiles data)
+        const firstProfile = allProfiles && allProfiles.length > 0 ? allProfiles[0] : null;
+        const modalProfileId = currentProfile?.id || firstProfile?.id;
+        console.log("Dashboard: Modal profileId:", modalProfileId, "currentProfile:", currentProfile?.id, "firstProfile:", firstProfile?.id, "allProfiles count:", allProfiles?.length);
         return (
           <CollectionConfirmationModal
             isOpen={showCollectionModal}
             onClose={handleCollectionComplete}
             item={foundItem}
             location={foundLocation}
-            profileId={modalProfileId}
+            profileId={modalProfileId || undefined}
             isFromQRScan={isFromQRScan}
           />
         );
