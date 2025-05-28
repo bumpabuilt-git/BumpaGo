@@ -3,11 +3,12 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQRCode } from "@/contexts/QRCodeContext";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Eye, EyeOff } from "lucide-react";
+import Layout from "@/components/Layout";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -118,15 +119,15 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-navy to-blue-900 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardContent className="p-8">
-          <div className="text-center mb-8">
+    <Layout>
+      <div className="flex items-center justify-center p-4 min-h-[calc(100vh-200px)]">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
             <div className="bg-navy/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
               <MapPin className="text-navy h-8 w-8" />
             </div>
-            <h1 className="text-3xl font-extrabold font-display tracking-wide text-gray-900 mb-2">BumpaGo</h1>
-            <p className="text-gray-600 font-medium">Get out and go find 'em!</p>
+            <CardTitle className="text-3xl font-black text-navy tracking-wide mb-2">BumpaGo</CardTitle>
+            <p className="text-gray-600">Get out and go find 'em!</p>
             
             {/* Show congratulatory message for QR code scan */}
             {pendingItem && (
@@ -146,9 +147,9 @@ export default function Login() {
                 </div>
               </div>
             )}
-          </div>
+          </CardHeader>
 
-          <div className="space-y-6">
+          <CardContent className="space-y-6">
 
             <form onSubmit={handleAuthSubmit} className="space-y-4">
               <div>
@@ -239,9 +240,9 @@ export default function Login() {
                   : "Need an account? Sign up"}
               </button>
             </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+          </CardContent>
+        </Card>
+      </div>
+    </Layout>
   );
 }
