@@ -155,13 +155,13 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
               <CardContent className="p-2">
                 {/* Header with item name and collection count */}
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
                     <img 
                       src={toolboxLogo} 
                       alt="Bumpa Built Logo" 
-                      className="h-4 w-auto flex-shrink-0"
+                      className="h-3 w-auto flex-shrink-0"
                     />
-                    <h3 className="font-bold text-base text-black leading-tight">
+                    <h3 className="font-bold text-sm text-black leading-tight">
                       {item.name}
                     </h3>
                   </div>
