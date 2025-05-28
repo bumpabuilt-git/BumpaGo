@@ -55,21 +55,21 @@
 }
 
 .trading-card .item-description { 
-  font-size: calc(0.6rem + 0.6vw); 
-  max-font-size: 0.9rem;
-  min-font-size: 0.6rem;
+  font-size: calc(0.75rem + 0.7vw); 
+  max-font-size: 1.1rem;
+  min-font-size: 0.75rem;
 }
 
 .trading-card .location-name { 
-  font-size: calc(0.65rem + 0.7vw); 
-  max-font-size: 1rem;
-  min-font-size: 0.65rem;
+  font-size: calc(0.8rem + 0.8vw); 
+  max-font-size: 1.2rem;
+  min-font-size: 0.8rem;
 }
 
 .trading-card .location-details { 
-  font-size: calc(0.5rem + 0.5vw); 
-  max-font-size: 0.75rem;
-  min-font-size: 0.5rem;
+  font-size: calc(0.65rem + 0.6vw); 
+  max-font-size: 0.9rem;
+  min-font-size: 0.65rem;
 }
 
 .trading-card .hunt-badge { 
