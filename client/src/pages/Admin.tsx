@@ -3,35 +3,37 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Users, MapPin, Package, Calendar, Mail } from "lucide-react";
 import AdminRoute from "@/components/AdminRoute";
+import Layout from "@/components/Layout";
 
 export default function Admin() {
   const [, setLocation] = useLocation();
 
   return (
     <AdminRoute>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Header */}
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-        <div className="px-4 py-4">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setLocation("/dashboard")}
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Dashboard
-            </Button>
-            <div>
-              <h1 className="font-display text-xl text-gray-900 dark:text-white">Admin Tools</h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Manage users and hunt settings</p>
+      <Layout>
+        {/* Admin Header Section */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex items-center gap-4">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLocation("/dashboard")}
+                className="text-navy hover:bg-navy/10"
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Dashboard
+              </Button>
+              <div>
+                <h1 className="font-display text-xl text-gray-900">Admin Tools</h1>
+                <p className="text-sm text-gray-500">Manage users and hunt settings</p>
+              </div>
             </div>
           </div>
         </div>
-      </header>
 
-      {/* Main Content */}
-      <div className="p-6 max-w-4xl mx-auto">
+        {/* Main Content */}
+        <div className="p-6 max-w-4xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Manage Users Card */}
           <Card 
@@ -138,8 +140,8 @@ export default function Admin() {
             </CardContent>
           </Card>
         </div>
-      </div>
-    </div>
+        </div>
+      </Layout>
     </AdminRoute>
   );
 }
