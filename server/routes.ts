@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema } from "@shared/schema";
-import { sendRewardEmail, sendEmailValidationCode } from "./lib/emailService";
+import { sendRewardEmail } from "./lib/emailService";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections } from "./lib/firestore";
 import { requireAdmin } from "./adminAuth";
@@ -173,7 +173,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Automatically send verification email for new users
       try {
         const code = await storage.generateEmailValidationCode(user.id);
-        const success = await sendEmailValidationCode(user.email, user.firstName, code);
+        const { sendEmailValidationLink } = await import('./lib/emailService');
+        
+        // Build validation link with host info
+        const baseUrl = process.env.NODE_ENV === 'production' 
+          ? `https://bumpa-scavenger-hunt.replit.app` 
+          : `http://localhost:5000`;
+        
+        const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl);
         if (success) {
           console.log(`✅ Email sent to ${user.email}: Verify Your Email - Bumpa Built`);
         } else {
