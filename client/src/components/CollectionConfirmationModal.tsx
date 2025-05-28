@@ -235,7 +235,7 @@ export default function CollectionConfirmationModal({
 
               {/* Item Description - moved right below image */}
               {item.description && (
-                <div className="mb-2">
+                <div className="mb-1">
                   <p className="text-black leading-tight item-description">
                     {item.description}
                   </p>
