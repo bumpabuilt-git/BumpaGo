@@ -337,7 +337,7 @@ export default function Dashboard() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-              <span>{currentProfile?.firstName || profile?.firstName || 'My'}'s Collection</span>
+              <span>{currentProfile?.isSelf ? 'Your Collection' : `${currentProfile?.firstName || profile?.firstName || 'My'}'s Collection`}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="leaderboard"
