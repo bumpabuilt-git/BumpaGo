@@ -11,7 +11,23 @@ import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import AdminRoute from "@/components/AdminRoute";
 import Layout from "@/components/Layout";
-import { Location } from "@/shared/schema";
+interface Location {
+  locationId: string;
+  name: string;
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  lat?: string | null;
+  lng?: string | null;
+  owners: string[];
+  locationImageUrl?: string | null;
+  logoUrl?: string | null;
+  website?: string | null;
+  facebookHandle?: string | null;
+  instagramHandle?: string | null;
+  lastUpdated: Date;
+}
 
 interface LocationFormData {
   name: string;
@@ -224,7 +240,7 @@ export default function ManageLocations() {
       zip: location.zip,
       lat: location.lat?.toString() || "",
       lng: location.lng?.toString() || "",
-      owners: location.owners.join(", "),
+      owners: location.owners?.join(", ") || "",
       locationImage: null,
       locationImageUrl: location.locationImageUrl || "",
       logo: null,
