@@ -295,7 +295,7 @@ export default function Dashboard() {
           <TabsList className="grid w-full grid-cols-2 bg-transparent h-auto p-0" style={{ gridTemplateColumns: '2fr 1fr' }}>
             <TabsTrigger 
               value="collection"
-              className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none flex items-center"
+              className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none flex items-center justify-start"
             >
               {currentProfile && allProfiles && (
                 <DropdownMenu>
@@ -303,9 +303,9 @@ export default function Dashboard() {
                     <Button 
                       variant="ghost" 
                       size="sm"
-                      className="h-auto p-1 hover:bg-gray-100 mr-2"
+                      className="h-auto p-1 hover:bg-gray-100 mr-2 bg-gray-50 border border-gray-300"
                     >
-                      <ChevronDown className="h-4 w-4" />
+                      <ChevronDown className="h-4 w-4 text-gray-600" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
