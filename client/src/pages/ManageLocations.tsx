@@ -21,8 +21,7 @@ interface Location {
   city: string;
   state: string;
   zip: string;
-  lat?: string | null;
-  lng?: string | null;
+
   owners: number[];
   locationImageUrl?: string | null;
   logoUrl?: string | null;
@@ -38,8 +37,7 @@ interface LocationFormData {
   city: string;
   state: string;
   zip: string;
-  lat: string;
-  lng: string;
+
   owners: number[];
   locationImageUrl: string | null;
   locationImagePath: string | null;
@@ -62,8 +60,7 @@ export default function ManageLocations() {
     city: "",
     state: "",
     zip: "",
-    lat: "",
-    lng: "",
+
     owners: [],
     locationImageUrl: null,
     locationImagePath: null,
@@ -218,8 +215,7 @@ export default function ManageLocations() {
       city: "",
       state: "",
       zip: "",
-      lat: "",
-      lng: "",
+
       owners: [],
       locationImageUrl: null,
       locationImagePath: null,
@@ -244,8 +240,7 @@ export default function ManageLocations() {
       city: location.city,
       state: location.state,
       zip: location.zip,
-      lat: location.lat?.toString() || "",
-      lng: location.lng?.toString() || "",
+
       owners: location.owners || [],
       locationImageUrl: location.locationImageUrl || null,
       locationImagePath: null,
@@ -275,8 +270,7 @@ export default function ManageLocations() {
         city: formData.city,
         state: formData.state,
         zip: formData.zip,
-        lat: formData.lat ? formData.lat : null,
-        lng: formData.lng ? formData.lng : null,
+
         owners: formData.owners,
         locationImageUrl: formData.locationImageUrl || undefined,
         logoUrl: formData.logoUrl || undefined,
