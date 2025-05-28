@@ -343,12 +343,12 @@ export class FirestoreStorage implements IStorage {
         lat: data.lat,
         lng: data.lng,
         owners: data.owners || [],
-        locationImageUrl: data.locationImageUrl,
-        logoUrl: data.logoUrl,
-        website: data.website,
-        phoneNumber: data.phoneNumber,
-        facebookHandle: data.facebookHandle,
-        instagramHandle: data.instagramHandle,
+        locationImageUrl: data.locationImageUrl || null,
+        logoUrl: data.logoUrl || null,
+        website: data.website || null,
+        phoneNumber: data.phoneNumber || null,
+        facebookHandle: data.facebookHandle || null,
+        instagramHandle: data.instagramHandle || null,
         lastUpdated: data.lastUpdated?.toDate ? data.lastUpdated.toDate() : data.lastUpdated
       };
       
