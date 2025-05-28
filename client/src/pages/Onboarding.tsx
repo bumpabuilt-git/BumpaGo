@@ -261,14 +261,16 @@ export default function Onboarding() {
       <div className="flex items-center justify-center p-4 min-h-[calc(100vh-200px)]">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl text-gray-900">Welcome to BumpaGo!</CardTitle>
+            <CardTitle className="text-2xl text-gray-900">
+              {step === 1 ? "Welcome to BumpaGo!" : "Let's add your first collector!"}
+            </CardTitle>
             <CardDescription>
               {step === 1 
                 ? (needsUserInfo 
                   ? "Please update your account information to continue." 
                   : "Let's start by getting your account information."
                 )
-                : "Now, who will be doing the scavenger hunt?"
+                : "Who is the first collector you'd like to add? Don't worry you can add more later!"
               }
             </CardDescription>
           </CardHeader>
@@ -332,7 +334,6 @@ export default function Onboarding() {
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-lg font-semibold mb-4">Who will be hunting?</h3>
                 <div className="space-y-3">
                   <Button
                     type="button"
@@ -398,7 +399,7 @@ export default function Onboarding() {
                   disabled={!huntingFor || loading}
                   onClick={handleFinalSubmit}
                 >
-                  {loading ? "Creating Profile..." : "Start Hunt Adventure"}
+                  {loading ? "Creating Profile..." : "Start Collecting"}
                 </Button>
               </div>
             </div>
