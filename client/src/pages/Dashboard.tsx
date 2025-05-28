@@ -37,8 +37,8 @@ export default function Dashboard() {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     
-    if (qrFromUrl && profile) {
-      // Clear the URL parameter to avoid repeated processing
+    if (qrFromUrl && profile && !showCollectionModal) {
+      // Clear the URL parameter immediately to avoid repeated processing
       window.history.replaceState({}, '', window.location.pathname);
       
       // Process the QR code automatically like manual entry
