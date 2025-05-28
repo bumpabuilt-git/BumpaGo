@@ -209,7 +209,7 @@ export default function CollectionConfirmationModal({
 
               {/* Item Image */}
               <div className="flex-1 mb-1">
-                <div className="w-full bg-white overflow-hidden border-2 border-white" style={{ aspectRatio: '4/3' }}>
+                <div className="w-full bg-white overflow-hidden border-2 border-white" style={{ aspectRatio: '4/2.5' }}>
                   {item.imageUrl ? (
                     <img 
                       src={item.imageUrl} 
