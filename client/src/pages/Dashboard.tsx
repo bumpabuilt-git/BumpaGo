@@ -419,10 +419,6 @@ export default function Dashboard() {
                   const remainingItems = Math.max(0, totalItems - collectedCount);
                   return (
                     <p className="text-gray-600 text-center py-2">
-                      <span className="font-medium text-gray-900">
-                        {currentProfile ? `${currentProfile.firstName} has` : 'You have'} collected {collectedCount} of {totalItems} items
-                      </span>
-                      <br />
                       <span className="text-sm">
                         {remainingItems} item{remainingItems !== 1 ? 's' : ''} remaining • Ends in {daysUntilEnd} day{daysUntilEnd !== 1 ? 's' : ''}
                       </span>
