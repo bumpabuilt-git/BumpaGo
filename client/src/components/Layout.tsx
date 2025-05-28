@@ -10,6 +10,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import Footer from "@/components/Footer";
+import logoPath from "@assets/bumpa built toolbox only navy background.png";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -41,13 +42,20 @@ export default function Layout({ children }: LayoutProps) {
         <div className="px-4 py-4">
           <div className="flex items-center justify-between">
             <Link href="/dashboard">
-              <div className="flex flex-col cursor-pointer">
-                <h1 className="text-white text-2xl font-extrabold font-display tracking-wide">
-                  BumpaGo
-                </h1>
-                <p className="text-white text-sm font-medium opacity-90 -mt-1">
-                  Go out and find 'em!
-                </p>
+              <div className="flex items-center gap-3 cursor-pointer">
+                <img 
+                  src={logoPath} 
+                  alt="Bumpa Built Logo" 
+                  className="h-12 w-auto"
+                />
+                <div className="flex flex-col">
+                  <h1 className="text-white text-2xl font-extrabold font-display tracking-wide">
+                    BumpaGo
+                  </h1>
+                  <p className="text-white text-sm font-medium opacity-90 -mt-1">
+                    Go out and find 'em!
+                  </p>
+                </div>
               </div>
             </Link>
             
