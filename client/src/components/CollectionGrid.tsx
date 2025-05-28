@@ -151,7 +151,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                   : "bg-[#d9d9d9] border-[#737373]"
               }`}
             >
-              <CardContent className="p-3">
+              <CardContent className="p-2">
                 {/* Header with item name and collection count */}
                 <div className="flex items-start justify-between mb-3">
                   <h3 className="font-bold text-lg text-[#173075] leading-tight pr-2">
