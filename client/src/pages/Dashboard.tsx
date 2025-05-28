@@ -418,11 +418,19 @@ export default function Dashboard() {
                   // Active hunt with items remaining
                   const remainingItems = Math.max(0, totalItems - collectedCount);
                   return (
-                    <p className="text-gray-600 text-center py-2">
-                      <span className="text-sm">
-                        {remainingItems} item{remainingItems !== 1 ? 's' : ''} remaining • Ends in {daysUntilEnd} day{daysUntilEnd !== 1 ? 's' : ''}
-                      </span>
-                    </p>
+                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mx-4 mb-3">
+                      <p className="text-gray-700 text-center">
+                        <span className="inline-flex items-center gap-3">
+                          <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-semibold">
+                            {remainingItems} item{remainingItems !== 1 ? 's' : ''} remaining
+                          </span>
+                          <span className="text-gray-500">•</span>
+                          <span className="bg-orange-100 text-orange-800 px-3 py-1 rounded-full font-semibold">
+                            {daysUntilEnd} day{daysUntilEnd !== 1 ? 's' : ''} left
+                          </span>
+                        </span>
+                      </p>
+                    </div>
                   );
                 }
                 
