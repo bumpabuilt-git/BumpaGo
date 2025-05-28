@@ -216,10 +216,10 @@ export default function ManageLocations() {
       lat: "",
       lng: "",
       owners: "",
-      locationImage: null,
-      locationImageUrl: "",
-      logo: null,
-      logoUrl: "",
+      locationImageUrl: null,
+      locationImagePath: null,
+      logoUrl: null,
+      logoPath: null,
       website: "",
       facebookHandle: "",
       instagramHandle: "",
@@ -667,23 +667,49 @@ export default function ManageLocations() {
                 </div>
               </div>
 
+              {/* Image Upload Section - Edit Dialog */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="edit-locationImageUrl">Location Image URL</Label>
-                  <Input
-                    id="edit-locationImageUrl"
-                    value={formData.locationImageUrl}
-                    onChange={(e) => setFormData({ ...formData, locationImageUrl: e.target.value })}
-                    placeholder="https://example.com/image.jpg"
+                  <Label>Location Image</Label>
+                  <ImageUpload
+                    onImageUploaded={(url, path) => {
+                      setFormData({ ...formData, locationImageUrl: url, locationImagePath: path });
+                    }}
+                    onImageRemoved={() => {
+                      setFormData({ ...formData, locationImageUrl: null, locationImagePath: null });
+                    }}
+                    currentImageUrl={formData.locationImageUrl}
+                    currentImagePath={formData.locationImagePath}
+                    folder="locations"
+                    maxSizeMB={5}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="edit-logoUrl">Logo URL</Label>
+                  <Label>Logo Image</Label>
+                  <ImageUpload
+                    onImageUploaded={(url, path) => {
+                      setFormData({ ...formData, logoUrl: url, logoPath: path });
+                    }}
+                    onImageRemoved={() => {
+                      setFormData({ ...formData, logoUrl: null, logoPath: null });
+                    }}
+                    currentImageUrl={formData.logoUrl}
+                    currentImagePath={formData.logoPath}
+                    folder="locations/logos"
+                    maxSizeMB={5}
+                  />
+                </div>
+              </div>
+
+              {/* Website Field - Edit Dialog */}
+              <div className="grid grid-cols-1 gap-4">
+                <div>
+                  <Label htmlFor="edit-website">Website</Label>
                   <Input
-                    id="edit-logoUrl"
-                    value={formData.logoUrl}
-                    onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })}
-                    placeholder="https://example.com/logo.jpg"
+                    id="edit-website"
+                    value={formData.website}
+                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                    placeholder="https://example.com"
                   />
                 </div>
               </div>
