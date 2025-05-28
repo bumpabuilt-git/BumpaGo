@@ -40,7 +40,7 @@ export const locations = pgTable("locations", {
   zip: text("zip").notNull(),
   lat: text("lat"),
   lng: text("lng"),
-  owners: text("owners").array(),
+  owners: integer("owners").array(),
   locationImageUrl: text("location_image_url"),
   locationImagePath: text("location_image_path"),
   logoUrl: text("logo_url"),

@@ -246,7 +246,7 @@ export default function ManageLocations() {
       zip: location.zip,
       lat: location.lat?.toString() || "",
       lng: location.lng?.toString() || "",
-      owners: location.owners?.join(", ") || "",
+      owners: location.owners || [],
       locationImageUrl: location.locationImageUrl || null,
       locationImagePath: null,
       logoUrl: location.logoUrl || null,
@@ -275,9 +275,9 @@ export default function ManageLocations() {
         city: formData.city,
         state: formData.state,
         zip: formData.zip,
-        lat: formData.lat ? parseFloat(formData.lat) : undefined,
-        lng: formData.lng ? parseFloat(formData.lng) : undefined,
-        owners: formData.owners.split(",").map(owner => owner.trim()).filter(Boolean),
+        lat: formData.lat ? formData.lat : null,
+        lng: formData.lng ? formData.lng : null,
+        owners: formData.owners,
         locationImageUrl: formData.locationImageUrl || undefined,
         logoUrl: formData.logoUrl || undefined,
         website: formData.website || undefined,
@@ -483,11 +483,11 @@ export default function ManageLocations() {
               <div className="grid grid-cols-1 gap-4">
                 <div>
                   <Label htmlFor="owners">Owners</Label>
-                  <Input
-                    id="owners"
-                    value={formData.owners}
-                    onChange={(e) => setFormData({ ...formData, owners: e.target.value })}
-                    placeholder="Comma-separated owner names"
+                  <UserMultiSelect
+                    users={users || []}
+                    selectedUserIds={formData.owners}
+                    onSelectionChange={(userIds) => setFormData({ ...formData, owners: userIds })}
+                    placeholder="Select location owners..."
                   />
                 </div>
               </div>
@@ -664,11 +664,11 @@ export default function ManageLocations() {
               <div className="grid grid-cols-1 gap-4">
                 <div>
                   <Label htmlFor="edit-owners">Owners</Label>
-                  <Input
-                    id="edit-owners"
-                    value={formData.owners}
-                    onChange={(e) => setFormData({ ...formData, owners: e.target.value })}
-                    placeholder="Comma-separated owner emails"
+                  <UserMultiSelect
+                    users={users || []}
+                    selectedUserIds={formData.owners}
+                    onSelectionChange={(userIds) => setFormData({ ...formData, owners: userIds })}
+                    placeholder="Select location owners..."
                   />
                 </div>
               </div>
