@@ -69,7 +69,7 @@ export function useEmailVerification() {
     // Check if user needs onboarding (new user without profiles)
     if (user?.uid) {
       try {
-        const profilesResponse = await fetch(`/api/profiles/${user.uid}`);
+        const profilesResponse = await fetch(`/api/profiles/by-firebase/${user.uid}`);
         if (profilesResponse.ok) {
           const profiles = await profilesResponse.json();
           if (!profiles || profiles.length === 0) {

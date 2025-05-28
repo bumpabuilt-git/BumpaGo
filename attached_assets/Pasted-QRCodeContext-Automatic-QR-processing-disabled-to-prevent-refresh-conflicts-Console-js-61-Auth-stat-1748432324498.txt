@@ -1,0 +1,54 @@
+QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+Console.js:61 Auth state changed: User logged in
+Console.js:61 Dashboard QR: Waiting for profile and user... {profile: false, user: true}
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'WsBYTGPLfvXmb6XoJiWxKde3cMJ3', allProfiles: Array(0)}
+Console.js:61 App.tsx: Found QR code for authenticated user, storing for Dashboard: QRGNSSWQAXW7
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'WsBYTGPLfvXmb6XoJiWxKde3cMJ3', allProfiles: Array(0)}
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'WsBYTGPLfvXmb6XoJiWxKde3cMJ3', allProfiles: Array(0)}
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'WsBYTGPLfvXmb6XoJiWxKde3cMJ3', allProfiles: Array(0)}
+Console.js:61 Password reset check - userData: {id: 1089882355, firebaseUid: 'WsBYTGPLfvXmb6XoJiWxKde3cMJ3', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+Console.js:61 Requires password reset: false
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'WsBYTGPLfvXmb6XoJiWxKde3cMJ3', allProfiles: Array(0)}
+Console.js:61 Email verification check - userData: {id: 1089882355, firebaseUid: 'WsBYTGPLfvXmb6XoJiWxKde3cMJ3', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+Console.js:61 Email validated: false
+Console.js:61 User needs email verification - showing dialog
+Console.js:61 User info check - needs info: true
+Console.js:61 Profile check - found profiles: 0
+Console.js:61 No profiles found - redirecting to onboarding
+Console.js:61 Redirecting to onboarding with QR: QRGNSSWQAXW7
+Console.js:61 Onboarding: Captured QR from URL: QRGNSSWQAXW7
+useEmailVerification.tsx:72 
+            
+            
+           GET https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/api/profiles/WsBYTGPLfvXmb6XoJiWxKde3cMJ3 404 (Not Found)
+window.fetch @ Network.js:219
+handleEmailVerificationComplete @ useEmailVerification.tsx:72
+onSuccess @ EmailVerificationDialog.tsx:93
+execute @ @tanstack_react-query.js?v=5b29be7c:1233
+await in execute
+mutate @ @tanstack_react-query.js?v=5b29be7c:2630
+(anonymous) @ @tanstack_react-query.js?v=5b29be7c:3295
+handleSubmit @ EmailVerificationDialog.tsx:108
+callCallback2 @ chunk-WERSD76P.js?v=5b29be7c:3674
+invokeGuardedCallbackDev @ chunk-WERSD76P.js?v=5b29be7c:3699
+invokeGuardedCallback @ chunk-WERSD76P.js?v=5b29be7c:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-WERSD76P.js?v=5b29be7c:3736
+executeDispatch @ chunk-WERSD76P.js?v=5b29be7c:7014
+processDispatchQueueItemsInOrder @ chunk-WERSD76P.js?v=5b29be7c:7034
+processDispatchQueue @ chunk-WERSD76P.js?v=5b29be7c:7043
+dispatchEventsForPlugins @ chunk-WERSD76P.js?v=5b29be7c:7051
+(anonymous) @ chunk-WERSD76P.js?v=5b29be7c:7174
+batchedUpdates$1 @ chunk-WERSD76P.js?v=5b29be7c:18913
+batchedUpdates @ chunk-WERSD76P.js?v=5b29be7c:3579
+dispatchEventForPluginEventSystem @ chunk-WERSD76P.js?v=5b29be7c:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-WERSD76P.js?v=5b29be7c:5478
+dispatchEvent @ chunk-WERSD76P.js?v=5b29be7c:5472
+dispatchDiscreteEvent @ chunk-WERSD76P.js?v=5b29be7c:5449Understand this error
+Console.js:61 User info incomplete - showing user info step
+Console.js:61 Onboarding: QR code for redirect: QRGNSSWQAXW7 from URL: QRGNSSWQAXW7 from context: null
+Console.js:61 Onboarding: Redirecting with QR (success): ?qr=QRGNSSWQAXW7
+Console.js:61 Dashboard QR: Waiting for profile and user... {profile: false, user: true}
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'WsBYTGPLfvXmb6XoJiWxKde3cMJ3', allProfiles: Array(0)}
+Console.js:61 User info check - needs info: false
+Console.js:61 Profile check - found profiles: 1
+Console.js:61 Profiles found and user info complete, user can stay on dashboard
