@@ -325,6 +325,11 @@ export class FirestoreStorage implements IStorage {
     const snapshot = await collections.locations.get();
     return snapshot.docs.map(doc => {
       const data = doc.data();
+      
+      // Debug: Check if this is the Bumpa Built location and log its data
+      if (data.name === "Bumpa Built") {
+        console.log('getAllLocations - Bumpa Built raw data:', JSON.stringify(data, null, 2));
+      }
 
       const id = data.id || Math.floor(Math.random() * 2147483647);
       return { 
