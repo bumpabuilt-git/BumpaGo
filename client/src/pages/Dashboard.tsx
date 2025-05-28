@@ -51,6 +51,12 @@ export default function Dashboard() {
   }, [pendingModalData, setPendingModalData]);
   
   useEffect(() => {
+    // Only process QR codes if we have a profile and user is authenticated
+    if (!profile || !user) {
+      console.log("Dashboard QR: Waiting for profile and user...", { profile: !!profile, user: !!user });
+      return;
+    }
+
     console.log("=== DASHBOARD QR CHECK ===");
     console.log("Current URL:", window.location.href);
     console.log("Search params:", window.location.search);
@@ -79,7 +85,7 @@ export default function Dashboard() {
       console.log("Found stored QR code from localStorage:", storedQrCode);
       setQrCodeFromUrl(storedQrCode);
     }
-  }, []); // Only run once on mount
+  }, [profile, user]); // Run when profile and user are available
   
   // Process stored QR code when profile loads - only once
   useEffect(() => {

@@ -65,35 +65,11 @@ export function QRCodeProvider({ children }: { children: ReactNode }) {
     }
   }, [processedQRCodes, setPendingModalData]);
 
-  // Check for QR codes in URL and localStorage only after authentication is complete
+  // Disable automatic QR processing in context to prevent refresh conflicts
+  // Dashboard will handle QR processing directly
   useEffect(() => {
-    // Wait for authentication to complete before processing QR codes
-    if (loading) {
-      console.log("QRCodeContext: Waiting for authentication to complete...");
-      return;
-    }
-
-    // Only process QR codes if user is authenticated
-    if (!user) {
-      console.log("QRCodeContext: User not authenticated, skipping QR processing");
-      return;
-    }
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const qrFromUrl = urlParams.get('qr');
-    const storedQrCode = localStorage.getItem('pendingQrCode');
-    
-    if (qrFromUrl) {
-      console.log("QRCodeContext: Found QR code in URL, processing after auth:", qrFromUrl);
-      processQRCodeImmediately(qrFromUrl);
-      // Don't clear URL parameter - keep it for subsequent refreshes
-    } else if (storedQrCode) {
-      console.log("QRCodeContext: Found stored QR code, processing after auth:", storedQrCode);
-      processQRCodeImmediately(storedQrCode);
-      // Clear from localStorage after processing
-      localStorage.removeItem('pendingQrCode');
-    }
-  }, [processQRCodeImmediately, user, loading]);
+    console.log("QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts");
+  }, []);
 
   const clearPendingData = () => {
     setPendingQRCode(null);

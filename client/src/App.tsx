@@ -74,7 +74,11 @@ function Router() {
     }
   }, [user, setPendingQRCode, setPendingItem]);
 
-  if (loading || checkingProfiles) {
+  // Skip profile checking loading screen if we have a QR code - go directly to dashboard
+  const urlParams = new URLSearchParams(window.location.search);
+  const hasQRCode = urlParams.has('qr');
+  
+  if (loading || (checkingProfiles && !hasQRCode)) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
