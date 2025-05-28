@@ -46,7 +46,7 @@ export default function Layout({ children }: LayoutProps) {
                   BumpaGo
                 </h1>
                 <p className="text-white text-sm font-medium opacity-90 -mt-1">
-                  Get out and go find 'em!
+                  Go out and find 'em!
                 </p>
               </div>
             </Link>
