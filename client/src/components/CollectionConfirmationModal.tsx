@@ -250,10 +250,10 @@ export default function CollectionConfirmationModal({
                       <img 
                         src={actualLocation.logoUrl} 
                         alt={actualLocation.name}
-                        className="w-full h-full object-cover rounded-lg"
+                        className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full bg-[#173075] rounded-lg flex items-center justify-center">
+                      <div className="w-full h-full bg-[#173075] flex items-center justify-center">
                         <MapPin className="w-6 h-6 text-white" />
                       </div>
                     )}
@@ -262,9 +262,16 @@ export default function CollectionConfirmationModal({
                     <h3 className="font-bold text-black text-sm mb-1">
                       {actualLocation?.name || 'Unknown Location'}
                     </h3>
-                    <div className="text-[10px] text-gray-600 space-y-0.5">
+                    <div className="text-[10px] text-gray-600 space-y-0">
                       {actualLocation?.street && (
-                        <div>{actualLocation.street}, {actualLocation.city}, {actualLocation.state}</div>
+                        <a 
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${actualLocation.name} ${actualLocation.street} ${actualLocation.city} ${actualLocation.state}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 underline hover:text-blue-800 block"
+                        >
+                          {actualLocation.street}, {actualLocation.city}, {actualLocation.state}
+                        </a>
                       )}
                       {actualLocation?.phoneNumber && (
                         <div>{actualLocation.phoneNumber}</div>
