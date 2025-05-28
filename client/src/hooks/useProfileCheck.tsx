@@ -15,7 +15,7 @@ export function useProfileCheck() {
       if (user?.uid) {
         setCheckingProfiles(true);
         try {
-          const profilesResponse = await fetch(`/api/profiles/${user.uid}`);
+          const profilesResponse = await fetch(`/api/profiles/by-firebase/${user.uid}`);
           if (profilesResponse.ok) {
             const profiles = await profilesResponse.json();
             console.log('Profile check - found profiles:', profiles?.length || 0);
@@ -36,8 +36,8 @@ export function useProfileCheck() {
               setNeedsOnboarding(false);
             }
           } else if (profilesResponse.status === 404) {
-            // 404 means no profiles found - this is expected for new users
-            console.log('No profiles found (404) - redirecting to onboarding');
+            // 404 means no user or no profiles found - this is expected for new users
+            console.log('No user or profiles found (404) - redirecting to onboarding');
             setNeedsOnboarding(true);
             if (pendingItem) {
               console.log('Redirecting to onboarding with QR:', pendingItem.qrCode);
