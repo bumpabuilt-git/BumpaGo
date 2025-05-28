@@ -67,9 +67,7 @@
 }
 
 .trading-card .location-details { 
-  font-size: calc(0.65rem + 0.6vw); 
-  max-font-size: 0.9rem;
-  min-font-size: 0.65rem;
+  font-size: clamp(12px, 2.75vw, 16.5px); 
 }
 
 .trading-card .hunt-badge { 
