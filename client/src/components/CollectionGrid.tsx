@@ -145,7 +145,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
           return (
             <Card 
               key={item.id}
-              className="bg-[#82DCF6] border-4 border-[#173075] rounded-xl overflow-hidden shadow-lg"
+              className="bg-[#B2DCF6] border-4 border-[#173075] rounded-xl overflow-hidden shadow-lg"
             >
               <CardContent className="p-3">
                 {/* Header with item name and collection count */}
