@@ -29,8 +29,6 @@ export default function CollectionConfirmationModal({
   profileId,
   isFromQRScan = true
 }: CollectionConfirmationModalProps) {
-  console.log("CollectionConfirmationModal render - isOpen:", isOpen, "item:", item?.name, "location:", location?.name, "item exists:", !!item, "location exists:", !!location);
-  
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -169,9 +167,7 @@ export default function CollectionConfirmationModal({
     collectItemMutation.mutate();
   };
 
-  // Allow modal to render even if item or location is temporarily undefined
-  // The modal will handle loading states internally
-  if (!isOpen) return null;
+  if (!item || !location) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={() => {}}>
@@ -181,8 +177,8 @@ export default function CollectionConfirmationModal({
           className={cn(
             "fixed left-[50%] top-[50%] z-50 grid w-[calc(100vw-1rem)] max-w-[400px] translate-x-[-50%] translate-y-[-50%] gap-2 border bg-background p-2 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg"
           )}
-          onPointerDownOutside={() => onClose()}
-          onEscapeKeyDown={() => onClose()}
+          onPointerDownOutside={(e) => e.preventDefault()}
+          onEscapeKeyDown={(e) => e.preventDefault()}
         >
           <div className="space-y-2">
           {/* Trading Card - Navy border with light blue interior */}
