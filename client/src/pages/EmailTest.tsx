@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Mail, Send, CheckCircle, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
+import Layout from '@/components/Layout';
 export default function EmailTest() {
   const [testEmail, setTestEmail] = useState('');
   const [subject, setSubject] = useState('Test Email from Bumpa Built');
@@ -111,25 +112,19 @@ export default function EmailTest() {
   };
 
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
-        <div className="mb-6">
-          <div className="flex items-center gap-4 mb-4">
-            <Button 
-              variant="outline" 
-              onClick={() => setLocation('/admin')}
-              className="flex items-center gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Admin
-            </Button>
-          </div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Mail className="h-8 w-8" />
-            Email Testing
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Test your email configuration and send sample emails
-          </p>
+    <Layout>
+      <div className="p-6">
+        {/* Inline Navigation Header */}
+        <div className="flex items-center justify-between mb-6">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setLocation('/admin')}
+            className="flex items-center gap-2"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back
+          </Button>
         </div>
 
         <div className="grid gap-6">
@@ -248,5 +243,6 @@ export default function EmailTest() {
           </Card>
         </div>
       </div>
+    </Layout>
   );
 }
