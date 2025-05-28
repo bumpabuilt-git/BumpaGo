@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Check, MapPin, Camera, Share2, ChevronDown, User, X, Star } from "lucide-react";
+import { Check, MapPin, Camera, Share2, ChevronDown, User, X, Star, Search } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
@@ -58,6 +58,12 @@ export default function CollectionConfirmationModal({
     enabled: isOpen && !!item && !!selectedProfileId
   });
 
+  // Fetch all collections to calculate global collection count
+  const { data: allCollections } = useQuery({
+    queryKey: ["/api/admin/collections"],
+    enabled: isOpen && !!item
+  });
+
   // Find the correct location using the same logic as CollectionGrid
   const actualLocation = locations?.find((loc: any) => loc.locationId === item?.locationId) || 
                          locations?.[0] || // Fallback to first location if no match
@@ -76,6 +82,14 @@ export default function CollectionConfirmationModal({
   const alreadyCollected = profileCollections?.some((collection: any) => 
     collection.itemId === item?.id && collection.photoStatus === "approved"
   );
+
+  // Calculate global collection count for this item
+  const getGlobalCollectionCount = (itemId: number) => {
+    if (!allCollections) return 0;
+    return allCollections.filter((c: any) => c.itemId === itemId && c.photoStatus === "approved").length;
+  };
+
+  const globalCollectionCount = item ? getGlobalCollectionCount(item.id) : 0;
 
   if (actualLocation && actualLocation.locationId !== item?.locationId) {
     console.log(`Location ID ${item?.locationId} not found, using fallback location:`, actualLocation.name);
@@ -177,9 +191,9 @@ export default function CollectionConfirmationModal({
                     <h2 className="text-black font-bold text-lg leading-tight">{item.name}</h2>
                   </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-2xl font-bold text-[#173075]">37</div>
-                  <div className="text-sm text-[#173075]">♢</div>
+                <div className="flex items-center gap-1 text-[#173075] font-bold">
+                  <span className="text-xl">{globalCollectionCount}</span>
+                  <Search className="h-4 w-4" />
                 </div>
               </div>
 
