@@ -34,6 +34,14 @@ export default function CollectionConfirmationModal({
   const { user } = useAuth();
   const [selectedProfileId, setSelectedProfileId] = useState(profileId);
 
+  // Update selectedProfileId when profileId prop changes
+  useEffect(() => {
+    console.log("CollectionModal: profileId prop changed:", profileId, "selectedProfileId:", selectedProfileId);
+    if (profileId !== undefined) {
+      setSelectedProfileId(profileId);
+    }
+  }, [profileId, selectedProfileId]);
+
   // Get all profiles for the current user
   const { data: allProfiles } = useQuery({
     queryKey: [`/api/profiles/by-firebase/${user?.uid}`],
