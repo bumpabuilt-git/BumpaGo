@@ -28,12 +28,14 @@ import PasswordResetDialog from "@/components/PasswordResetDialog";
 import EmailVerificationDialog from "@/components/EmailVerificationDialog";
 import { usePasswordReset } from "@/hooks/usePasswordReset";
 import { useEmailVerification } from "@/hooks/useEmailVerification";
+import { useProfileCheck } from "@/hooks/useProfileCheck";
 import { useEffect } from "react";
 
 function Router() {
   const { loading, user } = useAuth();
   const { showPasswordReset, handlePasswordResetComplete } = usePasswordReset();
   const { showEmailVerification, handleEmailVerificationComplete } = useEmailVerification();
+  const { needsOnboarding, checkingProfiles } = useProfileCheck();
   const { setPendingQRCode, setPendingItem } = useQRCode();
 
   // Check for QR code in URL when app loads
@@ -65,12 +67,14 @@ function Router() {
     }
   }, [user, setPendingQRCode, setPendingItem]);
 
-  if (loading) {
+  if (loading || checkingProfiles) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">Loading...</p>
+          <p className="text-gray-600 dark:text-gray-400">
+            {loading ? "Loading..." : "Checking your profile..."}
+          </p>
         </div>
       </div>
     );
