@@ -165,6 +165,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userData = insertUserSchema.parse(req.body);
       const user = await storage.createUser(userData);
+      
+      // Automatically send verification email for new users
+      try {
+        const code = await storage.generateEmailValidationCode(user.id);
+        const success = await sendEmailValidationCode(user.email, user.firstName, code);
+        if (success) {
+          console.log(`✅ Email sent to ${user.email}: Verify Your Email - Bumpa Built`);
+        } else {
+          console.log(`❌ Failed to send email to ${user.email}`);
+        }
+      } catch (emailError) {
+        console.error("Failed to send verification email:", emailError);
+        // Don't fail the user creation if email fails
+      }
+      
       res.json(user);
     } catch (error) {
       res.status(400).json({ message: "Invalid user data" });
