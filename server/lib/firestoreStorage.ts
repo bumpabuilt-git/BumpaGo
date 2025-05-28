@@ -153,16 +153,25 @@ export class FirestoreStorage implements IStorage {
 
   async updateUser(id: number, updates: Partial<User>): Promise<User> {
     console.log('Updating user:', id, 'with updates:', updates);
-    const docRef = collections.users.doc(id.toString());
-    const doc = await docRef.get();
     
-    if (!doc.exists) {
+    // Find the document by the numeric ID field
+    const snapshot = await collections.users.where('id', '==', id).limit(1).get();
+    
+    if (snapshot.empty) {
       throw new Error('User not found');
     }
     
-    await docRef.update(updates);
-    const updatedDoc = await docRef.get();
+    const doc = snapshot.docs[0];
+    console.log('Found user document with Firestore ID:', doc.id);
+    
+    // Update the document using the correct Firestore document ID
+    await doc.ref.update(updates);
+    
+    // Get the updated document
+    const updatedDoc = await doc.ref.get();
     const data = updatedDoc.data();
+    
+    console.log('User updated successfully in Firestore');
     
     return {
       id: id,
