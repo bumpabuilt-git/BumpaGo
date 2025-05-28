@@ -638,6 +638,7 @@ export default function Dashboard() {
         item={foundItem}
         location={foundLocation}
         profileId={currentProfile?.id || profile.id}
+        isFromQRScan={isFromQRScan}
       />
     </Layout>
   );
