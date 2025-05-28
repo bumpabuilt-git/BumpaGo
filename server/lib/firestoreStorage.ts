@@ -708,6 +708,8 @@ export class FirestoreStorage implements IStorage {
 
   async updateLocationById(locationId: string, updates: Partial<Location>): Promise<Location> {
     try {
+      console.log('Updating location with data:', JSON.stringify(updates, null, 2));
+      
       // Find location by locationId field (which matches planning document structure)
       const snapshot = await collections.locations
         .where('locationId', '==', locationId)
@@ -719,13 +721,20 @@ export class FirestoreStorage implements IStorage {
       }
       
       const doc = snapshot.docs[0];
-      await doc.ref.update({
+      const updateData = {
         ...updates,
         lastUpdated: new Date()
-      });
+      };
+      
+      console.log('About to update Firestore with:', JSON.stringify(updateData, null, 2));
+      
+      await doc.ref.update(updateData);
       
       const updatedDoc = await doc.ref.get();
       const data = updatedDoc.data();
+      
+      console.log('Updated document data from Firestore:', JSON.stringify(data, null, 2));
+      
       return {
         locationId: data?.locationId || locationId,
         ...data
