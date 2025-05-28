@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { MapPin, Eye, EyeOff } from "lucide-react";
+import { MapPin, Eye, EyeOff, Calendar } from "lucide-react";
 import Layout from "@/components/Layout";
 
 export default function Login() {
@@ -15,13 +15,16 @@ export default function Login() {
   const { signUp, signIn } = useAuth();
   const { toast } = useToast();
   const { pendingItem, setPendingQRCode, setPendingItem } = useQRCode();
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(true); // Default to signup form
   const [email, setEmail] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [signupStep, setSignupStep] = useState(1); // 1: email + DOB, 2: password fields
+  const [isOldEnough, setIsOldEnough] = useState(false);
 
   // Check for QR code in URL when login component loads
   useEffect(() => {
@@ -51,6 +54,50 @@ export default function Login() {
       window.history.replaceState({}, '', '/login');
     }
   }, [setPendingQRCode, setPendingItem, pendingItem]);
+
+  // Function to check if user is 13 or older
+  const checkAge = (birthDate: string) => {
+    if (!birthDate) return false;
+    const today = new Date();
+    const birth = new Date(birthDate);
+    const age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+    
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+      return age - 1 >= 13;
+    }
+    return age >= 13;
+  };
+
+  // Handle date of birth change
+  const handleDateOfBirthChange = (value: string) => {
+    setDateOfBirth(value);
+    setIsOldEnough(checkAge(value));
+  };
+
+  // Handle continue from step 1 to step 2
+  const handleContinue = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !dateOfBirth) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter both email and date of birth.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!isOldEnough) {
+      toast({
+        title: "Age Requirement",
+        description: "You must be 13 years or older to use BumpaGo.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSignupStep(2);
+  };
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -150,48 +197,131 @@ export default function Login() {
           </CardHeader>
 
           <CardContent className="space-y-6">
-
-            <form onSubmit={handleAuthSubmit} className="space-y-4">
-              <div>
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="your@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              
-              <div>
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
+            {/* Sign-in form for existing users */}
+            {!isSignUp && (
+              <form onSubmit={handleAuthSubmit} className="space-y-4">
+                <div>
+                  <Label htmlFor="email">Email</Label>
                   <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    id="email"
+                    type="email"
+                    placeholder="your@email.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     required
                   />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4 text-gray-500" />
-                    ) : (
-                      <Eye className="h-4 w-4 text-gray-500" />
-                    )}
-                  </Button>
                 </div>
-              </div>
+                
+                <div>
+                  <Label htmlFor="password">Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4 text-gray-500" />
+                      ) : (
+                        <Eye className="h-4 w-4 text-gray-500" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
 
-              {isSignUp && (
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto"
+                >
+                  Continue Collecting
+                </Button>
+              </form>
+            )}
+
+            {/* Sign-up form - Step 1: Email and Date of Birth */}
+            {isSignUp && signupStep === 1 && (
+              <form onSubmit={handleContinue} className="space-y-4">
+                <div>
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="your@email.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="dateOfBirth" className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4" />
+                    Date of Birth
+                  </Label>
+                  <Input
+                    id="dateOfBirth"
+                    type="date"
+                    value={dateOfBirth}
+                    onChange={(e) => handleDateOfBirthChange(e.target.value)}
+                    max={new Date().toISOString().split('T')[0]}
+                    required
+                  />
+                  <p className="text-sm text-gray-600 mt-1">
+                    Users of BumpaGo must be 13 years or older
+                  </p>
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={loading || !isOldEnough}
+                  className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto disabled:opacity-50"
+                >
+                  Continue
+                </Button>
+              </form>
+            )}
+
+            {/* Sign-up form - Step 2: Password Fields */}
+            {isSignUp && signupStep === 2 && (
+              <form onSubmit={handleAuthSubmit} className="space-y-4">
+                <div>
+                  <Label htmlFor="password">Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4 text-gray-500" />
+                      ) : (
+                        <Eye className="h-4 w-4 text-gray-500" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+
                 <div>
                   <Label htmlFor="confirmPassword">Confirm Password</Label>
                   <div className="relative">
@@ -218,21 +348,37 @@ export default function Login() {
                     </Button>
                   </div>
                 </div>
-              )}
 
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto"
-              >
-                {isSignUp ? "Start Collecting" : "Continue Collecting"}
-              </Button>
-            </form>
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto"
+                >
+                  Join the Adventure
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setSignupStep(1)}
+                  className="w-full"
+                >
+                  Back
+                </Button>
+              </form>
+            )}
 
             <div className="text-center">
               <button
                 type="button"
-                onClick={() => setIsSignUp(!isSignUp)}
+                onClick={() => {
+                  setIsSignUp(!isSignUp);
+                  setSignupStep(1);
+                  setEmail("");
+                  setDateOfBirth("");
+                  setPassword("");
+                  setConfirmPassword("");
+                }}
                 className="text-navy hover:text-navy/80 text-sm font-medium"
               >
                 {isSignUp 

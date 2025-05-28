@@ -9,6 +9,7 @@ export const users = pgTable("users", {
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
   email: text("email").notNull(),
+  dateOfBirth: text("date_of_birth").notNull(),
   zipcode: text("zipcode").notNull(),
   roles: text("roles").array().notNull().default(['participant']),
   status: text("status").notNull().default("active"),
