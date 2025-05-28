@@ -42,14 +42,6 @@ export default function CollectionConfirmationModal({
   // Use provided profileId or default to first available profile
   const [selectedProfileId, setSelectedProfileId] = useState(profileId);
   
-  // Update selectedProfileId when profiles load and no profileId was provided
-  useEffect(() => {
-    if (!profileId && allProfiles && allProfiles.length > 0) {
-      console.log("CollectionModal: Setting profile ID from loaded profiles:", allProfiles[0].id);
-      setSelectedProfileId(allProfiles[0].id);
-    }
-  }, [profileId, allProfiles]);
-
   // Fetch all locations to find the correct one
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
@@ -74,17 +66,15 @@ export default function CollectionConfirmationModal({
     enabled: isOpen && !!item
   });
 
-  // Update selectedProfileId when profileId prop changes or when allProfiles loads
+  // Update selectedProfileId when modal opens and profiles are loaded - only once
   useEffect(() => {
-    console.log("CollectionModal: profileId prop changed:", profileId, "selectedProfileId:", selectedProfileId, "allProfiles:", allProfiles?.length);
-    if (profileId !== undefined) {
-      setSelectedProfileId(profileId);
-    } else if (allProfiles && allProfiles.length > 0 && !selectedProfileId) {
-      // Fallback: if no profileId prop but we have profiles, use the first one
-      console.log("CollectionModal: Using fallback profile:", allProfiles[0].id);
-      setSelectedProfileId(allProfiles[0].id);
+    if (isOpen && allProfiles && allProfiles.length > 0 && !selectedProfileId) {
+      // If no profile is selected, use the provided profileId or fallback to first profile
+      const targetProfileId = profileId || allProfiles[0].id;
+      console.log("CollectionModal: Setting initial profile:", targetProfileId);
+      setSelectedProfileId(targetProfileId);
     }
-  }, [profileId, selectedProfileId, allProfiles]);
+  }, [isOpen, allProfiles, profileId, selectedProfileId]);
 
   // Find the correct location using the same logic as CollectionGrid
   const actualLocation = locations?.find((loc: any) => loc.locationId === item?.locationId) || 
@@ -358,7 +348,10 @@ export default function CollectionConfirmationModal({
                     {allProfiles.map((profile: any) => (
                       <DropdownMenuItem
                         key={profile.id}
-                        onClick={() => setSelectedProfileId(profile.id)}
+                        onClick={() => {
+                          console.log("CollectionModal: Profile selected:", profile.id, profile.firstName);
+                          setSelectedProfileId(profile.id);
+                        }}
                         className={selectedProfileId === profile.id ? "bg-gray-100" : ""}
                       >
                         <div className="flex items-center gap-2">
