@@ -245,18 +245,20 @@ export default function CollectionConfirmationModal({
               {/* Location Card */}
               <div className="bg-white rounded-lg p-3 mb-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-12 h-12 flex-shrink-0">
-                    {actualLocation?.logoUrl ? (
-                      <img 
-                        src={actualLocation.logoUrl} 
-                        alt={actualLocation.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-[#173075] flex items-center justify-center">
-                        <MapPin className="w-6 h-6 text-white" />
-                      </div>
-                    )}
+                  <div className="flex-shrink-0 self-stretch flex items-center">
+                    <div className="w-16 h-16 border border-[#173075]">
+                      {actualLocation?.logoUrl ? (
+                        <img 
+                          src={actualLocation.logoUrl} 
+                          alt={actualLocation.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-[#173075] flex items-center justify-center">
+                          <MapPin className="w-6 h-6 text-white" />
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <div className="flex-1">
                     <h3 className="font-bold text-black text-sm mb-0.5">
