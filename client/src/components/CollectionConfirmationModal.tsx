@@ -147,8 +147,8 @@ export default function CollectionConfirmationModal({
   if (!item || !location) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="p-4 sm:p-6 max-w-xs sm:max-w-sm mx-4">
+    <Dialog open={isOpen} onOpenChange={() => {}}>
+      <DialogContent className="p-4 sm:p-6 max-w-xs sm:max-w-sm mx-4" onPointerDownOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
         <div className="space-y-3">
           {/* Trading Card */}
           <div className="bg-white border rounded-lg p-3 space-y-3" style={{ aspectRatio: '2.5/3.5' }}>
