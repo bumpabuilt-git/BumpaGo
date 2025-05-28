@@ -193,9 +193,11 @@ export default function Dashboard() {
       // Always prioritize the "self" profile if available
       const selfProfile = allProfiles.find(p => p.isSelf);
       if (selfProfile && (!currentProfile || currentProfile.id !== selfProfile.id)) {
+        console.log("Dashboard: Setting current profile to self profile:", selfProfile.id);
         setCurrentProfile(selfProfile);
       } else if (!currentProfile && !selfProfile) {
         // Only fallback to first profile if no self profile exists
+        console.log("Dashboard: Setting current profile to first profile:", allProfiles[0].id);
         setCurrentProfile(allProfiles[0]);
       }
     }
@@ -691,14 +693,20 @@ export default function Dashboard() {
       />
 
       {/* Collection Confirmation Modal */}
-      <CollectionConfirmationModal
-        isOpen={showCollectionModal}
-        onClose={handleCollectionComplete}
-        item={foundItem}
-        location={foundLocation}
-        profileId={currentProfile?.id || profile.id}
-        isFromQRScan={isFromQRScan}
-      />
+      {(() => {
+        const modalProfileId = currentProfile?.id || profile?.id || (allProfiles && allProfiles.length > 0 ? allProfiles[0].id : undefined);
+        console.log("Dashboard: Modal profileId:", modalProfileId, "currentProfile:", currentProfile?.id, "profile:", profile?.id, "allProfiles count:", allProfiles?.length);
+        return (
+          <CollectionConfirmationModal
+            isOpen={showCollectionModal}
+            onClose={handleCollectionComplete}
+            item={foundItem}
+            location={foundLocation}
+            profileId={modalProfileId}
+            isFromQRScan={isFromQRScan}
+          />
+        );
+      })()}
     </Layout>
   );
 }
