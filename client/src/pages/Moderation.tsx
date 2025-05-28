@@ -5,11 +5,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Check, X, Image } from "lucide-react";
+import { Check, X, Image, ArrowLeft } from "lucide-react";
+import { useLocation } from "wouter";
+import Layout from "@/components/Layout";
 
 export default function Moderation() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
 
   const { data: pendingCollections, isLoading } = useQuery({
     queryKey: ["/api/collections/pending"],
