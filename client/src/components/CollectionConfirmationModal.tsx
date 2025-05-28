@@ -251,7 +251,7 @@ export default function CollectionConfirmationModal({
                         <img 
                           src={actualLocation.logoUrl} 
                           alt={actualLocation.name}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain"
                         />
                       ) : (
                         <div className="w-full h-full bg-[#173075] flex items-center justify-center">
