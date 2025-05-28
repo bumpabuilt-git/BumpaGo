@@ -32,7 +32,9 @@ export default function Dashboard() {
   const { data: profile } = useProfiles(user?.uid);
   const { data: collections } = useCollections(profile?.id);
 
-  // Check for QR code in URL parameters
+  // Store QR code immediately on component mount (before any redirects)
+  const [qrCodeFromUrl, setQrCodeFromUrl] = useState<string | null>(null);
+  
   useEffect(() => {
     console.log("=== DASHBOARD QR CHECK ===");
     console.log("Current URL:", window.location.href);
@@ -49,17 +51,22 @@ export default function Dashboard() {
     });
     console.log("=== END QR CHECK ===");
     
-    if (qrFromUrl && profile) {
-      console.log("Processing QR code from URL:", qrFromUrl);
-      // Clear the URL parameter to avoid repeated processing
+    if (qrFromUrl) {
+      console.log("Found QR code in URL, storing for processing:", qrFromUrl);
+      setQrCodeFromUrl(qrFromUrl);
+      // Clear the URL parameter immediately to prevent loss on refresh
       window.history.replaceState({}, '', window.location.pathname);
-      
-      // Process the QR code automatically like manual entry
-      handleQRCodeFromUrl(qrFromUrl);
-    } else if (qrFromUrl && !profile) {
-      console.log("QR code found but profile not loaded yet:", qrFromUrl);
     }
-  }, [profile]); // Re-run when profile loads
+  }, []); // Only run once on mount
+  
+  // Process stored QR code when profile loads
+  useEffect(() => {
+    if (qrCodeFromUrl && profile) {
+      console.log("Processing stored QR code:", qrCodeFromUrl);
+      handleQRCodeFromUrl(qrCodeFromUrl);
+      setQrCodeFromUrl(null); // Clear after processing
+    }
+  }, [qrCodeFromUrl, profile]);
 
   const handleQRCodeFromUrl = async (qrCode: string) => {
     try {
