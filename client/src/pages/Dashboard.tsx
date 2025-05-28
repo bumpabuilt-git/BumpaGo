@@ -371,7 +371,7 @@ export default function Dashboard() {
     <Layout>
 
       {/* Hunt Banner Image Section */}
-      <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} currentProfile={currentProfile || profile} />
+      <HuntBanner profileId={currentProfile?.id} huntId={selectedHuntId} currentProfile={currentProfile} />
 
       {/* Navigation Tabs */}
       <Tabs defaultValue="collection" className="w-full">
