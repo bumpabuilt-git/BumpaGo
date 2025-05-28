@@ -161,20 +161,22 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
 
                 {/* Item image container */}
                 <div className="w-full aspect-[4/3] rounded-lg mb-3 overflow-hidden relative bg-white">
-                  {item.imageUrl ? (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                      <div className="text-center">
-                        <div className="text-3xl mb-2">📦</div>
-                        <div className="text-sm text-gray-500">No Image</div>
+                  <div className={`w-full h-full ${!isCollected ? "grayscale" : ""}`}>
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                        <div className="text-center">
+                          <div className="text-3xl mb-2">📦</div>
+                          <div className="text-sm text-gray-500">No Image</div>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                   
                   {/* Exclusive Item Badge */}
                   {(item.isExclusive === true) && (
