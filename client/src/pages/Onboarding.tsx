@@ -342,7 +342,7 @@ export default function Onboarding() {
                     onClick={() => setHuntingFor('self')}
                   >
                     <User className="w-4 h-4 mr-2" />
-                    I am hunting
+                    Me!
                   </Button>
                   <Button
                     type="button"
@@ -351,7 +351,7 @@ export default function Onboarding() {
                     onClick={() => setHuntingFor('other')}
                   >
                     <User className="w-4 h-4 mr-2" />
-                    Someone else is hunting
+                    Someone else
                   </Button>
                 </div>
               </div>
