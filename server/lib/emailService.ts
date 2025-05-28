@@ -175,52 +175,7 @@ The Bumpa Built Team
   return await sendEmail(userEmail, subject, html, text);
 }
 
-// Email validation code sending function
-export async function sendEmailValidationCode(userEmail: string, firstName: string, code: string): Promise<boolean> {
-  const subject = "Verify Your Email - Bumpa Built";
-  const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <div style="text-align: center; margin-bottom: 30px;">
-        <h1 style="color: #6366F1; font-size: 28px; margin-bottom: 10px;">🏗️ Bumpa Built</h1>
-        <h2 style="color: #1F2937; font-size: 24px; margin-bottom: 20px;">Email Verification</h2>
-      </div>
-      
-      <div style="background: #F0F9FF; padding: 25px; border-radius: 10px; margin-bottom: 25px;">
-        <h3 style="color: #0369A1; font-size: 20px; margin-bottom: 15px;">Hello ${firstName}!</h3>
-        <p style="color: #0C4A6E; font-size: 16px; line-height: 1.6;">
-          Please verify your email address by entering the following 6-digit code:
-        </p>
-      </div>
-      
-      <div style="background: #FEF3C7; padding: 30px; border-radius: 15px; text-align: center; margin-bottom: 30px;">
-        <p style="color: #92400E; font-size: 16px; margin-bottom: 15px;">Your verification code:</p>
-        <div style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #FCD34D;">
-          <p style="color: #DC2626; font-size: 32px; font-weight: bold; letter-spacing: 4px; margin: 0;">${code}</p>
-        </div>
-        <p style="color: #78350F; font-size: 14px; margin-top: 15px;">This code will expire in 5 minutes.</p>
-      </div>
-      
-      <div style="text-align: center; color: #6B7280; font-size: 12px; border-top: 1px solid #E5E7EB; padding-top: 20px;">
-        <p>If you didn't request this verification, please ignore this email.</p>
-        <p>The Bumpa Built Team</p>
-      </div>
-    </div>
-  `;
-  
-  const text = `
-Hello ${firstName}!
 
-Please verify your email address by entering the following 6-digit code: ${code}
-
-This code will expire in 5 minutes.
-
-If you didn't request this verification, please ignore this email.
-
-The Bumpa Built Team
-  `.trim();
-  
-  return await sendEmail(userEmail, subject, html, text);
-}
 
 // Welcome email for new users
 export async function sendWelcomeEmail(userEmail: string, firstName: string): Promise<boolean> {
