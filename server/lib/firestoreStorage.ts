@@ -339,6 +339,7 @@ export class FirestoreStorage implements IStorage {
         owners: data.owners || [],
         locationImageUrl: data.locationImageUrl,
         logoUrl: data.logoUrl,
+        website: data.website,
         facebookHandle: data.facebookHandle,
         instagramHandle: data.instagramHandle,
         lastUpdated: data.lastUpdated?.toDate ? data.lastUpdated.toDate() : data.lastUpdated
