@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { User } from "lucide-react";
@@ -23,6 +24,8 @@ export default function Onboarding() {
   const [zipcode, setZipcode] = useState("");
   const [profileFirstName, setProfileFirstName] = useState("");
   const [profileLastName, setProfileLastName] = useState("");
+  const [profileBirthMonth, setProfileBirthMonth] = useState<number | undefined>(undefined);
+  const [profileBirthDay, setProfileBirthDay] = useState<number | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [needsUserInfo, setNeedsUserInfo] = useState(false);
@@ -214,11 +217,28 @@ export default function Onboarding() {
       const qrCodeForRedirect = urlQRCode || pendingQRCode;
       console.log("Onboarding: QR code for redirect:", qrCodeForRedirect, "from URL:", urlQRCode, "from context:", pendingQRCode);
       
+      // Extract birth month and day for profile
+      let birthMonth = undefined;
+      let birthDay = undefined;
+      
+      if (huntingFor === 'self' && currentUser.dateOfBirth) {
+        // Auto-populate from user's date of birth (YYYY-MM-DD format)
+        const [year, month, day] = currentUser.dateOfBirth.split('-');
+        birthMonth = parseInt(month);
+        birthDay = parseInt(day);
+      } else if (huntingFor === 'other') {
+        // Use manually selected values for other profiles
+        birthMonth = profileBirthMonth;
+        birthDay = profileBirthDay;
+      }
+      
       // Create profile with appropriate name based on who is hunting
       const profileData = {
         userId: currentUser.id,
         firstName: huntingFor === 'self' ? firstName.trim() : profileFirstName.trim(),
         lastName: huntingFor === 'self' ? lastName.trim() : profileLastName.trim(),
+        birthMonth,
+        birthDay,
         isSelf: huntingFor === 'self',
       };
 
@@ -409,6 +429,53 @@ export default function Onboarding() {
                       onChange={(e) => setProfileLastName(e.target.value)}
                       required
                     />
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="profileBirthMonth">Birth Month (Optional)</Label>
+                      <Select 
+                        value={profileBirthMonth?.toString() || ""} 
+                        onValueChange={(value) => setProfileBirthMonth(value ? parseInt(value) : undefined)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select month" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">January</SelectItem>
+                          <SelectItem value="2">February</SelectItem>
+                          <SelectItem value="3">March</SelectItem>
+                          <SelectItem value="4">April</SelectItem>
+                          <SelectItem value="5">May</SelectItem>
+                          <SelectItem value="6">June</SelectItem>
+                          <SelectItem value="7">July</SelectItem>
+                          <SelectItem value="8">August</SelectItem>
+                          <SelectItem value="9">September</SelectItem>
+                          <SelectItem value="10">October</SelectItem>
+                          <SelectItem value="11">November</SelectItem>
+                          <SelectItem value="12">December</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="profileBirthDay">Birth Day (Optional)</Label>
+                      <Select 
+                        value={profileBirthDay?.toString() || ""} 
+                        onValueChange={(value) => setProfileBirthDay(value ? parseInt(value) : undefined)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select day" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
+                            <SelectItem key={day} value={day.toString()}>
+                              {day}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 </div>
               )}

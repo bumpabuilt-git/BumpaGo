@@ -313,17 +313,36 @@ export class FirestoreStorage implements IStorage {
   async getProfile(id: number): Promise<Profile | undefined> {
     const doc = await collections.profiles.doc(id.toString()).get();
     if (!doc.exists) return undefined;
-    return { id, ...doc.data() } as Profile;
+    const data = doc.data();
+    return { 
+      id,
+      userId: data?.userId,
+      firstName: data?.firstName,
+      lastName: data?.lastName,
+      birthMonth: data?.birthMonth,
+      birthDay: data?.birthDay,
+      isSelf: data?.isSelf,
+      createdAt: data?.createdAt?.toDate()
+    } as Profile;
   }
 
   async getProfilesByUser(userId: number): Promise<Profile[]> {
     console.log("Firestore: Looking up profiles for userId:", userId);
     const snapshot = await collections.profiles.where('userId', '==', userId).get();
     console.log("Firestore: Profiles query result - empty:", snapshot.empty, "size:", snapshot.size);
-    const profiles = snapshot.docs.map(doc => ({ 
-      id: parseInt(doc.id), 
-      ...doc.data() 
-    })) as Profile[];
+    const profiles = snapshot.docs.map(doc => {
+      const data = doc.data();
+      return {
+        id: parseInt(doc.id),
+        userId: data.userId,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        birthMonth: data.birthMonth,
+        birthDay: data.birthDay,
+        isSelf: data.isSelf,
+        createdAt: data.createdAt?.toDate()
+      };
+    }) as Profile[];
     console.log("Firestore: Found profiles:", profiles);
     return profiles;
   }
@@ -345,6 +364,8 @@ export class FirestoreStorage implements IStorage {
       firebaseUid: data?.firebaseUid,
       firstName: data?.firstName,
       lastName: data?.lastName,
+      birthMonth: data?.birthMonth,
+      birthDay: data?.birthDay,
       isSelf: data?.isSelf || true,
       createdAt: data?.createdAt?.toDate()
     } as Profile;
