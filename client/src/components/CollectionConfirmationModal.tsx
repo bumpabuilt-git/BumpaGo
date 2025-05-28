@@ -182,8 +182,8 @@ export default function CollectionConfirmationModal({
         >
           <div className="space-y-3">
           {/* Trading Card - Navy border with light blue interior */}
-          <div className="bg-[#173075] p-3 rounded-xl trading-card" style={{ aspectRatio: '2.5/3.5' }}>
-            <div className="bg-[#B2DCF6] h-full rounded-lg p-2 flex flex-col">
+          <div className="bg-[#173075] p-3 rounded-xl trading-card">
+            <div className="bg-[#B2DCF6] rounded-lg p-2 flex flex-col min-h-0">
               
               {/* Header with logo and item name */}
               <div className="flex items-center justify-between mb-0.5">
