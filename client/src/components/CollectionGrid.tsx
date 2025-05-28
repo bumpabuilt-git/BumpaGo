@@ -10,7 +10,7 @@ interface CollectionGridProps {
   onItemClick?: (item: any, location: any) => void;
 }
 
-export default function CollectionGrid({ profileId, huntId }: CollectionGridProps) {
+export default function CollectionGrid({ profileId, huntId, onItemClick }: CollectionGridProps) {
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
   });
@@ -147,11 +147,12 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
           return (
             <Card 
               key={item.id}
-              className={`border-4 rounded-xl overflow-hidden shadow-lg ${
+              className={`border-4 rounded-xl overflow-hidden shadow-lg cursor-pointer transition-transform hover:scale-105 ${
                 isCollected 
                   ? "bg-[#B2DCF6] border-[#173075]" 
                   : "bg-[#d9d9d9] border-[#737373]"
               }`}
+              onClick={() => onItemClick?.(item, assignedLocation)}
             >
               <CardContent className="p-2">
                 {/* Header with item name and collection count */}

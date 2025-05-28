@@ -15,6 +15,7 @@ interface CollectionConfirmationModalProps {
   item: any;
   location: any;
   profileId: number;
+  isFromQRScan?: boolean;
 }
 
 export default function CollectionConfirmationModal({ 
@@ -22,7 +23,8 @@ export default function CollectionConfirmationModal({
   onClose, 
   item, 
   location, 
-  profileId 
+  profileId,
+  isFromQRScan = true
 }: CollectionConfirmationModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -257,13 +259,15 @@ export default function CollectionConfirmationModal({
             </Button>
             <Button
               onClick={handleConfirmCollection}
-              disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected}
+              disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan}
               className={`flex-1 flex items-center gap-2 ${
                 alreadyCollected 
                   ? 'bg-green-500 text-white cursor-not-allowed' 
-                  : huntAvailable 
-                    ? 'bg-navy hover:bg-navy/90 text-white' 
-                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : !isFromQRScan
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : huntAvailable 
+                      ? 'bg-navy hover:bg-navy/90 text-white' 
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               }`}
             >
               <Check className="h-4 w-4" />
@@ -271,9 +275,11 @@ export default function CollectionConfirmationModal({
                 ? "Recording..." 
                 : alreadyCollected
                   ? "Already Collected"
-                  : huntAvailable 
-                    ? "Confirm Collection" 
-                    : "Collection Unavailable"
+                  : !isFromQRScan
+                    ? "Scan QR Code to Collect"
+                    : huntAvailable 
+                      ? "Confirm Collection" 
+                      : "Collection Unavailable"
               }
             </Button>
           </div>

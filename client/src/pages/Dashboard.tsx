@@ -451,7 +451,11 @@ export default function Dashboard() {
               })()}
             </div>
           )}
-          <CollectionGrid profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} />
+          <CollectionGrid 
+            profileId={currentProfile?.id || profile.id} 
+            huntId={selectedHuntId} 
+            onItemClick={(item, location) => handleItemFound(item, location, false)}
+          />
         </TabsContent>
 
         <TabsContent value="leaderboard" className="m-0">
