@@ -12,6 +12,8 @@ import { queryClient } from "@/lib/queryClient";
 import AdminRoute from "@/components/AdminRoute";
 import Layout from "@/components/Layout";
 import ImageUpload from "@/components/ImageUpload";
+import UserMultiSelect from "@/components/UserMultiSelect";
+import { useUsers } from "@/hooks/useUsers";
 interface Location {
   locationId: string;
   name: string;
@@ -21,7 +23,7 @@ interface Location {
   zip: string;
   lat?: string | null;
   lng?: string | null;
-  owners: string[];
+  owners: number[];
   locationImageUrl?: string | null;
   logoUrl?: string | null;
   website?: string | null;
@@ -38,7 +40,7 @@ interface LocationFormData {
   zip: string;
   lat: string;
   lng: string;
-  owners: string;
+  owners: number[];
   locationImageUrl: string | null;
   locationImagePath: string | null;
   logoUrl: string | null;
@@ -62,7 +64,7 @@ export default function ManageLocations() {
     zip: "",
     lat: "",
     lng: "",
-    owners: "",
+    owners: [],
     locationImageUrl: null,
     locationImagePath: null,
     logoUrl: null,
@@ -71,6 +73,9 @@ export default function ManageLocations() {
     facebookHandle: "",
     instagramHandle: "",
   });
+
+  // Fetch all users for the owners dropdown
+  const { data: users } = useUsers();
 
   // Fetch all locations
   const { data: locations, isLoading } = useQuery({
@@ -113,7 +118,7 @@ export default function ManageLocations() {
         zip: data.zip,
         lat: data.lat || null,
         lng: data.lng || null,
-        owners: data.owners ? data.owners.split(",").map(owner => owner.trim()).filter(Boolean) : [],
+        owners: data.owners,
         locationImageUrl: data.locationImageUrl || null,
         logoUrl: data.logoUrl || null,
         facebookHandle: data.facebookHandle || null,
@@ -215,7 +220,7 @@ export default function ManageLocations() {
       zip: "",
       lat: "",
       lng: "",
-      owners: "",
+      owners: [],
       locationImageUrl: null,
       locationImagePath: null,
       logoUrl: null,
