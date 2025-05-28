@@ -15,6 +15,16 @@ export function useProfileCheck() {
       if (user?.uid) {
         setCheckingProfiles(true);
         try {
+          // First check if user information is complete
+          const userResponse = await fetch(`/api/users/${user.uid}`);
+          let needsUserInfo = false;
+          
+          if (userResponse.ok) {
+            const userData = await userResponse.json();
+            needsUserInfo = !userData.firstName?.trim() || !userData.lastName?.trim() || !userData.zipcode?.trim();
+            console.log('User info check - needs info:', needsUserInfo);
+          }
+
           const profilesResponse = await fetch(`/api/profiles/by-firebase/${user.uid}`);
           if (profilesResponse.ok) {
             const profiles = await profilesResponse.json();
@@ -31,8 +41,13 @@ export function useProfileCheck() {
                 console.log('Redirecting to onboarding');
                 setLocation("/onboarding");
               }
+            } else if (needsUserInfo) {
+              // User has profiles but missing user info, send to onboarding for user info update
+              console.log('User info incomplete - redirecting to onboarding for user update');
+              setNeedsOnboarding(true);
+              setLocation("/onboarding");
             } else {
-              console.log('Profiles found, user can stay on dashboard');
+              console.log('Profiles found and user info complete, user can stay on dashboard');
               setNeedsOnboarding(false);
             }
           } else if (profilesResponse.status === 404) {
