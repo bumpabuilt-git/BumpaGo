@@ -185,7 +185,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                     <p className={`text-xs truncate ${
                       isCollected ? "text-emerald-600" : "text-gray-400"
                     }`}>
-                      {isCollected ? "Collected at " : "Find at "}
+                      {!isCollected && "Find at "}
                       {address ? (
                         <a
                           href={mapsUrl}
