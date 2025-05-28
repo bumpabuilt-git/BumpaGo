@@ -73,9 +73,9 @@
 }
 
 .trading-card .hunt-badge { 
-  font-size: calc(0.7rem + 0.6vw); 
-  max-font-size: 1rem;
-  min-font-size: 0.7rem;
+  font-size: calc(0.85rem + 0.8vw); 
+  max-font-size: 1.25rem;
+  min-font-size: 0.85rem;
 }
 
 .trading-card .exclusive-badge { 
