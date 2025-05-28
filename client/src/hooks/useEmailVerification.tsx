@@ -15,6 +15,19 @@ export function useEmailVerification() {
     const checkEmailVerification = async () => {
       if (user?.uid) {
         try {
+          // First check if user has profiles - if they do, they've already been through verification
+          const profilesResponse = await fetch(`/api/profiles/by-firebase/${user.uid}`);
+          if (profilesResponse.ok) {
+            const profiles = await profilesResponse.json();
+            if (profiles && profiles.length > 0) {
+              console.log('User has profiles - skipping email verification');
+              setUserNeedsVerification(false);
+              setShowEmailVerification(false);
+              return;
+            }
+          }
+          
+          // If no profiles, check email verification status
           const response = await fetch(`/api/users/${user.uid}`);
           if (response.ok) {
             const userData = await response.json();
