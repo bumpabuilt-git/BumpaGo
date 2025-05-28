@@ -113,8 +113,7 @@ export default function ManageLocations() {
         city: data.city,
         state: data.state,
         zip: data.zip,
-        lat: data.lat || null,
-        lng: data.lng || null,
+
         owners: data.owners,
         locationImageUrl: data.locationImageUrl || null,
         logoUrl: data.logoUrl || null,
@@ -358,11 +357,7 @@ export default function ManageLocations() {
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   {location.street}, {location.city}, {location.state} {location.zip}
                 </p>
-                {(location.lat && location.lng) && (
-                  <p className="text-xs text-gray-500 mb-2">
-                    Coordinates: {location.lat}, {location.lng}
-                  </p>
-                )}
+
                 {location.owners && location.owners.length > 0 && (
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Owners:</p>
@@ -448,31 +443,7 @@ export default function ManageLocations() {
                 </div>
               </div>
 
-              {/* Optional Coordinates */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="lat">Latitude (Optional)</Label>
-                  <Input
-                    id="lat"
-                    type="number"
-                    step="any"
-                    value={formData.lat}
-                    onChange={(e) => setFormData({ ...formData, lat: e.target.value })}
-                    placeholder="Auto-populated later"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="lng">Longitude (Optional)</Label>
-                  <Input
-                    id="lng"
-                    type="number"
-                    step="any"
-                    value={formData.lng}
-                    onChange={(e) => setFormData({ ...formData, lng: e.target.value })}
-                    placeholder="Auto-populated later"
-                  />
-                </div>
-              </div>
+
 
               <div className="grid grid-cols-1 gap-4">
                 <div>
@@ -630,30 +601,7 @@ export default function ManageLocations() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="edit-lat">Latitude</Label>
-                  <Input
-                    id="edit-lat"
-                    type="number"
-                    step="any"
-                    value={formData.lat}
-                    onChange={(e) => setFormData({ ...formData, lat: e.target.value })}
-                    placeholder="Enter latitude"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="edit-lng">Longitude</Label>
-                  <Input
-                    id="edit-lng"
-                    type="number"
-                    step="any"
-                    value={formData.lng}
-                    onChange={(e) => setFormData({ ...formData, lng: e.target.value })}
-                    placeholder="Enter longitude"
-                  />
-                </div>
-              </div>
+
 
               <div className="grid grid-cols-1 gap-4">
                 <div>
