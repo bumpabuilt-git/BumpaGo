@@ -283,8 +283,8 @@ export default function Dashboard() {
   return (
     <Layout>
 
-      {/* Hunt Banner */}
-      <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} currentProfile={currentProfile || profile} />
+      {/* Hunt Banner Image Section */}
+      <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} currentProfile={currentProfile || profile} section="image" />
 
       {/* Navigation Tabs */}
       <Tabs defaultValue="collection" className="w-full">
@@ -345,6 +345,9 @@ export default function Dashboard() {
             </TabsTrigger>
           </TabsList>
         </div>
+
+        {/* Hunt Banner Countdown Section */}
+        <HuntBanner profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} currentProfile={currentProfile || profile} section="countdown" />
 
         <TabsContent value="collection" className="m-0">
           <CollectionGrid profileId={currentProfile?.id || profile.id} huntId={selectedHuntId} />
