@@ -161,7 +161,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                       alt="Bumpa Built Logo" 
                       className="h-3 w-auto flex-shrink-0"
                     />
-                    <h3 className="font-bold text-sm text-black leading-tight">
+                    <h3 className="font-bold text-xs text-black leading-none truncate max-w-32">
                       {item.name}
                     </h3>
                   </div>
