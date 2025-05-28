@@ -153,11 +153,11 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
             >
               <CardContent className="p-2">
                 {/* Header with item name and collection count */}
-                <div className="flex items-start justify-between mb-3">
-                  <h3 className="font-bold text-lg text-[#173075] leading-tight pr-2">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-bold text-lg text-black leading-tight pr-2">
                     {item.name}
                   </h3>
-                  <div className="flex items-center gap-1 text-[#173075] font-bold">
+                  <div className="flex items-center gap-1 text-black font-bold">
                     <span className="text-lg">{globalCollectionCount}</span>
                     <Search className="h-5 w-5" />
                   </div>
