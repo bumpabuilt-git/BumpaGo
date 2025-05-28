@@ -207,9 +207,9 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                 </div>
                 
                 {/* Location with pin icon */}
-                <div className="bg-white rounded px-3 py-2 flex items-center gap-2">
+                <div className="bg-white rounded px-2 py-2 flex items-center gap-1">
                   <MapPin className="h-3 w-3 text-[#173075] flex-shrink-0" />
-                  <span className="text-[#173075] font-semibold text-xs truncate">
+                  <span className="text-black font-semibold text-xs truncate">
                     {address ? (
                       <a
                         href={mapsUrl}
