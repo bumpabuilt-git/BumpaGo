@@ -237,6 +237,14 @@ export default function ManageLocations() {
   };
 
   const openEditDialog = (location: Location) => {
+    console.log("=== EDIT DIALOG DEBUG ===");
+    console.log("Full location object:", location);
+    console.log("Location phone number:", location.phoneNumber);
+    console.log("Location website:", location.website);
+    console.log("Location phoneNumber type:", typeof location.phoneNumber);
+    console.log("Location website type:", typeof location.website);
+    console.log("=========================");
+    
     setSelectedLocation(location);
     setFormData({
       name: location.name,
