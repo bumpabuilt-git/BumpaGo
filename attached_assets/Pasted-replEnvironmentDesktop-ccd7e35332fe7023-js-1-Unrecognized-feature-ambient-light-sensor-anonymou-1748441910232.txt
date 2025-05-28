@@ -1,0 +1,765 @@
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'ambient-light-sensor'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'battery'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'layout-animations'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'legacy-image-formats'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'navigation-override'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'oversized-images'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'publickey-credentials'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'speaker-selection'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'unoptimized-images'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'unsized-media'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'pointer-lock'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'battery'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcollect%2FQRTWZM4TI0FB&id=%3Aruio%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+VM1016 eruda.js:2 Password reset check - userData: undefined
+VM1016 eruda.js:2 Requires password reset: undefined
+VM1016 eruda.js:2 App: User logged out, clearing QR context
+VM1016 eruda.js:2 QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+VM1016 eruda.js:2 Auth state changed: No user
+VM1016 eruda.js:2 Auth state changed: User logged in
+VM1016 eruda.js:2 App: User logged in with pending QR code, redirecting to dashboard: QRTWZM4TI0FB
+VM1016 eruda.js:2 Error creating user document: TypeError: Failed to fetch
+    at window.fetch (VM1016 eruda.js:2:218642)
+    at signUp (VM1057 AuthContext.tsx:58:17)
+    at async handleAuthSubmit (VM1072 Login.tsx:83:9)
+Mt.forEach.n.<computed> @ VM1016 eruda.js:2
+signUp @ VM1057 AuthContext.tsx:66
+await in signUp
+handleAuthSubmit @ VM1072 Login.tsx:83
+callCallback2 @ VM1045 chunk-WERSD76P.js:3674
+invokeGuardedCallbackDev @ VM1045 chunk-WERSD76P.js:3699
+invokeGuardedCallback @ VM1045 chunk-WERSD76P.js:3733
+invokeGuardedCallbackAndCatchFirstError @ VM1045 chunk-WERSD76P.js:3736
+executeDispatch @ VM1045 chunk-WERSD76P.js:7014
+processDispatchQueueItemsInOrder @ VM1045 chunk-WERSD76P.js:7034
+processDispatchQueue @ VM1045 chunk-WERSD76P.js:7043
+dispatchEventsForPlugins @ VM1045 chunk-WERSD76P.js:7051
+(anonymous) @ VM1045 chunk-WERSD76P.js:7174
+batchedUpdates$1 @ VM1045 chunk-WERSD76P.js:18913
+batchedUpdates @ VM1045 chunk-WERSD76P.js:3579
+dispatchEventForPluginEventSystem @ VM1045 chunk-WERSD76P.js:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ VM1045 chunk-WERSD76P.js:5478
+dispatchEvent @ VM1045 chunk-WERSD76P.js:5472
+dispatchDiscreteEvent @ VM1045 chunk-WERSD76P.js:5449Understand this error
+Console.js:61 Password reset check - userData: undefined
+Console.js:61 Requires password reset: undefined
+Console.js:61 App.tsx: Found QR code for non-authenticated user, storing in localStorage: QRTWZM4TI0FB
+Console.js:61 App: User logged out, clearing QR context
+Console.js:61 QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+Console.js:61 Auth state changed: User logged in
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: undefined
+Console.js:61 CollectionGrid - filteredItems: undefined
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: undefined
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CollectionModal: profileId prop changed: undefined selectedProfileId: undefined allProfiles: undefined
+Console.js:61 Dashboard QR: Waiting for profile and user... {profile: false, user: true}
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: '84CE8cS0coaumRsog6vqmCyKttq1', allProfiles: Array(0)}
+Console.js:61 App.tsx: Found QR code for authenticated user, storing for Dashboard: QRTWZM4TI0FB
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: undefined
+Console.js:61 CollectionGrid - filteredItems: undefined
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: undefined
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: '84CE8cS0coaumRsog6vqmCyKttq1', allProfiles: Array(0)}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: undefined
+Console.js:61 CollectionGrid - filteredItems: undefined
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: '84CE8cS0coaumRsog6vqmCyKttq1', allProfiles: Array(0)}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: undefined
+Console.js:61 CollectionGrid - filteredItems: undefined
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: undefined
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: '84CE8cS0coaumRsog6vqmCyKttq1', allProfiles: Array(0)}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: undefined
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=0, remaining=2
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: '84CE8cS0coaumRsog6vqmCyKttq1', allProfiles: Array(0)}
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: '84CE8cS0coaumRsog6vqmCyKttq1', allProfiles: Array(0)}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: '84CE8cS0coaumRsog6vqmCyKttq1', allProfiles: Array(0)}
+Console.js:61 Password reset check - userData: {id: 1178064931, firebaseUid: '84CE8cS0coaumRsog6vqmCyKttq1', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+Console.js:61 Requires password reset: false
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 CollectionModal: profileId prop changed: undefined selectedProfileId: undefined allProfiles: 0
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: '84CE8cS0coaumRsog6vqmCyKttq1', allProfiles: Array(0)}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 User info check - needs info: true
+Console.js:61 Email verification check - userData: {id: 1178064931, firebaseUid: '84CE8cS0coaumRsog6vqmCyKttq1', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+Console.js:61 Email validated: false
+Console.js:61 User needs email verification - showing dialog
+Console.js:61 Profile check - found profiles: 0
+Console.js:61 No profiles found - redirecting to onboarding
+Console.js:61 Redirecting to onboarding with QR: QRTWZM4TI0FB
+Console.js:61 Onboarding: Captured QR from URL: QRTWZM4TI0FB
+Console.js:61 User info incomplete - showing user info step
+Console.js:61 Onboarding: QR code for redirect: QRTWZM4TI0FB from URL: QRTWZM4TI0FB from context: null
+Console.js:61 Onboarding: Redirecting with QR (success): ?qr=QRTWZM4TI0FB
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 CollectionModal: profileId prop changed: undefined selectedProfileId: undefined allProfiles: 0
+Console.js:61 Dashboard QR: Waiting for profile and user... {profile: false, user: true}
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: '84CE8cS0coaumRsog6vqmCyKttq1', allProfiles: Array(0)}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 User info check - needs info: false
+Console.js:61 Profile check - found profiles: 1
+Console.js:61 Profiles found and user info complete, user can stay on dashboard
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748181298726
+Console.js:61 CollectionGrid - locations: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: (57) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=2, totalCollected=2, remaining=0
+Console.js:61 CompletionModal - huntId: 1748181298726
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza

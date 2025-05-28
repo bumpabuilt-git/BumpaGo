@@ -253,10 +253,12 @@ export default function Dashboard() {
   };
 
   const handleItemFound = (item: any, location: any, fromQRScan: boolean = false) => {
+    console.log("Dashboard: handleItemFound called with:", { item: item?.name, location: location?.name, fromQRScan });
     setFoundItem(item);
     setFoundLocation(location);
     setIsFromQRScan(fromQRScan);
     setShowCollectionModal(true);
+    console.log("Dashboard: Collection modal should now be visible:", true);
   };
 
   const handleCollectionComplete = (selectedProfileId?: number) => {
@@ -522,7 +524,7 @@ export default function Dashboard() {
             </div>
           )}
           <CollectionGrid 
-            profileId={currentProfile?.id || profile.id} 
+            profileId={currentProfile?.id} 
             huntId={selectedHuntId} 
             onItemClick={(item, location) => handleItemFound(item, location, false)}
           />
@@ -681,7 +683,7 @@ export default function Dashboard() {
       <CompletionModal
         isOpen={showCompletion}
         onClose={() => setShowCompletion(false)}
-        profileId={currentProfile?.id || profile.id}
+        profileId={currentProfile?.id}
         huntId={selectedHuntId}
       />
 
@@ -690,14 +692,14 @@ export default function Dashboard() {
         isOpen={showManageHunters}
         onClose={() => setShowManageHunters(false)}
         firebaseUid={user.uid}
-        currentProfileId={currentProfile?.id || profile.id}
+        currentProfileId={currentProfile?.id}
       />
 
       {/* QR Code Modal */}
       <QRCodeModal
         isOpen={showQRCodeModal}
         onClose={() => setShowQRCodeModal(false)}
-        profileId={currentProfile?.id || profile.id}
+        profileId={currentProfile?.id}
         onItemFound={handleItemFound}
       />
 
