@@ -243,7 +243,12 @@ export default function CollectionConfirmationModal({
               )}
 
               {/* Location Card */}
-              <div className="bg-white rounded-lg p-3 mb-3">
+              <a 
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${actualLocation?.name || 'Unknown Location'} ${actualLocation?.street || ''} ${actualLocation?.city || ''} ${actualLocation?.state || ''}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block bg-white rounded-lg p-1.5 mb-3 hover:bg-gray-50 transition-colors cursor-pointer"
+              >
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0 self-stretch flex items-center">
                     <div className="w-16 h-16 border border-[#173075]">
@@ -266,25 +271,20 @@ export default function CollectionConfirmationModal({
                     </h3>
                     <div className="text-[10px] text-gray-600 space-y-0">
                       {actualLocation?.street && (
-                        <a 
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${actualLocation.name} ${actualLocation.street} ${actualLocation.city} ${actualLocation.state}`)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-600 underline hover:text-blue-800 block"
-                        >
+                        <div className="text-blue-600 block">
                           {actualLocation.street}, {actualLocation.city}, {actualLocation.state}
-                        </a>
+                        </div>
                       )}
                       {actualLocation?.phoneNumber && (
                         <div>{actualLocation.phoneNumber}</div>
                       )}
                       {actualLocation?.website && (
-                        <div className="text-blue-600 underline">{actualLocation.website.replace(/^https?:\/\//, '')}</div>
+                        <div className="text-blue-600">{actualLocation.website.replace(/^https?:\/\//, '')}</div>
                       )}
                     </div>
                   </div>
                 </div>
-              </div>
+              </a>
 
               {/* Hunt Badge */}
               {itemHunt && (
