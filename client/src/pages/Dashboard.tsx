@@ -281,7 +281,8 @@ export default function Dashboard() {
   }
 
   const collectedCount = currentCollections?.filter(c => c.photoStatus === "approved").length || 0;
-  const totalItems = 8;
+  const huntItems = selectedHuntId ? items?.filter((item: any) => item.huntId === selectedHuntId) : items?.filter((item: any) => item.isActive) || [];
+  const totalItems = huntItems?.length || 0;
 
   return (
     <Layout>
