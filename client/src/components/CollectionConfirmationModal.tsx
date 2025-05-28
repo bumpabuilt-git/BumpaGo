@@ -183,7 +183,7 @@ export default function CollectionConfirmationModal({
           <div className="space-y-2">
           {/* Trading Card - Navy border with light blue interior */}
           <div className="bg-[#173075] p-2 rounded-xl trading-card">
-            <div className="bg-[#B2DCF6] rounded-lg p-1.5 flex flex-col min-h-0">
+            <div className="bg-[#B2DCF6] rounded-lg p-3 flex flex-col min-h-0">
               
               {/* Header with logo and item name */}
               <div className="flex items-center justify-between mb-0.5">
