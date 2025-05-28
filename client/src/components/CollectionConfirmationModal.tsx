@@ -180,7 +180,7 @@ export default function CollectionConfirmationModal({
             <div className="bg-[#B2DCF6] h-full rounded-lg p-3 flex flex-col">
               
               {/* Header with logo and item name */}
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center gap-2">
                   <img 
                     src={bumpaBuiltLogo} 
@@ -191,8 +191,8 @@ export default function CollectionConfirmationModal({
                     <h2 className="text-black font-bold text-xl leading-tight">{item.name}</h2>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 font-bold">
-                  <span className="text-xl text-black">{globalCollectionCount}</span>
+                <div className="flex items-center gap-1">
+                  <span className="text-base text-black">{globalCollectionCount}</span>
                   <Search className="h-4 w-4 text-[#173075]" />
                 </div>
               </div>
