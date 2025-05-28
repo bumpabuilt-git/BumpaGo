@@ -351,7 +351,7 @@ export default function Dashboard() {
 
         {/* Hunt Countdown Section */}
         {activeHunt && (activeHunt.startDate || activeHunt.endDate) && (
-          <div className="p-4 bg-white border-b border-gray-200">
+          <div className="bg-white">
             {(() => {
               const today = new Date();
               
