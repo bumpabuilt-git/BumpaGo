@@ -351,7 +351,7 @@ export default function Dashboard() {
 
         {/* Hunt Countdown Section */}
         {activeHunt && (activeHunt.startDate || activeHunt.endDate) && (
-          <div className="bg-white">
+          <div className="px-4 bg-gray-50">
             {(() => {
               const today = new Date();
               
@@ -410,7 +410,7 @@ export default function Dashboard() {
                 // Active hunt with items remaining
                 const remainingItems = Math.max(0, totalItems - collectedCount);
                 return (
-                  <p className="text-gray-600 text-center mt-2">
+                  <p className="text-gray-600 text-center py-3">
                     {currentProfile?.firstName || 'You'} {currentProfile?.firstName ? 'has' : 'have'} <span className="text-red-600 font-bold">{daysLeft}</span> days left to collect <span className="text-blue-600 font-bold">{remainingItems}</span> items
                   </p>
                 );
