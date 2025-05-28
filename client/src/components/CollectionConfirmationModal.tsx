@@ -151,15 +151,7 @@ export default function CollectionConfirmationModal({
       <DialogContent className="p-4 sm:p-6 max-w-xs sm:max-w-sm mx-4">
         <div className="space-y-3">
           {/* Trading Card */}
-          <div className="bg-white border rounded-lg p-3 space-y-3 relative" style={{ aspectRatio: '2.5/3.5' }}>
-            {/* Close Button */}
-            <button
-              onClick={() => onClose()}
-              className="absolute top-2 right-2 text-gray-400 hover:text-gray-600 z-10"
-            >
-              <X className="h-4 w-4" />
-            </button>
-            
+          <div className="bg-white border rounded-lg p-3 space-y-3" style={{ aspectRatio: '2.5/3.5' }}>
             {/* Congratulations Header */}
             <div className="text-center text-green-600 font-semibold text-sm mb-2">
               🎉 Congratulations!
@@ -266,7 +258,7 @@ export default function CollectionConfirmationModal({
                 disabled={collectItemMutation.isPending}
                 className="flex-1 h-8 text-xs"
               >
-                Cancel
+                Close
               </Button>
               <Button
                 onClick={handleConfirmCollection}
