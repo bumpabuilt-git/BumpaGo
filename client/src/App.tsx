@@ -36,7 +36,7 @@ function Router() {
   const { showPasswordReset, handlePasswordResetComplete } = usePasswordReset();
   const { showEmailVerification, handleEmailVerificationComplete } = useEmailVerification();
   const { needsOnboarding, checkingProfiles } = useProfileCheck();
-  const { setPendingQRCode, setPendingItem } = useQRCode();
+  const { setPendingQRCode, setPendingItem, pendingItem } = useQRCode();
 
   // Check for QR code in URL when app loads - only for non-authenticated users
   useEffect(() => {
@@ -73,6 +73,14 @@ function Router() {
       // Keep QR parameter in URL - don't clear it
     }
   }, [user, setPendingQRCode, setPendingItem]);
+
+  // When user logs in and we have a pending QR code, redirect to dashboard with QR
+  useEffect(() => {
+    if (user && pendingItem?.qrCode && window.location.pathname !== '/dashboard') {
+      console.log("App: User logged in with pending QR code, redirecting to dashboard:", pendingItem.qrCode);
+      window.location.href = `/dashboard?qr=${pendingItem.qrCode}`;
+    }
+  }, [user, pendingItem]);
 
   // Skip profile checking loading screen if we have a QR code - go directly to dashboard
   const urlParams = new URLSearchParams(window.location.search);
