@@ -367,8 +367,8 @@ export default function Dashboard() {
               value="leaderboard"
               className="py-3 px-4 data-[state=active]:border-b-2 data-[state=active]:border-primary-600 data-[state=active]:text-primary-600 rounded-none"
             >
-              <Trophy className="mr-2 h-4 w-4" />
-              Leaderboard
+              <Trophy className="mr-2 h-4 w-4" style={{ color: '#e7a74f' }} />
+              <span style={{ color: '#e7a74f' }}>Leaderboard</span>
             </TabsTrigger>
           </TabsList>
         </div>
