@@ -232,8 +232,6 @@ export default function ManageLocations() {
   };
 
   const openEditDialog = (location: Location) => {
-    console.log("Client: Opening edit with location:", location);
-    console.log("Client: Website value:", location.website);
     setSelectedLocation(location);
     setFormData({
       name: location.name,

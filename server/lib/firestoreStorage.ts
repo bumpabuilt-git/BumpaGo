@@ -325,10 +325,7 @@ export class FirestoreStorage implements IStorage {
     const snapshot = await collections.locations.get();
     return snapshot.docs.map(doc => {
       const data = doc.data();
-      if (data.name === 'Bumpa Built') {
-        console.log('Bumpa Built raw data from Firestore:', data);
-        console.log('Website field value:', data.website);
-      }
+
       const id = data.id || Math.floor(Math.random() * 2147483647);
       return { 
         id: id,
@@ -458,7 +455,6 @@ export class FirestoreStorage implements IStorage {
 
   async updateLocation(id: number, updates: Partial<Location>): Promise<Location> {
     console.log(`Updating location ${id} with:`, updates);
-    console.log(`Website field in updates:`, updates.website);
     
     // Debug: Let's see what documents actually exist
     const allDocs = await collections.locations.get();
