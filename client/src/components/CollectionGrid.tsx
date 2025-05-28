@@ -159,7 +159,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                   </h3>
                   <div className="flex items-center gap-1 text-black font-bold">
                     <span className="text-xs">{globalCollectionCount}</span>
-                    <Search className="h-4 w-4" />
+                    <Search className="h-3 w-3" />
                   </div>
                 </div>
 
