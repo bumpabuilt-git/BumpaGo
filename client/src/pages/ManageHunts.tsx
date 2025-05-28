@@ -17,6 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import Layout from "@/components/Layout";
 
 interface Hunt {
   id: number;
@@ -179,10 +180,10 @@ export default function ManageHunts() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+    <Layout>
+      <div className="p-6">
+        {/* Inline Navigation Header */}
+        <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
             <Button
               variant="ghost"
@@ -191,11 +192,11 @@ export default function ManageHunts() {
               className="flex items-center gap-2"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to Admin
+              Back
             </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Manage Collections</h1>
-              <p className="text-gray-600 dark:text-gray-400">Create and manage scavenger collections</p>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Manage Collections</h1>
+              <p className="text-sm text-gray-600 dark:text-gray-400">Create and manage scavenger collections</p>
             </div>
           </div>
 
@@ -206,7 +207,7 @@ export default function ManageHunts() {
             <DialogTrigger asChild>
               <Button className="flex items-center gap-2">
                 <Plus className="h-4 w-4" />
-                Add New Collection
+                Add Collection
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
@@ -573,6 +574,6 @@ export default function ManageHunts() {
           </DialogContent>
         </Dialog>
       </div>
-    </div>
+    </Layout>
   );
 }
