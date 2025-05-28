@@ -43,8 +43,12 @@ export default function Dashboard() {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     
+    // Also check localStorage for a QR code from previous page load
+    const storedQrCode = localStorage.getItem('pendingQrCode');
+    
     console.log("Dashboard QR check:", { 
       qrFromUrl, 
+      storedQrCode,
       profile: !!profile,
       fullUrl: window.location.href,
       search: window.location.search
@@ -52,10 +56,14 @@ export default function Dashboard() {
     console.log("=== END QR CHECK ===");
     
     if (qrFromUrl) {
-      console.log("Found QR code in URL, storing for processing:", qrFromUrl);
+      console.log("Found QR code in URL, storing in localStorage:", qrFromUrl);
+      localStorage.setItem('pendingQrCode', qrFromUrl);
       setQrCodeFromUrl(qrFromUrl);
       // Clear the URL parameter immediately to prevent loss on refresh
       window.history.replaceState({}, '', window.location.pathname);
+    } else if (storedQrCode) {
+      console.log("Found stored QR code from localStorage:", storedQrCode);
+      setQrCodeFromUrl(storedQrCode);
     }
   }, []); // Only run once on mount
   
@@ -65,6 +73,7 @@ export default function Dashboard() {
       console.log("Processing stored QR code:", qrCodeFromUrl);
       handleQRCodeFromUrl(qrCodeFromUrl);
       setQrCodeFromUrl(null); // Clear after processing
+      localStorage.removeItem('pendingQrCode'); // Clear from localStorage
     }
   }, [qrCodeFromUrl, profile]);
 
