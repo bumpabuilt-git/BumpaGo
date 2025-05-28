@@ -94,9 +94,13 @@ export default function Onboarding() {
       // Get existing user (from email verification) and update with onboarding details
       let currentUser;
       try {
+        console.log('Fetching user with Firebase UID:', user?.uid);
         const userResponse = await fetch(`/api/users/${user?.uid}`);
+        console.log('User fetch response status:', userResponse.status);
+        
         if (userResponse.ok) {
           currentUser = await userResponse.json();
+          console.log('Found existing user:', currentUser);
           
           // Update existing user with onboarding details
           const updateData = {
@@ -105,8 +109,13 @@ export default function Onboarding() {
             zipcode: zipcode.trim(),
           };
           
+          console.log('Updating user with data:', updateData);
           const updateResult = await apiRequest("PUT", `/api/users/${currentUser.id}`, updateData);
           currentUser = await updateResult.json();
+          console.log('Updated user:', currentUser);
+        } else {
+          const errorText = await userResponse.text();
+          console.error('Failed to fetch user:', userResponse.status, errorText);
         }
       } catch (error) {
         console.error('Error getting existing user:', error);
