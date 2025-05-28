@@ -415,6 +415,8 @@ export class FirestoreStorage implements IStorage {
       lng: locationData.lng || null,
       locationImageUrl: locationData.locationImageUrl || null,
       logoUrl: locationData.logoUrl || null,
+      website: locationData.website || null,
+      phoneNumber: locationData.phoneNumber || null,
       facebookHandle: locationData.facebookHandle || null,
       instagramHandle: locationData.instagramHandle || null,
       lastUpdated: new Date()
@@ -448,6 +450,8 @@ export class FirestoreStorage implements IStorage {
       owners: data?.owners || [],
       locationImageUrl: data?.locationImageUrl,
       logoUrl: data?.logoUrl,
+      website: data?.website,
+      phoneNumber: data?.phoneNumber,
       facebookHandle: data?.facebookHandle,
       instagramHandle: data?.instagramHandle,
       lastUpdated: data?.lastUpdated,
