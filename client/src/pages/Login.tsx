@@ -83,8 +83,18 @@ export default function Login() {
         // Don't redirect to onboarding yet - let email verification complete first
       } else {
         await signIn(email, password);
-        // Existing users - let email verification check handle the redirect
-        // Don't redirect immediately - let App.tsx check email validation status first
+        // For existing users, give a moment for auth state to update, then let the app handle routing
+        setTimeout(() => {
+          // If we're still on login page after a delay, something went wrong
+          if (window.location.pathname === '/') {
+            // Fallback redirect to dashboard for existing users
+            if (pendingItem) {
+              setLocation(`/dashboard?qr=${pendingItem.qrCode}`);
+            } else {
+              setLocation("/dashboard");
+            }
+          }
+        }, 1000);
       }
     } catch (error: any) {
       const message = error.code === 'auth/email-already-in-use' 
