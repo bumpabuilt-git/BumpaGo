@@ -177,7 +177,7 @@ export default function CollectionConfirmationModal({
           <div className="space-y-3">
           {/* Trading Card - Navy border with light blue interior */}
           <div className="bg-[#173075] p-3 rounded-xl" style={{ aspectRatio: '2.5/3.5' }}>
-            <div className="bg-[#82DCF6] h-full rounded-lg p-3 flex flex-col">
+            <div className="bg-[#B2DCF6] h-full rounded-lg p-3 flex flex-col">
               
               {/* Header with logo and item name */}
               <div className="flex items-center justify-between mb-3">
@@ -185,15 +185,15 @@ export default function CollectionConfirmationModal({
                   <img 
                     src={bumpaBuiltLogo} 
                     alt="Bumpa Built" 
-                    className="w-8 h-8 object-contain"
+                    className="w-6 h-6 object-contain"
                   />
                   <div>
-                    <h2 className="text-black font-bold text-lg leading-tight">{item.name}</h2>
+                    <h2 className="text-black font-bold text-xl leading-tight">{item.name}</h2>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-[#173075] font-bold">
-                  <span className="text-xl">{globalCollectionCount}</span>
-                  <Search className="h-4 w-4" />
+                <div className="flex items-center gap-1 font-bold">
+                  <span className="text-xl text-black">{globalCollectionCount}</span>
+                  <Search className="h-4 w-4 text-[#173075]" />
                 </div>
               </div>
 
@@ -209,7 +209,7 @@ export default function CollectionConfirmationModal({
 
               {/* Item Image */}
               <div className="flex-1 mb-3">
-                <div className="w-full bg-white rounded-lg overflow-hidden border-2 border-white" style={{ aspectRatio: '4/3' }}>
+                <div className="w-full bg-white overflow-hidden border-2 border-white" style={{ aspectRatio: '4/3' }}>
                   {item.imageUrl ? (
                     <img 
                       src={item.imageUrl} 
