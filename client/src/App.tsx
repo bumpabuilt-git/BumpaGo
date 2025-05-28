@@ -38,12 +38,14 @@ function Router() {
   const { needsOnboarding, checkingProfiles } = useProfileCheck();
   const { setPendingQRCode, setPendingItem } = useQRCode();
 
-  // Check for QR code in URL when app loads
+  // Check for QR code in URL when app loads - only for non-authenticated users
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     
+    // Only handle QR codes for non-authenticated users (authenticated users are handled by Dashboard)
     if (qrFromUrl && !user) {
+      console.log("App.tsx: Found QR code for non-authenticated user:", qrFromUrl);
       // User is not authenticated, store the QR code for later processing
       setPendingQRCode(qrFromUrl);
       
@@ -64,6 +66,9 @@ function Router() {
       
       // Clear the URL parameter to avoid repeated processing
       window.history.replaceState({}, '', window.location.pathname);
+    } else if (qrFromUrl && user) {
+      console.log("App.tsx: Found QR code for authenticated user, letting Dashboard handle it:", qrFromUrl);
+      // Let Dashboard component handle QR codes for authenticated users
     }
   }, [user, setPendingQRCode, setPendingItem]);
 
