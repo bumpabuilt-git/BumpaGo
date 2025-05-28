@@ -181,11 +181,12 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                        <div className="text-center">
-                          <div className="text-3xl mb-2">📦</div>
-                          <div className="text-sm text-gray-500">No Image</div>
-                        </div>
+                      <div className="w-full h-full flex items-center justify-center bg-white">
+                        <img
+                          src="/attached_assets/bumpa built toolbox only.png"
+                          alt="Bumpa Built Toolbox"
+                          className="w-3/4 h-auto object-contain"
+                        />
                       </div>
                     )}
                   </div>
