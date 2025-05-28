@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { generateRewardCode } from "@/lib/utils";
 import AdminRoute from "@/components/AdminRoute";
+import Layout from "@/components/Layout";
 
 // User interface based on schema
 interface User {
@@ -284,33 +285,28 @@ export default function ManageUsers() {
 
   return (
     <AdminRoute>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-4">
+      <Layout>
+        <div className="p-6 max-w-7xl mx-auto">
+          {/* Back to Admin Button */}
+          <div className="mb-4">
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={() => setLocation('/admin')}
+              className="text-navy hover:bg-navy/10"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Admin
             </Button>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-                Manage Users
-              </h1>
-              <p className="text-gray-600 dark:text-gray-400">
-                View and manage user accounts and permissions
-              </p>
-            </div>
           </div>
-          <Button onClick={openAddDialog} className="flex items-center gap-2">
-            <Plus className="h-4 w-4" />
-            Add User
-          </Button>
-        </div>
+          
+          {/* Add User Button */}
+          <div className="mb-6">
+            <Button onClick={openAddDialog} className="flex items-center gap-2 bg-navy hover:bg-navy/90">
+              <Plus className="h-4 w-4" />
+              Add User
+            </Button>
+          </div>
 
         {/* Users Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -614,8 +610,8 @@ export default function ManageUsers() {
             </div>
           </DialogContent>
         </Dialog>
-      </div>
-    </div>
+        </div>
+      </Layout>
     </AdminRoute>
   );
 }
