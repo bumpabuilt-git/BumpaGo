@@ -69,6 +69,9 @@ export default function CollectionConfirmationModal({
                          locations?.[0] || // Fallback to first location if no match
                          location; // Final fallback to passed location
 
+  // Debug logging to see what location data we have
+  console.log("Debug - actualLocation data:", actualLocation);
+
   // Find the hunt this item belongs to
   const itemHunt = hunts?.find((hunt: any) => hunt.id === item?.huntId);
 
