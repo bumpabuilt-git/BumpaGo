@@ -115,12 +115,8 @@ export default function EmailVerificationDialog({ isOpen, onVerificationComplete
     }
   };
 
-  // Send initial code when dialog opens
-  useEffect(() => {
-    if (isOpen && user?.uid) {
-      sendCodeMutation.mutate();
-    }
-  }, [isOpen, user?.uid]);
+  // No automatic code sending - user creation already sends the initial code
+  // Users can manually request a new code using the "Resend Code" button if needed
 
   return (
     <Dialog open={isOpen} onOpenChange={() => {}}>
