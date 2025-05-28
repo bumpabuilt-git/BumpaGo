@@ -275,6 +275,7 @@ export default function ManageLocations() {
         owners: formData.owners.split(",").map(owner => owner.trim()).filter(Boolean),
         locationImageUrl: formData.locationImageUrl || undefined,
         logoUrl: formData.logoUrl || undefined,
+        website: formData.website || undefined,
         facebookHandle: formData.facebookHandle || undefined,
         instagramHandle: formData.instagramHandle || undefined,
         lastUpdated: new Date(),
