@@ -45,6 +45,7 @@ export const locations = pgTable("locations", {
   logoUrl: text("logo_url"),
   logoPath: text("logo_path"),
   website: text("website"),
+  phoneNumber: text("phone_number"),
   facebookHandle: text("facebook_handle"),
   instagramHandle: text("instagram_handle"),
   lastUpdated: timestamp("last_updated").defaultNow().notNull(),

@@ -26,6 +26,7 @@ interface Location {
   locationImageUrl?: string | null;
   logoUrl?: string | null;
   website?: string | null;
+  phoneNumber?: string | null;
   facebookHandle?: string | null;
   instagramHandle?: string | null;
   lastUpdated: Date;
@@ -44,6 +45,7 @@ interface LocationFormData {
   logoUrl: string | null;
   logoPath: string | null;
   website: string;
+  phoneNumber: string;
   facebookHandle: string;
   instagramHandle: string;
 }
@@ -221,6 +223,7 @@ export default function ManageLocations() {
       logoUrl: null,
       logoPath: null,
       website: "",
+      phoneNumber: "",
       facebookHandle: "",
       instagramHandle: "",
     });
@@ -246,6 +249,7 @@ export default function ManageLocations() {
       logoUrl: location.logoUrl || null,
       logoPath: null,
       website: location.website || "",
+      phoneNumber: location.phoneNumber || "",
       facebookHandle: location.facebookHandle || "",
       instagramHandle: location.instagramHandle || "",
     });
@@ -491,8 +495,8 @@ export default function ManageLocations() {
                 </div>
               </div>
 
-              {/* Website Field */}
-              <div className="grid grid-cols-1 gap-4">
+              {/* Website and Phone Fields */}
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="website">Website</Label>
                   <Input
@@ -500,6 +504,15 @@ export default function ManageLocations() {
                     value={formData.website}
                     onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                     placeholder="https://example.com"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="phoneNumber">Phone Number</Label>
+                  <Input
+                    id="phoneNumber"
+                    value={formData.phoneNumber}
+                    onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
+                    placeholder="(555) 123-4567"
                   />
                 </div>
               </div>
@@ -649,8 +662,8 @@ export default function ManageLocations() {
                 </div>
               </div>
 
-              {/* Website Field - Edit Dialog */}
-              <div className="grid grid-cols-1 gap-4">
+              {/* Website and Phone Fields - Edit Dialog */}
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="edit-website">Website</Label>
                   <Input
@@ -658,6 +671,15 @@ export default function ManageLocations() {
                     value={formData.website}
                     onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                     placeholder="https://example.com"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-phoneNumber">Phone Number</Label>
+                  <Input
+                    id="edit-phoneNumber"
+                    value={formData.phoneNumber}
+                    onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
+                    placeholder="(555) 123-4567"
                   />
                 </div>
               </div>
