@@ -131,6 +131,7 @@ export default function CollectionConfirmationModal({
         reviewedBy: null
       };
       console.log("Creating collection with data:", collectionData);
+      console.log("CollectionModal DEBUG - profileId prop:", profileId, "selectedProfileId:", selectedProfileId, "item.id:", item.id);
       return apiRequest("POST", "/api/collections", collectionData);
     },
     onSuccess: async () => {
