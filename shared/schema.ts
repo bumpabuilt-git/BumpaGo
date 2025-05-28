@@ -45,8 +45,6 @@ export const locations = pgTable("locations", {
   locationImagePath: text("location_image_path"),
   logoUrl: text("logo_url"),
   logoPath: text("logo_path"),
-  bannerImageUrl: text("banner_image_url"),
-  bannerImagePath: text("banner_image_path"),
   website: text("website"),
   facebookHandle: text("facebook_handle"),
   instagramHandle: text("instagram_handle"),

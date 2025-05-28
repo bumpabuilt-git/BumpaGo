@@ -6,29 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, MapPin, Edit, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, MapPin, Edit, Trash2, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import AdminRoute from "@/components/AdminRoute";
 import Layout from "@/components/Layout";
-
-// Location interface based on planning document
-interface Location {
-  locationId: string;
-  name: string;
-  street: string;
-  city: string;
-  state: string;
-  zip: string;
-  lat?: number;
-  lng?: number;
-  owners: string[];
-  locationImageUrl?: string;
-  logoUrl?: string;
-  facebookHandle?: string;
-  instagramHandle?: string;
-  lastUpdated: Date;
-}
+import { Location } from "@/shared/schema";
 
 interface LocationFormData {
   name: string;
@@ -39,9 +22,10 @@ interface LocationFormData {
   lat: string;
   lng: string;
   owners: string;
+  locationImage: File | null;
   locationImageUrl: string;
+  logo: File | null;
   logoUrl: string;
-  bannerImageUrl: string;
   website: string;
   facebookHandle: string;
   instagramHandle: string;
@@ -62,9 +46,10 @@ export default function ManageLocations() {
     lat: "",
     lng: "",
     owners: "",
+    locationImage: null,
     locationImageUrl: "",
+    logo: null,
     logoUrl: "",
-    bannerImageUrl: "",
     website: "",
     facebookHandle: "",
     instagramHandle: "",
@@ -214,9 +199,10 @@ export default function ManageLocations() {
       lat: "",
       lng: "",
       owners: "",
+      locationImage: null,
       locationImageUrl: "",
+      logo: null,
       logoUrl: "",
-      bannerImageUrl: "",
       website: "",
       facebookHandle: "",
       instagramHandle: "",
@@ -239,9 +225,10 @@ export default function ManageLocations() {
       lat: location.lat?.toString() || "",
       lng: location.lng?.toString() || "",
       owners: location.owners.join(", "),
+      locationImage: null,
       locationImageUrl: location.locationImageUrl || "",
+      logo: null,
       logoUrl: location.logoUrl || "",
-      bannerImageUrl: location.bannerImageUrl || "",
       website: location.website || "",
       facebookHandle: location.facebookHandle || "",
       instagramHandle: location.instagramHandle || "",
@@ -482,23 +469,51 @@ export default function ManageLocations() {
                 </div>
               </div>
 
+              {/* Image Upload Section */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="locationImageUrl">Location Image URL</Label>
-                  <Input
-                    id="locationImageUrl"
-                    value={formData.locationImageUrl}
-                    onChange={(e) => setFormData({ ...formData, locationImageUrl: e.target.value })}
-                    placeholder="https://example.com/image.jpg"
-                  />
+                  <Label htmlFor="locationImage">Location Image</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="locationImage"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setFormData({ ...formData, locationImage: e.target.files?.[0] || null })}
+                      className="file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-navy file:text-white hover:file:bg-navy/90"
+                    />
+                    <Upload className="h-4 w-4 text-gray-400" />
+                  </div>
+                  {formData.locationImageUrl && (
+                    <p className="text-xs text-gray-500 mt-1">Current: {formData.locationImageUrl}</p>
+                  )}
                 </div>
                 <div>
-                  <Label htmlFor="logoUrl">Logo URL</Label>
+                  <Label htmlFor="logo">Logo Image</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="logo"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setFormData({ ...formData, logo: e.target.files?.[0] || null })}
+                      className="file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-navy file:text-white hover:file:bg-navy/90"
+                    />
+                    <Upload className="h-4 w-4 text-gray-400" />
+                  </div>
+                  {formData.logoUrl && (
+                    <p className="text-xs text-gray-500 mt-1">Current: {formData.logoUrl}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Website Field */}
+              <div className="grid grid-cols-1 gap-4">
+                <div>
+                  <Label htmlFor="website">Website</Label>
                   <Input
-                    id="logoUrl"
-                    value={formData.logoUrl}
-                    onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })}
-                    placeholder="https://example.com/logo.jpg"
+                    id="website"
+                    value={formData.website}
+                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                    placeholder="https://example.com"
                   />
                 </div>
               </div>
