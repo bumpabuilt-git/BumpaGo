@@ -35,7 +35,7 @@ export default function CollectionConfirmationModal({
   const [selectedProfileId, setSelectedProfileId] = useState(profileId);
 
   // Get all profiles for the current user
-  const { data: allProfiles } = useQuery({
+  const { data: allProfiles, isLoading: profilesLoading } = useQuery({
     queryKey: [`/api/profiles/by-firebase/${user?.uid}`],
     enabled: !!user?.uid && isOpen,
   });
@@ -177,6 +177,16 @@ export default function CollectionConfirmationModal({
   });
 
   const handleConfirmCollection = () => {
+    if (profilesLoading) {
+      console.log("CollectionModal: Cannot collect - profiles still loading");
+      toast({
+        title: "Loading...",
+        description: "Please wait while we load your profile information.",
+        variant: "default",
+      });
+      return;
+    }
+    
     if (!selectedProfileId) {
       console.log("CollectionModal: Cannot collect - no selected profile ID");
       toast({
@@ -365,7 +375,7 @@ export default function CollectionConfirmationModal({
               </Button>
               <Button
                 onClick={handleConfirmCollection}
-                disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan}
+                disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan || profilesLoading}
                 className={`flex-1 h-8 text-xs flex items-center gap-1 ${
                   alreadyCollected 
                     ? 'bg-green-500 text-white cursor-not-allowed' 
@@ -379,13 +389,15 @@ export default function CollectionConfirmationModal({
                 <Check className="h-3 w-3" />
                 {collectItemMutation.isPending 
                   ? "Recording..." 
-                  : alreadyCollected
-                    ? "Collected"
-                    : !isFromQRScan
-                      ? "Scan QR Code"
-                      : huntAvailable 
-                        ? "Collect" 
-                        : "Cannot Collect"
+                  : profilesLoading
+                    ? "Loading Profile..."
+                    : alreadyCollected
+                      ? "Collected"
+                      : !isFromQRScan
+                        ? "Scan QR Code"
+                        : huntAvailable 
+                          ? "Collect" 
+                          : "Cannot Collect"
                 }
               </Button>
             </div>
