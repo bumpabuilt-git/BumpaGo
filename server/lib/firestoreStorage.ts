@@ -156,16 +156,15 @@ export class FirestoreStorage implements IStorage {
     console.log('Updating user ID:', id);
     console.log('Update data:', JSON.stringify(updates, null, 2));
     
-    // Find the document by the numeric ID field
-    const snapshot = await collections.users.where('id', '==', id).limit(1).get();
-    console.log('Found snapshot size:', snapshot.size);
+    // Use direct document reference (same approach as email validation)
+    const docRef = collections.users.doc(id.toString());
+    const doc = await docRef.get();
     
-    if (snapshot.empty) {
-      console.log('ERROR: User not found in Firestore');
+    if (!doc.exists) {
+      console.log('ERROR: User document not found in Firestore');
       throw new Error('User not found');
     }
     
-    const doc = snapshot.docs[0];
     const currentData = doc.data();
     console.log('Found user document with Firestore ID:', doc.id);
     console.log('Current data before update:', JSON.stringify({
@@ -174,13 +173,13 @@ export class FirestoreStorage implements IStorage {
       zipcode: currentData?.zipcode
     }, null, 2));
     
-    // Update the document using the correct Firestore document ID
+    // Update the document using direct reference (same as email validation)
     console.log('Performing Firestore update...');
-    await doc.ref.update(updates);
+    await docRef.update(updates);
     console.log('Firestore update completed');
     
     // Get the updated document
-    const updatedDoc = await doc.ref.get();
+    const updatedDoc = await docRef.get();
     const data = updatedDoc.data();
     
     console.log('Data after update:', JSON.stringify({
