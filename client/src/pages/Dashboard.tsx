@@ -34,6 +34,10 @@ export default function Dashboard() {
 
   // Check for QR code in URL parameters
   useEffect(() => {
+    console.log("=== DASHBOARD QR CHECK ===");
+    console.log("Current URL:", window.location.href);
+    console.log("Search params:", window.location.search);
+    
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     
@@ -43,6 +47,7 @@ export default function Dashboard() {
       fullUrl: window.location.href,
       search: window.location.search
     });
+    console.log("=== END QR CHECK ===");
     
     if (qrFromUrl && profile) {
       console.log("Processing QR code from URL:", qrFromUrl);
