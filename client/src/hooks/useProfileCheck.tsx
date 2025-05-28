@@ -34,9 +34,15 @@ export function useProfileCheck() {
               // User has no profiles, needs onboarding
               console.log('No profiles found - redirecting to onboarding');
               setNeedsOnboarding(true);
-              if (pendingItem) {
-                console.log('Redirecting to onboarding with QR:', pendingItem.qrCode);
-                setLocation(`/onboarding?qr=${pendingItem.qrCode}`);
+              
+              // Check for QR code from URL or context
+              const urlParams = new URLSearchParams(window.location.search);
+              const qrFromUrl = urlParams.get('qr');
+              const qrCode = qrFromUrl || pendingItem?.qrCode;
+              
+              if (qrCode) {
+                console.log('Redirecting to onboarding with QR:', qrCode);
+                setLocation(`/onboarding?qr=${qrCode}`);
               } else {
                 console.log('Redirecting to onboarding');
                 setLocation("/onboarding");

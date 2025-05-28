@@ -74,15 +74,25 @@ export function useEmailVerification() {
           const profiles = await profilesResponse.json();
           if (!profiles || profiles.length === 0) {
             // New user needs onboarding
-            if (pendingItem) {
-              setLocation(`/onboarding?qr=${pendingItem.qrCode}`);
+            // Check for QR code from URL or context
+            const urlParams = new URLSearchParams(window.location.search);
+            const qrFromUrl = urlParams.get('qr');
+            const qrCode = qrFromUrl || pendingItem?.qrCode;
+            
+            if (qrCode) {
+              setLocation(`/onboarding?qr=${qrCode}`);
             } else {
               setLocation("/onboarding");
             }
           } else {
             // Existing user goes to dashboard
-            if (pendingItem) {
-              setLocation(`/dashboard?qr=${pendingItem.qrCode}`);
+            // Check for QR code from URL or context
+            const urlParams = new URLSearchParams(window.location.search);
+            const qrFromUrl = urlParams.get('qr');
+            const qrCode = qrFromUrl || pendingItem?.qrCode;
+            
+            if (qrCode) {
+              setLocation(`/dashboard?qr=${qrCode}`);
             } else {
               setLocation("/dashboard");
             }
