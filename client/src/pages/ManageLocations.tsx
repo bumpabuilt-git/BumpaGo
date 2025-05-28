@@ -62,13 +62,13 @@ export default function ManageLocations() {
     city: "",
     state: "",
     zip: "",
-
     owners: [],
     locationImageUrl: null,
     locationImagePath: null,
     logoUrl: null,
     logoPath: null,
     website: "",
+    phoneNumber: "",
     facebookHandle: "",
     instagramHandle: "",
   });
