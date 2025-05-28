@@ -43,10 +43,11 @@ function Router() {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     
-    // Only handle QR codes for non-authenticated users (authenticated users are handled by Dashboard)
+    // Handle QR codes for both authenticated and non-authenticated users
     if (qrFromUrl && !user) {
-      console.log("App.tsx: Found QR code for non-authenticated user:", qrFromUrl);
-      // User is not authenticated, store the QR code for later processing
+      console.log("App.tsx: Found QR code for non-authenticated user, storing in localStorage:", qrFromUrl);
+      // Store QR code in localStorage for Dashboard to process after authentication
+      localStorage.setItem('pendingQrCode', qrFromUrl);
       setPendingQRCode(qrFromUrl);
       
       // Fetch item information to show on login screen
@@ -67,8 +68,11 @@ function Router() {
       // Clear the URL parameter to avoid repeated processing
       window.history.replaceState({}, '', window.location.pathname);
     } else if (qrFromUrl && user) {
-      console.log("App.tsx: Found QR code for authenticated user, letting Dashboard handle it:", qrFromUrl);
-      // Let Dashboard component handle QR codes for authenticated users
+      console.log("App.tsx: Found QR code for authenticated user, storing for Dashboard:", qrFromUrl);
+      // Store in localStorage so Dashboard can process it
+      localStorage.setItem('pendingQrCode', qrFromUrl);
+      // Clear the URL parameter immediately
+      window.history.replaceState({}, '', window.location.pathname);
     }
   }, [user, setPendingQRCode, setPendingItem]);
 
