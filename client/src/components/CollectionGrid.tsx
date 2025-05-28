@@ -85,7 +85,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
   return (
     <div className="p-4">
       {/* Collection Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
         {filteredItems?.sort((a: any, b: any) => {
           // Helper function to get remaining quantity for exclusive items
           const getQuantityLeft = (item: any) => {
@@ -143,9 +143,9 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                   : "border-2 border-gray-200 bg-white opacity-60"
               }`}
             >
-              <CardContent className="p-4">
+              <CardContent className="p-2">
                 {/* Item image container with star outside grayscale area */}
-                <div className="w-full aspect-[4/3] rounded-lg mb-3 overflow-hidden flex items-center justify-center relative">
+                <div className="w-full aspect-[4/3] rounded-lg mb-2 overflow-hidden flex items-center justify-center relative">
                   <div className={`w-full h-full ${!isCollected ? "grayscale" : ""}`}>
                     {item.imageUrl ? (
                       <img
@@ -177,7 +177,7 @@ export default function CollectionGrid({ profileId, huntId }: CollectionGridProp
                 
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
-                    <h3 className={`font-semibold text-sm truncate ${
+                    <h3 className={`font-semibold text-xs truncate ${
                       isCollected ? "text-gray-900" : "text-gray-600"
                     }`}>
                       {item.name}
