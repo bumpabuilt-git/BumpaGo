@@ -363,7 +363,7 @@ export default function Dashboard() {
                 
                 if (daysUntilStart > 0) {
                   return (
-                    <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
                       <p className="text-blue-800 text-center font-medium">
                         Collection begins in {daysUntilStart} {daysUntilStart === 1 ? 'day' : 'days'}
                       </p>
