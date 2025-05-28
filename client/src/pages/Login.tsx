@@ -77,22 +77,14 @@ export default function Login() {
         await signUp(email, password);
         toast({
           title: "Account Created!",
-          description: "Welcome to Bumpa Built! Now let's set up your profile.",
+          description: "Please check your email to verify your account before continuing.",
         });
-        // New users go to onboarding, preserve QR code if present
-        if (pendingItem) {
-          setLocation(`/onboarding?qr=${pendingItem.qrCode}`);
-        } else {
-          setLocation("/onboarding");
-        }
+        // New users stay on login page - email verification will handle the redirect
+        // Don't redirect to onboarding yet - let email verification complete first
       } else {
         await signIn(email, password);
-        // Existing users go to dashboard, with QR code if pending
-        if (pendingItem) {
-          setLocation(`/dashboard?qr=${pendingItem.qrCode}`);
-        } else {
-          setLocation("/dashboard");
-        }
+        // Existing users - let email verification check handle the redirect
+        // Don't redirect immediately - let App.tsx check email validation status first
       }
     } catch (error: any) {
       const message = error.code === 'auth/email-already-in-use' 
