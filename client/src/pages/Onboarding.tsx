@@ -229,8 +229,14 @@ export default function Onboarding() {
             description: `Profile created and ${pendingItem.name} has been added to your collection!`,
           });
           
-          // Clear the pending data
+          // Don't clear pending data yet - save QR code for redirect
+          const qrCodeForRedirect = pendingQRCode;
           clearPendingData();
+          
+          // Redirect with QR code preserved
+          const qrParam = qrCodeForRedirect ? `?qr=${qrCodeForRedirect}` : '';
+          setLocation(`/dashboard${qrParam}`);
+          return;
         } catch (error) {
           console.error("Error collecting pending item:", error);
           toast({
