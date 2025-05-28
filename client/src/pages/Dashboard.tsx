@@ -33,21 +33,23 @@ export default function Dashboard() {
   const { data: collections } = useCollections(profile?.id);
   const processedQRRef = useRef(false);
 
-  // Check for QR code in URL parameters
+  // Check for QR code in URL parameters - only after initial loading is complete
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     
-    if (qrFromUrl && profile && !processedQRRef.current) {
+    if (qrFromUrl && profile && allProfiles && !processedQRRef.current) {
       processedQRRef.current = true;
       
       // Clear the URL parameter immediately to avoid repeated processing
       window.history.replaceState({}, '', window.location.pathname);
       
-      // Process the QR code automatically like manual entry
-      handleQRCodeFromUrl(qrFromUrl);
+      // Add a small delay to ensure all initial loading is complete
+      setTimeout(() => {
+        handleQRCodeFromUrl(qrFromUrl);
+      }, 500);
     }
-  }, [profile]); // Re-run when profile loads
+  }, [profile, allProfiles]); // Re-run when profile and allProfiles load
 
   const handleQRCodeFromUrl = async (qrCode: string) => {
     try {
