@@ -280,7 +280,7 @@ export default function Dashboard() {
     );
   }
 
-  const collectedCount = collections?.filter(c => c.photoStatus === "approved").length || 0;
+  const collectedCount = currentCollections?.filter(c => c.photoStatus === "approved").length || 0;
   const totalItems = 8;
 
   return (
