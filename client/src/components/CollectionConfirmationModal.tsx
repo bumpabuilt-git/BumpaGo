@@ -169,7 +169,9 @@ export default function CollectionConfirmationModal({
     collectItemMutation.mutate();
   };
 
-  if (!item || !location) return null;
+  // Allow modal to render even if item or location is temporarily undefined
+  // The modal will handle loading states internally
+  if (!isOpen) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={() => {}}>
