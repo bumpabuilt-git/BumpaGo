@@ -316,7 +316,19 @@ export default function Dashboard() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
-                    {allProfiles.map((profile) => (
+                    {allProfiles
+                      .slice()
+                      .sort((a, b) => {
+                        // "You" (isSelf) always comes first
+                        if (a.isSelf && !b.isSelf) return -1;
+                        if (!a.isSelf && b.isSelf) return 1;
+                        // For non-self profiles, sort alphabetically by first name
+                        if (!a.isSelf && !b.isSelf) {
+                          return a.firstName.localeCompare(b.firstName);
+                        }
+                        return 0;
+                      })
+                      .map((profile) => (
                       <DropdownMenuItem
                         key={profile.id}
                         onClick={() => setCurrentProfile(profile)}
