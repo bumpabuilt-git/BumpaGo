@@ -41,6 +41,8 @@ interface LocationFormData {
   owners: string;
   locationImageUrl: string;
   logoUrl: string;
+  bannerImageUrl: string;
+  website: string;
   facebookHandle: string;
   instagramHandle: string;
 }
@@ -62,6 +64,8 @@ export default function ManageLocations() {
     owners: "",
     locationImageUrl: "",
     logoUrl: "",
+    bannerImageUrl: "",
+    website: "",
     facebookHandle: "",
     instagramHandle: "",
   });
@@ -212,6 +216,8 @@ export default function ManageLocations() {
       owners: "",
       locationImageUrl: "",
       logoUrl: "",
+      bannerImageUrl: "",
+      website: "",
       facebookHandle: "",
       instagramHandle: "",
     });
@@ -235,6 +241,8 @@ export default function ManageLocations() {
       owners: location.owners.join(", "),
       locationImageUrl: location.locationImageUrl || "",
       logoUrl: location.logoUrl || "",
+      bannerImageUrl: location.bannerImageUrl || "",
+      website: location.website || "",
       facebookHandle: location.facebookHandle || "",
       instagramHandle: location.instagramHandle || "",
     });
