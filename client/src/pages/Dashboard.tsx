@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
@@ -34,6 +34,7 @@ export default function Dashboard() {
 
   // Store QR code immediately on component mount (before any redirects)
   const [qrCodeFromUrl, setQrCodeFromUrl] = useState<string | null>(null);
+  const hasProcessedQrCode = useRef(false);
   
   useEffect(() => {
     console.log("=== DASHBOARD QR CHECK ===");
@@ -67,10 +68,11 @@ export default function Dashboard() {
     }
   }, []); // Only run once on mount
   
-  // Process stored QR code when profile loads
+  // Process stored QR code when profile loads - only once
   useEffect(() => {
-    if (qrCodeFromUrl && profile) {
+    if (qrCodeFromUrl && profile && !hasProcessedQrCode.current) {
       console.log("Processing stored QR code:", qrCodeFromUrl);
+      hasProcessedQrCode.current = true; // Prevent multiple processing
       handleQRCodeFromUrl(qrCodeFromUrl);
       setQrCodeFromUrl(null); // Clear after processing
       localStorage.removeItem('pendingQrCode'); // Clear from localStorage
