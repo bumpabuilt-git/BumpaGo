@@ -326,10 +326,8 @@ export class FirestoreStorage implements IStorage {
     return snapshot.docs.map(doc => {
       const data = doc.data();
       
-      // Debug: Check if this is the Bumpa Built location and log its data
-      if (data.name === "Bumpa Built") {
-        console.log('getAllLocations - Bumpa Built raw data:', JSON.stringify(data, null, 2));
-      }
+      // Debug: Log all locations to find phone number issue
+      console.log(`getAllLocations - ${data.name}: phoneNumber = ${data.phoneNumber}`);
 
       const id = data.id || Math.floor(Math.random() * 2147483647);
       const locationData = { 
@@ -351,11 +349,6 @@ export class FirestoreStorage implements IStorage {
         instagramHandle: data.instagramHandle || null,
         lastUpdated: data.lastUpdated?.toDate ? data.lastUpdated.toDate() : data.lastUpdated
       };
-      
-      // Debug: Log the mapped data for Bumpa Built
-      if (data.name === "Bumpa Built") {
-        console.log('getAllLocations - Bumpa Built mapped data:', JSON.stringify(locationData, null, 2));
-      }
       
       return locationData;
     });
