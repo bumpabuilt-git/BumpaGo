@@ -26,109 +26,69 @@ export default function Admin() {
             </Button>
           </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Manage Users Card */}
+          {/* Users Card */}
           <Card 
             className="cursor-pointer hover:shadow-lg transition-shadow" 
             onClick={() => setLocation('/admin/users')}
           >
-            <CardHeader className="flex flex-row items-center space-y-0 pb-2">
-              <div className="flex-1">
-                <CardTitle className="text-lg">Manage Users</CardTitle>
-                <CardDescription>
-                  View and edit user accounts, roles, and status
-                </CardDescription>
+            <CardHeader className="flex flex-row items-center justify-center space-y-0 py-6">
+              <div className="flex-1 text-center">
+                <CardTitle className="text-lg">Users</CardTitle>
               </div>
               <Users className="h-8 w-8 text-blue-600" />
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Click to manage user accounts
-              </p>
-            </CardContent>
           </Card>
 
-          {/* Manage Locations Card */}
+          {/* Locations Card */}
           <Card 
             className="cursor-pointer hover:shadow-lg transition-shadow" 
             onClick={() => setLocation('/admin/locations')}
           >
-            <CardHeader className="flex flex-row items-center space-y-0 pb-2">
-              <div className="flex-1">
-                <CardTitle className="text-lg">Manage Locations</CardTitle>
-                <CardDescription>
-                  Configure hunt locations and settings
-                </CardDescription>
+            <CardHeader className="flex flex-row items-center justify-center space-y-0 py-6">
+              <div className="flex-1 text-center">
+                <CardTitle className="text-lg">Locations</CardTitle>
               </div>
               <MapPin className="h-8 w-8 text-blue-600" />
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Click to manage hunt locations
-              </p>
-            </CardContent>
           </Card>
 
-          {/* Manage Items Card */}
+          {/* Items Card */}
           <Card 
             className="cursor-pointer hover:shadow-lg transition-shadow" 
             onClick={() => setLocation('/admin/items')}
           >
-            <CardHeader className="flex flex-row items-center space-y-0 pb-2">
-              <div className="flex-1">
-                <CardTitle className="text-lg">Manage Items</CardTitle>
-                <CardDescription>
-                  Create and manage hunt items and QR codes
-                </CardDescription>
+            <CardHeader className="flex flex-row items-center justify-center space-y-0 py-6">
+              <div className="flex-1 text-center">
+                <CardTitle className="text-lg">Items</CardTitle>
               </div>
               <Package className="h-8 w-8 text-blue-600" />
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Click to manage hunt items
-              </p>
-            </CardContent>
           </Card>
 
-          {/* Manage Hunts Card */}
+          {/* Collections Card */}
           <Card 
             className="cursor-pointer hover:shadow-lg transition-shadow" 
             onClick={() => setLocation('/admin/collections')}
           >
-            <CardHeader className="flex flex-row items-center space-y-0 pb-2">
-              <div className="flex-1">
-                <CardTitle className="text-lg">Manage Collections</CardTitle>
-                <CardDescription>
-                  Create and manage scavenger collections
-                </CardDescription>
+            <CardHeader className="flex flex-row items-center justify-center space-y-0 py-6">
+              <div className="flex-1 text-center">
+                <CardTitle className="text-lg">Collections</CardTitle>
               </div>
               <Calendar className="h-8 w-8 text-blue-600" />
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Click to manage scavenger collections
-              </p>
-            </CardContent>
           </Card>
 
-          {/* Email Test Card */}
+          {/* Email Testing Card */}
           <Card 
             className="cursor-pointer hover:shadow-lg transition-shadow" 
             onClick={() => setLocation('/admin/email-test')}
           >
-            <CardHeader className="flex flex-row items-center space-y-0 pb-2">
-              <div className="flex-1">
+            <CardHeader className="flex flex-row items-center justify-center space-y-0 py-6">
+              <div className="flex-1 text-center">
                 <CardTitle className="text-lg">Email Testing</CardTitle>
-                <CardDescription>
-                  Test email configuration and send sample emails
-                </CardDescription>
               </div>
               <Mail className="h-8 w-8 text-blue-600" />
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Click to test email functionality
-              </p>
-            </CardContent>
           </Card>
         </div>
         </div>
