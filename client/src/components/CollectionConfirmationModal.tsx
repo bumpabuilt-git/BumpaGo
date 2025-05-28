@@ -182,7 +182,7 @@ export default function CollectionConfirmationModal({
         >
           <div className="space-y-3">
           {/* Trading Card - Navy border with light blue interior */}
-          <div className="bg-[#173075] p-3 rounded-xl" style={{ aspectRatio: '2.5/3.5' }}>
+          <div className="bg-[#173075] p-3 rounded-xl trading-card" style={{ aspectRatio: '2.5/3.5' }}>
             <div className="bg-[#B2DCF6] h-full rounded-lg p-2 flex flex-col">
               
               {/* Header with logo and item name */}
@@ -191,16 +191,15 @@ export default function CollectionConfirmationModal({
                   <img 
                     src={bumpaBuiltLogo} 
                     alt="Bumpa Built" 
-                    className="object-contain"
-                    style={{ width: '2.5vw', height: '2.5vw', minWidth: '16px', minHeight: '16px', maxWidth: '24px', maxHeight: '24px' }}
+                    className="object-contain logo-small"
                   />
                   <div>
-                    <h2 className="text-black font-bold leading-tight" style={{ fontSize: 'clamp(14px, 2.2vw, 20px)' }}>{item.name}</h2>
+                    <h2 className="text-black font-bold leading-tight">{item.name}</h2>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
-                  <span className="text-black font-bold" style={{ fontSize: 'clamp(12px, 1.8vw, 16px)' }}>{globalCollectionCount}</span>
-                  <Search className="text-[#173075]" style={{ width: 'clamp(12px, 1.5vw, 16px)', height: 'clamp(12px, 1.5vw, 16px)' }} />
+                  <span className="text-black font-bold collection-count">{globalCollectionCount}</span>
+                  <Search className="text-[#173075] icon-small" />
                 </div>
               </div>
 
@@ -225,8 +224,8 @@ export default function CollectionConfirmationModal({
                   {/* Exclusive badge overlay on top-left of image */}
                   {item.isExclusive && (
                     <div className="absolute top-2 left-2">
-                      <div className="inline-flex items-center gap-1 bg-[#E7A74F] text-white rounded-full font-semibold shadow-lg" style={{ padding: 'clamp(4px, 0.8vw, 8px) clamp(8px, 1.2vw, 12px)', fontSize: 'clamp(8px, 1.2vw, 11px)' }}>
-                        <Star className="fill-current" style={{ width: 'clamp(8px, 1.2vw, 12px)', height: 'clamp(8px, 1.2vw, 12px)' }} />
+                      <div className="inline-flex items-center gap-1 bg-[#E7A74F] text-white rounded-full font-semibold shadow-lg px-2 py-1 exclusive-badge">
+                        <Star className="fill-current icon-small" />
                         Exclusive
                       </div>
                     </div>
@@ -237,7 +236,7 @@ export default function CollectionConfirmationModal({
               {/* Item Description - moved right below image */}
               {item.description && (
                 <div className="mb-2">
-                  <p className="text-black leading-tight" style={{ fontSize: 'clamp(9px, 1.3vw, 12px)' }}>
+                  <p className="text-black leading-tight item-description">
                     {item.description}
                   </p>
                 </div>
@@ -252,7 +251,7 @@ export default function CollectionConfirmationModal({
               >
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0 self-stretch flex items-center">
-                    <div style={{ width: 'clamp(48px, 6vw, 64px)', height: 'clamp(48px, 6vw, 64px)' }}>
+                    <div className="logo-location">
                       {actualLocation?.logoUrl ? (
                         <img 
                           src={actualLocation.logoUrl} 
@@ -261,16 +260,16 @@ export default function CollectionConfirmationModal({
                         />
                       ) : (
                         <div className="w-full h-full bg-[#173075] flex items-center justify-center">
-                          <MapPin className="text-white" style={{ width: 'clamp(20px, 2.5vw, 24px)', height: 'clamp(20px, 2.5vw, 24px)' }} />
+                          <MapPin className="text-white icon-medium" />
                         </div>
                       )}
                     </div>
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-black mb-0.5" style={{ fontSize: 'clamp(11px, 1.6vw, 14px)' }}>
+                    <h3 className="font-bold text-black mb-0.5 location-name">
                       {actualLocation?.name || 'Unknown Location'}
                     </h3>
-                    <div className="text-gray-600 space-y-0" style={{ fontSize: 'clamp(8px, 1.1vw, 10px)' }}>
+                    <div className="text-gray-600 space-y-0 location-details">
                       {actualLocation?.street && (
                         <div className="block">
                           {actualLocation.street}, {actualLocation.city}, {actualLocation.state}
@@ -289,7 +288,7 @@ export default function CollectionConfirmationModal({
 
               {/* Hunt Badge */}
               {itemHunt && (
-                <div className="bg-[#E7A74F] text-white text-center rounded-lg font-bold" style={{ padding: 'clamp(6px, 1.2vw, 8px) clamp(12px, 2vw, 16px)', fontSize: 'clamp(10px, 1.5vw, 14px)' }}>
+                <div className="bg-[#E7A74F] text-white text-center rounded-lg font-bold py-2 px-4 hunt-badge">
                   {itemHunt.name}
                 </div>
               )}

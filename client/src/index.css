@@ -41,6 +41,67 @@
   --navy: 213 94% 20%; /* #1e3a8a - navy blue */
 }
 
+/* Trading Card Responsive Typography */
+.trading-card {
+  container-type: inline-size;
+}
+
+@container (min-width: 200px) {
+  .trading-card h2 { font-size: 1rem; }
+  .trading-card .collection-count { font-size: 0.75rem; }
+  .trading-card .item-description { font-size: 0.65rem; }
+  .trading-card .location-name { font-size: 0.7rem; }
+  .trading-card .location-details { font-size: 0.55rem; }
+  .trading-card .hunt-badge { font-size: 0.7rem; }
+  .trading-card .exclusive-badge { font-size: 0.6rem; }
+  .trading-card .logo-small { width: 1rem; height: 1rem; }
+  .trading-card .logo-location { width: 2.5rem; height: 2.5rem; }
+  .trading-card .icon-small { width: 0.75rem; height: 0.75rem; }
+  .trading-card .icon-medium { width: 1rem; height: 1rem; }
+}
+
+@container (min-width: 300px) {
+  .trading-card h2 { font-size: 1.1rem; }
+  .trading-card .collection-count { font-size: 0.8rem; }
+  .trading-card .item-description { font-size: 0.7rem; }
+  .trading-card .location-name { font-size: 0.75rem; }
+  .trading-card .location-details { font-size: 0.6rem; }
+  .trading-card .hunt-badge { font-size: 0.75rem; }
+  .trading-card .exclusive-badge { font-size: 0.65rem; }
+  .trading-card .logo-small { width: 1.25rem; height: 1.25rem; }
+  .trading-card .logo-location { width: 3rem; height: 3rem; }
+  .trading-card .icon-small { width: 0.8rem; height: 0.8rem; }
+  .trading-card .icon-medium { width: 1.1rem; height: 1.1rem; }
+}
+
+@container (min-width: 400px) {
+  .trading-card h2 { font-size: 1.25rem; }
+  .trading-card .collection-count { font-size: 0.9rem; }
+  .trading-card .item-description { font-size: 0.75rem; }
+  .trading-card .location-name { font-size: 0.85rem; }
+  .trading-card .location-details { font-size: 0.65rem; }
+  .trading-card .hunt-badge { font-size: 0.85rem; }
+  .trading-card .exclusive-badge { font-size: 0.7rem; }
+  .trading-card .logo-small { width: 1.5rem; height: 1.5rem; }
+  .trading-card .logo-location { width: 3.5rem; height: 3.5rem; }
+  .trading-card .icon-small { width: 0.9rem; height: 0.9rem; }
+  .trading-card .icon-medium { width: 1.25rem; height: 1.25rem; }
+}
+
+@container (min-width: 500px) {
+  .trading-card h2 { font-size: 1.4rem; }
+  .trading-card .collection-count { font-size: 1rem; }
+  .trading-card .item-description { font-size: 0.8rem; }
+  .trading-card .location-name { font-size: 0.9rem; }
+  .trading-card .location-details { font-size: 0.7rem; }
+  .trading-card .hunt-badge { font-size: 0.9rem; }
+  .trading-card .exclusive-badge { font-size: 0.75rem; }
+  .trading-card .logo-small { width: 1.75rem; height: 1.75rem; }
+  .trading-card .logo-location { width: 4rem; height: 4rem; }
+  .trading-card .icon-small { width: 1rem; height: 1rem; }
+  .trading-card .icon-medium { width: 1.4rem; height: 1.4rem; }
+}
+
 .dark {
   --background: 240 10% 3.9%;
   --foreground: 0 0% 98%;
