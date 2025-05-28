@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { MapPin, User } from "lucide-react";
+import { User } from "lucide-react";
+import Layout from "@/components/Layout";
 
 export default function Onboarding() {
   const [, setLocation] = useLocation();
@@ -161,20 +162,18 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-navy to-blue-900 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="bg-navy/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-            <MapPin className="text-navy h-8 w-8" />
-          </div>
-          <CardTitle className="text-2xl text-gray-900">Welcome to BumpaGo!</CardTitle>
-          <CardDescription>
-            {step === 1 
-              ? "Let's start by getting your account information." 
-              : "Now, who will be doing the scavenger hunt?"
-            }
-          </CardDescription>
-        </CardHeader>
+    <Layout>
+      <div className="flex items-center justify-center p-4 min-h-[calc(100vh-200px)]">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl text-gray-900">Welcome to BumpaGo!</CardTitle>
+            <CardDescription>
+              {step === 1 
+                ? "Let's start by getting your account information." 
+                : "Now, who will be doing the scavenger hunt?"
+              }
+            </CardDescription>
+          </CardHeader>
         
         <CardContent>
           {step === 1 && (
@@ -306,7 +305,8 @@ export default function Onboarding() {
             </div>
           )}
         </CardContent>
-      </Card>
-    </div>
+        </Card>
+      </div>
+    </Layout>
   );
 }
