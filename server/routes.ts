@@ -787,16 +787,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (profiles.length > 0) {
           // Existing user with profiles - go to dashboard
           if (qr) {
-            res.redirect(`${baseUrl}/?verified=true&redirect=dashboard&qr=${qr}`);
+            res.redirect(`/dashboard?qr=${qr}&verified=true`);
           } else {
-            res.redirect(`${baseUrl}/?verified=true&redirect=dashboard`);
+            res.redirect(`/dashboard?verified=true`);
           }
         } else {
           // New user without profiles - go to onboarding
           if (qr) {
-            res.redirect(`${baseUrl}/?verified=true&redirect=onboarding&qr=${qr}`);
+            res.redirect(`/onboarding?qr=${qr}&verified=true`);
           } else {
-            res.redirect(`${baseUrl}/?verified=true&redirect=onboarding`);
+            res.redirect(`/onboarding?verified=true`);
           }
         }
       } else {
