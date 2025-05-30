@@ -318,6 +318,15 @@ export default function CollectionConfirmationModal({
                       </div>
                     </div>
                   )}
+                  
+                  {/* Collection checkmark overlay on top-right of image */}
+                  {alreadyCollected && (
+                    <div className="absolute top-2 right-2">
+                      <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center shadow-lg">
+                        <Check className="h-4 w-4 text-white" />
+                      </div>
+                    </div>
+                  )}
                 </div>
                 
                 {/* Item Description - flows directly below image with fixed height for 4 lines */}
