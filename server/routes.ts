@@ -1148,48 +1148,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         try {
-          // Use Firebase Admin SDK for server-side upload
-          const { getStorage: getAdminStorage } = await import("firebase-admin/storage");
-          const { adminApp } = await import("./lib/firestore");
+          // Validate file type and size
+          const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+          if (!allowedTypes.includes(file.mimetype)) {
+            return res.status(400).json({ 
+              message: "Invalid file type. Please upload a JPEG, PNG, or WebP image." 
+            });
+          }
 
-          // Get Admin Storage instance
-          const bucket = getAdminStorage(adminApp).bucket();
+          const maxSize = 5 * 1024 * 1024; // 5MB
+          if (file.size > maxSize) {
+            return res.status(400).json({ 
+              message: "File too large. Maximum size is 5MB." 
+            });
+          }
 
-          // Create file name
-          const fileName = `content-images/${Date.now()}_${file.originalname}`;
-          const fileRef = bucket.file(fileName);
+          // Convert to base64 data URL for immediate use
+          const base64Data = file.buffer.toString('base64');
+          const dataUrl = `data:${file.mimetype};base64,${base64Data}`;
 
-          // Upload the file buffer
-          await fileRef.save(file.buffer, {
-            metadata: {
-              contentType: file.mimetype,
-            },
-            public: true,
-          });
-
-          // Make the file publicly accessible
-          await fileRef.makePublic();
-
-          // Get the public URL
-          const downloadURL = `https://storage.googleapis.com/${bucket.name}/${fileName}`;
-
-          console.log("Successfully uploaded content image:", downloadURL);
+          console.log("Successfully processed content image (base64)");
           
           // Update the content settings with the new image URL
-          contentSettings.mainImageUrl = downloadURL;
+          contentSettings.mainImageUrl = dataUrl;
           contentSettings.lastUpdated = new Date().toISOString();
           
           // Return the new image URL
           res.json({ 
             success: true,
-            imageUrl: downloadURL,
+            imageUrl: dataUrl,
             message: "Image uploaded successfully"
           });
 
         } catch (uploadError: any) {
-          console.error("Firebase Admin Storage upload error:", uploadError);
+          console.error("Image processing error:", uploadError);
           res.status(500).json({ 
-            message: "Failed to upload image to storage",
+            message: "Failed to process image",
             error: uploadError?.message || "Unknown error"
           });
         }
