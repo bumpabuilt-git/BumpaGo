@@ -522,31 +522,34 @@ export default function Login() {
       </div>
 
       {/* SEO Content Section */}
-      <div className="bg-gray-50 py-12 px-4">
+      <section className="bg-gray-50 py-12 px-4">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl font-bold text-center text-navy mb-8">What is BumpaGo?</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 text-center">
+          <p className="text-lg text-center text-gray-700 mb-8 max-w-3xl mx-auto">
+            BumpaGo is a family-friendly scavenger hunt where you visit local businesses, discover hidden 3D-printed minis, and collect them all to earn rewards and prizes.
+          </p>
+          <div className="grid md:grid-cols-3 gap-8 text-center">
             <div>
-              <h3 className="text-xl font-semibold text-navy mb-3">Explore Your City</h3>
+              <h3 className="text-xl font-semibold text-navy mb-3">Scan QR codes at participating locations</h3>
               <p className="text-gray-700">
-                Discover hidden gems and local businesses through interactive scavenger hunts designed to showcase the best of your community.
+                Visit local businesses and scan unique QR codes to discover and collect digital miniatures.
               </p>
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-navy mb-3">Collect Digital Items</h3>
+              <h3 className="text-xl font-semibold text-navy mb-3">Collect unique digital miniatures</h3>
               <p className="text-gray-700">
-                Scan QR codes at participating locations to collect unique digital trading cards and build your personal collection.
+                Build your personal collection of digital trading cards representing 3D-printed miniatures.
               </p>
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-navy mb-3">Win Amazing Prizes</h3>
+              <h3 className="text-xl font-semibold text-navy mb-3">Complete hunts to unlock rewards and enter raffles</h3>
               <p className="text-gray-700">
-                Complete collections to earn reward codes and enter raffles for exciting prizes from local businesses and partners.
+                Finish collections to earn reward codes and enter exciting raffles for prizes from local partners.
               </p>
             </div>
           </div>
         </div>
-        </div>
+      </section>
       </div>
     </Layout>
   );
