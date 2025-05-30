@@ -81,6 +81,36 @@ export default function Login() {
     }
   }, [authStep]);
 
+  // Focus email field when page becomes visible (for navigation from menu)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden && authStep === 'email') {
+        setTimeout(() => {
+          const emailInput = document.getElementById('email');
+          if (emailInput) {
+            emailInput.focus();
+          }
+        }, 150);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    
+    // Also focus when component first loads
+    if (authStep === 'email') {
+      setTimeout(() => {
+        const emailInput = document.getElementById('email');
+        if (emailInput) {
+          emailInput.focus();
+        }
+      }, 200);
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
   // Function to check if user is 13 or older
   const checkAge = (birthDate: string) => {
     if (!birthDate) return false;
