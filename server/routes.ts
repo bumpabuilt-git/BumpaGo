@@ -1113,14 +1113,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // In-memory storage for content settings
+  let contentSettings = {
+    mainImageUrl: "/src/assets/Untitled design (7).png", // Default adventure image
+    lastUpdated: new Date().toISOString()
+  };
+
   // Content management endpoints
   app.get("/api/content/settings", async (req, res) => {
     try {
-      // For now, return the current main image URL (the one used in Login.tsx)
-      const contentSettings = {
-        mainImageUrl: "/src/assets/Untitled design (7).png", // Current adventure image
-        lastUpdated: new Date().toISOString()
-      };
       res.json(contentSettings);
     } catch (error) {
       console.error("Error fetching content settings:", error);
@@ -1130,14 +1131,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/content/main-image", async (req, res) => {
     try {
-      // This would handle file upload and storage
-      // For now, we'll return a success response indicating the feature is ready
-      // but requires integration with your preferred file storage service
+      // Handle multipart form data for file upload
+      const multer = require('multer');
+      const upload = multer({ storage: multer.memoryStorage() });
       
-      res.status(501).json({ 
-        message: "Image upload functionality requires file storage configuration",
-        note: "Please configure your preferred cloud storage service (Firebase Storage, AWS S3, etc.)"
+      // Use multer middleware
+      upload.single('image')(req as any, res, async (err: any) => {
+        if (err) {
+          console.error("Multer error:", err);
+          return res.status(400).json({ message: "File upload error" });
+        }
+
+        const file = (req as any).file;
+        if (!file) {
+          return res.status(400).json({ message: "No file provided" });
+        }
+
+        try {
+          // Import Firebase Storage
+          const { getStorage, ref, uploadBytes, getDownloadURL } = await import("firebase/storage");
+          const { storage: firebaseStorage } = await import("../client/src/lib/firebase");
+
+          // Create a reference to the content images folder
+          const fileName = `content-images/${Date.now()}_${file.originalname}`;
+          const storageRef = ref(firebaseStorage, fileName);
+
+          // Upload the file
+          const snapshot = await uploadBytes(storageRef, file.buffer, {
+            contentType: file.mimetype,
+          });
+
+          // Get the download URL
+          const downloadURL = await getDownloadURL(snapshot.ref);
+
+          console.log("Successfully uploaded content image:", downloadURL);
+          
+          // Update the content settings with the new image URL
+          contentSettings.mainImageUrl = downloadURL;
+          contentSettings.lastUpdated = new Date().toISOString();
+          
+          // Return the new image URL
+          res.json({ 
+            success: true,
+            imageUrl: downloadURL,
+            message: "Image uploaded successfully"
+          });
+
+        } catch (uploadError: any) {
+          console.error("Firebase Storage upload error:", uploadError);
+          res.status(500).json({ 
+            message: "Failed to upload image to storage",
+            error: uploadError?.message || "Unknown error"
+          });
+        }
       });
+
     } catch (error) {
       console.error("Error uploading main image:", error);
       res.status(500).json({ message: "Failed to upload image" });

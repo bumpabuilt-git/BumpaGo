@@ -1,0 +1,27 @@
+// Firebase Storage Security Rules
+// Copy and paste these rules into your Firebase Console > Storage > Rules
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow read access to all users for public content
+    match /{allPaths=**} {
+      allow read;
+    }
+    
+    // Allow authenticated users to upload content images (admin functionality)
+    match /content-images/{imageId} {
+      allow write: if request.auth != null;
+    }
+    
+    // Existing hunt image uploads (keep your current rules)
+    match /hunts/{imageId} {
+      allow write: if request.auth != null;
+    }
+    
+    // Add any other existing rules you have for user uploads, profile images, etc.
+    // match /user-uploads/{userId}/{imageId} {
+    //   allow write: if request.auth != null && request.auth.uid == userId;
+    // }
+  }
+}

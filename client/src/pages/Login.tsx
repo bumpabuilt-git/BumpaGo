@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Eye, EyeOff, Calendar } from "lucide-react";
 import Layout from "@/components/Layout";
+import { useQuery } from "@tanstack/react-query";
 import adventureImage from "@assets/Untitled design (7).png";
 
 export default function Login() {
@@ -26,6 +27,12 @@ export default function Login() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [signupStep, setSignupStep] = useState(1); // 1: email + DOB, 2: password fields
   const [isOldEnough, setIsOldEnough] = useState(false);
+
+  // Fetch content settings to get the current main image URL
+  const { data: contentSettings } = useQuery({
+    queryKey: ['/api/content/settings'],
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
   // Helper function to preserve QR code in URL when changing modes/steps
   const preserveQRInUrl = () => {
