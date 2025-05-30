@@ -1,23 +1,22 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/contexts/AuthContext";
-import { useQRCode } from "@/contexts/QRCodeContext";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Eye, EyeOff } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { MapPin, Eye, EyeOff, Calendar } from "lucide-react";
-import Layout from "@/components/Layout";
 import { useQuery } from "@tanstack/react-query";
-
+import { useQRCode } from "../contexts/QRCodeContext";
 
 export default function Login() {
   const [, setLocation] = useLocation();
   const { signUp, signIn } = useAuth();
   const { toast } = useToast();
   const { pendingItem, pendingQRCode, setPendingQRCode, setPendingItem } = useQRCode();
-  const [isSignUp, setIsSignUp] = useState(true); // Default to signup form
+  const [authStep, setAuthStep] = useState<'email' | 'login' | 'age' | 'password'>('email');
+  const [userExists, setUserExists] = useState(false);
   const [email, setEmail] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [password, setPassword] = useState("");
@@ -25,7 +24,6 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [signupStep, setSignupStep] = useState(1); // 1: email + DOB, 2: password fields
   const [isOldEnough, setIsOldEnough] = useState(false);
 
   // Fetch content settings to get the current main image URL
@@ -41,16 +39,6 @@ export default function Login() {
   const getMainImageUrl = () => {
     // Always use the content settings URL, whether it's a Firebase Storage URL or default asset
     return contentSettings?.mainImageUrl || "/src/assets/Untitled design (7).png";
-  };
-
-  // Helper function to preserve QR code in URL when changing modes/steps
-  const preserveQRInUrl = () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const qrCode = urlParams.get('qr');
-    if (qrCode) {
-      return `?qr=${qrCode}`;
-    }
-    return '';
   };
 
   // Check for QR code in URL when login component loads
@@ -76,8 +64,6 @@ export default function Login() {
       };
       
       fetchItemInfo();
-      
-      // Keep the QR parameter in the URL - don't clear it
     }
   }, [setPendingQRCode, setPendingItem, pendingItem]);
 
@@ -101,13 +87,61 @@ export default function Login() {
     setIsOldEnough(checkAge(value));
   };
 
-  // Handle continue from step 1 to step 2
-  const handleContinue = (e: React.FormEvent) => {
+  // Handle email submission - check if user exists and route accordingly
+  const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !dateOfBirth) {
+    if (!email) {
       toast({
         title: "Missing Information",
-        description: "Please enter both email and date of birth.",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    
+    try {
+      const response = await fetch('/api/auth/check-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        if (data.exists) {
+          // User exists, go to login step
+          setUserExists(true);
+          setAuthStep('login');
+        } else {
+          // User doesn't exist, go to age verification
+          setUserExists(false);
+          setAuthStep('age');
+        }
+      } else {
+        throw new Error('Failed to check email');
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Unable to verify email. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle age verification for new users
+  const handleAgeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dateOfBirth) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter your date of birth.",
         variant: "destructive",
       });
       return;
@@ -122,46 +156,11 @@ export default function Login() {
       return;
     }
 
-    setSignupStep(2);
-    // Update URL to preserve QR code when moving to step 2
-    const qrParam = preserveQRInUrl();
-    if (qrParam) {
-      window.history.replaceState({}, '', `/login${qrParam}`);
-    }
+    setAuthStep('password');
   };
 
-  // Check if email already exists and switch to login if it does
-  const checkEmailExists = async (emailToCheck: string) => {
-    if (!emailToCheck || !isSignUp) return;
-    
-    try {
-      const response = await fetch('/api/auth/check-email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email: emailToCheck }),
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        if (data.exists) {
-          // Email exists, switch to login mode
-          setIsSignUp(false);
-          setSignupStep(1);
-          toast({
-            title: "Account Found",
-            description: "We found your account! Please sign in with your password.",
-          });
-        }
-      }
-    } catch (error) {
-      // Silently fail - don't show error to user for this UX check
-      console.log("Email check failed:", error);
-    }
-  };
-
-  const handleAuthSubmit = async (e: React.FormEvent) => {
+  // Handle login for existing users
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
       toast({
@@ -172,7 +171,39 @@ export default function Login() {
       return;
     }
 
-    if (isSignUp && password !== confirmPassword) {
+    setLoading(true);
+    try {
+      await signIn(email, password);
+      const qrParam = new URLSearchParams(window.location.search).get('qr');
+      if (qrParam) {
+        setLocation(`/dashboard?qr=${qrParam}`);
+      } else {
+        setLocation("/dashboard");
+      }
+    } catch (error: any) {
+      toast({
+        title: "Login Failed",
+        description: error.message || "Invalid email or password. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle signup password creation
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password || !confirmPassword) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter and confirm your password.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (password !== confirmPassword) {
       toast({
         title: "Password Mismatch",
         description: "Passwords do not match. Please try again.",
@@ -181,49 +212,28 @@ export default function Login() {
       return;
     }
 
+    if (password.length < 6) {
+      toast({
+        title: "Password Too Short",
+        description: "Password must be at least 6 characters long.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
     try {
-      setLoading(true);
-      if (isSignUp) {
-        // Get QR code from context or URL to pass to signup
-        const urlParams = new URLSearchParams(window.location.search);
-        const qrFromUrl = urlParams.get('qr');
-        const qrCode = pendingQRCode || qrFromUrl;
-        await signUp(email, password, dateOfBirth, qrCode);
-        toast({
-          title: "Account Created!",
-          description: "Please check your email to verify your account before continuing.",
-        });
-        // New users stay on login page - email verification will handle the redirect
-        // Don't redirect to onboarding yet - let email verification complete first
+      await signUp(email, password, dateOfBirth);
+      const qrParam = new URLSearchParams(window.location.search).get('qr');
+      if (qrParam) {
+        setLocation(`/onboarding?qr=${qrParam}`);
       } else {
-        await signIn(email, password);
-        // For existing users, give a moment for auth state to update, then let the app handle routing
-        setTimeout(() => {
-          // If we're still on login page after a delay, something went wrong
-          if (window.location.pathname === '/') {
-            // Fallback redirect to dashboard for existing users
-            if (pendingItem) {
-              setLocation(`/dashboard?qr=${pendingItem.qrCode}`);
-            } else {
-              setLocation("/dashboard");
-            }
-          }
-        }, 1000);
+        setLocation("/onboarding");
       }
     } catch (error: any) {
-      const message = error.code === 'auth/email-already-in-use' 
-        ? "An account with this email already exists. Try signing in instead."
-        : error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password'
-        ? "Invalid email or password. Please check your credentials."
-        : error.code === 'auth/weak-password'
-        ? "Password should be at least 6 characters long."
-        : error.code === 'auth/invalid-email'
-        ? "Please enter a valid email address."
-        : "Authentication failed. Please try again.";
-      
       toast({
-        title: isSignUp ? "Sign Up Failed" : "Sign In Failed",
-        description: message,
+        title: "Signup Failed",
+        description: error.message || "Failed to create account. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -231,49 +241,60 @@ export default function Login() {
     }
   };
 
+  // Go back to previous step
+  const goBack = () => {
+    if (authStep === 'login' || authStep === 'age') {
+      setAuthStep('email');
+    } else if (authStep === 'password') {
+      setAuthStep('age');
+    }
+  };
+
   return (
-    <Layout 
-      beforeContent={
-        <div className="w-full flex justify-center">
-          <div className="w-full max-w-4xl">
-            <img 
-              src={getMainImageUrl()} 
-              alt="Adventure Awaits - Kids on a scavenger hunt" 
-              className="w-full h-auto block"
-            />
-          </div>
-        </div>
-      }
-    >
-      <div className="flex flex-col items-center justify-center p-4 min-h-[calc(100vh-400px)]">
-        
+    <div className="min-h-screen flex flex-col">
+      {/* Main Image Section */}
+      <div className="w-full">
+        <img
+          src={getMainImageUrl()}
+          alt="BumpaGo Adventure"
+          className="w-full h-auto max-w-4xl mx-auto"
+        />
+      </div>
+
+      {/* Login Form Section */}
+      <div className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            
-            {/* Show congratulatory message for QR code scan */}
+          <CardHeader className="text-center space-y-2">
             {pendingItem && (
-              <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-                <div className="flex items-center justify-center mb-3">
-                  {pendingItem.imageUrl && (
-                    <img 
-                      src={pendingItem.imageUrl} 
-                      alt={pendingItem.name}
-                      className="w-16 h-16 object-cover rounded-lg mr-3"
-                    />
-                  )}
-                  <div className="text-left">
-                    <h3 className="font-semibold text-green-800">Congrats on finding the {pendingItem.name}!</h3>
-                    <p className="text-sm text-green-600">Please login or sign-up to log your collection.</p>
-                  </div>
-                </div>
+              <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                <p className="text-sm font-medium text-blue-900">
+                  You're about to collect: <span className="font-bold">{pendingItem.name}</span>
+                </p>
+                <p className="text-xs text-blue-700 mt-1">
+                  Complete your login to add this to your collection!
+                </p>
               </div>
             )}
+            
+            <CardTitle className="text-2xl font-bold text-navy">
+              {authStep === 'email' && 'Welcome to BumpaGo'}
+              {authStep === 'login' && 'Welcome Back!'}
+              {authStep === 'age' && 'Tell us about yourself'}
+              {authStep === 'password' && 'Create your password'}
+            </CardTitle>
+            
+            <CardDescription>
+              {authStep === 'email' && 'Enter your email to get started'}
+              {authStep === 'login' && 'Sign in to your account'}
+              {authStep === 'age' && 'We need to verify your age'}
+              {authStep === 'password' && 'Secure your new account'}
+            </CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-6">
-            {/* Sign-in form for existing users */}
-            {!isSignUp && (
-              <form onSubmit={handleAuthSubmit} className="space-y-4">
+          <CardContent className="space-y-4">
+            {/* Email Step */}
+            {authStep === 'email' && (
+              <form onSubmit={handleEmailSubmit} className="space-y-4">
                 <div>
                   <Label htmlFor="email">Email</Label>
                   <Input
@@ -285,7 +306,31 @@ export default function Login() {
                     required
                   />
                 </div>
-                
+
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto"
+                >
+                  {loading ? "Checking..." : "Login / Sign Up"}
+                </Button>
+              </form>
+            )}
+
+            {/* Login Step */}
+            {authStep === 'login' && (
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <div>
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={email}
+                    disabled
+                    className="bg-gray-50"
+                  />
+                </div>
+
                 <div>
                   <Label htmlFor="password">Password</Label>
                   <div className="relative">
@@ -313,36 +358,42 @@ export default function Login() {
                   </div>
                 </div>
 
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto"
-                >
-                  Continue Collecting
-                </Button>
+                <div className="flex space-x-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={goBack}
+                    className="flex-1"
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="flex-1 bg-navy hover:bg-navy/90 text-white"
+                  >
+                    {loading ? "Signing In..." : "Sign In"}
+                  </Button>
+                </div>
               </form>
             )}
 
-            {/* Sign-up form - Step 1: Email and Date of Birth */}
-            {isSignUp && signupStep === 1 && (
-              <form onSubmit={handleContinue} className="space-y-4">
+            {/* Age Verification Step */}
+            {authStep === 'age' && (
+              <form onSubmit={handleAgeSubmit} className="space-y-4">
                 <div>
                   <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
                     type="email"
-                    placeholder="your@email.com"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    onBlur={(e) => checkEmailExists(e.target.value)}
-                    required
+                    disabled
+                    className="bg-gray-50"
                   />
                 </div>
-                
+
                 <div>
-                  <Label htmlFor="dateOfBirth">
-                    Date of Birth
-                  </Label>
+                  <Label htmlFor="dateOfBirth">Date of Birth</Label>
                   <Input
                     id="dateOfBirth"
                     type="date"
@@ -357,26 +408,47 @@ export default function Login() {
                   </p>
                 </div>
 
-                <Button
-                  type="submit"
-                  disabled={loading || !isOldEnough}
-                  className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto disabled:opacity-50"
-                >
-                  Continue
-                </Button>
+                <div className="flex space-x-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={goBack}
+                    className="flex-1"
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={!isOldEnough}
+                    className="flex-1 bg-navy hover:bg-navy/90 text-white disabled:opacity-50"
+                  >
+                    Continue
+                  </Button>
+                </div>
               </form>
             )}
 
-            {/* Sign-up form - Step 2: Password Fields */}
-            {isSignUp && signupStep === 2 && (
-              <form onSubmit={handleAuthSubmit} className="space-y-4">
+            {/* Password Creation Step */}
+            {authStep === 'password' && (
+              <form onSubmit={handlePasswordSubmit} className="space-y-4">
+                <div>
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={email}
+                    disabled
+                    className="bg-gray-50"
+                  />
+                </div>
+
                 <div>
                   <Label htmlFor="password">Password</Label>
                   <div className="relative">
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
-                      placeholder="Enter your password"
+                      placeholder="Create a password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
@@ -424,81 +496,55 @@ export default function Login() {
                   </div>
                 </div>
 
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto"
-                >
-                  Join the Adventure
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setSignupStep(1)}
-                  className="w-full"
-                >
-                  Back
-                </Button>
+                <div className="flex space-x-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={goBack}
+                    className="flex-1"
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="flex-1 bg-navy hover:bg-navy/90 text-white"
+                  >
+                    {loading ? "Creating Account..." : "Create Account"}
+                  </Button>
+                </div>
               </form>
             )}
-
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSignUp(!isSignUp);
-                  setSignupStep(1);
-                  setEmail("");
-                  setDateOfBirth("");
-                  setPassword("");
-                  setConfirmPassword("");
-                  // Update URL to preserve QR code
-                  const qrParam = preserveQRInUrl();
-                  if (qrParam) {
-                    window.history.replaceState({}, '', `/login${qrParam}`);
-                  }
-                }}
-                className="text-navy hover:text-navy/80 text-sm font-medium"
-              >
-                {isSignUp 
-                  ? "Already have an account? Sign in" 
-                  : "Need an account? Sign up"}
-              </button>
-            </div>
           </CardContent>
         </Card>
+      </div>
 
-        {/* SEO-friendly content section */}
-        <section className="max-w-md mx-auto mt-12 mb-8 px-4">
-          <div className="text-center space-y-6">
-            <h2 className="text-2xl font-bold text-navy">What is BumpaGo?</h2>
-            
-            <p className="text-gray-700 leading-relaxed">
-              BumpaGo is a family-friendly scavenger hunt where you visit local businesses, 
-              discover hidden 3D-printed minis, and collect them all to earn rewards and prizes.
-            </p>
-            
-            <div className="bg-gray-50 rounded-lg p-6 text-left">
-              <h3 className="font-semibold text-navy mb-4">Key Features:</h3>
-              <ul className="space-y-3 text-gray-700">
-                <li className="flex items-start">
-                  <span className="text-navy font-bold mr-3">•</span>
-                  <span>Scan QR codes at participating locations</span>
-                </li>
-                <li className="flex items-start">
-                  <span className="text-navy font-bold mr-3">•</span>
-                  <span>Collect unique digital miniatures</span>
-                </li>
-                <li className="flex items-start">
-                  <span className="text-navy font-bold mr-3">•</span>
-                  <span>Complete hunts to unlock rewards and enter raffles</span>
-                </li>
-              </ul>
+      {/* SEO Content Section */}
+      <div className="bg-gray-50 py-12 px-4">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-3xl font-bold text-center text-navy mb-8">What is BumpaGo?</h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 text-center">
+            <div>
+              <h3 className="text-xl font-semibold text-navy mb-3">Explore Your City</h3>
+              <p className="text-gray-700">
+                Discover hidden gems and local businesses through interactive scavenger hunts designed to showcase the best of your community.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold text-navy mb-3">Collect Digital Items</h3>
+              <p className="text-gray-700">
+                Scan QR codes at participating locations to collect unique digital trading cards and build your personal collection.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold text-navy mb-3">Win Amazing Prizes</h3>
+              <p className="text-gray-700">
+                Complete collections to earn reward codes and enter raffles for exciting prizes from local businesses and partners.
+              </p>
             </div>
           </div>
-        </section>
+        </div>
       </div>
-    </Layout>
+    </div>
   );
 }
