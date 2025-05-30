@@ -60,8 +60,7 @@ export default function Login() {
       
       fetchItemInfo();
       
-      // Clear the URL parameter to avoid repeated processing
-      window.history.replaceState({}, '', '/login');
+      // Keep the QR parameter in the URL - don't clear it
     }
   }, [setPendingQRCode, setPendingItem, pendingItem]);
 
