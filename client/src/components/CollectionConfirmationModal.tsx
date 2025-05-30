@@ -453,11 +453,18 @@ export default function CollectionConfirmationModal({
                   : profilesLoading
                     ? "Loading Profile..."
                     : alreadyCollected
-                      ? "Collected"
+                      ? (() => {
+                          const selectedProfile = allProfiles?.find((p: any) => p.id === selectedProfileId);
+                          return selectedProfile ? `${selectedProfile.firstName} Already Collected This!` : "Already Collected";
+                        })()
                       : !isFromQRScan
                         ? "Scan QR Code"
                         : huntAvailable 
-                          ? "Add to My Collection!" 
+                          ? (() => {
+                              const selectedProfile = allProfiles?.find((p: any) => p.id === selectedProfileId);
+                              if (!selectedProfile) return "Add to Collection";
+                              return selectedProfile.isSelf ? "Add to My Collection" : `Add to ${selectedProfile.firstName}'s Collection`;
+                            })()
                           : "Cannot Collect"
                 }
               </Button>
