@@ -7,7 +7,7 @@ interface EmailTemplateOptions {
 
 export function formatEmailContent(options: EmailTemplateOptions): { html: string; text: string } {
   const { content, title = "BumpaGo", preheader = "Explore – Discover – Collect", baseUrl } = options;
-  const logoUrl = baseUrl ? `${baseUrl}/bumpa-logo-horizontal.png` : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjUwIiBoZWlnaHQ9IjYwIiB2aWV3Qm94PSIwIDAgMjUwIDYwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cmVjdCB3aWR0aD0iMjUwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjMTczMDc1Ii8+Cjx0ZXh0IHg9IjEyNSIgeT0iMzUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5CdW1wYUdvPC90ZXh0Pgo8L3N2Zz4=';
+  const logoUrl = baseUrl ? `${baseUrl}/bumpa-toolbox-logo.png` : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMzAiIGZpbGw9IiMxNzMwNzUiLz4KPHR4dCB4PSIzMCIgeT0iMzYiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMCIgZmlsbD0iI0JFQkE0MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+🧰PC90ZXh0Pgo8L3N2Zz4=';
 
   // HTML version with inline styles for email client compatibility
   const html = `
@@ -41,11 +41,27 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                     
                     <!-- Header -->
                     <tr>
-                        <td style="background-color: #173075; padding: 24px; border-radius: 8px 8px 0 0; text-align: center;">
-                            <!-- BumpaGo Logo -->
-                            <img src="${logoUrl}" 
-                                 alt="BumpaGo - Explore, Discover, Collect" 
-                                 style="max-width: 250px; height: auto; display: block; margin: 0 auto;" />
+                        <td style="background-color: #173075; padding: 24px; border-radius: 8px 8px 0 0;">
+                            <!-- BumpaGo Header with Logo and Text -->
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                <tr>
+                                    <td style="vertical-align: middle; width: 80px;">
+                                        <!-- Toolbox Logo -->
+                                        <img src="${logoUrl}" 
+                                             alt="BumpaGo Toolbox" 
+                                             style="width: 60px; height: 60px; display: block;" />
+                                    </td>
+                                    <td style="vertical-align: middle; padding-left: 16px;">
+                                        <!-- Title and Tagline -->
+                                        <h1 style="color: #ffffff; font-size: 28px; font-weight: 700; margin: 0; font-family: 'Barlow', Arial, sans-serif; line-height: 1.2;">
+                                            BumpaGo
+                                        </h1>
+                                        <p style="color: #ffffff; font-size: 16px; margin: 4px 0 0 0; font-weight: 400; letter-spacing: 0.5px; opacity: 0.9;">
+                                            Explore - Discover - Collect
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
                         </td>
                     </tr>
                     
