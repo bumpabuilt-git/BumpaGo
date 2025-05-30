@@ -52,10 +52,27 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
     return collections?.find((c: any) => c.itemId === itemId);
   };
 
-  // Get global collection count for an item
+  // Get global collection count for an item (deduplicated by profile)
   const getGlobalCollectionCount = (itemId: number) => {
     if (!allCollections) return 0;
-    return allCollections.filter((c: any) => c.itemId === itemId).length;
+    
+    // Get all approved collections for this item
+    const itemCollections = allCollections.filter((c: any) => c.itemId === itemId && c.photoStatus === "approved");
+    
+    // Remove duplicate collections by profileId (keep most recent per profile)
+    const uniqueCollections = itemCollections.reduce((acc: any[], current: any) => {
+      const existing = acc.find(c => c.profileId === current.profileId);
+      if (!existing) {
+        acc.push(current);
+      } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+        // Replace with more recent submission
+        const index = acc.indexOf(existing);
+        acc[index] = current;
+      }
+      return acc;
+    }, []);
+    
+    return uniqueCollections.length;
   };
 
   const getItemForLocation = (locationId: number) => {
