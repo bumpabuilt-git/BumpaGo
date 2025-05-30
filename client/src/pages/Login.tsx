@@ -26,6 +26,16 @@ export default function Login() {
   const [signupStep, setSignupStep] = useState(1); // 1: email + DOB, 2: password fields
   const [isOldEnough, setIsOldEnough] = useState(false);
 
+  // Helper function to preserve QR code in URL when changing modes/steps
+  const preserveQRInUrl = () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrCode = urlParams.get('qr');
+    if (qrCode) {
+      return `?qr=${qrCode}`;
+    }
+    return '';
+  };
+
   // Check for QR code in URL when login component loads
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -97,6 +107,11 @@ export default function Login() {
     }
 
     setSignupStep(2);
+    // Update URL to preserve QR code when moving to step 2
+    const qrParam = preserveQRInUrl();
+    if (qrParam) {
+      window.history.replaceState({}, '', `/login${qrParam}`);
+    }
   };
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
@@ -378,6 +393,11 @@ export default function Login() {
                   setDateOfBirth("");
                   setPassword("");
                   setConfirmPassword("");
+                  // Update URL to preserve QR code
+                  const qrParam = preserveQRInUrl();
+                  if (qrParam) {
+                    window.history.replaceState({}, '', `/login${qrParam}`);
+                  }
                 }}
                 className="text-navy hover:text-navy/80 text-sm font-medium"
               >
