@@ -220,11 +220,6 @@ export default function Login() {
         
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <div className="bg-navy/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <MapPin className="text-navy h-8 w-8" />
-            </div>
-            <CardTitle className="text-3xl font-black text-navy tracking-wide mb-2">Adventure Awaits</CardTitle>
-            <p className="text-gray-600">Scan the code. Join the hunt. Earn your prize!</p>
             
             {/* Show congratulatory message for QR code scan */}
             {pendingItem && (
