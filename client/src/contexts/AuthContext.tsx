@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { User, onAuthStateChanged } from "firebase/auth";
 import { auth, signUpUser, signInUser, signOutUser } from "@/lib/firebase";
+import { useQRCode } from "@/contexts/QRCodeContext";
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signUp: (email: string, password: string, dateOfBirth?: string) => Promise<void>;
+  signUp: (email: string, password: string, dateOfBirth?: string, qrCode?: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -27,6 +28,7 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const { pendingQRCode } = useQRCode();
 
   useEffect(() => {
     // Wait for Firebase to restore authentication state
@@ -39,16 +41,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return unsubscribe;
   }, []);
 
-  const signUp = async (email: string, password: string, dateOfBirth?: string) => {
+  const signUp = async (email: string, password: string, dateOfBirth?: string, qrCode?: string) => {
     try {
       const userCredential = await signUpUser(email, password);
       
       // Create user document in our database immediately after Firebase signup
       if (userCredential.user) {
-        // Capture QR code from URL if present
+        // Use the QR code passed as parameter, or fallback to URL
         const urlParams = new URLSearchParams(window.location.search);
-        const qrCode = urlParams.get('qr');
-        console.log("AuthContext: Captured QR code during signup:", qrCode);
+        const qrFromUrl = urlParams.get('qr');
+        const finalQRCode = qrCode || qrFromUrl; // Use parameter first, then URL
+        console.log("AuthContext: QR code from parameter:", qrCode);
+        console.log("AuthContext: QR code from URL:", qrFromUrl);
+        console.log("AuthContext: Final QR code used:", finalQRCode);
         console.log("AuthContext: Full URL search params:", window.location.search);
         
         const userData = {
