@@ -1113,16 +1113,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // In-memory storage for content settings
-  let contentSettings = {
-    mainImageUrl: "/src/assets/Untitled design (7).png", // Default adventure image
-    lastUpdated: new Date().toISOString()
-  };
-
-  // Content management endpoints
+  // Content management endpoints - stored in Firestore for persistence
   app.get("/api/content/settings", async (req, res) => {
     try {
-      res.json(contentSettings);
+      const contentDoc = await adminDb.collection('contentSettings').doc('main').get();
+      
+      if (contentDoc.exists) {
+        res.json(contentDoc.data());
+      } else {
+        // Return default settings if no document exists
+        const defaultSettings = {
+          mainImageUrl: "/src/assets/Untitled design (7).png",
+          lastUpdated: new Date().toISOString()
+        };
+        res.json(defaultSettings);
+      }
     } catch (error) {
       console.error("Error fetching content settings:", error);
       res.status(500).json({ message: "Failed to fetch content settings" });
@@ -1137,11 +1142,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "mainImageUrl is required" });
       }
 
-      // Update the content settings
-      contentSettings.mainImageUrl = mainImageUrl;
-      contentSettings.lastUpdated = new Date().toISOString();
+      const contentSettings = {
+        mainImageUrl,
+        lastUpdated: new Date().toISOString()
+      };
 
-      console.log("Content settings updated:", contentSettings);
+      // Save to Firestore for persistence
+      await adminDb.collection('contentSettings').doc('main').set(contentSettings);
+
+      console.log("Content settings updated in Firestore:", contentSettings);
       
       res.json(contentSettings);
     } catch (error) {
