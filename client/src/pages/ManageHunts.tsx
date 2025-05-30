@@ -316,6 +316,27 @@ export default function ManageHunts() {
                     )}
                   />
 
+                  <FormField
+                    control={form.control}
+                    name="showNameOnBanner"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">Collection Name on Banner Image</FormLabel>
+                          <div className="text-sm text-muted-foreground">
+                            Show collection name and description overlay on banner images
+                          </div>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
                   <div className="flex justify-end gap-2">
                     <Button
                       type="button"
@@ -539,6 +560,27 @@ export default function ManageHunts() {
                         <FormLabel className="text-base">Active Collection</FormLabel>
                         <div className="text-sm text-muted-foreground">
                           Collection is available for participants
+                        </div>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="showNameOnBanner"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">Collection Name on Banner Image</FormLabel>
+                        <div className="text-sm text-muted-foreground">
+                          Show collection name and description overlay on banner images
                         </div>
                       </div>
                       <FormControl>
