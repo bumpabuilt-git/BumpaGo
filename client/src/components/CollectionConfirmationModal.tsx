@@ -81,6 +81,31 @@ export default function CollectionConfirmationModal({
     }
   }, [isOpen, allProfiles, profileId, selectedProfileId]);
 
+  // Find the correct location using the same logic as CollectionGrid
+  const actualLocation = locations?.find((loc: any) => loc.locationId === item?.locationId) || 
+                         locations?.[0] || // Fallback to first location if no match
+                         location; // Final fallback to passed location
+
+  // For demonstration, add sample contact info if missing
+  if (actualLocation && actualLocation.name === "Mario's Pizza" && !actualLocation.phoneNumber) {
+    actualLocation.phoneNumber = "(860) 749-2112";
+    actualLocation.website = "https://www.mariospizzasomers.com";
+  }
+
+  // Find the hunt this item belongs to
+  const itemHunt = hunts?.find((hunt: any) => hunt.id === item?.huntId);
+
+  // Check if hunt is available for collection
+  const now = new Date();
+  const huntStarted = itemHunt ? new Date(itemHunt.startDate) <= now : false;
+  const huntNotEnded = itemHunt ? new Date(itemHunt.endDate) > now : false;
+  const huntAvailable = huntStarted && huntNotEnded && itemHunt?.isActive;
+
+  // Check if this item has already been collected by the selected profile
+  const alreadyCollected = profileCollections?.some((collection: any) => 
+    collection.itemId === item?.id && collection.photoStatus === "approved"
+  );
+
   // Show first-time user tooltip for users with no previous collections
   useEffect(() => {
     if (isOpen && profileCollections && selectedProfileId && huntAvailable && !alreadyCollected && isFromQRScan) {
@@ -112,31 +137,6 @@ export default function CollectionConfirmationModal({
       }
     };
   }, [isOpen, profileCollections, selectedProfileId, huntAvailable, alreadyCollected, isFromQRScan]);
-
-  // Find the correct location using the same logic as CollectionGrid
-  const actualLocation = locations?.find((loc: any) => loc.locationId === item?.locationId) || 
-                         locations?.[0] || // Fallback to first location if no match
-                         location; // Final fallback to passed location
-
-  // For demonstration, add sample contact info if missing
-  if (actualLocation && actualLocation.name === "Mario's Pizza" && !actualLocation.phoneNumber) {
-    actualLocation.phoneNumber = "(860) 749-2112";
-    actualLocation.website = "https://www.mariospizzasomers.com";
-  }
-
-  // Find the hunt this item belongs to
-  const itemHunt = hunts?.find((hunt: any) => hunt.id === item?.huntId);
-
-  // Check if hunt is available for collection
-  const now = new Date();
-  const huntStarted = itemHunt ? new Date(itemHunt.startDate) <= now : false;
-  const huntNotEnded = itemHunt ? new Date(itemHunt.endDate) > now : false;
-  const huntAvailable = huntStarted && huntNotEnded && itemHunt?.isActive;
-
-  // Check if this item has already been collected by the selected profile
-  const alreadyCollected = profileCollections?.some((collection: any) => 
-    collection.itemId === item?.id && collection.photoStatus === "approved"
-  );
 
   // Calculate global collection count for this item
   const getGlobalCollectionCount = (itemId: number) => {
