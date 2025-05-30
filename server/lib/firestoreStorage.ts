@@ -891,6 +891,7 @@ export class FirestoreStorage implements IStorage {
         endDate: data.endDate ? new Date(data.endDate) : null,
         bannerImageUrl: data.bannerImageUrl || null,
         bannerImagePath: data.bannerImagePath || null,
+        showNameOnBanner: data.showNameOnBanner,
         createdAt: data.lastUpdated || data.createdAt || new Date(),
         firestoreDocId: doc.id,
       };
@@ -910,6 +911,7 @@ export class FirestoreStorage implements IStorage {
       endDate: huntData.endDate || null,
       bannerImageUrl: huntData.bannerImageUrl || null,
       bannerImagePath: huntData.bannerImagePath || null,
+      showNameOnBanner: huntData.showNameOnBanner ?? true,
       createdAt: new Date(),
     };
 
@@ -953,6 +955,9 @@ export class FirestoreStorage implements IStorage {
       isActive: data?.isActive !== false,
       startDate: data?.startDate ? new Date(data.startDate) : null,
       endDate: data?.endDate ? new Date(data.endDate) : null,
+      bannerImageUrl: data?.bannerImageUrl || null,
+      bannerImagePath: data?.bannerImagePath || null,
+      showNameOnBanner: data?.showNameOnBanner,
       createdAt: data?.lastUpdated || data?.createdAt || new Date(),
     } as Hunt;
   }
