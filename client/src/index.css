@@ -77,9 +77,9 @@
 }
 
 .trading-card .exclusive-badge { 
-  font-size: calc(0.55rem + 0.5vw); 
-  max-font-size: 0.8rem;
-  min-font-size: 0.55rem;
+  font-size: calc(1.1rem + 1vw) !important; 
+  max-font-size: 1.6rem;
+  min-font-size: 1.1rem;
 }
 
 .trading-card .logo-small { 
