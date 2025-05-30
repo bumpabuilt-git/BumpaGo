@@ -11,8 +11,6 @@ import { useLocation } from 'wouter';
 import Layout from '@/components/Layout';
 export default function EmailTest() {
   const [testEmail, setTestEmail] = useState('');
-  const [subject, setSubject] = useState('Test Email from Bumpa Built');
-  const [message, setMessage] = useState('This is a test email to verify that your email configuration is working properly.');
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
@@ -96,7 +94,7 @@ export default function EmailTest() {
       });
       return;
     }
-    sendTestEmailMutation.mutate({ to: testEmail, subject, message });
+    sendTestEmailMutation.mutate(testEmail);
   };
 
   const handleSendRewardTest = () => {
@@ -150,15 +148,15 @@ export default function EmailTest() {
             </CardContent>
           </Card>
 
-          {/* Custom Test Email */}
+          {/* BumpaGo Template Test Email */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Send className="h-5 w-5" />
-                Send Test Email
+                Send Template Test Email
               </CardTitle>
               <CardDescription>
-                Send a custom test email to verify email delivery
+                Send a test email using the BumpaGo template to verify email delivery and formatting
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -175,33 +173,12 @@ export default function EmailTest() {
                   />
                 </div>
                 
-                <div className="space-y-2">
-                  <Label htmlFor="subject">Subject</Label>
-                  <Input
-                    id="subject"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    required
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="message">Message</Label>
-                  <Textarea
-                    id="message"
-                    rows={4}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    required
-                  />
-                </div>
-                
                 <Button 
                   type="submit"
                   disabled={sendTestEmailMutation.isPending}
                   className="w-full sm:w-auto"
                 >
-                  {sendTestEmailMutation.isPending ? "Sending..." : "Send Test Email"}
+                  {sendTestEmailMutation.isPending ? "Sending..." : "Send Template Test Email"}
                 </Button>
               </form>
             </CardContent>
