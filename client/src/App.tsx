@@ -27,6 +27,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQRCode } from "@/contexts/QRCodeContext";
 import PasswordResetDialog from "@/components/PasswordResetDialog";
 import EmailVerificationDialog from "@/components/EmailVerificationDialog";
+import MetaTags from "@/components/MetaTags";
 import { usePasswordReset } from "@/hooks/usePasswordReset";
 import { useEmailVerification } from "@/hooks/useEmailVerification";
 import { useProfileCheck } from "@/hooks/useProfileCheck";
@@ -176,7 +177,9 @@ function Router() {
   }
 
   return (
-    <Switch>
+    <>
+      <MetaTags />
+      <Switch>
       <Route path="/login" component={Login} />
       <Route path="/onboarding">
         <ProtectedRoute>
@@ -264,6 +267,7 @@ function Router() {
       </Route>
       <Route component={NotFound} />
     </Switch>
+    </>
   );
 }
 
