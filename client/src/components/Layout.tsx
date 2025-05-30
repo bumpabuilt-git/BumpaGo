@@ -79,31 +79,38 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
             )}
             
             <div className="flex items-center">
-              {user && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
-                      <Menu className="h-5 w-5 text-navy" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => window.open('https://bumpabuilt.com/', '_blank')}>
-                      <ExternalLink className="mr-2 h-4 w-4" />
-                      Visit the Store
-                    </DropdownMenuItem>
-                    {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
-                      <DropdownMenuItem onClick={() => setLocation('/admin')}>
-                        <Settings className="mr-2 h-4 w-4" />
-                        Admin Tools
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
+                    <Menu className="h-5 w-5 text-navy" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => window.open('https://bumpabuilt.com/', '_blank')}>
+                    <ExternalLink className="mr-2 h-4 w-4" />
+                    Visit the Store
+                  </DropdownMenuItem>
+                  {user ? (
+                    <>
+                      {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
+                        <DropdownMenuItem onClick={() => setLocation('/admin')}>
+                          <Settings className="mr-2 h-4 w-4" />
+                          Admin Tools
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem onClick={handleLogout}>
+                        <LogOut className="mr-2 h-4 w-4" />
+                        Log Out
                       </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem onClick={handleLogout}>
+                    </>
+                  ) : (
+                    <DropdownMenuItem onClick={() => setLocation('/')}>
                       <LogOut className="mr-2 h-4 w-4" />
-                      Log Out
+                      Log In
                     </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
