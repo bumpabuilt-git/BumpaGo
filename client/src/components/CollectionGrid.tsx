@@ -110,7 +110,7 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
   return (
     <div className="p-4">
       {/* Collection Grid */}
-      <div className="grid grid-cols-2 min-[480px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 min-[480px]:grid-cols-3 md:grid-cols-4 gap-3">
         {filteredItems?.sort((a: any, b: any) => {
           // Helper function to get remaining quantity for exclusive items
           const getQuantityLeft = (item: any) => {
