@@ -1148,21 +1148,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         try {
-          // Import Firebase Storage
-          const { getStorage, ref, uploadBytes, getDownloadURL } = await import("firebase/storage");
-          const { storage: firebaseStorage } = await import("../client/src/lib/firebase");
+          // Use Firebase Admin SDK for server-side upload
+          const { getStorage: getAdminStorage } = await import("firebase-admin/storage");
+          const { adminApp } = await import("./lib/firestore");
 
-          // Create a reference to the content images folder
+          // Get Admin Storage instance
+          const bucket = getAdminStorage(adminApp).bucket();
+
+          // Create file name
           const fileName = `content-images/${Date.now()}_${file.originalname}`;
-          const storageRef = ref(firebaseStorage, fileName);
+          const fileRef = bucket.file(fileName);
 
-          // Upload the file
-          const snapshot = await uploadBytes(storageRef, file.buffer, {
-            contentType: file.mimetype,
+          // Upload the file buffer
+          await fileRef.save(file.buffer, {
+            metadata: {
+              contentType: file.mimetype,
+            },
+            public: true,
           });
 
-          // Get the download URL
-          const downloadURL = await getDownloadURL(snapshot.ref);
+          // Make the file publicly accessible
+          await fileRef.makePublic();
+
+          // Get the public URL
+          const downloadURL = `https://storage.googleapis.com/${bucket.name}/${fileName}`;
 
           console.log("Successfully uploaded content image:", downloadURL);
           
@@ -1178,7 +1187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
 
         } catch (uploadError: any) {
-          console.error("Firebase Storage upload error:", uploadError);
+          console.error("Firebase Admin Storage upload error:", uploadError);
           res.status(500).json({ 
             message: "Failed to upload image to storage",
             error: uploadError?.message || "Unknown error"
