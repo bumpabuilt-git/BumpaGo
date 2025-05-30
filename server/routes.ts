@@ -744,7 +744,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Build validation link with host info
       const baseUrl = process.env.NODE_ENV === 'production' 
-        ? `https://${req.get('host')}` 
+        ? 'https://bumpago.com' 
         : `http://${req.get('host')}`;
       
       const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
@@ -776,11 +776,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const isValid = await storage.validateEmailCode(user.id, code as string);
       if (isValid) {
-        // Redirect to onboarding or dashboard based on QR code presence
-        const baseUrl = process.env.NODE_ENV === 'production' 
-          ? `https://${req.get('host')}` 
-          : `http://${req.get('host')}`;
-        
         // Check if user has existing profiles to determine redirect destination
         const profiles = await storage.getProfilesByUser(user.id);
         
