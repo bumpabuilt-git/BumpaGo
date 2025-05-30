@@ -521,7 +521,7 @@ export default function Login() {
       </div>
 
       {/* SEO Content Section */}
-      <section className="mt-10 px-6 max-w-xl mx-auto text-center text-sm text-gray-700">
+      <section className="mt-4 px-6 max-w-xl mx-auto text-center text-sm text-gray-700">
         <h2 className="text-2xl font-bold text-navy mb-2">What is BumpaGo?</h2>
         <p className="mb-4">
           BumpaGo is a family-friendly scavenger hunt app that turns everyday outings into epic adventures. Kids collect hidden 3D-printed miniatures from local businesses while parents track their progress and join in on the fun.
