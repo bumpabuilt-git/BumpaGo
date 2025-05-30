@@ -149,9 +149,22 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
         collection.photoStatus === 'approved'
       );
 
-      // Find the most recent collection date
-      const lastCollected = itemCollections.length > 0
-        ? itemCollections.reduce((latest: any, collection: any) => {
+      // Remove duplicate collections by profileId (keep most recent per profile)
+      const uniqueCollections = itemCollections.reduce((acc: any[], current: any) => {
+        const existing = acc.find(c => c.profileId === current.profileId);
+        if (!existing) {
+          acc.push(current);
+        } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+          // Replace with more recent submission
+          const index = acc.indexOf(existing);
+          acc[index] = current;
+        }
+        return acc;
+      }, []);
+
+      // Find the most recent collection date from unique collections
+      const lastCollected = uniqueCollections.length > 0
+        ? uniqueCollections.reduce((latest: any, collection: any) => {
             const collectionDate = collection.submittedAt;
             return !latest || collectionDate._seconds > latest._seconds ? collectionDate : latest;
           }, null)
@@ -164,7 +177,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
         id: item.id,
         name: item.name,
         imageUrl: item.imageUrl,
-        collectionCount: itemCollections.length,
+        collectionCount: uniqueCollections.length,
         lastCollected: lastCollected,
         location: location
       };

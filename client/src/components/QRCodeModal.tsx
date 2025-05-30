@@ -87,8 +87,24 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         // Get all collections to calculate remaining quantity
         const allCollectionsResponse = await fetch('/api/admin/collections');
         const allCollections = await allCollectionsResponse.json();
-        const collectionsForThisItem = allCollections.filter((c: any) => c.itemId === item.id && c.photoStatus === "approved");
-        const remainingQuantity = Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
+        
+        // Get all approved collections for this item
+        const itemCollections = allCollections.filter((c: any) => c.itemId === item.id && c.photoStatus === "approved");
+        
+        // Remove duplicate collections by profileId (keep most recent per profile)
+        const uniqueCollections = itemCollections.reduce((acc: any[], current: any) => {
+          const existing = acc.find((c: any) => c.profileId === current.profileId);
+          if (!existing) {
+            acc.push(current);
+          } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+            // Replace with more recent submission
+            const index = acc.indexOf(existing);
+            acc[index] = current;
+          }
+          return acc;
+        }, []);
+        
+        const remainingQuantity = Math.max(0, item.quantityAvailable - uniqueCollections.length);
 
         if (remainingQuantity === 0) {
           toast({

@@ -134,12 +134,27 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           const address = formatAddress(assignedLocation);
           const mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
           
-          // Calculate remaining quantity for exclusive items
+          // Calculate remaining quantity for exclusive items (deduplicated by profile)
           const getExclusiveQuantityLeft = (itemId: number, totalQuantity: number | null) => {
-            if (!totalQuantity) return 0;
-            // Count how many times this item appears in ALL collections (across all users)
-            const collectionsForThisItem = allCollections?.filter((c: any) => c.itemId === itemId && c.photoStatus === "approved") || [];
-            return Math.max(0, totalQuantity - collectionsForThisItem.length);
+            if (!totalQuantity || !allCollections) return 0;
+            
+            // Get all approved collections for this item
+            const itemCollections = allCollections.filter((c: any) => c.itemId === itemId && c.photoStatus === "approved");
+            
+            // Remove duplicate collections by profileId (keep most recent per profile)
+            const uniqueCollections = itemCollections.reduce((acc: any[], current: any) => {
+              const existing = acc.find(c => c.profileId === current.profileId);
+              if (!existing) {
+                acc.push(current);
+              } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+                // Replace with more recent submission
+                const index = acc.indexOf(existing);
+                acc[index] = current;
+              }
+              return acc;
+            }, []);
+            
+            return Math.max(0, totalQuantity - uniqueCollections.length);
           };
           
           const globalCollectionCount = getGlobalCollectionCount(item.id);
