@@ -15,6 +15,48 @@ export function useEmailVerification() {
     const checkEmailVerification = async () => {
       if (user?.uid) {
         try {
+          // Check for expired verification link parameter
+          const urlParams = new URLSearchParams(window.location.search);
+          const expiredFromUrl = urlParams.get('expired');
+          
+          if (expiredFromUrl === 'true') {
+            // Handle expired link - automatically send new verification email
+            try {
+              const qrCode = urlParams.get('qr');
+              const verificationResponse = await fetch('/api/auth/send-validation-code', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                  firebaseUid: user.uid,
+                  qrCode: qrCode 
+                }),
+              });
+              
+              if (verificationResponse.ok) {
+                // Clear expired parameter from URL
+                const newUrl = window.location.pathname + (qrCode ? `?qr=${qrCode}` : '');
+                window.history.replaceState({}, '', newUrl);
+                
+                // Show success toast
+                const { toast } = await import('@/hooks/use-toast');
+                toast({
+                  title: "New Verification Email Sent",
+                  description: "We've sent you a new verification email. Please check your inbox and click the link to continue.",
+                  variant: "default",
+                });
+                
+                // Show verification dialog
+                setUserNeedsVerification(true);
+                setShowEmailVerification(true);
+                return;
+              }
+            } catch (error) {
+              console.error('Error handling expired verification link:', error);
+            }
+          }
+
           // First check if user has profiles - if they do, they've already been through verification
           const profilesResponse = await fetch(`/api/profiles/by-firebase/${user.uid}`);
           if (profilesResponse.ok) {
