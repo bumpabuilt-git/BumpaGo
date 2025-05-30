@@ -42,10 +42,11 @@ export default function Login() {
     return contentSettings?.mainImageUrl || "/src/assets/Untitled design (7).png";
   };
 
-  // Check for QR code in URL when login component loads
+  // Check for QR code and expired parameter in URL when login component loads
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
+    const expiredFromUrl = urlParams.get('expired');
     
     if (qrFromUrl && !pendingItem) {
       // Store the QR code for later processing
@@ -66,7 +67,16 @@ export default function Login() {
       
       fetchItemInfo();
     }
-  }, [setPendingQRCode, setPendingItem, pendingItem]);
+
+    // If user arrived with expired link, show message
+    if (expiredFromUrl === 'true') {
+      toast({
+        title: "Verification Link Expired",
+        description: "Your email verification link has expired. Please enter your email to receive a new one.",
+        variant: "destructive",
+      });
+    }
+  }, [setPendingQRCode, setPendingItem, pendingItem, toast]);
 
   // Focus the email field when component mounts or when returning to email step
   useEffect(() => {
@@ -157,9 +167,57 @@ export default function Login() {
       if (response.ok) {
         const data = await response.json();
         if (data.exists) {
-          // User exists, go to login step
-          setUserExists(true);
-          setAuthStep('login');
+          // Check if user arrived with expired link
+          const urlParams = new URLSearchParams(window.location.search);
+          const expiredFromUrl = urlParams.get('expired');
+          
+          if (expiredFromUrl === 'true') {
+            // Automatically send new verification email for expired link
+            try {
+              const qrCode = urlParams.get('qr');
+              const verificationResponse = await fetch('/api/auth/send-validation-code-by-email', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                  email: email,
+                  qrCode: qrCode 
+                }),
+              });
+              
+              if (verificationResponse.ok) {
+                toast({
+                  title: "New Verification Email Sent",
+                  description: "We've sent you a new verification email. Please check your inbox and click the link to continue.",
+                  variant: "default",
+                });
+                
+                // Clear the expired parameter from URL
+                const newUrl = window.location.pathname + (qrCode ? `?qr=${qrCode}` : '');
+                window.history.replaceState({}, '', newUrl);
+                
+                // Set auth step to show email verification dialog will appear
+                setUserExists(true);
+                setAuthStep('login');
+              } else {
+                throw new Error('Failed to send verification email');
+              }
+            } catch (verificationError) {
+              console.error('Error sending verification email:', verificationError);
+              toast({
+                title: "Error",
+                description: "Failed to send new verification email. Please try again.",
+                variant: "destructive",
+              });
+              setUserExists(true);
+              setAuthStep('login');
+            }
+          } else {
+            // Normal flow - user exists, go to login step
+            setUserExists(true);
+            setAuthStep('login');
+          }
         } else {
           // User doesn't exist, go to age verification
           setUserExists(false);

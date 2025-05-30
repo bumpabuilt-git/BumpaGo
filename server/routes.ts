@@ -760,6 +760,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Send validation code by email (for expired links)
+  app.post('/api/auth/send-validation-code-by-email', async (req, res) => {
+    try {
+      const { email, qrCode } = req.body;
+      if (!email) {
+        return res.status(400).json({ error: 'Email is required' });
+      }
+
+      // Find user by email through Firebase UID lookup
+      const users = await storage.getAllUsers();
+      const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+      
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      const code = await storage.generateEmailValidationCode(user.id);
+      const { sendEmailValidationLink } = await import('./lib/emailService');
+      
+      // Build validation link with host info
+      const baseUrl = process.env.NODE_ENV === 'production' 
+        ? 'https://bumpago.com' 
+        : `http://${req.get('host')}`;
+      
+      const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
+
+      if (success) {
+        res.json({ success: true, message: 'Validation link sent successfully' });
+      } else {
+        res.status(500).json({ error: 'Failed to send validation link' });
+      }
+    } catch (error) {
+      console.error('Send validation link by email error:', error);
+      res.status(500).json({ error: 'Failed to send validation link' });
+    }
+  });
+
   // Email validation link route
   app.get('/api/auth/verify-email-link', async (req, res) => {
     try {
@@ -771,7 +808,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Find user by validation code
       const user = await storage.getUserByValidationCode(code as string);
       if (!user) {
-        return res.status(400).json({ error: 'Invalid or expired validation link' });
+        // Invalid or expired link - redirect to login with expired flag
+        const redirectUrl = qr ? `/login?expired=true&qr=${qr}` : '/login?expired=true';
+        return res.redirect(redirectUrl);
       }
 
       const isValid = await storage.validateEmailCode(user.id, code as string);
@@ -795,7 +834,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
       } else {
-        res.status(400).json({ error: 'Invalid or expired validation link' });
+        // Invalid or expired link - redirect to login with expired flag
+        const redirectUrl = qr ? `/login?expired=true&qr=${qr}` : '/login?expired=true';
+        res.redirect(redirectUrl);
       }
     } catch (error) {
       console.error('Verify email link error:', error);
