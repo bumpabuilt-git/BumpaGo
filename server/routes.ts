@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema } from "@shared/schema";
 import { sendRewardEmail } from "./lib/emailService";
 import { generateRewardCode } from "../client/src/lib/utils";
-import { collections } from "./lib/firestore";
+import { collections, adminDb } from "./lib/firestore";
 import { requireAdmin } from "./adminAuth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
