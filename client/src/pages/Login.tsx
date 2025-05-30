@@ -434,6 +434,36 @@ export default function Login() {
             </div>
           </CardContent>
         </Card>
+
+        {/* SEO-friendly content section */}
+        <section className="max-w-md mx-auto mt-12 mb-8 px-4">
+          <div className="text-center space-y-6">
+            <h2 className="text-2xl font-bold text-navy">What is BumpaGo?</h2>
+            
+            <p className="text-gray-700 leading-relaxed">
+              BumpaGo is a family-friendly scavenger hunt where you visit local businesses, 
+              discover hidden 3D-printed minis, and collect them all to earn rewards and prizes.
+            </p>
+            
+            <div className="bg-gray-50 rounded-lg p-6 text-left">
+              <h3 className="font-semibold text-navy mb-4">Key Features:</h3>
+              <ul className="space-y-3 text-gray-700">
+                <li className="flex items-start">
+                  <span className="text-navy font-bold mr-3">•</span>
+                  <span>Scan QR codes at participating locations</span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-navy font-bold mr-3">•</span>
+                  <span>Collect unique digital miniatures</span>
+                </li>
+                <li className="flex items-start">
+                  <span className="text-navy font-bold mr-3">•</span>
+                  <span>Complete hunts to unlock rewards and enter raffles</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
       </div>
     </Layout>
   );
