@@ -167,7 +167,13 @@ function Router() {
       <Route path="/admin/email-test" component={EmailTest} />
       <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
-      <Route path="/" component={Login} />
+      <Route path="/">
+        {user ? (
+          needsOnboarding ? <Onboarding /> : <Dashboard />
+        ) : (
+          <Login />
+        )}
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );
