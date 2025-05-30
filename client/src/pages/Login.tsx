@@ -68,6 +68,19 @@ export default function Login() {
     }
   }, [setPendingQRCode, setPendingItem, pendingItem]);
 
+  // Focus the email field when component mounts or when returning to email step
+  useEffect(() => {
+    if (authStep === 'email') {
+      const timer = setTimeout(() => {
+        const emailInput = document.getElementById('email');
+        if (emailInput) {
+          emailInput.focus();
+        }
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [authStep]);
+
   // Function to check if user is 13 or older
   const checkAge = (birthDate: string) => {
     if (!birthDate) return false;
