@@ -377,7 +377,7 @@ export default function Dashboard() {
 
       {/* Navigation Tabs */}
       <Tabs defaultValue="collection" className="w-full">
-        <div className="bg-white border-b border-gray-200">
+        <div className="bg-white border-b border-gray-200 sticky top-16 z-10">
           <TabsList className="grid w-full grid-cols-2 bg-transparent h-auto p-0" style={{ gridTemplateColumns: '2fr 1fr' }}>
             <TabsTrigger 
               value="collection"
