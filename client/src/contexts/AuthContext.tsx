@@ -48,6 +48,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // Capture QR code from URL if present
         const urlParams = new URLSearchParams(window.location.search);
         const qrCode = urlParams.get('qr');
+        console.log("AuthContext: Captured QR code during signup:", qrCode);
+        console.log("AuthContext: Full URL search params:", window.location.search);
         
         const userData = {
           firebaseUid: userCredential.user.uid,
@@ -58,6 +60,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
           zipcode: "", // Will be filled during onboarding
           qrCode: qrCode || undefined, // Include QR code if present
         };
+        
+        console.log("AuthContext: Sending user data to API:", JSON.stringify(userData, null, 2));
         
         try {
           await fetch("/api/users", {

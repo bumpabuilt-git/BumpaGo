@@ -168,7 +168,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Extract QR code from request body if present
       const { qrCode, ...userData } = req.body;
-      console.log("QR code from signup:", qrCode);
+      console.log("=== QR CODE DEBUG ===");
+      console.log("QR code from signup request body:", qrCode);
+      console.log("Full request body keys:", Object.keys(req.body));
+      console.log("=== END QR CODE DEBUG ===");
       
       const parsedUserData = insertUserSchema.parse(userData);
       console.log("Parsed user data:", JSON.stringify(parsedUserData, null, 2));
