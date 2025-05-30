@@ -14,9 +14,10 @@ import logoPath from "@assets/bumpa built toolbox only navy background.png";
 
 interface LayoutProps {
   children: React.ReactNode;
+  beforeContent?: React.ReactNode;
 }
 
-export default function Layout({ children }: LayoutProps) {
+export default function Layout({ children, beforeContent }: LayoutProps) {
   const [location, setLocation] = useLocation();
   const { user, signOut } = useAuth();
 
@@ -107,6 +108,9 @@ export default function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </header>
+
+      {/* Before Content - Full Width */}
+      {beforeContent}
 
       {/* Main Content */}
       <div className="max-w-6xl mx-auto">

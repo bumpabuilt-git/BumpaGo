@@ -185,40 +185,18 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header from Layout */}
-      <header className="bg-navy border-b border-gray-200 sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="bg-white p-2 rounded-lg">
-                <MapPin className="h-8 w-8 text-navy" />
-              </div>
-              <div className="flex flex-col">
-                <h1 className="text-white text-2xl font-extrabold font-display tracking-wide">
-                  BumpaGo
-                </h1>
-                <p className="text-white text-sm font-medium opacity-90 -mt-1">
-                  Explore - Discover - Collect
-                </p>
-              </div>
-            </div>
-          </div>
+    <Layout 
+      beforeContent={
+        <div className="w-full">
+          <img 
+            src={adventureImage} 
+            alt="Adventure Awaits - Kids on a scavenger hunt" 
+            className="w-full h-auto block"
+          />
         </div>
-      </header>
-
-      {/* Full width adventure image */}
-      <div className="w-full">
-        <img 
-          src={adventureImage} 
-          alt="Adventure Awaits - Kids on a scavenger hunt" 
-          className="w-full h-auto block"
-        />
-      </div>
-      
-      {/* Content area with container */}
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col items-center justify-center p-4 min-h-[calc(100vh-400px)]">
+      }
+    >
+      <div className="flex flex-col items-center justify-center p-4 min-h-[calc(100vh-400px)]">
         
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
@@ -445,8 +423,7 @@ export default function Login() {
             </div>
           </CardContent>
         </Card>
-        </div>
-      </Layout>
-    </React.Fragment>
+      </div>
+    </Layout>
   );
 }
