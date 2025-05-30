@@ -140,10 +140,12 @@ export async function sendTestEmail(adminEmail: string): Promise<boolean> {
     </div>
   `;
   
+  const baseUrl = process.env.REPL_URL || 'http://localhost:5000';
   const emailTemplate = {
     content: testContent,
     title: "BumpaGo Test Email",
-    preheader: "Testing email delivery and template formatting"
+    preheader: "Testing email delivery and template formatting",
+    baseUrl
   };
   
   const formattedEmail = formatEmailContent(emailTemplate);
