@@ -130,6 +130,30 @@ export default function Login() {
     }
   };
 
+  // Check if email already exists and switch to login if it does
+  const checkEmailExists = async (emailToCheck: string) => {
+    if (!emailToCheck || !isSignUp) return;
+    
+    try {
+      const response = await fetch(`/api/users/check-email?email=${encodeURIComponent(emailToCheck)}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (data.exists) {
+          // Email exists, switch to login mode
+          setIsSignUp(false);
+          setSignupStep(1);
+          toast({
+            title: "Account Found",
+            description: "We found your account! Please sign in with your password.",
+          });
+        }
+      }
+    } catch (error) {
+      // Silently fail - don't show error to user for this UX check
+      console.log("Email check failed:", error);
+    }
+  };
+
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
@@ -303,6 +327,7 @@ export default function Login() {
                     placeholder="your@email.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    onBlur={(e) => checkEmailExists(e.target.value)}
                     required
                   />
                 </div>
