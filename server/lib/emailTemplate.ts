@@ -39,16 +39,34 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                     
                     <!-- Header -->
                     <tr>
-                        <td style="background-color: #173075; padding: 24px; text-align: center; border-radius: 8px 8px 0 0;">
-                            <!-- BumpaGo Logo and Title -->
-                            <div style="background-color: #ffffff; border: 2px solid #ffffff; border-radius: 8px; padding: 12px; display: inline-block; margin-bottom: 16px;">
-                                <h1 style="color: #173075; font-size: 24px; font-weight: 700; margin: 0; font-family: 'Barlow', Arial, sans-serif;">
-                                    BumpaGo
-                                </h1>
-                            </div>
-                            <p style="color: #ffffff; font-size: 16px; margin: 0; font-weight: 400; letter-spacing: 0.5px;">
-                                Explore – Discover – Collect
-                            </p>
+                        <td style="background-color: #173075; padding: 24px; border-radius: 8px 8px 0 0;">
+                            <!-- BumpaGo Header with Logo and Text -->
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                <tr>
+                                    <td style="vertical-align: middle; text-align: left;">
+                                        <!-- Toolbox Logo (SVG embedded) -->
+                                        <svg width="60" height="60" viewBox="0 0 100 100" style="vertical-align: middle; margin-right: 16px;">
+                                            <circle cx="50" cy="50" r="48" fill="#ffffff" stroke="#173075" stroke-width="2"/>
+                                            <!-- Toolbox design -->
+                                            <rect x="25" y="35" width="50" height="30" rx="3" fill="#BEBA40"/>
+                                            <rect x="30" y="40" width="40" height="20" fill="#E7A74F"/>
+                                            <rect x="45" y="30" width="10" height="8" fill="#173075"/>
+                                            <circle cx="35" cy="50" r="3" fill="#173075"/>
+                                            <circle cx="50" cy="50" r="3" fill="#173075"/>
+                                            <circle cx="65" cy="50" r="3" fill="#173075"/>
+                                        </svg>
+                                        <!-- Title and Tagline -->
+                                        <div style="display: inline-block; vertical-align: middle;">
+                                            <h1 style="color: #ffffff; font-size: 28px; font-weight: 700; margin: 0; font-family: 'Barlow', Arial, sans-serif; line-height: 1.2;">
+                                                BumpaGo
+                                            </h1>
+                                            <p style="color: #ffffff; font-size: 16px; margin: 4px 0 0 0; font-weight: 400; letter-spacing: 0.5px; opacity: 0.9;">
+                                                Explore - Discover - Collect
+                                            </p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
                         </td>
                     </tr>
                     
