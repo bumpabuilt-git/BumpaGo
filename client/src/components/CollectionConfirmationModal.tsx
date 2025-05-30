@@ -41,7 +41,7 @@ export default function CollectionConfirmationModal({
   });
 
   // Use provided profileId or default to first available profile
-  const [selectedProfileId, setSelectedProfileId] = useState(profileId);
+  const [selectedProfileId, setSelectedProfileId] = useState<number | undefined>(undefined);
   
   // State for first-time user tooltip
   const [showFirstTimeTooltip, setShowFirstTimeTooltip] = useState(false);
@@ -72,15 +72,15 @@ export default function CollectionConfirmationModal({
     enabled: isOpen && !!item
   });
 
-  // Update selectedProfileId when modal opens and profiles are loaded - only once
+  // Update selectedProfileId when modal opens and profiles are loaded
   useEffect(() => {
-    if (isOpen && allProfiles && allProfiles.length > 0 && !selectedProfileId) {
-      // If no profile is selected, use the provided profileId or fallback to first profile
+    if (isOpen && allProfiles && allProfiles.length > 0) {
+      // Always use the provided profileId if available, otherwise fallback to first profile
       const targetProfileId = profileId || allProfiles[0].id;
-      console.log("CollectionModal: Setting initial profile:", targetProfileId);
+      console.log("CollectionModal: Setting profile to dashboard selection:", targetProfileId, "from profileId prop:", profileId);
       setSelectedProfileId(targetProfileId);
     }
-  }, [isOpen, allProfiles, profileId, selectedProfileId]);
+  }, [isOpen, allProfiles, profileId]);
 
   // Find the correct location using the same logic as CollectionGrid
   const actualLocation = locations?.find((loc: any) => loc.locationId === item?.locationId) || 
@@ -262,10 +262,10 @@ export default function CollectionConfirmationModal({
             {/* Close X button positioned above the trading card */}
             <div className="flex justify-end">
               <DialogPrimitive.Close
-                className="rounded-full bg-white shadow-md w-8 h-8 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
+                className="opacity-70 hover:opacity-100 transition-opacity focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
                 onClick={() => onClose()}
               >
-                <X className="h-4 w-4 text-gray-600" />
+                <X className="h-5 w-5 text-gray-700" />
                 <span className="sr-only">Close</span>
               </DialogPrimitive.Close>
             </div>
