@@ -678,22 +678,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/email/send-test', requireAdmin, async (req, res) => {
     try {
-      const { to, subject, message } = req.body;
-      if (!to || !subject || !message) {
-        return res.status(400).json({ error: 'Missing required fields' });
+      const { to } = req.body;
+      if (!to) {
+        return res.status(400).json({ error: 'Email address is required' });
       }
 
-      const { sendEmail } = await import('./lib/emailService');
-      const html = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <h2 style="color: #6366F1;">Test Email from Bumpa Built</h2>
-          <p>${message}</p>
-          <hr style="margin: 20px 0; border: none; border-top: 1px solid #e5e7eb;">
-          <p style="color: #6b7280; font-size: 14px;">This is a test email sent from the Bumpa Built admin panel.</p>
-        </div>
-      `;
-      
-      const success = await sendEmail(to, subject, html, message);
+      const { sendTestEmail } = await import('./lib/emailService');
+      const success = await sendTestEmail(to);
       res.json({ success, message: success ? 'Test email sent successfully' : 'Failed to send test email' });
     } catch (error) {
       console.error('Test email sending error:', error);

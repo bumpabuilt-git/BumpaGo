@@ -38,11 +38,11 @@ export default function EmailTest() {
   });
 
   const sendTestEmailMutation = useMutation({
-    mutationFn: (data: { to: string; subject: string; message: string }) =>
+    mutationFn: (to: string) =>
       fetch('/api/admin/email/send-test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ to }),
       }).then(res => res.json()),
     onSuccess: () => {
       toast({
