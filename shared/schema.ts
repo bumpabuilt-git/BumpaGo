@@ -63,6 +63,7 @@ export const hunts = pgTable("hunts", {
   endDate: timestamp("end_date"),
   bannerImageUrl: text("banner_image_url"),
   bannerImagePath: text("banner_image_path"),
+  showNameOnBanner: boolean("show_name_on_banner").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

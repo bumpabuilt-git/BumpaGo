@@ -28,6 +28,7 @@ interface Hunt {
   endDate: Date | null;
   bannerImageUrl: string | null;
   bannerImagePath: string | null;
+  showNameOnBanner: boolean;
   createdAt: Date;
 }
 
@@ -39,6 +40,7 @@ interface HuntFormData {
   endDate: string;
   bannerImageUrl?: string;
   bannerImagePath?: string;
+  showNameOnBanner: boolean;
 }
 
 const huntFormSchema = z.object({
@@ -47,6 +49,7 @@ const huntFormSchema = z.object({
   isActive: z.boolean(),
   startDate: z.string().min(1, "Start date is required"),
   endDate: z.string().min(1, "End date is required"),
+  showNameOnBanner: z.boolean(),
 });
 
 export default function ManageHunts() {
@@ -68,6 +71,7 @@ export default function ManageHunts() {
       isActive: true,
       startDate: "",
       endDate: "",
+      showNameOnBanner: true,
     },
   });
 
@@ -78,6 +82,7 @@ export default function ManageHunts() {
       isActive: true,
       startDate: "",
       endDate: "",
+      showNameOnBanner: true,
     });
     setBannerImageUrl(null);
     setBannerImagePath(null);
@@ -159,6 +164,7 @@ export default function ManageHunts() {
       isActive: hunt.isActive,
       startDate: hunt.startDate ? new Date(hunt.startDate).toISOString().split('T')[0] : "",
       endDate: hunt.endDate ? new Date(hunt.endDate).toISOString().split('T')[0] : "",
+      showNameOnBanner: hunt.showNameOnBanner ?? true,
     });
     setShowEditDialog(true);
   };
