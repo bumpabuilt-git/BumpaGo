@@ -1,0 +1,501 @@
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'ambient-light-sensor'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'battery'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'layout-animations'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'legacy-image-formats'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'navigation-override'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'oversized-images'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'publickey-credentials'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'speaker-selection'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'unoptimized-images'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'unsized-media'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Unrecognized feature: 'pointer-lock'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+replEnvironmentDesktop-ccd7e35332fe7023.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+n @ main-e67d6dc5394b7a68.js:1
+u @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ main-e67d6dc5394b7a68.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigateTo @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+navigate @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+(anonymous) @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+onKeyDown @ replEnvironmentDesktop-ccd7e35332fe7023.js:1
+eB @ framework-085fd574ead563dd.js:1
+eH @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+re @ framework-085fd574ead563dd.js:1
+rt @ framework-085fd574ead563dd.js:1
+(anonymous) @ framework-085fd574ead563dd.js:1
+uT @ framework-085fd574ead563dd.js:1
+eM @ framework-085fd574ead563dd.js:1
+ru @ framework-085fd574ead563dd.js:1
+tB @ framework-085fd574ead563dd.js:1
+tD @ framework-085fd574ead563dd.js:1
+r @ _app-6e3ca145483964b8.js:38Understand this warning
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+VM150 eruda.js:2 Password reset check - userData: undefined
+VM150 eruda.js:2 Requires password reset: undefined
+VM150 eruda.js:2 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/collect/QR8Y0JNWLMYI
+VM150 eruda.js:2 App.tsx: URL check - QR from URL: null
+VM150 eruda.js:2 App.tsx: URL check - verified param: null
+VM150 eruda.js:2 App: User logged out, clearing QR context
+VM150 eruda.js:2 QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+VM150 eruda.js:2 Auth state changed: No user
+VM150 eruda.js:2 Collection: Processing QR code: QR8Y0JNWLMYI
+VM150 eruda.js:2 Collection: User not authenticated, redirecting to login with QR: QR8Y0JNWLMYI
+VM150 eruda.js:2 Collection: Redirect URL: /login?qr=QR8Y0JNWLMYI
+VM150 eruda.js:2 Collection: Current URL before redirect: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/collect/QR8Y0JNWLMYI
+Console.js:61 Password reset check - userData: undefined
+Console.js:61 Requires password reset: undefined
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/login?qr=QR8Y0JNWLMYI
+Console.js:61 App.tsx: URL check - QR from URL: QR8Y0JNWLMYI
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App.tsx: Found QR code for non-authenticated user, storing in localStorage: QR8Y0JNWLMYI
+Console.js:61 App: User logged out, clearing QR context
+Console.js:61 QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+Console.js:61 
