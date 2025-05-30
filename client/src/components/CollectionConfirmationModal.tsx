@@ -312,8 +312,8 @@ export default function CollectionConfirmationModal({
                   {/* Exclusive badge overlay on top-left of image */}
                   {item.isExclusive && (
                     <div className="absolute top-2 left-2">
-                      <div className="inline-flex items-center gap-1 bg-[#E7A74F] text-white rounded-full font-semibold shadow-lg px-2 py-1 exclusive-badge">
-                        <Star className="fill-current icon-small" />
+                      <div className="inline-flex items-center gap-1 bg-[#E7A74F] text-white rounded-full font-semibold shadow-lg px-3 py-1 min-h-9 exclusive-badge text-3xl">
+                        <Star className="fill-current h-6 w-6" />
                         Exclusive
                       </div>
                     </div>
@@ -322,8 +322,8 @@ export default function CollectionConfirmationModal({
                   {/* Collection checkmark overlay on top-right of image */}
                   {alreadyCollected && (
                     <div className="absolute top-2 right-2">
-                      <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center shadow-lg">
-                        <Check className="h-4 w-4 text-white" />
+                      <div className="w-9 h-9 bg-green-500 rounded-full flex items-center justify-center shadow-lg">
+                        <Check className="h-6 w-6 text-white" />
                       </div>
                     </div>
                   )}
