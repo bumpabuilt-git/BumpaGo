@@ -342,6 +342,7 @@ export default function Login() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
+                      autoFocus
                     />
                     <Button
                       type="button"
@@ -403,6 +404,7 @@ export default function Login() {
                     max={new Date().toISOString().split('T')[0]}
                     className="text-gray-500"
                     required
+                    autoFocus
                   />
                   <p className="text-sm text-gray-600 mt-1">
                     Users of BumpaGo must be 13 years or older
@@ -453,6 +455,7 @@ export default function Login() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
+                      autoFocus
                     />
                     <Button
                       type="button"
