@@ -46,6 +46,7 @@ export default function CollectionConfirmationModal({
   // State for first-time user tooltip
   const [showFirstTimeTooltip, setShowFirstTimeTooltip] = useState(false);
   const tooltipTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const tooltipAutoCloseRef = useRef<NodeJS.Timeout | null>(null);
   
   // Fetch all locations to find the correct one
   const { data: locations } = useQuery({
@@ -123,6 +124,11 @@ export default function CollectionConfirmationModal({
         // Show tooltip after 1 second
         tooltipTimeoutRef.current = setTimeout(() => {
           setShowFirstTimeTooltip(true);
+          
+          // Auto-close tooltip after 10 seconds (11 seconds total from modal open)
+          tooltipAutoCloseRef.current = setTimeout(() => {
+            setShowFirstTimeTooltip(false);
+          }, 10000);
         }, 1000);
       }
     }
@@ -131,6 +137,9 @@ export default function CollectionConfirmationModal({
     return () => {
       if (tooltipTimeoutRef.current) {
         clearTimeout(tooltipTimeoutRef.current);
+      }
+      if (tooltipAutoCloseRef.current) {
+        clearTimeout(tooltipAutoCloseRef.current);
       }
       if (!isOpen) {
         setShowFirstTimeTooltip(false);
