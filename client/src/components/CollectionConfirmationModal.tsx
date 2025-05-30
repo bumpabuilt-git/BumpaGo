@@ -258,12 +258,12 @@ export default function CollectionConfirmationModal({
           onPointerDownOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
         >
-          {/* Close X button in top right */}
+          {/* Close X button in top right with white circle background */}
           <DialogPrimitive.Close
-            className="absolute right-2 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground z-10"
+            className="absolute right-2 top-2 rounded-full bg-white shadow-md w-8 h-8 flex items-center justify-center opacity-90 hover:opacity-100 transition-opacity focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none z-10"
             onClick={() => onClose()}
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 text-gray-600" />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
           <div className="space-y-2">
