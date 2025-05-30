@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { MapPin, Eye, EyeOff, Calendar } from "lucide-react";
 import Layout from "@/components/Layout";
 import { useQuery } from "@tanstack/react-query";
-import adventureImage from "@assets/Untitled design (7).png";
+
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -37,14 +37,10 @@ export default function Login() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Determine which image URL to use (dynamic or fallback)
+  // Determine which image URL to use (only from database)
   const getMainImageUrl = () => {
-    if (contentSettings?.mainImageUrl && !contentSettings.mainImageUrl.startsWith('/src/assets/')) {
-      // Use dynamic Firebase Storage URL
-      return contentSettings.mainImageUrl;
-    }
-    // Fallback to the original adventure image
-    return adventureImage;
+    // Always use the content settings URL, whether it's a Firebase Storage URL or default asset
+    return contentSettings?.mainImageUrl || "/src/assets/Untitled design (7).png";
   };
 
   // Helper function to preserve QR code in URL when changing modes/steps
