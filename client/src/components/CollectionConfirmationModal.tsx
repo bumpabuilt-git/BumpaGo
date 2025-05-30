@@ -397,40 +397,40 @@ export default function CollectionConfirmationModal({
               {/* Profile Selection */}
               {allProfiles && allProfiles.length > 1 && (
                 <div className="space-y-1">
-                <label className="text-base font-medium text-gray-700">
-                  Who is collecting this?
-                </label>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between h-12 text-lg">
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        {allProfiles.find((p: any) => p.id === selectedProfileId)?.firstName || 'Select Profile'}
-                      </div>
-                      <ChevronDown className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-full">
-                    {allProfiles.map((profile: any) => (
-                      <DropdownMenuItem
-                        key={profile.id}
-                        onClick={() => {
-                          console.log("CollectionModal: Profile selected:", profile.id, profile.firstName);
-                          setSelectedProfileId(profile.id);
-                        }}
-                        className={selectedProfileId === profile.id ? "bg-gray-100" : ""}
-                      >
+                  <label className="text-base font-medium text-gray-700">
+                    Who is collecting this?
+                  </label>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="w-full justify-between h-12 text-lg">
                         <div className="flex items-center gap-2">
-                          <User className="h-3 w-3" />
-                          <span className="text-xs">{profile.firstName} {profile.lastName}</span>
-                          {profile.isSelf && <Badge variant="secondary" className="text-xs">You</Badge>}
+                          <User className="h-4 w-4" />
+                          {allProfiles.find((p: any) => p.id === selectedProfileId)?.firstName || 'Select Profile'}
                         </div>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            )}
+                        <ChevronDown className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-full">
+                      {allProfiles.map((profile: any) => (
+                        <DropdownMenuItem
+                          key={profile.id}
+                          onClick={() => {
+                            console.log("CollectionModal: Profile selected:", profile.id, profile.firstName);
+                            setSelectedProfileId(profile.id);
+                          }}
+                          className={selectedProfileId === profile.id ? "bg-gray-100" : ""}
+                        >
+                          <div className="flex items-center gap-2">
+                            <User className="h-3 w-3" />
+                            <span className="text-xs">{profile.firstName} {profile.lastName}</span>
+                            {profile.isSelf && <Badge variant="secondary" className="text-xs">You</Badge>}
+                          </div>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              )}
 
             {/* Action Button - Full Width */}
             <div className="w-full">
@@ -485,6 +485,7 @@ export default function CollectionConfirmationModal({
             </div>
           </div>
           )}
+          </div>
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>
