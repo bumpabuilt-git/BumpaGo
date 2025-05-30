@@ -42,8 +42,11 @@ export default function ContentEditor() {
     setMainImageUrl(null);
     setMainImagePath(null);
     
-    // Reset to default image
+    // Reset to default image and invalidate queries immediately
     await updateContentSettings("/src/assets/Untitled design (7).png");
+    
+    // Force immediate UI update by invalidating the query
+    queryClient.invalidateQueries({ queryKey: ["/api/content/settings"] });
   };
 
   const updateContentSettings = async (imageUrl: string) => {
@@ -112,13 +115,18 @@ export default function ContentEditor() {
               <div className="space-y-4">
                 <div className="border rounded-lg overflow-hidden bg-gray-50">
                   <img 
-                    src={contentSettings?.mainImageUrl || "/src/assets/Untitled design (7).png"} 
+                    src={
+                      mainImageUrl && mainImageUrl !== "/src/assets/Untitled design (7).png" 
+                        ? mainImageUrl 
+                        : contentSettings?.mainImageUrl || "/src/assets/Untitled design (7).png"
+                    } 
                     alt="Current main image"
                     className="w-full h-48 object-cover"
                   />
                 </div>
                 <div className="text-sm text-muted-foreground">
                   This image appears at the top of the login page below the navigation header.
+                  {mainImageUrl && mainImageUrl !== "/src/assets/Untitled design (7).png" ? " (Custom image uploaded)" : " (Default image)"}
                 </div>
               </div>
             </CardContent>
