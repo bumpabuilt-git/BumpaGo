@@ -165,9 +165,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("=== USER CREATION DEBUG ===");
       console.log("Raw request body:", JSON.stringify(req.body, null, 2));
-      const userData = insertUserSchema.parse(req.body);
-      console.log("Parsed user data:", JSON.stringify(userData, null, 2));
-      const user = await storage.createUser(userData);
+      
+      // Extract QR code from request body if present
+      const { qrCode, ...userData } = req.body;
+      console.log("QR code from signup:", qrCode);
+      
+      const parsedUserData = insertUserSchema.parse(userData);
+      console.log("Parsed user data:", JSON.stringify(parsedUserData, null, 2));
+      const user = await storage.createUser(parsedUserData);
       console.log("Created user result:", JSON.stringify(user, null, 2));
       
       // Automatically send verification email for new users
@@ -180,7 +185,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ? `https://bumpa-scavenger-hunt.replit.app` 
           : `http://localhost:5000`;
         
-        const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl);
+        // Pass QR code to email validation link
+        const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
         if (success) {
           console.log(`✅ Email sent to ${user.email}: Verify Your Email - Bumpa Built`);
         } else {

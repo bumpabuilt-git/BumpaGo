@@ -45,6 +45,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       
       // Create user document in our database immediately after Firebase signup
       if (userCredential.user) {
+        // Capture QR code from URL if present
+        const urlParams = new URLSearchParams(window.location.search);
+        const qrCode = urlParams.get('qr');
+        
         const userData = {
           firebaseUid: userCredential.user.uid,
           firstName: "", // Will be filled during onboarding
@@ -52,6 +56,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           email: userCredential.user.email || email,
           dateOfBirth: dateOfBirth || "", // Date of birth from signup form
           zipcode: "", // Will be filled during onboarding
+          qrCode: qrCode || undefined, // Include QR code if present
         };
         
         try {
