@@ -842,9 +842,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Check if email exists (for signup UX improvement)
-  app.get("/api/users/check-email", async (req, res) => {
+  app.post("/api/auth/check-email", async (req, res) => {
     try {
-      const email = req.query.email as string;
+      const { email } = req.body;
       if (!email) {
         return res.status(400).json({ message: "Email is required" });
       }

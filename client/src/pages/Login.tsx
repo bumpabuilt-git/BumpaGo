@@ -135,7 +135,14 @@ export default function Login() {
     if (!emailToCheck || !isSignUp) return;
     
     try {
-      const response = await fetch(`/api/users/check-email?email=${encodeURIComponent(emailToCheck)}`);
+      const response = await fetch('/api/auth/check-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: emailToCheck }),
+      });
+      
       if (response.ok) {
         const data = await response.json();
         if (data.exists) {
