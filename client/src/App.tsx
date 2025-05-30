@@ -151,7 +151,6 @@ function Router() {
 
   return (
     <Switch>
-      <Route path="/" component={Login} />
       <Route path="/login" component={Login} />
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/dashboard" component={Dashboard} />
@@ -168,6 +167,7 @@ function Router() {
       <Route path="/admin/email-test" component={EmailTest} />
       <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
+      <Route path="/" component={Login} />
       <Route component={NotFound} />
     </Switch>
   );
