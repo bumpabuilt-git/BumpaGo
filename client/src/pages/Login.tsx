@@ -186,7 +186,16 @@ export default function Login() {
 
   return (
     <Layout>
-      <div className="flex items-center justify-center p-4 min-h-[calc(100vh-200px)]">
+      <div className="flex flex-col items-center justify-center p-4 min-h-[calc(100vh-200px)]">
+        {/* Adventure illustration - outside the card */}
+        <div className="mb-6">
+          <img 
+            src={adventureImage} 
+            alt="Adventure Awaits - Kids on a scavenger hunt" 
+            className="w-full max-w-lg mx-auto rounded-lg shadow-sm"
+          />
+        </div>
+        
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="bg-navy/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -194,15 +203,6 @@ export default function Login() {
             </div>
             <CardTitle className="text-3xl font-black text-navy tracking-wide mb-2">Adventure Awaits</CardTitle>
             <p className="text-gray-600">Scan the code. Join the hunt. Earn your prize!</p>
-            
-            {/* Adventure illustration */}
-            <div className="mt-6 mb-4">
-              <img 
-                src={adventureImage} 
-                alt="Adventure Awaits - Kids on a scavenger hunt" 
-                className="w-full max-w-sm mx-auto rounded-lg shadow-sm"
-              />
-            </div>
             
             {/* Show congratulatory message for QR code scan */}
             {pendingItem && (
