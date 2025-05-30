@@ -30,6 +30,25 @@ import { usePasswordReset } from "@/hooks/usePasswordReset";
 import { useEmailVerification } from "@/hooks/useEmailVerification";
 import { useProfileCheck } from "@/hooks/useProfileCheck";
 import { useEffect } from "react";
+import { useLocation } from "wouter";
+
+// Protected Route wrapper component
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (!user) {
+      setLocation("/");
+    }
+  }, [user, setLocation]);
+
+  if (!user) {
+    return null; // Return nothing while redirecting
+  }
+
+  return <>{children}</>;
+}
 
 function Router() {
   const { loading, user } = useAuth();
@@ -152,19 +171,71 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
-      <Route path="/onboarding" component={Onboarding} />
-      <Route path="/dashboard" component={Dashboard} />
-      <Route path="/collect/:qrCode" component={Collection} />
-      <Route path="/moderation" component={Moderation} />
-      <Route path="/raffle" component={Raffle} />
-      <Route path="/print-map" component={PrintMap} />
-      <Route path="/admin" component={Admin} />
-      <Route path="/admin-tools" component={Admin} />
-      <Route path="/admin/locations" component={ManageLocations} />
-      <Route path="/admin/users" component={ManageUsers} />
-      <Route path="/admin/items" component={ManageItems} />
-      <Route path="/admin/collections" component={ManageHunts} />
-      <Route path="/admin/email-test" component={EmailTest} />
+      <Route path="/onboarding">
+        <ProtectedRoute>
+          <Onboarding />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboard">
+        <ProtectedRoute>
+          <Dashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/collect/:qrCode">
+        <ProtectedRoute>
+          <Collection />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/moderation">
+        <ProtectedRoute>
+          <Moderation />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/raffle">
+        <ProtectedRoute>
+          <Raffle />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/print-map">
+        <ProtectedRoute>
+          <PrintMap />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin">
+        <ProtectedRoute>
+          <Admin />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin-tools">
+        <ProtectedRoute>
+          <Admin />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/locations">
+        <ProtectedRoute>
+          <ManageLocations />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/users">
+        <ProtectedRoute>
+          <ManageUsers />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/items">
+        <ProtectedRoute>
+          <ManageItems />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/collections">
+        <ProtectedRoute>
+          <ManageHunts />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/email-test">
+        <ProtectedRoute>
+          <EmailTest />
+        </ProtectedRoute>
+      </Route>
       <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route path="/">
