@@ -1113,13 +1113,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Content management endpoints - stored in Firestore for persistence
+  // Content management endpoints - using proper Firestore collection structure
   app.get("/api/content/settings", async (req, res) => {
     try {
-      const contentDoc = await adminDb.collection('contentSettings').doc('main').get();
+      const loginDoc = await adminDb.collection('Content').doc('login').get();
       
-      if (contentDoc.exists) {
-        res.json(contentDoc.data());
+      if (loginDoc.exists) {
+        const data = loginDoc.data();
+        res.json({
+          mainImageUrl: data?.mainImageURL || "/src/assets/Untitled design (7).png",
+          lastUpdated: data?.lastUpdated || new Date().toISOString()
+        });
       } else {
         // Return default settings if no document exists
         const defaultSettings = {
@@ -1142,17 +1146,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "mainImageUrl is required" });
       }
 
-      const contentSettings = {
-        mainImageUrl,
+      const contentData = {
+        mainImageURL: mainImageUrl,
         lastUpdated: new Date().toISOString()
       };
 
-      // Save to Firestore for persistence
-      await adminDb.collection('contentSettings').doc('main').set(contentSettings);
+      // Save to Firestore using proper collection structure
+      await adminDb.collection('Content').doc('login').set(contentData, { merge: true });
 
-      console.log("Content settings updated in Firestore:", contentSettings);
+      console.log("Content settings updated in Firestore Content/login:", contentData);
       
-      res.json(contentSettings);
+      res.json({
+        mainImageUrl: mainImageUrl,
+        lastUpdated: contentData.lastUpdated
+      });
     } catch (error) {
       console.error("Error updating content settings:", error);
       res.status(500).json({ message: "Failed to update content settings" });
