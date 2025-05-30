@@ -298,7 +298,6 @@ export default function Login() {
             {authStep === 'email' && (
               <form onSubmit={handleEmailSubmit} className="space-y-4">
                 <div>
-                  <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
                     type="email"
