@@ -9,6 +9,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useQRCode } from "../contexts/QRCodeContext";
+import Layout from "../components/Layout";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -251,18 +252,19 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Main Image Section */}
-      <div className="w-full">
-        <img
-          src={getMainImageUrl()}
-          alt="BumpaGo Adventure"
-          className="w-full h-auto max-w-4xl mx-auto"
-        />
-      </div>
+    <Layout>
+      <div className="min-h-screen flex flex-col">
+        {/* Main Image Section */}
+        <div className="w-full">
+          <img
+            src={getMainImageUrl()}
+            alt="BumpaGo Adventure"
+            className="w-full h-auto max-w-4xl mx-auto"
+          />
+        </div>
 
-      {/* Login Form Section */}
-      <div className="flex-1 flex items-center justify-center p-4">
+        {/* Login Form Section */}
+        <div className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center space-y-2">
             {pendingItem && (
@@ -544,7 +546,8 @@ export default function Login() {
             </div>
           </div>
         </div>
+        </div>
       </div>
-    </div>
+    </Layout>
   );
 }
