@@ -1129,6 +1129,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/content/settings", async (req, res) => {
+    try {
+      const { mainImageUrl } = req.body;
+      
+      if (!mainImageUrl) {
+        return res.status(400).json({ message: "mainImageUrl is required" });
+      }
+
+      // Update the content settings
+      contentSettings.mainImageUrl = mainImageUrl;
+      contentSettings.lastUpdated = new Date().toISOString();
+
+      console.log("Content settings updated:", contentSettings);
+      
+      res.json(contentSettings);
+    } catch (error) {
+      console.error("Error updating content settings:", error);
+      res.status(500).json({ message: "Failed to update content settings" });
+    }
+  });
+
   app.post("/api/content/main-image", async (req, res) => {
     try {
       // Handle multipart form data for file upload
