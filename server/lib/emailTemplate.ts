@@ -43,27 +43,20 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                             <!-- BumpaGo Header with Logo and Text -->
                             <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
                                 <tr>
-                                    <td style="vertical-align: middle; text-align: left;">
-                                        <!-- Toolbox Logo (SVG embedded) -->
-                                        <svg width="60" height="60" viewBox="0 0 100 100" style="vertical-align: middle; margin-right: 16px;">
-                                            <circle cx="50" cy="50" r="48" fill="#ffffff" stroke="#173075" stroke-width="2"/>
-                                            <!-- Toolbox design -->
-                                            <rect x="25" y="35" width="50" height="30" rx="3" fill="#BEBA40"/>
-                                            <rect x="30" y="40" width="40" height="20" fill="#E7A74F"/>
-                                            <rect x="45" y="30" width="10" height="8" fill="#173075"/>
-                                            <circle cx="35" cy="50" r="3" fill="#173075"/>
-                                            <circle cx="50" cy="50" r="3" fill="#173075"/>
-                                            <circle cx="65" cy="50" r="3" fill="#173075"/>
-                                        </svg>
-                                        <!-- Title and Tagline -->
-                                        <div style="display: inline-block; vertical-align: middle;">
-                                            <h1 style="color: #ffffff; font-size: 28px; font-weight: 700; margin: 0; font-family: 'Barlow', Arial, sans-serif; line-height: 1.2;">
-                                                BumpaGo
-                                            </h1>
-                                            <p style="color: #ffffff; font-size: 16px; margin: 4px 0 0 0; font-weight: 400; letter-spacing: 0.5px; opacity: 0.9;">
-                                                Explore - Discover - Collect
-                                            </p>
+                                    <td style="vertical-align: middle; width: 80px;">
+                                        <!-- Toolbox Logo (Simple emoji/text version for maximum compatibility) -->
+                                        <div style="width: 60px; height: 60px; background: #ffffff; border: 3px solid #BEBA40; border-radius: 50%; text-align: center; line-height: 54px; font-size: 24px; font-weight: bold; color: #173075; display: inline-block; margin-right: 16px;">
+                                            🧰
                                         </div>
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                        <!-- Title and Tagline -->
+                                        <h1 style="color: #ffffff; font-size: 28px; font-weight: 700; margin: 0; font-family: 'Barlow', Arial, sans-serif; line-height: 1.2;">
+                                            BumpaGo
+                                        </h1>
+                                        <p style="color: #ffffff; font-size: 16px; margin: 4px 0 0 0; font-weight: 400; letter-spacing: 0.5px; opacity: 0.9;">
+                                            Explore - Discover - Collect
+                                        </p>
                                     </td>
                                 </tr>
                             </table>
