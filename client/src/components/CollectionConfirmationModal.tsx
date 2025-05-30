@@ -439,18 +439,29 @@ export default function CollectionConfirmationModal({
                             : !isFromQRScan
                               ? "Scan QR Code"
                               : huntAvailable 
-                                ? "Collect" 
+                                ? "Add to My Collection!" 
                                 : "Cannot Collect"
                       }
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent 
                     side="top" 
-                    className="bg-[#173075] text-white px-3 py-2 rounded-lg shadow-lg border-none max-w-[200px] text-center"
+                    className="bg-white border-2 border-green-500 p-4 text-black font-medium shadow-lg relative max-w-[250px]"
+                    sideOffset={10}
                   >
-                    <p className="text-sm font-medium">
-                      Congrats on your first find! Click here to claim your item.
-                    </p>
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm">Congrats on your first find! Click here to claim your item.</p>
+                      <Button
+                        onClick={() => setShowFirstTimeTooltip(false)}
+                        variant="ghost"
+                        size="sm"
+                        className="h-5 w-5 p-0 hover:bg-gray-100 flex-shrink-0"
+                      >
+                        <X className="h-3 w-3" />
+                      </Button>
+                    </div>
+                    {/* Arrow pointing down to the button */}
+                    <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-green-500"></div>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
