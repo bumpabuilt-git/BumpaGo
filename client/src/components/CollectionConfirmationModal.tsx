@@ -439,7 +439,7 @@ export default function CollectionConfirmationModal({
                 disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan || profilesLoading}
                 className={`w-full h-14 text-lg flex items-center justify-center gap-2 ${
                   alreadyCollected 
-                    ? 'bg-green-500 text-white cursor-not-allowed' 
+                    ? 'bg-green-500 hover:bg-green-600 text-white cursor-not-allowed' 
                     : !isFromQRScan
                       ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                       : huntAvailable 
@@ -455,7 +455,8 @@ export default function CollectionConfirmationModal({
                     : alreadyCollected
                       ? (() => {
                           const selectedProfile = allProfiles?.find((p: any) => p.id === selectedProfileId);
-                          return selectedProfile ? `${selectedProfile.firstName} Already Collected This!` : "Already Collected";
+                          if (!selectedProfile) return "Already Collected";
+                          return selectedProfile.isSelf ? "You Have Already Collected This!" : `${selectedProfile.firstName} Already Collected This!`;
                         })()
                       : !isFromQRScan
                         ? "Scan QR Code"
