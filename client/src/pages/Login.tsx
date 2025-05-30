@@ -26,6 +26,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isOldEnough, setIsOldEnough] = useState(false);
+  const [autoSendVerification, setAutoSendVerification] = useState(false);
 
   // Fetch content settings to get the current main image URL
   const { data: contentSettings } = useQuery<{
@@ -68,13 +69,15 @@ export default function Login() {
       fetchItemInfo();
     }
 
-    // If user arrived with expired link, show message
+    // If user arrived with expired link, show message and prepare for auto-send
     if (expiredFromUrl === 'true') {
       toast({
         title: "Verification Link Expired",
         description: "Your email verification link has expired. Please enter your email to receive a new one.",
         variant: "destructive",
       });
+      // Set a flag to auto-send verification email when user submits email
+      setAutoSendVerification(true);
     }
   }, [setPendingQRCode, setPendingItem, pendingItem, toast]);
 
@@ -171,7 +174,7 @@ export default function Login() {
           const urlParams = new URLSearchParams(window.location.search);
           const expiredFromUrl = urlParams.get('expired');
           
-          if (expiredFromUrl === 'true') {
+          if (autoSendVerification) {
             // Automatically send new verification email for expired link
             try {
               const qrCode = urlParams.get('qr');
@@ -193,9 +196,8 @@ export default function Login() {
                   variant: "default",
                 });
                 
-                // Clear the expired parameter from URL
-                const newUrl = window.location.pathname + (qrCode ? `?qr=${qrCode}` : '');
-                window.history.replaceState({}, '', newUrl);
+                // Clear the auto-send flag
+                setAutoSendVerification(false);
                 
                 // Set auth step to show email verification dialog will appear
                 setUserExists(true);
