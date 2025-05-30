@@ -522,33 +522,24 @@ export default function Login() {
       </div>
 
       {/* SEO Content Section */}
-      <section className="bg-gray-50 py-12 px-4">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold text-center text-navy mb-8">What is BumpaGo?</h2>
-          <p className="text-lg text-center text-gray-700 mb-8 max-w-3xl mx-auto">
-            BumpaGo is a family-friendly scavenger hunt where you visit local businesses, discover hidden 3D-printed minis, and collect them all to earn rewards and prizes.
-          </p>
-          <div className="grid md:grid-cols-3 gap-8 text-center">
-            <div>
-              <h3 className="text-xl font-semibold text-navy mb-3">Scan QR codes at participating locations</h3>
-              <p className="text-gray-700">
-                Visit local businesses and scan unique QR codes to discover and collect digital miniatures.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-xl font-semibold text-navy mb-3">Collect unique digital miniatures</h3>
-              <p className="text-gray-700">
-                Build your personal collection of digital trading cards representing 3D-printed miniatures.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-xl font-semibold text-navy mb-3">Complete hunts to unlock rewards and enter raffles</h3>
-              <p className="text-gray-700">
-                Finish collections to earn reward codes and enter exciting raffles for prizes from local partners.
-              </p>
-            </div>
-          </div>
-        </div>
+      <section className="mt-10 px-6 max-w-xl mx-auto text-center text-sm text-gray-700">
+        <h2 className="text-lg font-semibold text-blue-900 mb-2">What is BumpaGo?</h2>
+        <p className="mb-4">
+          BumpaGo is a family-friendly scavenger hunt app that turns everyday outings into epic adventures. Kids collect hidden 3D-printed miniatures from local businesses while parents track their progress and join in on the fun.
+        </p>
+
+        <h3 className="text-md font-semibold text-blue-800 mb-1">How it Works</h3>
+        <ul className="list-disc text-left pl-5 mb-4">
+          <li>Use the app to discover where all the minis are hiding</li>
+          <li>Scan a QR code at each stop to log your finds</li>
+          <li>Track your family's collection and see how you stack up on the leaderboard</li>
+          <li>Complete the hunt to unlock rewards and enter to win the Bumpa Built Party!</li>
+        </ul>
+
+        <h3 className="text-md font-semibold text-blue-800 mb-1">Race for Exclusives</h3>
+        <p>
+          Be the first to know when limited-edition minis are dropped! You'll get notified when exclusive items are released — but you'll have to act fast before they're gone.
+        </p>
       </section>
       
       </div>
