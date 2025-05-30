@@ -20,7 +20,7 @@ export default function Collection() {
       } else {
         // User is not authenticated, redirect to login with QR code
         console.log("Collection: User not authenticated, redirecting to login with QR:", qrCode);
-        setLocation(`/login?qr=${qrCode}`);
+        window.location.href = `/login?qr=${qrCode}`;
       }
     }
   }, [qrCode, user, loading, setLocation]);
