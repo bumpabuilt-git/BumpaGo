@@ -29,10 +29,23 @@ export default function Login() {
   const [isOldEnough, setIsOldEnough] = useState(false);
 
   // Fetch content settings to get the current main image URL
-  const { data: contentSettings } = useQuery({
+  const { data: contentSettings } = useQuery<{
+    mainImageUrl: string;
+    lastUpdated: string;
+  }>({
     queryKey: ['/api/content/settings'],
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
+
+  // Determine which image URL to use (dynamic or fallback)
+  const getMainImageUrl = () => {
+    if (contentSettings?.mainImageUrl && !contentSettings.mainImageUrl.startsWith('/src/assets/')) {
+      // Use dynamic Firebase Storage URL
+      return contentSettings.mainImageUrl;
+    }
+    // Fallback to the original adventure image
+    return adventureImage;
+  };
 
   // Helper function to preserve QR code in URL when changing modes/steps
   const preserveQRInUrl = () => {
@@ -196,7 +209,7 @@ export default function Login() {
       beforeContent={
         <div className="w-full">
           <img 
-            src={adventureImage} 
+            src={getMainImageUrl()} 
             alt="Adventure Awaits - Kids on a scavenger hunt" 
             className="w-full h-auto block"
           />

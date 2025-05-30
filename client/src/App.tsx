@@ -237,6 +237,11 @@ function Router() {
           <ContentEditor />
         </ProtectedRoute>
       </Route>
+      <Route path="/admin/content-editor">
+        <ProtectedRoute>
+          <ContentEditor />
+        </ProtectedRoute>
+      </Route>
       <Route path="/admin/email-test">
         <ProtectedRoute>
           <EmailTest />
