@@ -422,58 +422,56 @@ export default function CollectionConfirmationModal({
               >
                 Close
               </Button>
-              <TooltipProvider>
-                <Tooltip open={showFirstTimeTooltip} onOpenChange={setShowFirstTimeTooltip} delayDuration={0} disableHoverableContent>
-                  <TooltipTrigger asChild>
-                    <Button
-                      onClick={handleConfirmCollection}
-                      disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan || profilesLoading}
-                      className={`w-2/3 h-8 text-xs flex items-center justify-center gap-1 ${
-                        alreadyCollected 
-                          ? 'bg-green-500 text-white cursor-not-allowed' 
-                          : !isFromQRScan
-                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                            : huntAvailable 
-                              ? 'bg-navy hover:bg-navy/90 text-white' 
-                              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      }`}
-                    >
-                      <Check className="h-3 w-3" />
-                      {collectItemMutation.isPending 
-                        ? "Recording..." 
-                        : profilesLoading
-                          ? "Loading Profile..."
-                          : alreadyCollected
-                            ? "Collected"
-                            : !isFromQRScan
-                              ? "Scan QR Code"
-                              : huntAvailable 
-                                ? "Add to My Collection!" 
-                                : "Cannot Collect"
-                      }
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent 
-                    side="top" 
-                    className="bg-white border-2 border-green-500 p-4 text-black font-medium shadow-lg relative max-w-[250px]"
-                    sideOffset={10}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm">Congrats on your first find! Tap below to claim your item.</p>
-                      <Button
-                        onClick={() => setShowFirstTimeTooltip(false)}
-                        variant="ghost"
-                        size="sm"
-                        className="h-5 w-5 p-0 hover:bg-gray-100 flex-shrink-0"
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
+              <div className="relative w-2/3">
+                <Button
+                  onClick={handleConfirmCollection}
+                  disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan || profilesLoading}
+                  className={`w-full h-8 text-xs flex items-center justify-center gap-1 ${
+                    alreadyCollected 
+                      ? 'bg-green-500 text-white cursor-not-allowed' 
+                      : !isFromQRScan
+                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        : huntAvailable 
+                          ? 'bg-navy hover:bg-navy/90 text-white' 
+                          : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
+                >
+                  <Check className="h-3 w-3" />
+                  {collectItemMutation.isPending 
+                    ? "Recording..." 
+                    : profilesLoading
+                      ? "Loading Profile..."
+                      : alreadyCollected
+                        ? "Collected"
+                        : !isFromQRScan
+                          ? "Scan QR Code"
+                          : huntAvailable 
+                            ? "Add to My Collection!" 
+                            : "Cannot Collect"
+                  }
+                </Button>
+                
+                {/* Custom first-time tooltip that only appears programmatically */}
+                {showFirstTimeTooltip && (
+                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 z-50">
+                    <div className="bg-white border-2 border-green-500 p-4 text-black font-medium shadow-lg relative max-w-[250px] rounded-md">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-sm">Congrats on your first find! Tap below to claim your item.</p>
+                        <Button
+                          onClick={() => setShowFirstTimeTooltip(false)}
+                          variant="ghost"
+                          size="sm"
+                          className="h-5 w-5 p-0 hover:bg-gray-100 flex-shrink-0"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                      {/* Arrow pointing down to the button */}
+                      <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-green-500"></div>
                     </div>
-                    {/* Arrow pointing down to the button */}
-                    <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-green-500"></div>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
