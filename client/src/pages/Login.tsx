@@ -203,12 +203,14 @@ export default function Login() {
   return (
     <Layout 
       beforeContent={
-        <div className="w-full">
-          <img 
-            src={getMainImageUrl()} 
-            alt="Adventure Awaits - Kids on a scavenger hunt" 
-            className="w-full h-auto block"
-          />
+        <div className="w-full flex justify-center">
+          <div className="w-full max-w-4xl">
+            <img 
+              src={getMainImageUrl()} 
+              alt="Adventure Awaits - Kids on a scavenger hunt" 
+              className="w-full h-auto block"
+            />
+          </div>
         </div>
       }
     >
