@@ -45,7 +45,7 @@ export default function HuntBanner({ profileId, huntId, currentProfile }: HuntBa
   return (
     <div className="relative">
       {/* Hunt Banner Image */}
-      <div className="w-full h-48 relative overflow-hidden">
+      <div className="w-full relative overflow-hidden">
         {activeHunt.bannerImageUrl ? (
           <img
             src={activeHunt.bannerImageUrl}
