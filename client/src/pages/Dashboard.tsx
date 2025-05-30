@@ -482,7 +482,7 @@ export default function Dashboard() {
                   if (daysUntilEnd <= 0) {
                     return (
                       <div className="mt-3 mx-auto max-w-md">
-                        {collectedCount >= totalItems ? (
+                        {totalItems > 0 && collectedCount >= totalItems ? (
                           <div className="bg-green-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
                             🎉 Collection Complete! 🎉
                           </div>
@@ -495,8 +495,8 @@ export default function Dashboard() {
                     );
                   }
                   
-                  // If collection is complete but hunt is still active
-                  if (collectedCount >= totalItems) {
+                  // If collection is complete but hunt is still active (only if there are items to collect)
+                  if (totalItems > 0 && collectedCount >= totalItems) {
                     return (
                       <div className="mt-3 mx-auto max-w-md">
                         <div className="bg-green-500 text-white text-center py-3 px-4 rounded-lg font-semibold">
@@ -506,17 +506,29 @@ export default function Dashboard() {
                     );
                   }
                   
-                  // Active hunt with items remaining
-                  const remainingItems = Math.max(0, totalItems - collectedCount);
-                  return (
-                    <div className="mt-3 mx-auto max-w-md">
-                      <div className="bg-[#d9d9d9] text-center py-3 px-4 rounded-lg font-semibold">
-                        <span className="text-[#173075]">{remainingItems} item{remainingItems !== 1 ? 's' : ''} remaining</span>
-                        <span className="text-[#737373]"> • </span>
-                        <span className="text-red-600">Ends in {daysUntilEnd} day{daysUntilEnd !== 1 ? 's' : ''}</span>
+                  // Active hunt with items remaining or hunt with no items
+                  if (totalItems === 0) {
+                    // Hunt with no items - just show end date
+                    return (
+                      <div className="mt-3 mx-auto max-w-md">
+                        <div className="bg-[#d9d9d9] text-center py-3 px-4 rounded-lg font-semibold">
+                          <span className="text-red-600">Ends in {daysUntilEnd} day{daysUntilEnd !== 1 ? 's' : ''}</span>
+                        </div>
                       </div>
-                    </div>
-                  );
+                    );
+                  } else {
+                    // Hunt with items - show remaining items and end date
+                    const remainingItems = Math.max(0, totalItems - collectedCount);
+                    return (
+                      <div className="mt-3 mx-auto max-w-md">
+                        <div className="bg-[#d9d9d9] text-center py-3 px-4 rounded-lg font-semibold">
+                          <span className="text-[#173075]">{remainingItems} item{remainingItems !== 1 ? 's' : ''} remaining</span>
+                          <span className="text-[#737373]"> • </span>
+                          <span className="text-red-600">Ends in {daysUntilEnd} day{daysUntilEnd !== 1 ? 's' : ''}</span>
+                        </div>
+                      </div>
+                    );
+                  }
                 }
                 
                 return null;
