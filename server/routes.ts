@@ -1113,6 +1113,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Content management endpoints
+  app.get("/api/content/settings", async (req, res) => {
+    try {
+      // For now, return the current main image URL (the one used in Login.tsx)
+      const contentSettings = {
+        mainImageUrl: "/src/assets/Untitled design (7).png", // Current adventure image
+        lastUpdated: new Date().toISOString()
+      };
+      res.json(contentSettings);
+    } catch (error) {
+      console.error("Error fetching content settings:", error);
+      res.status(500).json({ message: "Failed to fetch content settings" });
+    }
+  });
+
+  app.post("/api/content/main-image", async (req, res) => {
+    try {
+      // This would handle file upload and storage
+      // For now, we'll return a success response indicating the feature is ready
+      // but requires integration with your preferred file storage service
+      
+      res.status(501).json({ 
+        message: "Image upload functionality requires file storage configuration",
+        note: "Please configure your preferred cloud storage service (Firebase Storage, AWS S3, etc.)"
+      });
+    } catch (error) {
+      console.error("Error uploading main image:", error);
+      res.status(500).json({ message: "Failed to upload image" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

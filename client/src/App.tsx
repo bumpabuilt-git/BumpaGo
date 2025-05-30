@@ -18,6 +18,7 @@ import ManageLocations from "@/pages/ManageLocations";
 import ManageUsers from "@/pages/ManageUsers";
 import ManageItems from "@/pages/ManageItems";
 import ManageHunts from "@/pages/ManageHunts";
+import ContentEditor from "@/pages/ContentEditor";
 import EmailTest from "@/pages/EmailTest";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
@@ -229,6 +230,11 @@ function Router() {
       <Route path="/admin/collections">
         <ProtectedRoute>
           <ManageHunts />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/content">
+        <ProtectedRoute>
+          <ContentEditor />
         </ProtectedRoute>
       </Route>
       <Route path="/admin/email-test">
