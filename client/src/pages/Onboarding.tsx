@@ -245,39 +245,30 @@ export default function Onboarding() {
       const profileResult = await apiRequest("POST", "/api/profiles", profileData);
       const createdProfile = await profileResult.json();
       
-      // Process pending QR code scan if exists
+      // Process pending QR code scan if exists - redirect to dashboard without auto-collecting
       if (qrCodeForRedirect && pendingItem) {
         try {
-          const collectionData = {
-            profileId: createdProfile.id,
-            itemId: pendingItem.id,
-            photoUrl: null,
-            photoStatus: "approved",
-            sharedToSocial: false,
-            socialPlatforms: [],
-          };
-
-          await apiRequest("POST", "/api/collections", collectionData);
-          
+          // Don't auto-collect - let the collection confirmation modal handle it
           toast({
             title: `Welcome to BumpaGo!`,
-            description: `Profile created and ${pendingItem.name} has been added to your collection!`,
+            description: `Profile created! Now you can collect your first item.`,
           });
           
+          // Clear pending data but keep QR code for dashboard to process
           clearPendingData();
           
-          // Redirect with QR code preserved
+          // Redirect with QR code preserved so dashboard can show collection modal
           const qrParam = qrCodeForRedirect ? `?qr=${qrCodeForRedirect}` : '';
-          console.log("Onboarding: Redirecting with QR (success):", qrParam);
+          console.log("Onboarding: Redirecting with QR (no auto-collect):", qrParam);
           setLocation(`/dashboard${qrParam}`);
           return;
         } catch (error) {
-          console.error("Error collecting pending item:", error);
+          console.error("Error processing QR redirect:", error);
           toast({
             title: "Welcome to BumpaGo!",
             description: `Profile created! You can now scan QR codes to collect items.`,
           });
-          // Still redirect with QR code even if collection failed
+          // Still redirect with QR code even if something failed
           const qrParam = qrCodeForRedirect ? `?qr=${qrCodeForRedirect}` : '';
           console.log("Onboarding: Redirecting with QR (error):", qrParam);
           setLocation(`/dashboard${qrParam}`);
