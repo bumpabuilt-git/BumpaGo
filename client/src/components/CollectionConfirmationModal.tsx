@@ -372,14 +372,14 @@ export default function CollectionConfirmationModal({
                 variant="outline"
                 onClick={() => onClose()}
                 disabled={collectItemMutation.isPending}
-                className="flex-1 h-8 text-xs"
+                className="w-1/3 h-8 text-xs"
               >
                 Close
               </Button>
               <Button
                 onClick={handleConfirmCollection}
                 disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan || profilesLoading}
-                className={`flex-1 h-8 text-xs flex items-center gap-1 ${
+                className={`w-2/3 h-8 text-xs flex items-center justify-center gap-1 ${
                   alreadyCollected 
                     ? 'bg-green-500 text-white cursor-not-allowed' 
                     : !isFromQRScan
