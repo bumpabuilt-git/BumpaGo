@@ -61,19 +61,21 @@ export default function HuntBanner({ profileId, huntId, currentProfile }: HuntBa
           </div>
         )}
         
-        {/* Overlay hunt name and description in center */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="bg-white bg-opacity-95 rounded-lg px-6 py-4 mx-4 text-center shadow-lg">
-            <h1 className="text-2xl md:text-3xl font-bold text-black mb-2">
-              {activeHunt.name}
-            </h1>
-            {activeHunt.description && (
-              <p className="text-black text-base md:text-lg">
-                {activeHunt.description}
-              </p>
-            )}
+        {/* Overlay hunt name and description in center - only show if showNameOnBanner is true */}
+        {activeHunt.showNameOnBanner !== false && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="bg-white bg-opacity-95 rounded-lg px-6 py-4 mx-4 text-center shadow-lg">
+              <h1 className="text-2xl md:text-3xl font-bold text-black mb-2">
+                {activeHunt.name}
+              </h1>
+              {activeHunt.description && (
+                <p className="text-black text-base md:text-lg">
+                  {activeHunt.description}
+                </p>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
