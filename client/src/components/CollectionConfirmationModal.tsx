@@ -387,17 +387,17 @@ export default function CollectionConfirmationModal({
             {/* Profile Selection */}
             {allProfiles && allProfiles.length > 1 && (
               <div className="space-y-1">
-                <label className="text-xs font-medium text-gray-700">
-                  Collecting for:
+                <label className="text-base font-medium text-gray-700">
+                  Who is collecting this?
                 </label>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between h-8 text-xs">
-                      <div className="flex items-center gap-1">
-                        <User className="h-3 w-3" />
+                    <Button variant="outline" className="w-full justify-between h-12 text-lg">
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4" />
                         {allProfiles.find((p: any) => p.id === selectedProfileId)?.firstName || 'Select Profile'}
                       </div>
-                      <ChevronDown className="h-3 w-3" />
+                      <ChevronDown className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-full">
@@ -427,7 +427,7 @@ export default function CollectionConfirmationModal({
               <Button
                 onClick={handleConfirmCollection}
                 disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan || profilesLoading}
-                className={`w-full h-8 text-xs flex items-center justify-center gap-1 ${
+                className={`w-full h-14 text-lg flex items-center justify-center gap-2 ${
                   alreadyCollected 
                     ? 'bg-green-500 text-white cursor-not-allowed' 
                     : !isFromQRScan
@@ -437,7 +437,7 @@ export default function CollectionConfirmationModal({
                         : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                 }`}
               >
-                <Check className="h-3 w-3" />
+                <Check className="h-5 w-5" />
                 {collectItemMutation.isPending 
                   ? "Recording..." 
                   : profilesLoading
