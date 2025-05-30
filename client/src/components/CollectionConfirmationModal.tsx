@@ -319,11 +319,12 @@ export default function CollectionConfirmationModal({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-400">
-                      <div className="text-center">
-                        <div className="text-4xl mb-2">📦</div>
-                        <div className="text-sm">No Image</div>
-                      </div>
+                    <div className="w-full h-full flex items-center justify-center bg-gray-100">
+                      <img 
+                        src={bumpaBuiltLogo} 
+                        alt="Bumpa Built" 
+                        className="w-12 h-12 object-contain opacity-50"
+                      />
                     </div>
                   )}
                   
