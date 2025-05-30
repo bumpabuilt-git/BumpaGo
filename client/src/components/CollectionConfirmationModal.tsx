@@ -258,8 +258,16 @@ export default function CollectionConfirmationModal({
           onPointerDownOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
         >
+          {/* Close X button in top right */}
+          <DialogPrimitive.Close
+            className="absolute right-2 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground z-10"
+            onClick={() => onClose()}
+          >
+            <X className="h-4 w-4" />
+            <span className="sr-only">Close</span>
+          </DialogPrimitive.Close>
           <div className="space-y-2">
-          {/* Trading Card - Navy border with light blue interior */}
+            {/* Trading Card - Navy border with light blue interior */}
           <div className="bg-[#173075] p-2 rounded-xl trading-card">
             <div className="bg-[#B2DCF6] rounded-lg p-3 flex flex-col min-h-0">
               
@@ -412,44 +420,35 @@ export default function CollectionConfirmationModal({
               </div>
             )}
 
-            {/* Action Buttons */}
-            <div className="flex gap-2">
+            {/* Action Button - Full Width */}
+            <div className="w-full">
               <Button
-                variant="outline"
-                onClick={() => onClose()}
-                disabled={collectItemMutation.isPending}
-                className="w-1/3 h-8 text-xs"
+                onClick={handleConfirmCollection}
+                disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan || profilesLoading}
+                className={`w-full h-8 text-xs flex items-center justify-center gap-1 ${
+                  alreadyCollected 
+                    ? 'bg-green-500 text-white cursor-not-allowed' 
+                    : !isFromQRScan
+                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      : huntAvailable 
+                        ? 'bg-navy hover:bg-navy/90 text-white' 
+                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                }`}
               >
-                Close
-              </Button>
-              <div className="relative w-2/3">
-                <Button
-                  onClick={handleConfirmCollection}
-                  disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan || profilesLoading}
-                  className={`w-full h-8 text-xs flex items-center justify-center gap-1 ${
-                    alreadyCollected 
-                      ? 'bg-green-500 text-white cursor-not-allowed' 
+                <Check className="h-3 w-3" />
+                {collectItemMutation.isPending 
+                  ? "Recording..." 
+                  : profilesLoading
+                    ? "Loading Profile..."
+                    : alreadyCollected
+                      ? "Collected"
                       : !isFromQRScan
-                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        ? "Scan QR Code"
                         : huntAvailable 
-                          ? 'bg-navy hover:bg-navy/90 text-white' 
-                          : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  }`}
-                >
-                  <Check className="h-3 w-3" />
-                  {collectItemMutation.isPending 
-                    ? "Recording..." 
-                    : profilesLoading
-                      ? "Loading Profile..."
-                      : alreadyCollected
-                        ? "Collected"
-                        : !isFromQRScan
-                          ? "Scan QR Code"
-                          : huntAvailable 
-                            ? "Add to My Collection!" 
-                            : "Cannot Collect"
-                  }
-                </Button>
+                          ? "Add to My Collection!" 
+                          : "Cannot Collect"
+                }
+              </Button>
                 
                 {/* Custom first-time tooltip that only appears programmatically */}
                 {showFirstTimeTooltip && (
@@ -471,10 +470,9 @@ export default function CollectionConfirmationModal({
                     </div>
                   </div>
                 )}
-              </div>
             </div>
           </div>
-        </div>
+          </div>
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>
