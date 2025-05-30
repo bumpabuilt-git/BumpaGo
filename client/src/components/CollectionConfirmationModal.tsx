@@ -346,7 +346,7 @@ export default function CollectionConfirmationModal({
                 className="block bg-white rounded-lg p-1.5 mb-3 hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 <div className="flex items-start gap-3">
-                  <div className="flex-shrink-0 self-stretch flex items-center">
+                  <div className="flex-shrink-0 self-stretch flex items-center pl-2">
                     <div className="logo-location">
                       {actualLocation?.logoUrl ? (
                         <img 
