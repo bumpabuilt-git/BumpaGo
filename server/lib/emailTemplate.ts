@@ -53,10 +53,10 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                                     </td>
                                     <td style="vertical-align: middle; padding-left: 16px;">
                                         <!-- Title and Tagline -->
-                                        <h1 style="color: #ffffff; font-size: 28px; font-weight: 700; margin: 0; font-family: 'Barlow', Arial, sans-serif; line-height: 1.2;">
+                                        <h1 style="color: #ffffff; font-size: 28px; font-weight: bold; margin: 0; font-family: 'Barlow', Arial, sans-serif; line-height: 1.2;">
                                             BumpaGo
                                         </h1>
-                                        <p style="color: #ffffff; font-size: 16px; margin: 4px 0 0 0; font-weight: 400; letter-spacing: 0.5px; opacity: 0.9;">
+                                        <p style="color: #ffffff; font-size: 16px; margin: 4px 0 0 0; font-weight: normal; letter-spacing: 0.5px; opacity: 0.9;">
                                             Explore - Discover - Collect
                                         </p>
                                     </td>
@@ -67,7 +67,7 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                     
                     <!-- Main content -->
                     <tr>
-                        <td style="padding: 32px 24px;">
+                        <td style="padding: 32px 24px; font-family: 'Barlow', Arial, sans-serif; font-weight: normal; line-height: 1.6; color: #333333;">
                             ${content}
                         </td>
                     </tr>
@@ -75,7 +75,7 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                     <!-- Call-to-action banner (optional accent) -->
                     <tr>
                         <td style="background: linear-gradient(135deg, #BEBA40 0%, #E7A74F 100%); padding: 16px 24px; text-align: center;">
-                            <p style="color: #173075; font-size: 14px; font-weight: 600; margin: 0; letter-spacing: 0.3px;">
+                            <p style="color: #173075; font-size: 14px; font-weight: normal; margin: 0; letter-spacing: 0.3px;">
                                 Ready to continue your adventure? Open the BumpaGo app!
                             </p>
                         </td>
@@ -84,12 +84,12 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                     <!-- Footer -->
                     <tr>
                         <td style="background-color: #f8f9fa; padding: 24px; text-align: center; border-radius: 0 0 8px 8px; border-top: 1px solid #e9ecef;">
-                            <p style="color: #6c757d; font-size: 12px; margin: 0 0 8px 0; line-height: 1.4;">
+                            <p style="color: #6c757d; font-size: 12px; font-weight: normal; margin: 0 0 8px 0; line-height: 1.4;">
                                 © ${new Date().getFullYear()} Bumpa Built. All rights reserved.
                             </p>
-                            <p style="color: #6c757d; font-size: 12px; margin: 0; line-height: 1.4;">
-                                <a href="https://bumpabuilt.com/terms-of-service" style="color: #173075; text-decoration: none;">Terms of Service</a> | 
-                                <a href="https://bumpabuilt.com/privacy-policy" style="color: #173075; text-decoration: none;">Privacy Policy</a>
+                            <p style="color: #6c757d; font-size: 12px; font-weight: normal; margin: 0; line-height: 1.4;">
+                                <a href="https://bumpabuilt.com/terms-of-service" style="color: #173075; text-decoration: none; font-weight: normal;">Terms of Service</a> | 
+                                <a href="https://bumpabuilt.com/privacy-policy" style="color: #173075; text-decoration: none; font-weight: normal;">Privacy Policy</a>
                             </p>
                         </td>
                     </tr>
