@@ -186,15 +186,16 @@ export default function Login() {
 
   return (
     <Layout>
+      {/* Adventure illustration - full width, no padding */}
+      <div className="w-full">
+        <img 
+          src={adventureImage} 
+          alt="Adventure Awaits - Kids on a scavenger hunt" 
+          className="w-full h-auto"
+        />
+      </div>
+      
       <div className="flex flex-col items-center justify-center p-4 min-h-[calc(100vh-200px)]">
-        {/* Adventure illustration - outside the card */}
-        <div className="mb-6">
-          <img 
-            src={adventureImage} 
-            alt="Adventure Awaits - Kids on a scavenger hunt" 
-            className="w-full max-w-lg mx-auto rounded-lg shadow-sm"
-          />
-        </div>
         
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
