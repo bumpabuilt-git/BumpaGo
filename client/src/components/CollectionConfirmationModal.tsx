@@ -423,7 +423,7 @@ export default function CollectionConfirmationModal({
                 Close
               </Button>
               <TooltipProvider>
-                <Tooltip open={showFirstTimeTooltip} onOpenChange={setShowFirstTimeTooltip}>
+                <Tooltip open={showFirstTimeTooltip} onOpenChange={setShowFirstTimeTooltip} delayDuration={0} disableHoverableContent>
                   <TooltipTrigger asChild>
                     <Button
                       onClick={handleConfirmCollection}
@@ -459,7 +459,7 @@ export default function CollectionConfirmationModal({
                     sideOffset={10}
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm">Congrats on your first find! Click here to claim your item.</p>
+                      <p className="text-sm">Congrats on your first find! Tap below to claim your item.</p>
                       <Button
                         onClick={() => setShowFirstTimeTooltip(false)}
                         variant="ghost"
