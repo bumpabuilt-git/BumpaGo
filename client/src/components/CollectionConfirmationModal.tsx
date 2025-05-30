@@ -264,6 +264,7 @@ export default function CollectionConfirmationModal({
               <DialogPrimitive.Close
                 className="opacity-70 hover:opacity-100 transition-opacity focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
                 onClick={() => onClose()}
+                tabIndex={-1}
               >
                 <X className="h-5 w-5 text-gray-700" />
                 <span className="sr-only">Close</span>
@@ -421,9 +422,9 @@ export default function CollectionConfirmationModal({
                           className={selectedProfileId === profile.id ? "bg-gray-100" : ""}
                         >
                           <div className="flex items-center gap-2">
-                            <User className="h-3 w-3" />
-                            <span className="text-xs">{profile.firstName} {profile.lastName}</span>
-                            {profile.isSelf && <Badge variant="secondary" className="text-xs">You</Badge>}
+                            <User className="h-4 w-4" />
+                            <span className="text-lg">{profile.firstName} {profile.lastName}</span>
+                            {profile.isSelf && <Badge variant="secondary" className="text-sm">You</Badge>}
                           </div>
                         </DropdownMenuItem>
                       ))}
