@@ -312,8 +312,8 @@ export default function CollectionConfirmationModal({
                   {/* Exclusive badge overlay on top-left of image */}
                   {item.isExclusive && (
                     <div className="absolute top-2 left-2">
-                      <div className="inline-flex items-center gap-1 bg-[#E7A74F] text-white rounded-full font-semibold shadow-lg px-3 py-1 min-h-9 exclusive-badge text-3xl">
-                        <Star className="fill-current h-6 w-6" />
+                      <div className="inline-flex items-center gap-1 bg-[#E7A74F] text-white rounded-full font-semibold shadow-lg px-3 py-1 h-9 exclusive-badge text-3xl">
+                        <Star className="fill-current h-4 w-4" />
                         Exclusive
                       </div>
                     </div>
@@ -383,7 +383,7 @@ export default function CollectionConfirmationModal({
 
               {/* Hunt Badge */}
               {itemHunt && (
-                <div className="bg-[#E7A74F] text-white text-center rounded-lg font-bold py-2 px-4 hunt-badge">
+                <div className="bg-[#173075] text-white text-center rounded-lg font-bold py-2 px-4 hunt-badge">
                   {itemHunt.name}
                 </div>
               )}
@@ -391,11 +391,12 @@ export default function CollectionConfirmationModal({
             </div>
           </div>
 
-          {/* Controls Box */}
-          <div className="bg-gray-50 border rounded-lg p-3 space-y-3">
-            {/* Profile Selection */}
-            {allProfiles && allProfiles.length > 1 && (
-              <div className="space-y-1">
+          {/* Controls Box - Only show if accessed via QR code */}
+          {isFromQRScan && (
+            <div className="bg-gray-50 border rounded-lg p-3 space-y-3">
+              {/* Profile Selection */}
+              {allProfiles && allProfiles.length > 1 && (
+                <div className="space-y-1">
                 <label className="text-base font-medium text-gray-700">
                   Who is collecting this?
                 </label>
@@ -483,7 +484,7 @@ export default function CollectionConfirmationModal({
                 )}
             </div>
           </div>
-          </div>
+          )}
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>
