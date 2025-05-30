@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Eye, EyeOff, Calendar } from "lucide-react";
 import Layout from "@/components/Layout";
+import adventureImage from "@assets/Untitled design (7).png";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -193,6 +194,15 @@ export default function Login() {
             </div>
             <CardTitle className="text-3xl font-black text-navy tracking-wide mb-2">Adventure Awaits</CardTitle>
             <p className="text-gray-600">Scan the code. Join the hunt. Earn your prize!</p>
+            
+            {/* Adventure illustration */}
+            <div className="mt-6 mb-4">
+              <img 
+                src={adventureImage} 
+                alt="Adventure Awaits - Kids on a scavenger hunt" 
+                className="w-full max-w-sm mx-auto rounded-lg shadow-sm"
+              />
+            </div>
             
             {/* Show congratulatory message for QR code scan */}
             {pendingItem && (
