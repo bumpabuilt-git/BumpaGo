@@ -36,13 +36,19 @@ import { useLocation } from "wouter";
 // Protected Route wrapper component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
 
   useEffect(() => {
     if (!user) {
-      setLocation("/");
+      // If we're on a collection route, preserve the QR code in the redirect
+      if (location.startsWith('/collect/')) {
+        const qrCode = location.split('/collect/')[1];
+        setLocation(`/?qr=${qrCode}`);
+      } else {
+        setLocation("/");
+      }
     }
-  }, [user, setLocation]);
+  }, [user, setLocation, location]);
 
   if (!user) {
     return null; // Return nothing while redirecting
