@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Check, MapPin, Camera, Share2, ChevronDown, User, X, Star, Search } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -42,6 +43,10 @@ export default function CollectionConfirmationModal({
   // Use provided profileId or default to first available profile
   const [selectedProfileId, setSelectedProfileId] = useState(profileId);
   
+  // State for first-time user tooltip
+  const [showFirstTimeTooltip, setShowFirstTimeTooltip] = useState(false);
+  const tooltipTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
   // Fetch all locations to find the correct one
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
@@ -75,6 +80,38 @@ export default function CollectionConfirmationModal({
       setSelectedProfileId(targetProfileId);
     }
   }, [isOpen, allProfiles, profileId, selectedProfileId]);
+
+  // Show first-time user tooltip for users with no previous collections
+  useEffect(() => {
+    if (isOpen && profileCollections && selectedProfileId && huntAvailable && !alreadyCollected && isFromQRScan) {
+      // Check if this is a first-time user (no approved collections)
+      const hasAnyCollections = profileCollections.some((collection: any) => 
+        collection.photoStatus === "approved"
+      );
+      
+      if (!hasAnyCollections) {
+        // Clear any existing timeout
+        if (tooltipTimeoutRef.current) {
+          clearTimeout(tooltipTimeoutRef.current);
+        }
+        
+        // Show tooltip after 1 second
+        tooltipTimeoutRef.current = setTimeout(() => {
+          setShowFirstTimeTooltip(true);
+        }, 1000);
+      }
+    }
+
+    // Cleanup timeout on unmount or when modal closes
+    return () => {
+      if (tooltipTimeoutRef.current) {
+        clearTimeout(tooltipTimeoutRef.current);
+      }
+      if (!isOpen) {
+        setShowFirstTimeTooltip(false);
+      }
+    };
+  }, [isOpen, profileCollections, selectedProfileId, huntAvailable, alreadyCollected, isFromQRScan]);
 
   // Find the correct location using the same logic as CollectionGrid
   const actualLocation = locations?.find((loc: any) => loc.locationId === item?.locationId) || 
@@ -376,33 +413,47 @@ export default function CollectionConfirmationModal({
               >
                 Close
               </Button>
-              <Button
-                onClick={handleConfirmCollection}
-                disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan || profilesLoading}
-                className={`w-2/3 h-8 text-xs flex items-center justify-center gap-1 ${
-                  alreadyCollected 
-                    ? 'bg-green-500 text-white cursor-not-allowed' 
-                    : !isFromQRScan
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      : huntAvailable 
-                        ? 'bg-navy hover:bg-navy/90 text-white' 
-                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                }`}
-              >
-                <Check className="h-3 w-3" />
-                {collectItemMutation.isPending 
-                  ? "Recording..." 
-                  : profilesLoading
-                    ? "Loading Profile..."
-                    : alreadyCollected
-                      ? "Collected"
-                      : !isFromQRScan
-                        ? "Scan QR Code"
-                        : huntAvailable 
-                          ? "Collect" 
-                          : "Cannot Collect"
-                }
-              </Button>
+              <TooltipProvider>
+                <Tooltip open={showFirstTimeTooltip} onOpenChange={setShowFirstTimeTooltip}>
+                  <TooltipTrigger asChild>
+                    <Button
+                      onClick={handleConfirmCollection}
+                      disabled={collectItemMutation.isPending || !huntAvailable || alreadyCollected || !isFromQRScan || profilesLoading}
+                      className={`w-2/3 h-8 text-xs flex items-center justify-center gap-1 ${
+                        alreadyCollected 
+                          ? 'bg-green-500 text-white cursor-not-allowed' 
+                          : !isFromQRScan
+                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            : huntAvailable 
+                              ? 'bg-navy hover:bg-navy/90 text-white' 
+                              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      }`}
+                    >
+                      <Check className="h-3 w-3" />
+                      {collectItemMutation.isPending 
+                        ? "Recording..." 
+                        : profilesLoading
+                          ? "Loading Profile..."
+                          : alreadyCollected
+                            ? "Collected"
+                            : !isFromQRScan
+                              ? "Scan QR Code"
+                              : huntAvailable 
+                                ? "Collect" 
+                                : "Cannot Collect"
+                      }
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent 
+                    side="top" 
+                    className="bg-[#173075] text-white px-3 py-2 rounded-lg shadow-lg border-none max-w-[200px] text-center"
+                  >
+                    <p className="text-sm font-medium">
+                      Congrats on your first find! Click here to claim your item.
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           </div>
         </div>
