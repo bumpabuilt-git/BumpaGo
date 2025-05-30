@@ -40,11 +40,13 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                     <!-- Header -->
                     <tr>
                         <td style="background-color: #173075; padding: 24px; text-align: center; border-radius: 8px 8px 0 0;">
-                            <!-- Logo placeholder - replace with actual logo URL -->
-                            <img src="https://via.placeholder.com/200x60/173075/ffffff?text=BumpaGo" 
-                                 alt="BumpaGo Logo" 
-                                 style="max-width: 200px; height: auto; display: block; margin: 0 auto;" />
-                            <p style="color: #ffffff; font-size: 16px; margin: 12px 0 0 0; font-weight: 400; letter-spacing: 0.5px;">
+                            <!-- BumpaGo Logo and Title -->
+                            <div style="background-color: #ffffff; border: 2px solid #ffffff; border-radius: 8px; padding: 12px; display: inline-block; margin-bottom: 16px;">
+                                <h1 style="color: #173075; font-size: 24px; font-weight: 700; margin: 0; font-family: 'Barlow', Arial, sans-serif;">
+                                    BumpaGo
+                                </h1>
+                            </div>
+                            <p style="color: #ffffff; font-size: 16px; margin: 0; font-weight: 400; letter-spacing: 0.5px;">
                                 Explore – Discover – Collect
                             </p>
                         </td>
