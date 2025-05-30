@@ -44,6 +44,10 @@ function Router() {
     const qrFromUrl = urlParams.get('qr');
     const verified = urlParams.get('verified');
     
+    console.log("App.tsx: URL check - current URL:", window.location.href);
+    console.log("App.tsx: URL check - QR from URL:", qrFromUrl);
+    console.log("App.tsx: URL check - verified param:", verified);
+    
     // Handle email verification - just clear the parameter, the redirect already happened
     if (verified === 'true') {
       console.log("App.tsx: Email verification completed, clearing verification parameter");
