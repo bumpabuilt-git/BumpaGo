@@ -841,6 +841,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check if email exists (for signup UX improvement)
+  app.get("/api/users/check-email", async (req, res) => {
+    try {
+      const email = req.query.email as string;
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      // Check if user exists in Firestore by email
+      const usersRef = collections.users;
+      const snapshot = await usersRef.where('email', '==', email).get();
+      
+      res.json({ exists: !snapshot.empty });
+    } catch (error) {
+      console.error("Error checking email:", error);
+      res.status(500).json({ message: "Failed to check email" });
+    }
+  });
+
   app.get("/api/admin/users", requireAdmin, async (req, res) => {
     try {
       const users = await storage.getAllUsers();
