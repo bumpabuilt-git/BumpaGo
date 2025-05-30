@@ -12,11 +12,14 @@ export default function Collection() {
     if (loading) return; // Wait for auth to load
     
     if (qrCode) {
+      console.log("Collection: Processing QR code:", qrCode);
       if (user) {
         // User is authenticated, redirect to dashboard
+        console.log("Collection: User authenticated, redirecting to dashboard with QR:", qrCode);
         setLocation(`/dashboard?qr=${qrCode}`);
       } else {
         // User is not authenticated, redirect to login with QR code
+        console.log("Collection: User not authenticated, redirecting to login with QR:", qrCode);
         setLocation(`/login?qr=${qrCode}`);
       }
     }
