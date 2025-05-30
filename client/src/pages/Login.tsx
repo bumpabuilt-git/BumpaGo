@@ -14,7 +14,7 @@ export default function Login() {
   const [, setLocation] = useLocation();
   const { signUp, signIn } = useAuth();
   const { toast } = useToast();
-  const { pendingItem, setPendingQRCode, setPendingItem } = useQRCode();
+  const { pendingItem, pendingQRCode, setPendingQRCode, setPendingItem } = useQRCode();
   const [isSignUp, setIsSignUp] = useState(true); // Default to signup form
   const [email, setEmail] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
