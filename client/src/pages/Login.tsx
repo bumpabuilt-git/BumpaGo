@@ -137,7 +137,11 @@ export default function Login() {
     try {
       setLoading(true);
       if (isSignUp) {
-        await signUp(email, password, dateOfBirth);
+        // Get QR code from context or URL to pass to signup
+        const urlParams = new URLSearchParams(window.location.search);
+        const qrFromUrl = urlParams.get('qr');
+        const qrCode = pendingQRCode || qrFromUrl;
+        await signUp(email, password, dateOfBirth, qrCode);
         toast({
           title: "Account Created!",
           description: "Please check your email to verify your account before continuing.",

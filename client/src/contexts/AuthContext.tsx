@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { User, onAuthStateChanged } from "firebase/auth";
 import { auth, signUpUser, signInUser, signOutUser } from "@/lib/firebase";
-import { useQRCode } from "@/contexts/QRCodeContext";
 
 interface AuthContextType {
   user: User | null;
@@ -28,7 +27,6 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const { pendingQRCode } = useQRCode();
 
   useEffect(() => {
     // Wait for Firebase to restore authentication state
@@ -63,7 +61,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           email: userCredential.user.email || email,
           dateOfBirth: dateOfBirth || "", // Date of birth from signup form
           zipcode: "", // Will be filled during onboarding
-          qrCode: qrCode || undefined, // Include QR code if present
+          qrCode: finalQRCode || undefined, // Include QR code if present
         };
         
         console.log("AuthContext: Sending user data to API:", JSON.stringify(userData, null, 2));
