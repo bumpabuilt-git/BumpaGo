@@ -844,10 +844,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log(`📧 Generated new validation code, sending email to ${user.email}...`);
           const { sendEmailValidationLink } = await import('./lib/emailService');
           
-          // Build validation link with host info
+          // Build validation link with host info (same logic as user signup)
           const baseUrl = process.env.NODE_ENV === 'production' 
-            ? 'https://bumpago.com' 
-            : `http://${req.get('host')}`;
+            ? `https://bumpa-scavenger-hunt.replit.app` 
+            : `http://localhost:5000`;
           
           const emailSent = await sendEmailValidationLink(user.email, user.firstName, newCode, baseUrl, qr as string);
           
