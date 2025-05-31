@@ -185,7 +185,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Build validation link with host info
         const baseUrl = process.env.NODE_ENV === 'production' 
-          ? `https://bumpa-scavenger-hunt.replit.app` 
+          ? 'https://bumpago.com' 
           : `http://localhost:5000`;
         
         // Pass QR code to email validation link
