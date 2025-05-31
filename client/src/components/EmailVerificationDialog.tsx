@@ -15,7 +15,7 @@ interface EmailVerificationDialogProps {
 
 export default function EmailVerificationDialog({ isOpen, onVerificationComplete }: EmailVerificationDialogProps) {
   const [code, setCode] = useState('');
-  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes in seconds
+  const [timeLeft, setTimeLeft] = useState(900); // 15 minutes in seconds
   const [canResend, setCanResend] = useState(false);
   const { toast } = useToast();
   const { user, signOut } = useAuth();
@@ -66,7 +66,7 @@ export default function EmailVerificationDialog({ isOpen, onVerificationComplete
       }).then(res => res.json());
     },
     onSuccess: () => {
-      setTimeLeft(300); // Reset timer to 5 minutes
+      setTimeLeft(900); // Reset timer to 15 minutes
       setCanResend(false);
       toast({
         title: "Code Sent",

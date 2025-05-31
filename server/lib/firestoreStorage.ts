@@ -315,7 +315,7 @@ export class FirestoreStorage implements IStorage {
 
   async generateEmailValidationCode(userId: number): Promise<string> {
     const code = Math.floor(100000 + Math.random() * 900000).toString(); // 6-digit code
-    const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes from now
+    const expiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes from now
     
     const docRef = collections.users.doc(userId.toString());
     await docRef.update({
