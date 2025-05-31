@@ -260,7 +260,7 @@ function Router() {
       <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route path="/">
         {user ? (
-          needsOnboarding ? <Onboarding /> : <Dashboard />
+          showEmailVerification ? <Login /> : (needsOnboarding ? <Onboarding /> : <Dashboard />)
         ) : (
           <Login />
         )}
