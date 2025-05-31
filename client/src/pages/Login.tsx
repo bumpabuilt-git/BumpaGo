@@ -13,7 +13,7 @@ import Layout from "../components/Layout";
 
 export default function Login() {
   const [, setLocation] = useLocation();
-  const { signUp, signIn } = useAuth();
+  const { signUp, signIn, user } = useAuth();
   const { toast } = useToast();
   const { pendingItem, pendingQRCode, setPendingQRCode, setPendingItem } = useQRCode();
   const [authStep, setAuthStep] = useState<'email' | 'login' | 'age' | 'password'>('email');
@@ -72,11 +72,20 @@ export default function Login() {
 
     // If user successfully verified their email, show success message
     if (emailVerifiedFromUrl === 'true') {
-      toast({
-        title: "Email Verified Successfully!",
-        description: "Your email has been verified. You can now log in to your account.",
-        variant: "default",
-      });
+      // Show appropriate message based on authentication status
+      if (user) {
+        toast({
+          title: "Email Verified Successfully!",
+          description: "Your email has been verified. You can now continue with onboarding.",
+          variant: "default",
+        });
+      } else {
+        toast({
+          title: "Email Verified Successfully!",
+          description: "Your email has been verified. You can now log in to your account.",
+          variant: "default",
+        });
+      }
       
       // Clear the verification parameter from URL
       const newUrl = window.location.pathname + (qrFromUrl ? `?qr=${qrFromUrl}` : '');
