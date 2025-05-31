@@ -818,23 +818,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const isValid = await storage.validateEmailCode(user.id, code as string);
       if (isValid) {
-        // Check if user has existing profiles to determine redirect destination
-        const profiles = await storage.getProfilesByUser(user.id);
+        // Email verified successfully - redirect to login with success message
+        // Users need to log in to access the app after verification
+        console.log(`✅ Email verified successfully for ${user.email}`);
         
-        if (profiles.length > 0) {
-          // Existing user with profiles - go to dashboard
-          if (qr) {
-            res.redirect(`/dashboard?qr=${qr}&verified=true`);
-          } else {
-            res.redirect(`/dashboard?verified=true`);
-          }
+        if (qr) {
+          res.redirect(`/login?emailVerified=true&qr=${qr}`);
         } else {
-          // New user without profiles - go to onboarding
-          if (qr) {
-            res.redirect(`/onboarding?qr=${qr}&verified=true`);
-          } else {
-            res.redirect(`/onboarding?verified=true`);
-          }
+          res.redirect(`/login?emailVerified=true`);
         }
       } else {
         // Invalid or expired link - automatically send new verification email

@@ -43,11 +43,12 @@ export default function Login() {
     return contentSettings?.mainImageUrl || "/src/assets/Untitled design (7).png";
   };
 
-  // Check for QR code and expired parameter in URL when login component loads
+  // Check for QR code, expired parameter, and email verification success in URL when login component loads
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     const expiredFromUrl = urlParams.get('expired');
+    const emailVerifiedFromUrl = urlParams.get('emailVerified');
     
     if (qrFromUrl && !pendingItem) {
       // Store the QR code for later processing
@@ -67,6 +68,19 @@ export default function Login() {
       };
       
       fetchItemInfo();
+    }
+
+    // If user successfully verified their email, show success message
+    if (emailVerifiedFromUrl === 'true') {
+      toast({
+        title: "Email Verified Successfully!",
+        description: "Your email has been verified. You can now log in to your account.",
+        variant: "default",
+      });
+      
+      // Clear the verification parameter from URL
+      const newUrl = window.location.pathname + (qrFromUrl ? `?qr=${qrFromUrl}` : '');
+      window.history.replaceState({}, '', newUrl);
     }
 
     // If user arrived with expired link, show message and prepare for auto-send
