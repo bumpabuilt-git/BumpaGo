@@ -726,7 +726,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Email validation routes
+  // Email validation routes - send proper verification link
   app.post('/api/auth/send-validation-code', async (req, res) => {
     try {
       const { firebaseUid, qrCode } = req.body;
@@ -739,15 +739,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'User not found' });
       }
 
+      // Generate a new validation code for the link
       const code = await storage.generateEmailValidationCode(user.id);
-      const { sendEmailValidationLink } = await import('./lib/emailService');
       
-      // Build validation link with host info
+      // Build proper validation link that works with the current system
       const baseUrl = process.env.NODE_ENV === 'production' 
         ? 'https://bumpago.com' 
         : `http://${req.get('host')}`;
       
-      const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
+      let validationUrl = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
+      if (qrCode) {
+        validationUrl += `&qr=${qrCode}`;
+      }
+
+      // Send email with proper verification link
+      const { sendEmailValidationEmail } = await import('./lib/emailService');
+      const success = await sendEmailValidationEmail(user.email, user.firstName, validationUrl);
 
       if (success) {
         res.json({ success: true, message: 'Validation link sent successfully' });
