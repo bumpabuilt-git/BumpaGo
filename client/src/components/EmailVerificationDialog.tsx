@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +19,33 @@ export default function EmailVerificationDialog({ isOpen, onVerificationComplete
   const [canResend, setCanResend] = useState(false);
   const { toast } = useToast();
   const { user, signOut } = useAuth();
+
+  // Fetch user data to get actual email validation expiry
+  const { data: userData } = useQuery({
+    queryKey: ['/api/users', user?.uid],
+    enabled: !!user?.uid && isOpen,
+    staleTime: 30000, // 30 seconds
+  });
+
+  // Calculate actual time remaining based on user's expiry time
+  useEffect(() => {
+    if (!userData?.emailValidationExpiry || !isOpen) return;
+
+    const calculateTimeRemaining = () => {
+      const expiryTime = new Date(userData.emailValidationExpiry._seconds * 1000 + userData.emailValidationExpiry._nanoseconds / 1000000);
+      const now = new Date();
+      const remainingMs = expiryTime.getTime() - now.getTime();
+      const remainingSeconds = Math.max(0, Math.floor(remainingMs / 1000));
+      
+      setTimeLeft(remainingSeconds);
+      if (remainingSeconds <= 0) {
+        setCanResend(true);
+      }
+    };
+
+    // Calculate immediately
+    calculateTimeRemaining();
+  }, [userData, isOpen]);
 
   // Timer countdown
   useEffect(() => {
