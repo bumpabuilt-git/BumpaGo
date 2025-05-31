@@ -20,50 +20,23 @@ export function useEmailVerification() {
           const expiredFromUrl = urlParams.get('expired');
           
           if (expiredFromUrl === 'true') {
-            // Handle expired link - automatically send new verification email
-            console.log('Expired link detected, sending new verification email for user:', user.uid);
-            try {
-              const qrCode = urlParams.get('qr');
-              console.log('Sending verification email with QR code:', qrCode);
-              const verificationResponse = await fetch('/api/auth/send-validation-code', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ 
-                  firebaseUid: user.uid,
-                  qrCode: qrCode 
-                }),
-              });
-              
-              console.log('Verification email response status:', verificationResponse.status);
-              if (verificationResponse.ok) {
-                const responseData = await verificationResponse.json();
-                console.log('Verification email response data:', responseData);
-                
-                // Clear expired parameter from URL
-                const newUrl = window.location.pathname + (qrCode ? `?qr=${qrCode}` : '');
-                window.history.replaceState({}, '', newUrl);
-                
-                // Show success toast
-                const { toast } = await import('@/hooks/use-toast');
-                toast({
-                  title: "New Verification Email Sent",
-                  description: "We've sent you a new verification email. Please check your inbox and click the link to continue.",
-                  variant: "default",
-                });
-                
-                // Show verification dialog
-                setUserNeedsVerification(true);
-                setShowEmailVerification(true);
-                return;
-              } else {
-                const errorData = await verificationResponse.text();
-                console.error('Failed to send verification email:', errorData);
-              }
-            } catch (error) {
-              console.error('Error handling expired verification link:', error);
-            }
+            // Clear expired parameter from URL since server already handled sending email
+            const qrCode = urlParams.get('qr');
+            const newUrl = window.location.pathname + (qrCode ? `?qr=${qrCode}` : '');
+            window.history.replaceState({}, '', newUrl);
+            
+            // Show toast that email was sent (server already sent it)
+            const { toast } = await import('@/hooks/use-toast');
+            toast({
+              title: "New Verification Email Sent",
+              description: "We've sent you a new verification email. Please check your inbox and click the link to continue.",
+              variant: "default",
+            });
+            
+            // Show verification dialog
+            setUserNeedsVerification(true);
+            setShowEmailVerification(true);
+            return;
           }
 
           // First check if user has profiles - if they do, they've already been through verification
