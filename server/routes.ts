@@ -836,8 +836,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       } else {
         // Invalid or expired link - automatically send new verification email
+        console.log(`🔄 Expired validation code detected for user ${user.email}, generating new verification email...`);
         try {
           const newCode = await storage.generateEmailValidationCode(user.id);
+          console.log(`📧 Generated new validation code, sending email to ${user.email}...`);
           const { sendEmailValidationLink } = await import('./lib/emailService');
           
           // Build validation link with host info

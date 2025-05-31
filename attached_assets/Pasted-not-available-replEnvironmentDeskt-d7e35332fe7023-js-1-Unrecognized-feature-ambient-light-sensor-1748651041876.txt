@@ -1,0 +1,40 @@
+not available
+﻿
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'ambient-light-sensor'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'battery'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'layout-animations'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'legacy-image-formats'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'navigation-override'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'oversized-images'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'publickey-credentials'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'speaker-selection'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'unoptimized-images'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'unsized-media'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Unrecognized feature: 'pointer-lock'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+replEnvironmentDeskt…d7e35332fe7023.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.
+workspace_iframe.html:32 Unrecognized feature: 'battery'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+Console.js:61 Password reset check - userData: undefined
+Console.js:61 Requires password reset: undefined
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/login?expired=true
+Console.js:61 App.tsx: URL check - QR from URL: null
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App: User logged out, clearing QR context
+Console.js:61 QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+Console.js:61 Auth state changed: No user
