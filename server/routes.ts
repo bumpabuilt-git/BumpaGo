@@ -745,7 +745,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Build validation link with host info
       const baseUrl = process.env.NODE_ENV === 'production' 
-        ? 'https://bumpago.app' 
+        ? 'https://bumpago.com' 
         : `http://${req.get('host')}`;
       
       const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
@@ -782,7 +782,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Build validation link with host info
       const baseUrl = process.env.NODE_ENV === 'production' 
-        ? 'https://bumpago.app' 
+        ? 'https://bumpago.com' 
         : `http://${req.get('host')}`;
       
       const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
@@ -837,7 +837,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Build validation link with host info (same logic as user signup)
           const baseUrl = process.env.NODE_ENV === 'production' 
-            ? 'https://bumpago.app' 
+            ? 'https://bumpago.com' 
             : `http://localhost:5000`;
           
           const emailSent = await sendEmailValidationLink(user.email, user.firstName, newCode, baseUrl, qr as string);
