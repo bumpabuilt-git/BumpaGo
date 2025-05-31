@@ -33,6 +33,14 @@ export async function verifyEmailConnection(): Promise<boolean> {
     return true;
   } catch (error) {
     console.error('❌ Email server connection failed:', error);
+    console.error('SMTP Config:', {
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT,
+      user: process.env.SMTP_USER ? 'SET' : 'NOT SET',
+      pass: process.env.SMTP_PASSWORD ? 'SET' : 'NOT SET',
+      from: process.env.FROM_EMAIL,
+      name: process.env.FROM_NAME
+    });
     return false;
   }
 }
@@ -64,6 +72,22 @@ export async function sendRewardEmail(profile: Profile, rewardCode: string): Pro
 // Generic email sending function for other email types
 export async function sendEmail(to: string, subject: string, html: string, text?: string): Promise<boolean> {
   try {
+    console.log('=== EMAIL SENDING ATTEMPT ===');
+    console.log('Environment:', process.env.NODE_ENV);
+    console.log('To:', to);
+    console.log('Subject:', subject);
+    console.log('From Name:', process.env.FROM_NAME);
+    console.log('From Email:', process.env.FROM_EMAIL);
+    console.log('SMTP Host:', process.env.SMTP_HOST);
+    console.log('SMTP Port:', process.env.SMTP_PORT);
+    
+    // Test connection first
+    const connectionTest = await verifyEmailConnection();
+    if (!connectionTest) {
+      console.error('❌ SMTP connection failed - email will not be sent');
+      return false;
+    }
+    
     await transporter.sendMail({
       from: `"${process.env.FROM_NAME}" <${process.env.FROM_EMAIL}>`,
       to: to,
@@ -73,9 +97,17 @@ export async function sendEmail(to: string, subject: string, html: string, text?
     });
     
     console.log(`✅ Email sent to ${to}: ${subject}`);
+    console.log('=== EMAIL SENDING SUCCESS ===');
     return true;
   } catch (error) {
-    console.error('Email sending error:', error);
+    console.error('❌ Email sending error:', error);
+    console.error('Error details:', {
+      name: (error as any)?.name,
+      message: (error as any)?.message,
+      code: (error as any)?.code,
+      command: (error as any)?.command
+    });
+    console.log('=== EMAIL SENDING FAILED ===');
     return false;
   }
 }
