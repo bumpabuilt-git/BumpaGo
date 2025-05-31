@@ -21,8 +21,10 @@ export function useEmailVerification() {
           
           if (expiredFromUrl === 'true') {
             // Handle expired link - automatically send new verification email
+            console.log('Expired link detected, sending new verification email for user:', user.uid);
             try {
               const qrCode = urlParams.get('qr');
+              console.log('Sending verification email with QR code:', qrCode);
               const verificationResponse = await fetch('/api/auth/send-validation-code', {
                 method: 'POST',
                 headers: {
@@ -34,7 +36,11 @@ export function useEmailVerification() {
                 }),
               });
               
+              console.log('Verification email response status:', verificationResponse.status);
               if (verificationResponse.ok) {
+                const responseData = await verificationResponse.json();
+                console.log('Verification email response data:', responseData);
+                
                 // Clear expired parameter from URL
                 const newUrl = window.location.pathname + (qrCode ? `?qr=${qrCode}` : '');
                 window.history.replaceState({}, '', newUrl);
@@ -51,6 +57,9 @@ export function useEmailVerification() {
                 setUserNeedsVerification(true);
                 setShowEmailVerification(true);
                 return;
+              } else {
+                const errorData = await verificationResponse.text();
+                console.error('Failed to send verification email:', errorData);
               }
             } catch (error) {
               console.error('Error handling expired verification link:', error);
