@@ -476,6 +476,8 @@ export default function Dashboard() {
                 // Check if hunt has ended
                 if (activeHunt.endDate) {
                   const endDate = new Date(activeHunt.endDate);
+                  // Set end date to end of day (23:59:59.999)
+                  endDate.setHours(23, 59, 59, 999);
                   const endTimeDiff = endDate.getTime() - today.getTime();
                   const daysUntilEnd = Math.ceil(endTimeDiff / (1000 * 3600 * 24));
                   

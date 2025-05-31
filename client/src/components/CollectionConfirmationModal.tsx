@@ -99,7 +99,12 @@ export default function CollectionConfirmationModal({
   // Check if hunt is available for collection
   const now = new Date();
   const huntStarted = itemHunt ? new Date(itemHunt.startDate) <= now : false;
-  const huntNotEnded = itemHunt ? new Date(itemHunt.endDate) > now : false;
+  const huntNotEnded = itemHunt ? (() => {
+    const endDate = new Date(itemHunt.endDate);
+    // Set end date to end of day (23:59:59.999)
+    endDate.setHours(23, 59, 59, 999);
+    return endDate > now;
+  })() : false;
   const huntAvailable = huntStarted && huntNotEnded && itemHunt?.isActive;
 
   // Check if this item has already been collected by the selected profile
