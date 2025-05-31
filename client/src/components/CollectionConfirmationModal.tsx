@@ -485,7 +485,7 @@ export default function CollectionConfirmationModal({
                               if (!selectedProfile) return "Add to Collection";
                               return selectedProfile.isSelf ? "Add to My Collection" : `Add to ${selectedProfile.firstName}'s Collection`;
                             })()
-                          : "Cannot Collect"
+                          : "Collection Ended"
                 }
               </Button>
                 
