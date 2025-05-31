@@ -806,10 +806,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Validation code is required' });
       }
 
-      // Find user by validation code
-      const user = await storage.getUserByValidationCode(code as string);
+      // Find user by validation code (including expired codes)
+      const users = await storage.getAllUsers();
+      const user = users.find(u => u.emailValidationCode === code);
+      
       if (!user) {
-        // Invalid or expired link - redirect to login with expired flag
+        // Invalid code - redirect to login with expired flag
         const redirectUrl = qr ? `/login?expired=true&qr=${qr}` : '/login?expired=true';
         return res.redirect(redirectUrl);
       }
