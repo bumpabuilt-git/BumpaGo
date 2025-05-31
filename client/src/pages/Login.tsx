@@ -351,12 +351,19 @@ export default function Login() {
     setLoading(true);
     try {
       await signUp(email, password, dateOfBirth);
-      const qrParam = new URLSearchParams(window.location.search).get('qr');
-      if (qrParam) {
-        setLocation(`/onboarding?qr=${qrParam}`);
-      } else {
-        setLocation("/onboarding");
-      }
+      
+      // Show success message and reset form to email step for verification
+      toast({
+        title: "Account Created Successfully!",
+        description: "Please check your email for a verification link to continue.",
+        variant: "default",
+      });
+      
+      // Reset to email step to allow user to see verification status
+      setAuthStep('email');
+      setPassword('');
+      setConfirmPassword('');
+      
     } catch (error: any) {
       toast({
         title: "Signup Failed",
