@@ -835,7 +835,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
       } else {
-        // Invalid or expired link - redirect to login with expired flag
+        // Invalid or expired link - automatically send new verification email
+        try {
+          const newCode = await storage.generateEmailValidationCode(user.id);
+          const { sendEmailValidationLink } = await import('./lib/emailService');
+          
+          // Build validation link with host info
+          const baseUrl = process.env.NODE_ENV === 'production' 
+            ? 'https://bumpago.com' 
+            : `http://${req.get('host')}`;
+          
+          const emailSent = await sendEmailValidationLink(user.email, user.firstName, newCode, baseUrl, qr as string);
+          
+          if (emailSent) {
+            console.log(`✅ New verification email sent to ${user.email} due to expired link`);
+          } else {
+            console.log(`❌ Failed to send new verification email to ${user.email}`);
+          }
+        } catch (error) {
+          console.error('Error sending new verification email for expired link:', error);
+        }
+        
+        // Redirect to login with expired flag (user will see toast about new email)
         const redirectUrl = qr ? `/login?expired=true&qr=${qr}` : '/login?expired=true';
         res.redirect(redirectUrl);
       }
