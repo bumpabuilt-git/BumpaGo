@@ -96,15 +96,6 @@ export async function sendEmailValidationLink(userEmail: string, firstName: stri
   return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
 }
 
-export async function sendEmailValidationEmail(userEmail: string, firstName: string, validationUrl: string): Promise<boolean> {
-  const subject = "Verify Your Email - BumpaGo";
-  
-  const emailTemplate = buildEmailVerificationEmail(firstName, validationUrl);
-  const formattedEmail = formatEmailContent(emailTemplate);
-  
-  return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
-}
-
 
 
 // Welcome email for new users

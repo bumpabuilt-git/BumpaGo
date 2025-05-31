@@ -741,20 +741,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Generate a new validation code for the link
       const code = await storage.generateEmailValidationCode(user.id);
+      const { sendEmailValidationLink } = await import('./lib/emailService');
       
-      // Build proper validation link that works with the current system
+      // Build validation link with host info
       const baseUrl = process.env.NODE_ENV === 'production' 
         ? 'https://bumpago.com' 
         : `http://${req.get('host')}`;
       
-      let validationUrl = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
-      if (qrCode) {
-        validationUrl += `&qr=${qrCode}`;
-      }
-
-      // Send email with proper verification link
-      const { sendEmailValidationEmail } = await import('./lib/emailService');
-      const success = await sendEmailValidationEmail(user.email, user.firstName, validationUrl);
+      const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
 
       if (success) {
         res.json({ success: true, message: 'Validation link sent successfully' });
