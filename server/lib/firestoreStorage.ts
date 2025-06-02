@@ -97,6 +97,7 @@ export class FirestoreStorage implements IStorage {
       emailValidationCode: data.emailValidationCode || null,
       emailValidationExpiry: data.emailValidationExpiry || null,
       currentHunt: data.currentHunt || null,
+      emailPreferences: data.emailPreferences || null,
       createdAt: data.createdAt?.toDate() || new Date()
     } as User;
     console.log("Firestore: Found user:", user);
@@ -142,6 +143,7 @@ export class FirestoreStorage implements IStorage {
       emailValidationCode: data.emailValidationCode,
       emailValidationExpiry: data.emailValidationExpiry,
       currentHunt: data.currentHunt,
+      emailPreferences: data.emailPreferences || null,
       createdAt: data.createdAt?.toDate() || new Date()
     } as User;
     
@@ -189,6 +191,7 @@ export class FirestoreStorage implements IStorage {
       emailValidationCode: data?.emailValidationCode || null,
       emailValidationExpiry: data?.emailValidationExpiry || null,
       currentHunt: data?.currentHunt || null,
+      emailPreferences: data?.emailPreferences || null,
       createdAt: data?.createdAt?.toDate()
     } as User;
   }
@@ -219,6 +222,7 @@ export class FirestoreStorage implements IStorage {
         emailValidationCode: data.emailValidationCode || null,
         emailValidationExpiry: data.emailValidationExpiry || null,
         currentHunt: data.currentHunt || null,
+        emailPreferences: data.emailPreferences || null,
         createdAt: data.createdAt?.toDate()
       };
     });
@@ -279,6 +283,7 @@ export class FirestoreStorage implements IStorage {
       emailValidationCode: data?.emailValidationCode || null,
       emailValidationExpiry: data?.emailValidationExpiry ? data.emailValidationExpiry.toDate() : null,
       currentHunt: data?.currentHunt || null,
+      emailPreferences: data?.emailPreferences || null,
       createdAt: data?.createdAt?.toDate()
     } as User;
   }
@@ -309,6 +314,7 @@ export class FirestoreStorage implements IStorage {
       emailValidationCode: data?.emailValidationCode || null,
       emailValidationExpiry: data?.emailValidationExpiry || null,
       currentHunt: data?.currentHunt || null,
+      emailPreferences: data?.emailPreferences || null,
       createdAt: data?.createdAt?.toDate()
     } as User;
   }
