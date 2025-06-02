@@ -243,13 +243,13 @@ export default function CollectionConfirmationModal({
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-bold text-black text-lg leading-tight mb-1">{location.name}</h3>
-                          <p className="text-gray-600 text-sm leading-tight">{location.street}, {location.city}, {location.state}</p>
+                          <h3 className="font-bold text-black text-base leading-tight mb-1">{location.name}</h3>
+                          <p className="text-gray-600 text-xs leading-tight">{location.street}, {location.city}, {location.state}</p>
                           {location.phoneNumber && (
-                            <p className="text-gray-600 text-sm leading-tight">{location.phoneNumber}</p>
+                            <p className="text-gray-600 text-xs leading-tight">{location.phoneNumber}</p>
                           )}
                           {location.website && (
-                            <p className="text-[#173075] text-sm leading-tight hover:underline">{location.website.replace(/^https?:\/\//, '')}</p>
+                            <p className="text-[#173075] text-xs leading-tight hover:underline">{location.website.replace(/^https?:\/\//, '')}</p>
                           )}
                         </div>
                       </div>
