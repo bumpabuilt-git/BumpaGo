@@ -35,7 +35,6 @@ export default function CollectionConfirmationModal({
   isCollecting
 }: CollectionConfirmationModalProps) {
   const [showCamera, setShowCamera] = useState(false);
-  const [showFirstTimeTooltip, setShowFirstTimeTooltip] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -52,55 +51,34 @@ export default function CollectionConfirmationModal({
     enabled: !!item
   });
 
-  // Calculate global collection count for this item
-  const globalCollectionCount = allCollections.length > 0 && allItems.length > 0 ? 
-    allCollections.filter((collection: Collection) => {
-      if (!allItems) return false;
-      const matchingItem = allItems.find((i: Item) => i.id === collection.itemId);
-      return matchingItem?.id === item?.id;
-    }).length : 0;
-
-  // Get the current item to check if it exists
-  const currentItem = allItems.length > 0 ? 
-    allItems.find((i: Item) => i.id === item?.id) : null;
-
-  // Get the location for this item
+  // Get all locations for location mapping
   const { data: allLocations = [] } = useQuery<Location[]>({
     queryKey: ['/api/locations'],
-    enabled: !!currentItem
+    enabled: !!item
   });
-  
-  const currentLocation = currentItem && allLocations.length > 0 ? 
+
+  // Check if the current item has been collected by any profile
+  const currentItem = allItems.find((i: Item) => i.id === item?.id) || null;
+  const currentLocation = currentItem ? 
     allLocations.find((loc: Location) => loc.id === currentItem.locationId) : null;
 
-  // Check if current user has any collections (for first-time tooltip)
+  // Check if current profile has already collected this item
   const userCollections = allCollections.some((collection: Collection) => {
     return profiles.some((profile: Profile) => profile.id === collection.profileId);
   });
 
+  // Check if any family profile has collected this item 
   const userHasAnyCollections = allCollections.some((collection: Collection) => {
-    if (!profiles) return false;
     return profiles.some((profile: Profile) => profile.id === collection.profileId);
   });
 
-  // Check if the current profile has already collected this item
   const hasCollectedItem = allCollections.some((collection: Collection) => {
     return collection.profileId === profileId && collection.itemId === item?.id;
   });
 
   useEffect(() => {
-    if (isOpen && !userHasAnyCollections) {
-      const timer = setTimeout(() => {
-        setShowFirstTimeTooltip(true);
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen, userHasAnyCollections]);
-
-  useEffect(() => {
     if (!isOpen) {
       setShowCamera(false);
-      setShowFirstTimeTooltip(false);
       setIsDescriptionExpanded(false);
     }
   }, [isOpen]);
@@ -123,121 +101,120 @@ export default function CollectionConfirmationModal({
 
   if (!item || !location) return null;
 
+  // Check if description needs truncation
+  const maxDescriptionLength = 180;
+  const shouldTruncateDescription = item.description && item.description.length > maxDescriptionLength;
+  const displayDescription = isDescriptionExpanded || !shouldTruncateDescription 
+    ? item.description 
+    : item.description?.substring(0, maxDescriptionLength) + "...";
+
   return (
-    <Dialog open={isOpen} onOpenChange={() => {}}>
+    <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogPortal>
         <DialogOverlay />
-        <DialogPrimitive.Content
-          className={cn(
-            "fixed left-[50%] top-[50%] z-50 w-[calc(100vw-1rem)] max-w-[400px] max-h-[90vh] translate-x-[-50%] translate-y-[-50%] border bg-background shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg flex flex-col"
-          )}
-          onPointerDownOutside={(e) => e.preventDefault()}
-          onEscapeKeyDown={(e) => e.preventDefault()}
-        >
-          {/* Close X button positioned above the trading card */}
-          <div className="flex justify-end flex-shrink-0 p-2 pb-0">
-            <DialogPrimitive.Close
-              className="opacity-70 hover:opacity-100 transition-opacity focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
-              onClick={() => onClose()}
-              tabIndex={-1}
+        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white border-2 border-gray-300 rounded-lg shadow-lg w-[90vw] max-w-sm max-h-[90vh] overflow-y-auto z-50">
+          <div className="relative">
+            <button
+              onClick={onClose}
+              className="absolute top-2 right-2 p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded z-10"
             >
-              <X className="h-5 w-5 text-gray-700" />
-              <span className="sr-only">Close</span>
-            </DialogPrimitive.Close>
-          </div>
-          
-          {/* Scrollable content area */}
-          <div className="flex-1 overflow-y-auto p-2 pt-0" style={{ maxHeight: 'calc(90vh - 60px)' }}>
-            <div className="space-y-2">
-              {/* Trading Card - Navy border with light blue interior */}
-              <div className="bg-[#173075] p-2 rounded-xl trading-card">
-                <div className="bg-[#B2DCF6] rounded-lg p-3 flex flex-col min-h-0">
+              <X className="h-4 w-4" />
+            </button>
+            
+            <div className="p-4 space-y-3">
+              {/* Trading Card Layout */}
+              <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                {/* Image Section - 4:3 aspect ratio */}
+                <div className="relative w-full" style={{ aspectRatio: '4/3' }}>
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gray-100 flex items-center justify-center">
+                      <span className="text-gray-400 text-sm">No image</span>
+                    </div>
+                  )}
                   
-                  {/* Header with logo and item name */}
-                  <div className="flex items-center justify-between mb-0.5">
-                    <div className="flex items-center gap-2">
-                      <img 
-                        src={bumpaBuiltLogo} 
-                        alt="Bumpa Built" 
-                        className="object-contain logo-small"
-                      />
-                      <div>
-                        <h2 className="text-black font-bold leading-tight">{item.name}</h2>
-                      </div>
+                  {/* Badge overlay for exclusive items */}
+                  {item.isExclusive && (
+                    <div className="absolute top-2 left-2 bg-yellow-500 text-white text-xs font-bold px-2 py-1 rounded">
+                      EXCLUSIVE
                     </div>
-                    <div className="flex items-center gap-1">
-                      <span className="text-black font-bold collection-count">{globalCollectionCount}</span>
-                      <Search className="text-[#173075] icon-small" />
-                    </div>
-                  </div>
+                  )}
+                </div>
 
-                  {/* Item Image with exclusive badge overlay */}
-                  <div className="relative mb-1">
-                    {item.imageUrl ? (
-                      <div className="w-full aspect-[4/3] overflow-hidden rounded-md">
-                        <img 
-                          src={item.imageUrl} 
-                          alt={item.name} 
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="w-full aspect-[4/3] bg-gray-200 rounded-md flex items-center justify-center">
-                        <span className="text-gray-500 text-sm">No Image</span>
-                      </div>
-                    )}
-                    
-                    {/* Exclusive badge */}
-                    {item.isExclusive && (
-                      <div className="absolute top-1 right-1 bg-yellow-400 text-black text-xs font-bold px-1.5 py-0.5 rounded-md shadow-sm">
-                        EXCLUSIVE
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Item Description - expandable */}
-                  <div className="mt-1">
-                    <p className={`text-black leading-[0.8] item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : ''}`}>
-                      {isDescriptionExpanded 
-                        ? item.description || ''
-                        : item.description && item.description.length > 180 
-                          ? `${item.description.substring(0, 180)}...`
-                          : item.description || ''
-                      }
-                      {item.description && item.description.length > 180 && (
-                        <span
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            console.log("Description expand clicked, current state:", isDescriptionExpanded);
-                            setIsDescriptionExpanded(!isDescriptionExpanded);
-                          }}
-                          className="text-[#173075] text-sm font-medium hover:underline cursor-pointer focus:outline-none"
+                {/* Content Section */}
+                <div className="p-3 space-y-2">
+                  {/* Item name */}
+                  <h2 className="font-bold text-lg text-gray-900 leading-tight">{item.name}</h2>
+                  
+                  {/* Description */}
+                  {item.description && (
+                    <div className="space-y-1">
+                      <p className="text-sm text-gray-700 leading-[0.8]">
+                        {displayDescription}
+                        {shouldTruncateDescription && !isDescriptionExpanded && (
+                          <button
+                            onClick={() => setIsDescriptionExpanded(true)}
+                            className="text-[#173075] hover:underline ml-1 font-medium"
+                          >
+                            more
+                          </button>
+                        )}
+                      </p>
+                      {isDescriptionExpanded && shouldTruncateDescription && (
+                        <button
+                          onClick={() => setIsDescriptionExpanded(false)}
+                          className="text-[#173075] hover:underline text-sm font-medium"
                         >
-                          {isDescriptionExpanded ? ' less' : ' more'}
-                        </span>
+                          show less
+                        </button>
                       )}
-                    </p>
-                  </div>
+                    </div>
+                  )}
+                </div>
+              </div>
 
-                  {/* Location Card */}
+              {/* Profile Selection Dropdown */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700">Collecting for:</label>
+                <select
+                  value={profileId}
+                  onChange={(e) => onProfileChange(Number(e.target.value))}
+                  className="w-full p-2 border border-gray-300 rounded-md text-sm bg-white"
+                >
+                  {Array.isArray(profiles) && profiles.map((profile: Profile) => (
+                    <option key={profile.id} value={profile.id}>
+                      {profile.firstName} {profile.lastName} {profile.isSelf ? "(You)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Location Card */}
+              <div className="bg-gray-50 rounded-lg p-3">
+                <h3 className="font-medium text-gray-900 text-sm mb-2">Found at:</h3>
+                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                   <a 
                     href={location.website || '#'} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="block no-underline"
+                    className="block hover:bg-gray-50 transition-colors"
                   >
-                    <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200 hover:border-[#173075] transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="flex-shrink-0">
+                    <div className="p-3">
+                      <div className="flex items-start gap-3">
+                        <div className="w-12 h-12 flex-shrink-0">
                           {location.logoUrl ? (
-                            <img 
-                              src={location.logoUrl} 
-                              alt={location.name} 
-                              className="w-12 h-12 object-cover rounded-md"
+                            <img
+                              src={location.logoUrl}
+                              alt={`${location.name} logo`}
+                              className="w-full h-full object-cover rounded border border-gray-200"
                             />
                           ) : (
-                            <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
+                            <div className="w-full h-full bg-gray-100 rounded border border-gray-200 flex items-center justify-center">
                               <span className="text-gray-400 text-xs">Logo</span>
                             </div>
                           )}
@@ -255,75 +232,40 @@ export default function CollectionConfirmationModal({
                       </div>
                     </div>
                   </a>
-
-                  {/* Hunt Banner */}
-                  <div className="bg-[#173075] text-white text-center py-2 px-4 rounded-lg mt-2 font-bold text-lg">
-                    Scoop and Seek
-                  </div>
                 </div>
               </div>
 
-              {/* Profile Selector and Action Buttons */}
-              <div className="flex flex-col gap-3 relative">
-                {/* Profile Selection */}
-                <div className="bg-white p-3 rounded-lg border border-gray-200">
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
-                    Collecting for:
-                  </label>
-                  <select 
-                    value={profileId}
-                    onChange={(e) => onProfileChange(Number(e.target.value))}
-                    className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
-                    disabled={isCollecting}
-                  >
-                    {Array.isArray(profiles) && profiles.map((profile: Profile) => (
-                      <option key={profile.id} value={profile.id}>
-                        {profile.firstName} {profile.lastName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Collection Button */}
+              {/* Action Buttons */}
+              <div className="relative space-y-2">
                 {hasCollectedItem ? (
-                  <Button
+                  <Button 
+                    className="w-full bg-green-600 hover:bg-green-700 text-white"
                     disabled
-                    className="w-full bg-green-600 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
                   >
-                    Collected ✓
+                    ✓ Already Collected
                   </Button>
                 ) : (
                   <Button
-                    onClick={() => {
-                      onClose();
-                      onCameraCapture();
-                    }}
-                    className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold"
+                    onClick={handleCollectWithoutPhoto}
+                    disabled={isCollecting}
+                    className="w-full bg-[#173075] hover:bg-[#1a2b6b] text-white"
                   >
+                    {isCollecting ? "Collecting..." : "Collect Item"}
+                  </Button>
+                )}
+
+                {!hasCollectedItem && (
+                  <Button
+                    onClick={() => onCameraCapture()}
+                    disabled={isCollecting}
+                    variant="outline"
+                    className="w-full border-[#173075] text-[#173075] hover:bg-[#173075] hover:text-white"
+                  >
+                    <Search className="w-4 h-4 mr-2" />
                     Scan QR Code
                   </Button>
                 )}
 
-                {/* First time tooltip */}
-                {showFirstTimeTooltip && (
-                  <div className="absolute -top-20 left-1/2 transform -translate-x-1/2 z-50">
-                    <div className="bg-white border-2 border-green-500 p-4 text-black font-medium shadow-lg relative max-w-[250px] rounded-md">
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="text-sm">Congrats on your first find! Tap below to claim your item.</p>
-                        <Button
-                          onClick={() => setShowFirstTimeTooltip(false)}
-                          variant="ghost"
-                          size="sm"
-                          className="h-5 w-5 p-0 hover:bg-gray-100 flex-shrink-0"
-                        >
-                          <X className="h-3 w-3" />
-                        </Button>
-                      </div>
-                      {/* Arrow pointing down to the button */}
-                      <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-green-500"></div>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
           </div>
