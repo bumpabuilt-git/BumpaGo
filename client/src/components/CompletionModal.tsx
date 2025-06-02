@@ -115,7 +115,7 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
             
             <h2 className="font-display text-2xl text-gray-900 mb-2">Processing Collection...</h2>
             <p className="text-gray-600 mb-6">
-              Generating your reward code and sending confirmation email...
+              Sending confirmation email and entering you into the raffle...
             </p>
             
             <div className="flex justify-center">
@@ -127,7 +127,7 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
     );
   }
 
-  if (isCompleted && rewardCode) {
+  if (isCompleted) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className="max-w-md mx-auto">
