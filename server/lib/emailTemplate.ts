@@ -72,11 +72,15 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                         </td>
                     </tr>
                     
-                    <!-- Call-to-action banner (optional accent) -->
+                    <!-- Call-to-action banner -->
                     <tr>
-                        <td style="background-color: #173075; padding: 16px 24px; text-align: center;">
-                            <p style="color: #ffffff; font-size: 14px; font-weight: normal; margin: 0; letter-spacing: 0.3px; font-family: Arial, sans-serif;">
-                                Ready to continue your adventure? Open the BumpaGo app!
+                        <td style="background-color: #173075; padding: 24px; text-align: center;">
+                            <a href="https://bumpago.com" 
+                               style="display: inline-block; background-color: #ffffff; color: #173075; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; font-size: 16px; font-family: Arial, sans-serif; border: 2px solid #ffffff; transition: all 0.3s ease;">
+                                Open BumpaGo App
+                            </a>
+                            <p style="color: #ffffff; font-size: 14px; font-weight: normal; margin: 8px 0 0 0; opacity: 0.9; font-family: Arial, sans-serif;">
+                                Ready to continue your adventure?
                             </p>
                         </td>
                     </tr>
@@ -108,7 +112,7 @@ BUMPAGO - Explore • Discover • Collect
 
 ${stripHtml(content)}
 
-Ready to continue your adventure? Open the BumpaGo app!
+Ready to continue your adventure? Open the BumpaGo app at: https://bumpago.com
 
 ---
 
