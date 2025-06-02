@@ -103,12 +103,28 @@ export default function EmailTest() {
   });
 
   const sendVerificationTestMutation = useMutation({
-    mutationFn: (email: string) =>
-      fetch('/api/admin/email/test-verification', {
+    mutationFn: async (email: string) => {
+      console.log('Sending verification test request to:', '/api/admin/email/test-verification');
+      const response = await fetch('/api/admin/email/test-verification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
-      }).then(res => res.json()),
+      });
+      
+      console.log('Response status:', response.status);
+      console.log('Response headers:', response.headers.get('content-type'));
+      
+      const responseText = await response.text();
+      console.log('Response text (first 200 chars):', responseText.substring(0, 200));
+      
+      try {
+        return JSON.parse(responseText);
+      } catch (e) {
+        console.error('Failed to parse JSON response:', e);
+        console.error('Full response text:', responseText);
+        throw new Error('Server returned invalid JSON response');
+      }
+    },
     onSuccess: (data) => {
       toast({
         title: "Verification Email Sent",
