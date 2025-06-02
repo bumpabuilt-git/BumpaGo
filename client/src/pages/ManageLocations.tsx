@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { ArrowLeft, Plus, MapPin, Edit, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import AdminRoute from "@/components/AdminRoute";
+import ModeratorRoute from "@/components/ModeratorRoute";
 import Layout from "@/components/Layout";
 import ImageUpload from "@/components/ImageUpload";
 import UserMultiSelect from "@/components/UserMultiSelect";
@@ -297,7 +297,7 @@ export default function ManageLocations() {
 
   if (isLoading) {
     return (
-      <AdminRoute>
+      <ModeratorRoute>
         <Layout>
           <div className="flex items-center justify-center min-h-96">
             <div className="text-center">
@@ -306,12 +306,12 @@ export default function ManageLocations() {
             </div>
           </div>
         </Layout>
-      </AdminRoute>
+      </ModeratorRoute>
     );
   }
 
   return (
-    <AdminRoute>
+    <ModeratorRoute>
       <Layout>
         <div className="p-6 max-w-7xl mx-auto">
           {/* Navigation Header */}
@@ -724,6 +724,6 @@ export default function ManageLocations() {
         </Dialog>
         </div>
       </Layout>
-    </AdminRoute>
+    </ModeratorRoute>
   );
 }

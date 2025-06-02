@@ -27,7 +27,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import ImageUpload from "@/components/ImageUpload";
-import AdminRoute from "@/components/AdminRoute";
+import ModeratorRoute from "@/components/ModeratorRoute";
 import Layout from "@/components/Layout";
 
 interface Hunt {
@@ -279,7 +279,7 @@ export default function ManageItems() {
 
   if (isLoading) {
     return (
-      <AdminRoute>
+      <ModeratorRoute>
         <Layout>
           <div className="flex items-center justify-center min-h-96">
             <div className="text-center">
@@ -288,12 +288,12 @@ export default function ManageItems() {
             </div>
           </div>
         </Layout>
-      </AdminRoute>
+      </ModeratorRoute>
     );
   }
 
   return (
-    <AdminRoute>
+    <ModeratorRoute>
       <Layout>
         <div className="p-6 max-w-7xl mx-auto">
           {/* Navigation Header */}
@@ -751,6 +751,6 @@ export default function ManageItems() {
         </Dialog>
         </div>
       </Layout>
-    </AdminRoute>
+    </ModeratorRoute>
   );
 }
