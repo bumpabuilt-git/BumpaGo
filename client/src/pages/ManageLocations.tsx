@@ -362,24 +362,8 @@ export default function ManageLocations() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {location.street}, {location.city}, {location.state} {location.zip}
+                  {location.city}, {location.state}
                 </p>
-
-                {location.owners && location.owners.length > 0 && (
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">Owners:</p>
-                    <div className="flex flex-wrap gap-1">
-                      {location.owners.map((owner) => (
-                        <span
-                          key={owner}
-                          className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs rounded"
-                        >
-                          {owner}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </CardContent>
             </Card>
           ))}
