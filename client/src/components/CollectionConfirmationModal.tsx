@@ -38,6 +38,7 @@ export default function CollectionConfirmationModal({
 }: CollectionConfirmationModalProps) {
   const [showCamera, setShowCamera] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [selectedProfileId, setSelectedProfileId] = useState(profileId);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -84,10 +85,15 @@ export default function CollectionConfirmationModal({
     return profiles.some((profile: Profile) => profile.id === collection.profileId);
   });
 
-  // Check if the current profile has already collected this item
+  // Check if the currently selected profile has already collected this item
   const hasCollectedItem = allCollections.some((collection: Collection) => {
-    return collection.profileId === profileId && collection.itemId === item?.id;
+    return collection.profileId === selectedProfileId && collection.itemId === item?.id;
   });
+
+  // Sync selectedProfileId with the prop when it changes
+  useEffect(() => {
+    setSelectedProfileId(profileId);
+  }, [profileId]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -262,8 +268,12 @@ export default function CollectionConfirmationModal({
                     Collecting for:
                   </label>
                   <select 
-                    value={profileId}
-                    onChange={(e) => onProfileChange(Number(e.target.value))}
+                    value={selectedProfileId}
+                    onChange={(e) => {
+                      const newProfileId = Number(e.target.value);
+                      setSelectedProfileId(newProfileId);
+                      onProfileChange(newProfileId);
+                    }}
                     className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
                     disabled={isCollecting}
                     autoFocus={false}
@@ -283,13 +293,13 @@ export default function CollectionConfirmationModal({
                     disabled
                     className="w-full bg-green-600 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
                   >
-                    Collected ✓
+                    Item Collected!
                   </Button>
                 ) : fromQRScan ? (
                   <Button
                     onClick={() => {
-                      console.log("Collecting item from QR scan for profile:", profileId);
-                      onCollect(profileId, false);
+                      console.log("Collecting item from QR scan for profile:", selectedProfileId);
+                      onCollect(selectedProfileId, false);
                     }}
                     disabled={isCollecting}
                     className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
