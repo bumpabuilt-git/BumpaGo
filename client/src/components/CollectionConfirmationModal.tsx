@@ -20,7 +20,7 @@ interface CollectionConfirmationModalProps {
   isCollecting: boolean;
 }
 
-export function CollectionConfirmationModal({
+export default function CollectionConfirmationModal({
   isOpen,
   onClose,
   item,
