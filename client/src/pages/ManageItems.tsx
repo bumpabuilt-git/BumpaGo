@@ -132,6 +132,17 @@ export default function ManageItems() {
     queryKey: ["/api/admin/locations"],
   });
 
+  // Helper functions to get hunt and location names
+  const getHuntName = (huntId: number) => {
+    const hunt = hunts?.find((h: Hunt) => h.id === huntId);
+    return hunt ? hunt.name : `Hunt ${huntId}`;
+  };
+
+  const getLocationName = (locationId: string) => {
+    const location = locations?.find((l: Location) => l.locationId === locationId);
+    return location ? location.name : `Location ${locationId}`;
+  };
+
   // Add item mutation
   const addItemMutation = useMutation({
     mutationFn: async (itemData: ItemFormData) => {
@@ -388,12 +399,12 @@ export default function ManageItems() {
                   
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-gray-500" />
-                    <span>{item.huntName || `Hunt ${item.huntId}`}</span>
+                    <span>{getHuntName(item.huntId)}</span>
                   </div>
                   
                   <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-gray-500" />
-                    <span>{item.locationName || `Location ${item.locationId}`}</span>
+                    <span>{getLocationName(item.locationId)}</span>
                   </div>
                 </div>
               </CardContent>
