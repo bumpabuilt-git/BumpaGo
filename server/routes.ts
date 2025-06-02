@@ -1408,7 +1408,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Collection Validation API Routes
-  app.get("/api/raffle-entries", requireAdmin, async (req, res) => {
+  app.get("/api/admin/raffle-entries", requireAdmin, async (req, res) => {
     try {
       const entries = await storage.getAllRaffleEntries();
       res.json(entries);
@@ -1418,7 +1418,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/raffle-entries/:id/validate", requireAdmin, async (req, res) => {
+  app.patch("/api/admin/raffle-entries/:id/validate", requireAdmin, async (req, res) => {
     try {
       const { id } = req.params;
       const { validated } = req.body;
