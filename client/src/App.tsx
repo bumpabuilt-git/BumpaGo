@@ -25,6 +25,7 @@ import ContentEditor from "@/pages/ContentEditor";
 import EmailTest from "@/pages/EmailTest";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import { Preferences } from "@/pages/Preferences";
 import NotFound from "@/pages/not-found";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQRCode } from "@/contexts/QRCodeContext";
@@ -260,6 +261,11 @@ function Router() {
       <Route path="/admin/email-test">
         <ProtectedRoute>
           <EmailTest />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/preferences">
+        <ProtectedRoute>
+          <Preferences />
         </ProtectedRoute>
       </Route>
       <Route path="/terms-of-service" component={TermsOfService} />

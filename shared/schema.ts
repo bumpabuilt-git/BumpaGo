@@ -18,6 +18,13 @@ export const users = pgTable("users", {
   emailValidationCode: text("email_validation_code"),
   emailValidationExpiry: timestamp("email_validation_expiry"),
   currentHunt: integer("current_hunt"),
+  emailPreferences: jsonb("email_preferences").default({
+    itemCollectionConfirmation: true,
+    collectionCompletion: true,
+    exclusiveItemReleases: true,
+    newCollectionReleased: true,
+    leaderboardUpdates: true
+  }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
