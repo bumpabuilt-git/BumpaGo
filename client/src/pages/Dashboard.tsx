@@ -756,9 +756,58 @@ export default function Dashboard() {
           }
         };
 
-        const handleCollect = (profileId: number, withPhoto: boolean) => {
-          // This will be handled by the existing collection logic
-          console.log("Collecting for profile:", profileId, "with photo:", withPhoto);
+        const handleCollect = async (profileId: number, withPhoto: boolean) => {
+          if (!foundItem) {
+            console.error("No item found to collect");
+            return;
+          }
+
+          console.log("Creating collection with data:", {
+            profileId,
+            itemId: foundItem.id,
+            photoUrl: null,
+            photoStatus: "approved",
+            withPhoto
+          });
+
+          try {
+            const response = await fetch('/api/collections', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                profileId,
+                itemId: foundItem.id,
+                photoUrl: null,
+                photoStatus: "approved"
+              }),
+            });
+
+            if (!response.ok) {
+              const errorData = await response.text();
+              throw new Error(`Collection failed: ${response.status} - ${errorData}`);
+            }
+
+            const collection = await response.json();
+            console.log("Collection created successfully:", collection);
+
+            toast({
+              title: "Item Collected!",
+              description: `Successfully collected ${foundItem.name}`,
+            });
+
+            // Close the modal and trigger completion check
+            handleCollectionComplete(profileId);
+
+          } catch (error) {
+            console.error("Error collecting item:", error);
+            toast({
+              title: "Collection Failed",
+              description: "Failed to collect the item. Please try again.",
+              variant: "destructive",
+            });
+          }
         };
 
         const handleCameraCapture = () => {
@@ -778,6 +827,7 @@ export default function Dashboard() {
             onCameraCapture={handleCameraCapture}
             onProfileChange={handleProfileChange}
             isCollecting={false}
+            fromQRScan={isFromQRScan}
           />
         );
       })()}

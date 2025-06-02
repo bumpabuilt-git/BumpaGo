@@ -20,6 +20,7 @@ interface CollectionConfirmationModalProps {
   onCameraCapture: () => void;
   onProfileChange: (profileId: number) => void;
   isCollecting: boolean;
+  fromQRScan?: boolean; // New prop to indicate if modal was opened from QR scan
 }
 
 export default function CollectionConfirmationModal({
@@ -32,7 +33,8 @@ export default function CollectionConfirmationModal({
   onCollect,
   onCameraCapture,
   onProfileChange,
-  isCollecting
+  isCollecting,
+  fromQRScan = false
 }: CollectionConfirmationModalProps) {
   const [showCamera, setShowCamera] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
@@ -282,6 +284,17 @@ export default function CollectionConfirmationModal({
                     className="w-full bg-green-600 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
                   >
                     Collected ✓
+                  </Button>
+                ) : fromQRScan ? (
+                  <Button
+                    onClick={() => {
+                      console.log("Collecting item from QR scan for profile:", profileId);
+                      onCollect(profileId, false);
+                    }}
+                    disabled={isCollecting}
+                    className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
+                  >
+                    {isCollecting ? "Collecting..." : "Collect This Item"}
                   </Button>
                 ) : (
                   <Button
