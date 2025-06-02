@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -492,6 +492,18 @@ export default function Login() {
                       )}
                     </Button>
                   </div>
+                </div>
+
+                <div className="text-right">
+                  <Link href="/forgot-password">
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="text-sm text-navy hover:text-navy/80 p-0 h-auto"
+                    >
+                      Forgot your password?
+                    </Button>
+                  </Link>
                 </div>
 
                 <div className="flex space-x-2">
