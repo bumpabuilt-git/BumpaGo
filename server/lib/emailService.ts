@@ -184,7 +184,7 @@ export async function sendTestEmail(adminEmail: string): Promise<boolean> {
     </div>
   `;
   
-  const baseUrl = process.env.REPL_URL || 'http://localhost:5000';
+  const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
   const emailTemplate = {
     content: testContent,
     title: "BumpaGo Test Email",
@@ -202,7 +202,7 @@ export async function sendCollectionCompletionEmail(profile: Profile, huntName: 
     // Use the actual email from the profile if available, otherwise construct one
     const userEmail = (profile as any).email || `${profile.firstName.toLowerCase()}.${profile.lastName.toLowerCase()}@example.com`;
     
-    const baseUrl = process.env.REPL_URL || 'http://localhost:5000';
+    const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
     const emailTemplate = buildCollectionCompletionEmail(profile.firstName, huntName);
     emailTemplate.baseUrl = baseUrl;
     
@@ -223,7 +223,7 @@ export async function sendCollectionCompletionEmailWithUserEmail(userEmail: stri
     console.log("First name:", firstName);
     console.log("Hunt name:", huntName);
     
-    const baseUrl = process.env.REPL_URL || 'http://localhost:5000';
+    const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
     const emailTemplate = buildCollectionCompletionEmail(firstName, huntName);
     emailTemplate.baseUrl = baseUrl;
     
