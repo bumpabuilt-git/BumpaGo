@@ -215,13 +215,38 @@ export default function Dashboard() {
   // Set selectedHuntId based on user's currentHunt when data loads
   useEffect(() => {
     if (currentUser?.currentHunt && hunts && !selectedHuntId) {
-      setSelectedHuntId(currentUser.currentHunt);
-    } else if (hunts && hunts.length > 0 && !selectedHuntId && !currentUser?.currentHunt) {
-      // If no currentHunt, default to first ongoing hunt that hasn't ended
+      // Check if the user's current hunt is still active/ongoing
+      const userCurrentHunt = hunts.find((hunt: any) => hunt.id === currentUser.currentHunt);
+      const now = new Date();
+      
+      if (userCurrentHunt && userCurrentHunt.isActive) {
+        const endDate = userCurrentHunt.endDate ? new Date(userCurrentHunt.endDate) : null;
+        // Set end date to end of day (23:59:59.999) for proper comparison
+        if (endDate) {
+          endDate.setHours(23, 59, 59, 999);
+        }
+        
+        // If hunt is still ongoing, use it
+        if (!endDate || endDate > now) {
+          setSelectedHuntId(currentUser.currentHunt);
+          return;
+        }
+      }
+      
+      // If user's current hunt has ended, fall through to find a new default
+    }
+    
+    if (hunts && hunts.length > 0 && !selectedHuntId) {
+      // Find the best active hunt to default to
       const now = new Date();
       const ongoingHunts = hunts.filter((hunt: any) => {
         const endDate = hunt.endDate ? new Date(hunt.endDate) : null;
         const startDate = hunt.startDate ? new Date(hunt.startDate) : null;
+        
+        // Set end date to end of day for proper comparison
+        if (endDate) {
+          endDate.setHours(23, 59, 59, 999);
+        }
         
         return hunt.isActive && 
                (!endDate || endDate > now) && 
