@@ -220,11 +220,7 @@ function Router() {
           <Dashboard />
         </ProtectedRoute>
       </Route>
-      <Route path="/collect/:qrCode">
-        <ProtectedRoute>
-          <Collection />
-        </ProtectedRoute>
-      </Route>
+      <Route path="/collect/:qrCode" component={Collection} />
       <Route path="/moderation">
         <ProtectedRoute>
           <Moderation />
