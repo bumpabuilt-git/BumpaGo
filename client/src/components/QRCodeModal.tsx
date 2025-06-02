@@ -1,12 +1,11 @@
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { QrCode, Scan } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { QrCode, Camera, Keyboard, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Html5QrcodeScanner } from "html5-qrcode";
 
 interface QRCodeModalProps {
   isOpen: boolean;
@@ -19,10 +18,14 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
   const { toast } = useToast();
   const [qrCode, setQrCode] = useState("");
   const [isSearching, setIsSearching] = useState(false);
+  const [scanMode, setScanMode] = useState<'camera' | 'manual'>('camera');
+  const [isScanning, setIsScanning] = useState(false);
+  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+  const scannerElementId = "qr-scanner";
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!qrCode.trim()) {
+  // Process QR code from either manual input or camera scan
+  const processQRCode = async (code: string) => {
+    if (!code.trim()) {
       toast({
         title: "Error",
         description: "Please enter a QR code.",
@@ -34,33 +37,19 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     setIsSearching(true);
     
     try {
-      // First, find the item by QR code using the same pattern as other successful queries
-      console.log("Searching for QR code:", qrCode.trim());
-      const response = await fetch(`/api/items/by-qr/${qrCode.trim()}`);
-      console.log("Response status:", response.status);
-      console.log("Response headers:", Object.fromEntries(response.headers.entries()));
+      // First, find the item by QR code
+      console.log("Searching for QR code:", code.trim());
+      const response = await fetch(`/api/items/by-qr/${code.trim()}`);
       
       if (!response.ok) {
-        const errorText = await response.text();
-        console.log("Error response text:", errorText);
         if (response.status === 404) {
           throw new Error('No item found with this QR code');
         }
         throw new Error('Failed to lookup QR code');
       }
       
-      const responseText = await response.text();
-      console.log("Raw response text:", responseText);
-      
-      let item;
-      try {
-        item = JSON.parse(responseText);
-      } catch (parseError) {
-        console.error("JSON parse error:", parseError);
-        throw new Error('Invalid response format from server');
-      }
-      
-      console.log("Parsed item:", item);
+      const item = await response.json();
+      console.log("Found item:", item);
 
       if (!item || !item.id) {
         throw new Error('Invalid item data received');
@@ -73,38 +62,20 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
 
       if (alreadyCollected) {
         toast({
-          title: "Already Collected!",
-          description: `You've already found the ${item.name}! Try scanning a different QR code to find more items.`,
+          title: "Already Collected",
+          description: `You have already collected ${item.name}!`,
+          variant: "destructive",
           duration: 5000,
         });
-        setQrCode("");
-        setIsSearching(false);
         return;
       }
 
-      // Check if this is an exclusive item with no remaining quantity
+      // Check for exclusive item availability
       if (item.isExclusive && item.quantityAvailable) {
-        // Get all collections to calculate remaining quantity
         const allCollectionsResponse = await fetch('/api/admin/collections');
         const allCollections = await allCollectionsResponse.json();
-        
-        // Get all approved collections for this item
-        const itemCollections = allCollections.filter((c: any) => c.itemId === item.id && c.photoStatus === "approved");
-        
-        // Remove duplicate collections by profileId (keep most recent per profile)
-        const uniqueCollections = itemCollections.reduce((acc: any[], current: any) => {
-          const existing = acc.find((c: any) => c.profileId === current.profileId);
-          if (!existing) {
-            acc.push(current);
-          } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
-            // Replace with more recent submission
-            const index = acc.indexOf(existing);
-            acc[index] = current;
-          }
-          return acc;
-        }, []);
-        
-        const remainingQuantity = Math.max(0, item.quantityAvailable - uniqueCollections.length);
+        const collectionsForThisItem = allCollections.filter((c: any) => c.itemId === item.id && c.photoStatus === "approved");
+        const remainingQuantity = Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
 
         if (remainingQuantity === 0) {
           toast({
@@ -113,37 +84,29 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
             variant: "destructive",
             duration: 5000,
           });
-          setQrCode("");
-          setIsSearching(false);
           return;
         }
       }
 
-      // Then, find the location for this item
+      // Find the location for this item
       const locations = await fetch("/api/locations").then(res => res.json());
-      console.log("Item locationId:", item.locationId);
-      console.log("Available locations:", locations.map((l: any) => ({ id: l.id, name: l.name })));
+      let location = locations.find((loc: any) => loc.locationId === item.locationId);
       
-      let location = locations.find((loc: any) => loc.id === item.locationId);
-
       if (!location) {
-        // Fallback: use the first available location if no exact match
-        location = locations[0];
-        console.warn(`Location ID ${item.locationId} not found, using fallback location:`, location?.name);
-        
-        if (!location) {
-          throw new Error('No locations available');
-        }
+        console.warn(`Location ${item.locationId} not found, creating fallback`);
+        location = {
+          id: 0,
+          locationId: item.locationId,
+          name: "Unknown Location",
+          address: "Location not found"
+        };
       }
 
       // Close this modal and open the collection confirmation
-      onClose();
+      handleClose();
       onItemFound(item, location, true);
-      setQrCode("");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error finding item:", error);
-      console.error("Error message:", error?.message);
-      console.error("Error stack:", error?.stack);
       toast({
         title: "Item Not Found",
         description: error?.message || "The QR code you entered doesn't match any items in the current hunt.",
@@ -155,10 +118,82 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await processQRCode(qrCode);
+  };
+
+  const startCamera = () => {
+    if (scannerRef.current) {
+      scannerRef.current.clear();
+    }
+
+    setIsScanning(true);
+    
+    // Create new scanner instance
+    scannerRef.current = new Html5QrcodeScanner(
+      scannerElementId,
+      {
+        fps: 10,
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.777778
+      },
+      false
+    );
+
+    // Start scanning
+    scannerRef.current.render(
+      (decodedText: string) => {
+        console.log("QR Code scanned:", decodedText);
+        stopCamera();
+        processQRCode(decodedText);
+      },
+      (errorMessage: string) => {
+        // Don't log every scan error, just silently continue
+      }
+    );
+  };
+
+  const stopCamera = () => {
+    if (scannerRef.current) {
+      scannerRef.current.clear();
+      scannerRef.current = null;
+    }
+    setIsScanning(false);
+  };
+
   const handleClose = () => {
+    stopCamera();
     setQrCode("");
     onClose();
   };
+
+  const switchToManual = () => {
+    stopCamera();
+    setScanMode('manual');
+  };
+
+  const switchToCamera = () => {
+    setScanMode('camera');
+    setQrCode("");
+  };
+
+  // Cleanup scanner when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      stopCamera();
+    }
+  }, [isOpen]);
+
+  // Start camera when modal opens and camera mode is selected
+  useEffect(() => {
+    if (isOpen && scanMode === 'camera') {
+      // Small delay to ensure DOM is ready
+      setTimeout(() => {
+        startCamera();
+      }, 100);
+    }
+  }, [isOpen, scanMode]);
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -170,21 +205,92 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="qrCode">Enter QR Code</Label>
-            <Input
-              id="qrCode"
-              type="text"
-              placeholder="Enter the code from the QR scanner"
-              value={qrCode}
-              onChange={(e) => setQrCode(e.target.value)}
-              className="text-center text-lg font-mono"
-              autoFocus
-            />
-          </div>
+        {/* Mode Toggle Buttons */}
+        <div className="flex gap-2 mb-4">
+          <Button
+            type="button"
+            variant={scanMode === 'camera' ? 'default' : 'outline'}
+            onClick={switchToCamera}
+            className="flex items-center gap-2 flex-1"
+            disabled={isSearching}
+          >
+            <Camera className="h-4 w-4" />
+            Camera
+          </Button>
+          <Button
+            type="button"
+            variant={scanMode === 'manual' ? 'default' : 'outline'}
+            onClick={switchToManual}
+            className="flex items-center gap-2 flex-1"
+            disabled={isSearching}
+          >
+            <Keyboard className="h-4 w-4" />
+            Manual
+          </Button>
+        </div>
 
-          <div className="flex justify-between gap-3">
+        {scanMode === 'camera' ? (
+          <div className="space-y-4">
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground mb-4">
+                Position the QR code within the camera view to scan automatically
+              </p>
+              <div
+                id={scannerElementId}
+                className="w-full max-w-sm mx-auto border rounded-lg overflow-hidden"
+              />
+              {isScanning && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={stopCamera}
+                  className="mt-4"
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Stop Camera
+                </Button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="qrCode">Enter QR Code</Label>
+              <Input
+                id="qrCode"
+                type="text"
+                placeholder="Enter the code from the QR scanner"
+                value={qrCode}
+                onChange={(e) => setQrCode(e.target.value)}
+                className="text-center text-lg font-mono"
+                autoFocus
+              />
+            </div>
+            
+            <div className="flex gap-3 justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleClose}
+                disabled={isSearching}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={isSearching || !qrCode.trim()}
+                className="flex items-center gap-2 bg-navy hover:bg-navy/90 text-white"
+              >
+                <QrCode className="h-4 w-4" />
+                {isSearching ? "Searching..." : "Find Item"}
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {/* Common cancel button for camera mode */}
+        {scanMode === 'camera' && (
+          <div className="flex justify-end">
             <Button
               type="button"
               variant="outline"
@@ -193,16 +299,8 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
             >
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={isSearching || !qrCode.trim()}
-              className="flex items-center gap-2 bg-navy hover:bg-navy/90 text-white"
-            >
-              <Scan className="h-4 w-4" />
-              {isSearching ? "Searching..." : "Find Item"}
-            </Button>
           </div>
-        </form>
+        )}
       </DialogContent>
     </Dialog>
   );
