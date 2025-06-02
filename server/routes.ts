@@ -664,6 +664,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const rewardCode = generateRewardCode();
       const profile = await storage.getProfile(profileId);
       if (profile) {
+        // Create raffle entry for this completion
+        const entryId = `${targetHunt.id}_${profileId}_${Date.now()}`;
+        const raffleEntry = await storage.createRaffleEntry({
+          entryId,
+          huntId: targetHunt.id,
+          profileId,
+          userId: profile.userId,
+          entryType: "collection_complete",
+          validated: false,
+        });
+
         try {
           // Get the user record to access the email address
           const user = await storage.getUser(profile.userId);
@@ -679,17 +690,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Send collection completion email with correct email address
             const { sendCollectionCompletionEmailWithUserEmail } = await import('./lib/emailService');
             await sendCollectionCompletionEmailWithUserEmail(user.email, profile.firstName, huntName);
-            await storage.markEmailSent(completion.id);
           } else {
             console.error("No user or email found for profile:", profileId);
           }
         } catch (emailError) {
           console.error("Failed to send collection completion email:", emailError);
-          // Continue anyway - we have the completion record
+          // Continue anyway - we have the raffle entry record
         }
       }
 
-      res.json({ rewardCode, completion });
+      res.json({ rewardCode });
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
     }

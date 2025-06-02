@@ -68,7 +68,7 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
         title: "Collection Complete!",
         description: `Congratulations! Collection completion email has been sent automatically.`,
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/hunt/completions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/raffle/entries"] });
     },
     onError: (error: any) => {
       console.error('onError called with:', error);
