@@ -94,7 +94,18 @@ export async function sendEmail(to: string, subject: string, html: string, text?
       to: to,
       subject: subject,
       html: html,
-      text: text
+      text: text,
+      headers: {
+        'X-Mailer': 'BumpaGo v1.0',
+        'X-Priority': '3',
+        'X-MSMail-Priority': 'Normal',
+        'Importance': 'normal',
+        'Reply-To': process.env.FROM_EMAIL || '',
+        'Return-Path': process.env.FROM_EMAIL || '',
+        'Message-ID': `<${Date.now()}.${Math.random().toString(36)}@bumpago.com>`,
+        'List-Unsubscribe': '<https://bumpago.com/preferences>',
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+      } as any
     });
     
     console.log(`✅ Email sent to ${to}: ${subject}`);
@@ -115,12 +126,7 @@ export async function sendEmail(to: string, subject: string, html: string, text?
 
 // Email validation link sending function
 export async function sendEmailValidationLink(userEmail: string, firstName: string, code: string, baseUrl: string, qrCode?: string): Promise<boolean> {
-  console.log('=== EMAIL VALIDATION SENDING DEBUG ===');
-  console.log('User email:', userEmail);
-  console.log('First name:', firstName);
-  console.log('Code:', code);
-  console.log('Base URL:', baseUrl);
-  console.log('QR Code:', qrCode);
+  const subject = "Verify Your Email - BumpaGo";
   
   // Build validation URL
   let validationUrl = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
@@ -128,71 +134,10 @@ export async function sendEmailValidationLink(userEmail: string, firstName: stri
     validationUrl += `&qr=${qrCode}`;
   }
   
-  console.log('Validation URL:', validationUrl);
+  const emailTemplate = buildEmailVerificationEmail(firstName, validationUrl);
+  const formattedEmail = formatEmailContent(emailTemplate);
   
-  // TEMPORARY FIX: Use the exact same format as the working test email
-  const testContent = `
-    <h1 style="color: #173075; font-size: 28px; font-weight: 700; margin: 0 0 24px 0; text-align: center;">
-      Complete Your Account Setup
-    </h1>
-    
-    <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-      Welcome to BumpaGo! Please click the button below to complete your account setup and start exploring.
-    </p>
-    
-    <div style="text-align: center; margin: 32px 0;">
-      <a href="${validationUrl}" 
-         style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600; font-size: 18px;">
-        Complete Setup
-      </a>
-    </div>
-    
-    <div style="background-color: #f8f9fa; border-left: 4px solid #173075; padding: 16px; margin: 24px 0;">
-      <p style="color: #173075; font-size: 16px; font-weight: 600; margin: 0 0 8px 0;">
-        Account Setup Required
-      </p>
-      <p style="color: #666666; font-size: 14px; margin: 0;">
-        This step is required to access your BumpaGo account and start collecting.
-      </p>
-    </div>
-  `;
-  
-  try {
-    console.log('Using simplified email template format...');
-    const emailTemplate = {
-      content: testContent,
-      title: "Complete Your BumpaGo Account Setup",
-      preheader: "Welcome to BumpaGo! One quick step to get started.",
-      baseUrl
-    };
-    
-    console.log('Email template created successfully');
-    console.log('Email template title:', emailTemplate.title);
-    console.log('Email template preheader:', emailTemplate.preheader);
-    
-    console.log('Formatting email content...');
-    const formattedEmail = formatEmailContent(emailTemplate);
-    console.log('Email content formatted successfully');
-    console.log('HTML length:', formattedEmail.html.length);
-    console.log('Text length:', formattedEmail.text.length);
-    
-    const subject = "Complete Your BumpaGo Account Setup";
-    console.log('About to send validation email...');
-    const result = await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
-    
-    console.log('Validation email send result:', result);
-    console.log('=== EMAIL VALIDATION SENDING COMPLETE ===');
-    
-    return result;
-  } catch (error) {
-    console.error('❌ ERROR in sendEmailValidationLink:', error);
-    console.error('Error details:', {
-      name: (error as any)?.name,
-      message: (error as any)?.message,
-      stack: (error as any)?.stack
-    });
-    return false;
-  }
+  return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
 }
 
 
@@ -250,47 +195,6 @@ export async function sendTestEmail(adminEmail: string): Promise<boolean> {
   const formattedEmail = formatEmailContent(emailTemplate);
   
   return await sendEmail(adminEmail, "BumpaGo Email Test", formattedEmail.html, formattedEmail.text);
-}
-
-// Test validation email using the same format as working test email
-export async function sendTestValidationEmail(userEmail: string): Promise<boolean> {
-  const testContent = `
-    <h1 style="color: #173075; font-size: 28px; font-weight: 700; margin: 0 0 24px 0; text-align: center;">
-      Test Email Validation
-    </h1>
-    
-    <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-      This is a test validation email. If you're receiving this, it means validation emails should work properly.
-    </p>
-    
-    <div style="text-align: center; margin: 32px 0;">
-      <a href="https://bumpago.com" 
-         style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600; font-size: 18px;">
-        Test Validation Link
-      </a>
-    </div>
-    
-    <div style="background-color: #f8f9fa; border-left: 4px solid #173075; padding: 16px; margin: 24px 0;">
-      <p style="color: #173075; font-size: 16px; font-weight: 600; margin: 0 0 8px 0;">
-        Email Validation Test: ✅ Success
-      </p>
-      <p style="color: #666666; font-size: 14px; margin: 0;">
-        This email uses the same format as real validation emails.
-      </p>
-    </div>
-  `;
-  
-  const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
-  const emailTemplate = {
-    content: testContent,
-    title: "BumpaGo Test Validation",
-    preheader: "Testing validation email delivery",
-    baseUrl
-  };
-  
-  const formattedEmail = formatEmailContent(emailTemplate);
-  
-  return await sendEmail(userEmail, "BumpaGo Test Validation", formattedEmail.html, formattedEmail.text);
 }
 
 export async function sendCollectionCompletionEmail(profile: Profile, huntName: string): Promise<boolean> {

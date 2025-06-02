@@ -102,52 +102,6 @@ export default function EmailTest() {
     },
   });
 
-  const diagnoseDeliveryMutation = useMutation({
-    mutationFn: ({ email, testValidation }: { email: string; testValidation?: boolean }) =>
-      fetch('/api/admin/email/diagnose-delivery', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, testValidation }),
-      }).then(res => res.json()),
-    onSuccess: (data) => {
-      toast({
-        title: data.success ? "Diagnostic Complete" : "Delivery Issue Found",
-        description: data.message,
-        variant: data.success ? "default" : "destructive",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Diagnostic Failed",
-        description: error.message || "Failed to run email delivery diagnostic",
-      });
-    },
-  });
-
-  const testValidationFormatMutation = useMutation({
-    mutationFn: (email: string) =>
-      fetch('/api/admin/email/test-validation-format', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      }).then(res => res.json()),
-    onSuccess: (data) => {
-      toast({
-        title: data.success ? "Validation Format Test Sent" : "Validation Format Test Failed",
-        description: data.message,
-        variant: data.success ? "default" : "destructive",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Test Failed",
-        description: error.message || "Failed to send validation format test",
-      });
-    },
-  });
-
   const handleTestConnection = () => {
     testConnectionMutation.mutate();
   };
@@ -189,42 +143,6 @@ export default function EmailTest() {
     sendCompletionTestMutation.mutate(testEmail);
   };
 
-  const handleDiagnoseDelivery = () => {
-    if (!testEmail) {
-      toast({
-        variant: "destructive",
-        title: "Email Required",
-        description: "Please enter an email address",
-      });
-      return;
-    }
-    diagnoseDeliveryMutation.mutate({ email: testEmail });
-  };
-
-  const handleTestValidationEmail = () => {
-    if (!testEmail) {
-      toast({
-        variant: "destructive",
-        title: "Email Required",
-        description: "Please enter an email address",
-      });
-      return;
-    }
-    diagnoseDeliveryMutation.mutate({ email: testEmail, testValidation: true });
-  };
-
-  const handleTestValidationFormat = () => {
-    if (!testEmail) {
-      toast({
-        variant: "destructive",
-        title: "Email Required",
-        description: "Please enter an email address",
-      });
-      return;
-    }
-    testValidationFormatMutation.mutate(testEmail);
-  };
-
   return (
     <Layout>
       <div className="p-6">
@@ -261,52 +179,6 @@ export default function EmailTest() {
               >
                 {testConnectionMutation.isPending ? "Testing..." : "Test Connection"}
               </Button>
-            </CardContent>
-          </Card>
-
-          {/* Email Delivery Diagnostic */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Mail className="h-5 w-5" />
-                Email Delivery Diagnostic
-              </CardTitle>
-              <CardDescription>
-                Run a comprehensive diagnostic to identify email delivery issues
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="diagnosticEmail">Test Email Address</Label>
-                  <Input
-                    id="diagnosticEmail"
-                    type="email"
-                    placeholder="test@example.com"
-                    value={testEmail}
-                    onChange={(e) => setTestEmail(e.target.value)}
-                  />
-                </div>
-                
-                <div className="flex gap-2 flex-wrap">
-                  <Button 
-                    onClick={handleDiagnoseDelivery}
-                    disabled={diagnoseDeliveryMutation.isPending}
-                    className="flex-1 sm:flex-none"
-                  >
-                    {diagnoseDeliveryMutation.isPending ? "Running..." : "Test Regular Email"}
-                  </Button>
-                  
-                  <Button 
-                    onClick={handleTestValidationEmail}
-                    disabled={diagnoseDeliveryMutation.isPending}
-                    variant="outline"
-                    className="flex-1 sm:flex-none"
-                  >
-                    {diagnoseDeliveryMutation.isPending ? "Sending..." : "Test Validation Email"}
-                  </Button>
-                </div>
-              </div>
             </CardContent>
           </Card>
 

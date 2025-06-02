@@ -184,23 +184,23 @@ export function buildWelcomeEmail(firstName: string): EmailTemplateOptions {
 export function buildEmailVerificationEmail(firstName: string, verificationLink: string): EmailTemplateOptions {
   const content = `
     <h1 style="color: #173075; font-size: 28px; font-weight: 700; margin: 0 0 24px 0; text-align: center;">
-      Welcome to BumpaGo!
+      Verify Your Email Address
     </h1>
     
     <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-      Thank you for joining BumpaGo! To complete your account setup and start your adventure, please click the button below.
+      Hi ${firstName},
+    </p>
+    
+    <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+      Welcome to your treasure hunting adventure! Before you can start collecting miniatures, please verify your email address by clicking the button below.
     </p>
     
     <div style="text-align: center; margin: 32px 0;">
       <a href="${verificationLink}" 
          style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600; font-size: 18px;">
-        Complete Account Setup
+        Verify Email Address
       </a>
     </div>
-    
-    <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-      After you complete your account setup, you'll add your first collector profile (yourself, a family member, or a friend!). You can always add more collectors later from your dashboard.
-    </p>
     
     <p style="color: #666666; font-size: 14px; line-height: 1.5; margin: 24px 0 0 0; text-align: center;">
       If you didn't create a BumpaGo account, you can safely ignore this email.
@@ -209,8 +209,8 @@ export function buildEmailVerificationEmail(firstName: string, verificationLink:
   
   return {
     content,
-    title: "Complete Your BumpaGo Account Setup",
-    preheader: "Welcome to BumpaGo! One quick step to get started."
+    title: "Verify Your BumpaGo Account",
+    preheader: "Just one more step to start your adventure!"
   };
 }
 
