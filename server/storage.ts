@@ -56,6 +56,9 @@ export interface IStorage {
   createHuntCompletion(completion: InsertHuntCompletion): Promise<HuntCompletion>;
   markEmailSent(completionId: number): Promise<void>;
 
+  // Raffle entry methods
+  createRaffleEntry(entry: InsertRaffleEntry): Promise<RaffleEntry>;
+
   // Leaderboard methods
   getLeaderboard(): Promise<any[]>;
 

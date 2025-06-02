@@ -4,7 +4,7 @@ import type {
   User, InsertUser, Profile, InsertProfile, Location, InsertLocation,
   Hunt, InsertHunt, Item, InsertItem,
   Collection, InsertCollection, HuntCompletion, InsertHuntCompletion,
-  RaffleResult, InsertRaffleResult 
+  RaffleEntry, InsertRaffleEntry, RaffleResult, InsertRaffleResult 
 } from "@shared/schema";
 
 export class FirestoreStorage implements IStorage {

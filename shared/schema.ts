@@ -110,6 +110,17 @@ export const huntCompletions = pgTable("hunt_completions", {
   emailSent: boolean("email_sent").notNull().default(false),
 });
 
+export const raffleEntries = pgTable("raffle_entries", {
+  id: serial("id").primaryKey(),
+  entryId: text("entry_id").notNull().unique(),
+  huntId: integer("hunt_id").notNull(),
+  profileId: integer("profile_id").notNull(),
+  userId: integer("user_id").notNull(),
+  entryType: text("entry_type").notNull(),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+  validated: boolean("validated").notNull().default(false),
+});
+
 export const raffleResults = pgTable("raffle_results", {
   id: serial("id").primaryKey(),
   winnerProfileId: integer("winner_profile_id").notNull(),
@@ -156,6 +167,11 @@ export const insertHuntCompletionSchema = createInsertSchema(huntCompletions).om
   completedAt: true,
 });
 
+export const insertRaffleEntrySchema = createInsertSchema(raffleEntries).omit({
+  id: true,
+  timestamp: true,
+});
+
 export const insertRaffleResultSchema = createInsertSchema(raffleResults).omit({
   id: true,
   drawnAt: true,
@@ -181,6 +197,9 @@ export type InsertCollection = z.infer<typeof insertCollectionSchema>;
 
 export type HuntCompletion = typeof huntCompletions.$inferSelect;
 export type InsertHuntCompletion = z.infer<typeof insertHuntCompletionSchema>;
+
+export type RaffleEntry = typeof raffleEntries.$inferSelect;
+export type InsertRaffleEntry = z.infer<typeof insertRaffleEntrySchema>;
 
 export type RaffleResult = typeof raffleResults.$inferSelect;
 export type InsertRaffleResult = z.infer<typeof insertRaffleResultSchema>;
