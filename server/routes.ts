@@ -178,8 +178,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.createUser(parsedUserData);
       console.log("Created user result:", JSON.stringify(user, null, 2));
       
-      // Automatically send verification email for new users
+      // Automatically send verification email for new users using unified function
       try {
+        console.log('=== USER CREATION EMAIL VERIFICATION ===');
+        console.log('Sending verification email for new user:', user.email);
+        
         const code = await storage.generateEmailValidationCode(user.id);
         const { sendEmailValidationLink } = await import('./lib/emailService');
         
@@ -188,21 +191,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ? 'https://bumpago.com' 
           : `http://${req.get('host')}`;
         
-        console.log('=== EMAIL VERIFICATION LINK DEBUG ===');
         console.log('Environment:', process.env.NODE_ENV);
         console.log('Request host:', req.get('host'));
-        console.log('Base URL for verification link:', baseUrl);
+        console.log('Base URL:', baseUrl);
         console.log('Validation code:', code);
+        console.log('QR code:', qrCode);
         
-        // Pass QR code to email validation link
         const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
         if (success) {
-          console.log(`✅ Email sent to ${user.email}: Verify Your Email - Bumpa Built`);
+          console.log(`✅ User creation verification email sent to ${user.email}`);
         } else {
-          console.log(`❌ Failed to send email to ${user.email}`);
+          console.log(`❌ Failed to send user creation verification email to ${user.email}`);
         }
       } catch (emailError) {
-        console.error("Failed to send verification email:", emailError);
+        console.error("Failed to send verification email during user creation:", emailError);
         // Don't fail the user creation if email fails
       }
       
@@ -845,19 +847,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Email validation routes - send proper verification link
-  app.post('/api/auth/send-validation-code', async (req, res) => {
+  // Unified email validation route - handles all validation email sending
+  app.post('/api/auth/send-validation-email', async (req, res) => {
     try {
-      const { firebaseUid, qrCode } = req.body;
-      if (!firebaseUid) {
-        return res.status(400).json({ error: 'Firebase UID is required' });
+      const { firebaseUid, email, qrCode } = req.body;
+      
+      let user;
+      if (firebaseUid) {
+        user = await storage.getUserByFirebaseUid(firebaseUid);
+      } else if (email) {
+        const users = await storage.getAllUsers();
+        user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+      } else {
+        return res.status(400).json({ error: 'Firebase UID or email is required' });
       }
 
-      const user = await storage.getUserByFirebaseUid(firebaseUid);
       if (!user) {
         return res.status(404).json({ error: 'User not found' });
       }
 
-      // Generate a new validation code for the link
+      // Generate a new validation code
       const code = await storage.generateEmailValidationCode(user.id);
       const { sendEmailValidationLink } = await import('./lib/emailService');
       
@@ -866,53 +875,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ? 'https://bumpago.com' 
         : `http://${req.get('host')}`;
       
-      const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
-
-      if (success) {
-        res.json({ success: true, message: 'Validation link sent successfully' });
-      } else {
-        res.status(500).json({ error: 'Failed to send validation link' });
-      }
-    } catch (error) {
-      console.error('Send validation link error:', error);
-      res.status(500).json({ error: 'Failed to send validation link' });
-    }
-  });
-
-  // Send validation code by email (for expired links)
-  app.post('/api/auth/send-validation-code-by-email', async (req, res) => {
-    try {
-      const { email, qrCode } = req.body;
-      if (!email) {
-        return res.status(400).json({ error: 'Email is required' });
-      }
-
-      // Find user by email through Firebase UID lookup
-      const users = await storage.getAllUsers();
-      const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-      
-      if (!user) {
-        return res.status(404).json({ error: 'User not found' });
-      }
-
-      const code = await storage.generateEmailValidationCode(user.id);
-      const { sendEmailValidationLink } = await import('./lib/emailService');
-      
-      // Build validation link with host info
-      const baseUrl = process.env.NODE_ENV === 'production' 
-        ? 'https://bumpago.com' 
-        : `http://${req.get('host')}`;
+      console.log('=== UNIFIED EMAIL VALIDATION DEBUG ===');
+      console.log('Environment:', process.env.NODE_ENV);
+      console.log('Request host:', req.get('host'));
+      console.log('Base URL:', baseUrl);
+      console.log('User email:', user.email);
+      console.log('Validation code:', code);
       
       const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
-
       if (success) {
-        res.json({ success: true, message: 'Validation link sent successfully' });
+        console.log(`✅ Validation email sent to ${user.email}`);
+        res.json({ success: true, message: 'Validation email sent successfully' });
       } else {
-        res.status(500).json({ error: 'Failed to send validation link' });
+        console.log(`❌ Failed to send validation email to ${user.email}`);
+        res.status(500).json({ error: 'Failed to send validation email' });
       }
     } catch (error) {
-      console.error('Send validation link by email error:', error);
-      res.status(500).json({ error: 'Failed to send validation link' });
+      console.error('Send validation email error:', error);
+      res.status(500).json({ error: 'Failed to send validation email' });
     }
   });
 

@@ -201,7 +201,7 @@ export default function Login() {
             // Automatically send new verification email for expired link
             try {
               const qrCode = urlParams.get('qr');
-              const verificationResponse = await fetch('/api/auth/send-validation-code-by-email', {
+              const verificationResponse = await fetch('/api/auth/send-validation-email', {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',

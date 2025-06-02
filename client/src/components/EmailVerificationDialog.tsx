@@ -83,7 +83,7 @@ export default function EmailVerificationDialog({ isOpen, onVerificationComplete
       const urlParams = new URLSearchParams(window.location.search);
       const qrCode = urlParams.get('qr');
       
-      return fetch('/api/auth/send-validation-code', {
+      return fetch('/api/auth/send-validation-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
