@@ -191,7 +191,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Pass QR code to email validation link
         const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
         if (success) {
-          console.log(`✅ Email sent to ${user.email}: Verify Your Email - BumpaGo`);
+          console.log(`✅ Email sent to ${user.email}: Complete Your BumpaGo Account Setup`);
         } else {
           console.log(`❌ Failed to send email to ${user.email}`);
         }
