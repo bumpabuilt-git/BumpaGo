@@ -183,6 +183,8 @@ function Router() {
       <MetaTags />
       <Switch>
       <Route path="/login" component={Login} />
+      <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/reset-password" component={ResetPassword} />
       <Route path="/onboarding">
         <ProtectedRoute>
           <Onboarding />
