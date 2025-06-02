@@ -141,14 +141,7 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
               Congratulations! You've completed the {activeHunt?.name || 'collection'} collection!
             </p>
             
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-4">
-              <p className="text-green-800 font-semibold text-sm mb-2">
-                ✅ Confirmation email sent automatically
-              </p>
-              <p className="text-green-700 text-sm">
-                You've been entered into the raffle drawing!
-              </p>
-            </div>
+
             
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
               <p className="text-blue-800 font-semibold text-sm">
