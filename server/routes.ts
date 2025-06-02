@@ -644,14 +644,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         emailSent: false,
       });
 
-      // Send reward email
+      // Get profile and hunt information for emails
       const profile = await storage.getProfile(profileId);
       if (profile) {
         try {
-          await sendRewardEmail(profile, rewardCode);
+          // Get all hunts to find the active one
+          const hunts = await storage.getAllHunts();
+          const activeHunt = hunts.find(h => h.isActive) || hunts[0];
+          const huntName = activeHunt?.name || "Scavenger Hunt";
+          
+          // Send collection completion email
+          const { sendCollectionCompletionEmail } = await import('./lib/emailService');
+          await sendCollectionCompletionEmail(profile, huntName);
           await storage.markEmailSent(completion.id);
         } catch (emailError) {
-          console.error("Failed to send reward email:", emailError);
+          console.error("Failed to send collection completion email:", emailError);
           // Continue anyway - we have the completion record
         }
       }

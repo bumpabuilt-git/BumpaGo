@@ -244,3 +244,52 @@ export function buildRewardEmail(firstName: string, rewardCode: string): EmailTe
     preheader: "Your exclusive reward code is ready!"
   };
 }
+
+export function buildCollectionCompletionEmail(firstName: string, huntName: string): EmailTemplateOptions {
+  const content = `
+    <h1 style="color: #173075; font-size: 28px; font-weight: 700; margin: 0 0 24px 0; text-align: center;">
+      🎉 Congratulations, ${firstName}!
+    </h1>
+    
+    <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+      ${firstName} just completed the "${huntName}" scavenger hunt and we're so proud of your collecting skills!
+    </p>
+    
+    <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+      To make your entry count for the grand prize drawing, be sure to:
+    </p>
+    
+    <ol style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 24px 0; padding-left: 20px;">
+      <li style="margin-bottom: 8px;">Visit Bumpa Built in person</li>
+      <li style="margin-bottom: 8px;">Show off your full collection to one of our team members</li>
+      <li style="margin-bottom: 8px;">Get officially validated and entered into the raffle</li>
+    </ol>
+    
+    <div style="background-color: #f8f9fa; border-left: 4px solid #173075; padding: 16px; margin: 24px 0;">
+      <p style="color: #173075; font-size: 18px; font-weight: 600; margin: 0 0 8px 0;">
+        🏆 Grand Prize
+      </p>
+      <p style="color: #333333; font-size: 16px; margin: 0;">
+        A private 3D printing party at Bumpa Built for up to 14 friends! Learn to design and print your own custom fidgets in a fun, hands-on experience.
+      </p>
+    </div>
+    
+    <div style="background-color: #173075; color: #ffffff; padding: 20px; border-radius: 8px; margin: 24px 0; text-align: center;">
+      <p style="color: #ffffff; font-size: 18px; font-weight: 600; margin: 0 0 12px 0;">
+        Come visit us at:
+      </p>
+      <p style="color: #ffffff; font-size: 16px; font-weight: 600; margin: 0 0 4px 0;">
+        Bumpa Built
+      </p>
+      <p style="color: #ffffff; font-size: 16px; margin: 0;">
+        48 South Rd. Somers, CT 06071
+      </p>
+    </div>
+  `;
+  
+  return {
+    content,
+    title: `Congratulations! ${firstName} completed the ${huntName} collection!`,
+    preheader: "Your collection is complete - time to claim your grand prize entry!"
+  };
+}

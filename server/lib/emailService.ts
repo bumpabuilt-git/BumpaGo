@@ -4,7 +4,8 @@ import {
   formatEmailContent, 
   buildWelcomeEmail, 
   buildEmailVerificationEmail, 
-  buildRewardEmail 
+  buildRewardEmail,
+  buildCollectionCompletionEmail 
 } from './emailTemplate';
 
 // Create reusable transporter object using Microsoft 365 SMTP
@@ -183,4 +184,23 @@ export async function sendTestEmail(adminEmail: string): Promise<boolean> {
   const formattedEmail = formatEmailContent(emailTemplate);
   
   return await sendEmail(adminEmail, "BumpaGo Email Test", formattedEmail.html, formattedEmail.text);
+}
+
+export async function sendCollectionCompletionEmail(profile: Profile, huntName: string): Promise<boolean> {
+  try {
+    // Use the actual email from the profile if available, otherwise construct one
+    const userEmail = (profile as any).email || `${profile.firstName.toLowerCase()}.${profile.lastName.toLowerCase()}@example.com`;
+    
+    const baseUrl = process.env.REPL_URL || 'http://localhost:5000';
+    const emailTemplate = buildCollectionCompletionEmail(profile.firstName, huntName);
+    emailTemplate.baseUrl = baseUrl;
+    
+    const formattedEmail = formatEmailContent(emailTemplate);
+    const subject = `Congratulations! ${profile.firstName} completed the ${huntName} collection!`;
+    
+    return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
+  } catch (error) {
+    console.error('Collection completion email error:', error);
+    return false;
+  }
 }
