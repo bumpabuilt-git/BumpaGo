@@ -665,9 +665,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const profile = await storage.getProfile(profileId);
       if (profile) {
         // Create raffle entry for this completion
-        const entryId = `${targetHunt.id}_${profileId}_${Date.now()}`;
         const raffleEntry = await storage.createRaffleEntry({
-          entryId,
           huntId: targetHunt.id,
           profileId,
           userId: profile.userId,

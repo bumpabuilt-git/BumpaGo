@@ -112,7 +112,6 @@ export const huntCompletions = pgTable("hunt_completions", {
 
 export const raffleEntries = pgTable("raffle_entries", {
   id: serial("id").primaryKey(),
-  entryId: text("entry_id").notNull().unique(),
   huntId: integer("hunt_id").notNull(),
   profileId: integer("profile_id").notNull(),
   userId: integer("user_id").notNull(),
