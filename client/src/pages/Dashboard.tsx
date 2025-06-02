@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ import { useQRCode } from "@/contexts/QRCodeContext";
 export default function Dashboard() {
   const [location, setLocation] = useLocation();
   const { user, signOut } = useAuth();
+  const queryClient = useQueryClient();
   const { data: profilesData } = useProfiles(user?.uid);
   const allProfiles = profilesData || [];
   const profile = allProfiles[0]; // Get the first profile (main profile)
@@ -791,6 +792,13 @@ export default function Dashboard() {
 
             const collection = await response.json();
             console.log("Collection created successfully:", collection);
+
+            // Invalidate relevant caches to update the UI immediately
+            await queryClient.invalidateQueries({ queryKey: ["/api/collections", profileId] });
+            await queryClient.invalidateQueries({ queryKey: ["/api/admin/collections"] });
+            
+            // Also invalidate the current profile's collections cache
+            await queryClient.invalidateQueries({ queryKey: ["/api/collections"] });
 
             toast({
               title: "Item Collected!",
