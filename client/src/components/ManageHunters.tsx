@@ -56,8 +56,8 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
   // Debug: Log the profiles data
   console.log("ManageHunters - profiles data:", profiles);
 
-  // Check if there's already a self profile
-  const hasSelfProfile = profiles?.some((profile: Profile) => profile.isSelf) || false;
+  // Check if there's already a self profile - ensure profiles is an array
+  const hasSelfProfile = Array.isArray(profiles) ? profiles.some((profile: Profile) => profile.isSelf) : false;
 
   const createProfileMutation = useMutation({
     mutationFn: async (profileData: { userId: number; firstName: string; lastName: string; birthMonth?: number; birthDay?: number; isSelf: boolean }) => {
