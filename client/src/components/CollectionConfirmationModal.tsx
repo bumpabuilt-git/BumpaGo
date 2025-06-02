@@ -285,7 +285,7 @@ export default function CollectionConfirmationModal({
         <DialogOverlay />
         <DialogPrimitive.Content
           className={cn(
-            "fixed left-[50%] top-[50%] z-50 grid w-[calc(100vw-1rem)] max-w-[400px] max-h-[90vh] translate-x-[-50%] translate-y-[-50%] gap-2 border bg-background p-2 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg overflow-hidden"
+            "fixed left-[50%] top-[50%] z-50 grid w-[calc(100vw-1rem)] max-w-[400px] max-h-[95vh] translate-x-[-50%] translate-y-[-50%] gap-2 border bg-background p-2 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg overflow-hidden"
           )}
           onPointerDownOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
@@ -304,7 +304,7 @@ export default function CollectionConfirmationModal({
             </div>
             
             {/* Scrollable content area */}
-            <div className="flex-1 overflow-y-auto space-y-2">
+            <div className="flex-1 overflow-y-auto space-y-2 min-h-0">
             {/* Trading Card - Navy border with light blue interior */}
           <div className="bg-[#173075] p-2 rounded-xl trading-card">
             <div className="bg-[#B2DCF6] rounded-lg p-3 flex flex-col min-h-0">
@@ -545,10 +545,9 @@ export default function CollectionConfirmationModal({
                     </div>
                   </div>
                 )}
+              </div>
             </div>
           </div>
-          )}
-            </div>
           </div>
         </DialogPrimitive.Content>
       </DialogPortal>
