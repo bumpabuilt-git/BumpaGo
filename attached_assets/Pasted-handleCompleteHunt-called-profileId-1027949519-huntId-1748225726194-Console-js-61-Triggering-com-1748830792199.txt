@@ -1,0 +1,44 @@
+handleCompleteHunt called - profileId: 1027949519 huntId: 1748225726194
+Console.js:61 Triggering completion mutation...
+Console.js:61 CompletionModal - huntId: 1748225726194
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 1
+Console.js:61 Dashboard: Modal profileId: 1027949519 currentProfile: 1027949519 firstProfile: 1027949519 allProfiles count: 1
+Console.js:61 CollectionGrid - profileId: 1027949519
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: [{…}]
+Console.js:61 CollectionGrid - collections: [{…}]
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 CompletionModal - huntId: 1748225726194
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 1
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Dashboard: Modal profileId: 1027949519 currentProfile: 1027949519 firstProfile: 1027949519 allProfiles count: 1
+Console.js:61 CollectionGrid - profileId: 1027949519
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: [{…}]
+Console.js:61 CollectionGrid - collections: [{…}]
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 CompletionModal - huntId: 1748225726194
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 1
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 Dashboard: Modal profileId: 1027949519 currentProfile: 1027949519 firstProfile: 1027949519 allProfiles count: 1
+Console.js:61 CollectionGrid - profileId: 1027949519
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: [{…}]
+Console.js:61 CollectionGrid - collections: [{…}]
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 CompletionModal - huntId: 1748225726194
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 1
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza

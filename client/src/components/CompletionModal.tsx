@@ -42,13 +42,23 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
   // Hunt completion mutation
   const completeHuntMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest('POST', '/api/hunt/complete', {
-        profileId: profileId,
-        huntId: activeHunt?.id
-      });
-      return await response.json();
+      console.log('mutationFn called with:', { profileId, huntId: activeHunt?.id });
+      try {
+        const response = await apiRequest('POST', '/api/hunt/complete', {
+          profileId: profileId,
+          huntId: activeHunt?.id
+        });
+        console.log('API response received:', response);
+        const jsonData = await response.json();
+        console.log('JSON data:', jsonData);
+        return jsonData;
+      } catch (error) {
+        console.error('Error in mutationFn:', error);
+        throw error;
+      }
     },
     onSuccess: (data) => {
+      console.log('onSuccess called with:', data);
       toast({
         title: "Collection Complete!",
         description: `Congratulations! Collection completion email has been sent. Reward code: ${data.rewardCode}`,
@@ -57,10 +67,10 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
       onClose();
     },
     onError: (error: any) => {
-      console.error('Hunt completion error:', error);
+      console.error('onError called with:', error);
       toast({
-        title: "Already Complete",
-        description: "This collection has already been completed for this profile.",
+        title: "Error",
+        description: error.message || "Failed to complete hunt",
         variant: "destructive",
       });
     }
