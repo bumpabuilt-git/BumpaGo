@@ -28,7 +28,7 @@ export function Preferences() {
   const queryClient = useQueryClient();
 
   const { data: userData, isLoading } = useQuery<User>({
-    queryKey: ['/api/users', user?.uid],
+    queryKey: [`/api/users/${user?.uid}`],
     enabled: !!user?.uid,
   });
 
@@ -47,7 +47,7 @@ export function Preferences() {
         title: "Preferences Updated",
         description: "Your email notification preferences have been saved.",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/users', user?.uid] });
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${user?.uid}`] });
     },
     onError: () => {
       toast({

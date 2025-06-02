@@ -216,6 +216,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
       
+      // Ensure emailPreferences exists with default values
+      if (!user.emailPreferences) {
+        console.log("API ROUTE: User missing emailPreferences, setting defaults");
+        const defaultPreferences = {
+          itemCollectionConfirmation: true,
+          collectionCompletion: true,
+          exclusiveItemReleases: true,
+          newCollectionReleased: true,
+          leaderboardUpdates: true
+        };
+        const updatedUser = await storage.updateUser(user.id, { 
+          emailPreferences: defaultPreferences 
+        });
+        res.json(updatedUser);
+        return;
+      }
+      
       // Force update for Adam's account to ensure email validation works
       if (firebaseUid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3' && 
           (!user.hasOwnProperty('emailValidated') || user.emailValidated === undefined || user.emailValidated === null)) {
