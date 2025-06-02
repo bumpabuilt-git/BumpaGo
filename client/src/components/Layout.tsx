@@ -96,7 +96,7 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                         <Settings className="mr-2 h-4 w-4" />
                         Preferences
                       </DropdownMenuItem>
-                      {(currentUser?.roles?.includes('admin') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
+                      {(currentUser?.roles?.includes('admin') || currentUser?.roles?.includes('moderator') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
                         <DropdownMenuItem onClick={() => setLocation('/admin')}>
                           <Settings className="mr-2 h-4 w-4" />
                           Admin Tools
