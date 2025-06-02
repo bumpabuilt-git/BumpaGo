@@ -675,10 +675,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Get the user record to access the email address
           const user = await storage.getUser(profile.userId);
           if (user && user.email) {
-            // Get all hunts to find the active one
-            const hunts = await storage.getAllHunts();
-            const activeHunt = hunts.find(h => h.isActive) || hunts[0];
-            const huntName = activeHunt?.name || "Scavenger Hunt";
+            // Use the specific hunt that was completed, not just any active hunt
+            const huntName = targetHunt?.name || "Scavenger Hunt";
             
             console.log("=== COLLECTION COMPLETION EMAIL ===");
             console.log("Profile:", profile.firstName, profile.lastName);
