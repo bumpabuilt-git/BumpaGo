@@ -1114,4 +1114,14 @@ export class FirestoreStorage implements IStorage {
     const itemRef = collections.items.doc(id.toString());
     await itemRef.delete();
   }
+
+  // Raffle entry methods
+  async createRaffleEntry(entryData: InsertRaffleEntry): Promise<RaffleEntry> {
+    const docRef = await collections.raffleEntries.add({
+      ...entryData,
+      timestamp: new Date(),
+    });
+    const doc = await docRef.get();
+    return { id: parseInt(docRef.id), ...doc.data() } as RaffleEntry;
+  }
 }

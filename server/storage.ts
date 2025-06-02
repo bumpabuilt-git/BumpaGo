@@ -1,9 +1,9 @@
 import { 
-  users, profiles, locations, hunts, items, collections, huntCompletions, raffleResults,
+  users, profiles, locations, hunts, items, collections, huntCompletions, raffleEntries, raffleResults,
   type User, type InsertUser, type Profile, type InsertProfile, type Location, type InsertLocation,
   type Hunt, type InsertHunt, type Item, type InsertItem,
   type Collection, type InsertCollection, type HuntCompletion, type InsertHuntCompletion,
-  type RaffleResult, type InsertRaffleResult 
+  type RaffleEntry, type InsertRaffleEntry, type RaffleResult, type InsertRaffleResult 
 } from "@shared/schema";
 
 export interface IStorage {

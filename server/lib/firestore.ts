@@ -56,5 +56,6 @@ export const collections = {
   items: adminDb.collection('items'),
   collections: adminDb.collection('collections'),
   huntCompletions: adminDb.collection('hunt_completions'),
+  raffleEntries: adminDb.collection('raffle_entries'),
   raffleResults: adminDb.collection('raffle_results'),
 };

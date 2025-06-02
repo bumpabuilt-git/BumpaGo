@@ -660,15 +660,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Generate reward code and create completion record
+      // Generate reward code and get profile and user information for emails
       const rewardCode = generateRewardCode();
-      const completion = await storage.createHuntCompletion({
-        profileId,
-        rewardCode,
-        emailSent: false,
-      });
-
-      // Get profile and user information for emails
       const profile = await storage.getProfile(profileId);
       if (profile) {
         try {
