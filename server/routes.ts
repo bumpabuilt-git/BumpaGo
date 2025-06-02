@@ -819,7 +819,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/admin/email/test-verification', requireAdmin, async (req, res) => {
+  // Email testing endpoints - moved to avoid frontend route conflicts
+  app.get('/api/email-test/simple', (req, res) => {
+    console.log('Simple test endpoint hit!');
+    res.json({ message: 'Simple test working' });
+  });
+
+  app.post('/api/email-test/verification', requireAdmin, async (req, res) => {
     try {
       console.log('=== TEST VERIFICATION EMAIL REQUEST ===');
       console.log('Request body:', req.body);

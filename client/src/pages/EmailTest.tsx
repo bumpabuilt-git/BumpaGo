@@ -104,8 +104,8 @@ export default function EmailTest() {
 
   const sendVerificationTestMutation = useMutation({
     mutationFn: async (email: string) => {
-      console.log('Sending verification test request to:', '/api/admin/email/test-verification');
-      const response = await fetch('/api/admin/email/test-verification', {
+      console.log('Sending verification test request to:', '/api/email-test/verification');
+      const response = await fetch('/api/email-test/verification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
