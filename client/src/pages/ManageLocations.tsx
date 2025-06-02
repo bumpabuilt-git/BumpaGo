@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, MapPin, Edit, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, MapPin, Edit, Trash2, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import ModeratorRoute from "@/components/ModeratorRoute";
@@ -56,6 +56,7 @@ export default function ManageLocations() {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<LocationFormData>({
     name: "",
     street: "",
@@ -105,6 +106,21 @@ export default function ManageLocations() {
     const hunt = hunts?.find((h: any) => h.id === huntId);
     return hunt ? hunt.name : `Hunt ${huntId}`;
   };
+
+  // Filter and sort locations
+  const filteredLocations = locations
+    ?.filter((location: Location) => {
+      if (!searchTerm) return true;
+      const term = searchTerm.toLowerCase();
+      return (
+        location.name.toLowerCase().includes(term) ||
+        location.city.toLowerCase().includes(term) ||
+        location.state.toLowerCase().includes(term) ||
+        location.street.toLowerCase().includes(term) ||
+        location.zip.toLowerCase().includes(term)
+      );
+    })
+    .sort((a: Location, b: Location) => a.name.localeCompare(b.name));
 
   // Add location mutation
   const addLocationMutation = useMutation({
@@ -332,9 +348,22 @@ export default function ManageLocations() {
             </Button>
           </div>
 
+          {/* Search Bar */}
+          <div className="mb-6">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input
+                placeholder="Search locations by name, city, state, address, or zip..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+
         {/* Locations Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {locations?.map((location: Location) => (
+          {filteredLocations?.map((location: Location) => (
             <Card key={location.locationId} className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <div className="flex items-start justify-between">
