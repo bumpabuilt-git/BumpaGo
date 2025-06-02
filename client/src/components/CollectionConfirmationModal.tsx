@@ -197,7 +197,7 @@ export default function CollectionConfirmationModal({
 
                   {/* Item Description - expandable */}
                   <div className="mt-1">
-                    <span className={`text-black leading-none item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : ''}`}>
+                    <p className={`text-black leading-[0.8] item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : ''}`}>
                       {isDescriptionExpanded 
                         ? item.description || ''
                         : item.description && item.description.length > 190 
@@ -217,7 +217,7 @@ export default function CollectionConfirmationModal({
                           {isDescriptionExpanded ? ' less' : ' more'}
                         </span>
                       )}
-                    </span>
+                    </p>
                   </div>
 
                   {/* Location Card */}
