@@ -54,6 +54,15 @@ export default function CollectionConfirmationModal({
     enabled: !!item
   });
 
+  // Get hunt data to show hunt name in banner
+  const { data: allHunts = [] } = useQuery<Hunt[]>({
+    queryKey: ['/api/hunts'],
+    enabled: !!item
+  });
+
+  // Find the active hunt for this item
+  const activeHunt = allHunts.find((hunt: Hunt) => hunt.id === item?.huntId);
+
   // Calculate global collection count for this item
   const globalCollectionCount = allCollections.length > 0 && allItems.length > 0 ? 
     allCollections.filter((collection: Collection) => {
@@ -88,15 +97,6 @@ export default function CollectionConfirmationModal({
   // Check if the currently selected profile has already collected this item
   const hasCollectedItem = allCollections.some((collection: Collection) => {
     return collection.profileId === selectedProfileId && collection.itemId === item?.id;
-  });
-
-  // Debug logging for collection detection
-  console.log("Collection check debug:", {
-    selectedProfileId,
-    itemId: item?.id,
-    allCollections,
-    hasCollectedItem,
-    fromQRScan
   });
 
   // Sync selectedProfileId with the prop when it changes
@@ -264,7 +264,7 @@ export default function CollectionConfirmationModal({
 
                   {/* Hunt Banner */}
                   <div className="bg-[#173075] text-white text-center py-2 px-4 rounded-lg mt-2 font-bold text-lg">
-                    Scoop and Seek
+                    The {activeHunt?.name || "Scoop and Seek"} Collection
                   </div>
                 </div>
               </div>
