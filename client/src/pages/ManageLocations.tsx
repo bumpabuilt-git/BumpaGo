@@ -360,7 +360,7 @@ export default function ManageLocations() {
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="pt-2">
+              <CardContent className="pt-0">
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   {location.city}, {location.state}
                 </p>
