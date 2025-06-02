@@ -998,7 +998,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Build validation link with host info (same logic as user signup)
           const baseUrl = process.env.NODE_ENV === 'production' 
             ? 'https://bumpago.com' 
-            : `http://localhost:5000`;
+            : `https://${req.get('host')}`;
           
           const emailSent = await sendEmailValidationLink(user.email, user.firstName, newCode, baseUrl, qr as string);
           
