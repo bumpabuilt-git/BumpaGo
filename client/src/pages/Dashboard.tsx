@@ -778,6 +778,7 @@ export default function Dashboard() {
             onCameraCapture={handleCameraCapture}
             onProfileChange={handleProfileChange}
             isCollecting={false}
+            fromQRScan={isFromQRScan}
           />
         );
       })()}

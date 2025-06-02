@@ -20,6 +20,7 @@ interface CollectionConfirmationModalProps {
   onCameraCapture: () => void;
   onProfileChange: (profileId: number) => void;
   isCollecting: boolean;
+  fromQRScan?: boolean;
 }
 
 export default function CollectionConfirmationModal({
@@ -32,12 +33,55 @@ export default function CollectionConfirmationModal({
   onCollect,
   onCameraCapture,
   onProfileChange,
-  isCollecting
+  isCollecting,
+  fromQRScan = false
 }: CollectionConfirmationModalProps) {
   const [showCamera, setShowCamera] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Collection mutation
+  const collectMutation = useMutation({
+    mutationFn: async ({ profileId, itemId, withPhoto }: { profileId: number; itemId: number; withPhoto: boolean }) => {
+      const response = await fetch('/api/collections', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          profileId,
+          itemId,
+          photoUrl: null,
+          photoStatus: withPhoto ? "pending" : "approved"
+        }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to collect item');
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      toast({
+        title: "Item Collected!",
+        description: `Successfully collected ${item?.name} for ${profiles.find(p => p.id === variables.profileId)?.firstName}`,
+        duration: 3000,
+      });
+      onClose();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Collection Failed",
+        description: error.message || "Failed to collect item. Please try again.",
+        variant: "destructive",
+        duration: 5000,
+      });
+    }
+  });
 
   // Get all items to calculate global collection count
   const { data: allItems = [] } = useQuery<Item[]>({
@@ -284,6 +328,22 @@ export default function CollectionConfirmationModal({
                     className="w-full bg-green-600 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
                   >
                     Collected ✓
+                  </Button>
+                ) : fromQRScan ? (
+                  <Button
+                    onClick={() => {
+                      if (item?.id) {
+                        collectMutation.mutate({ 
+                          profileId, 
+                          itemId: item.id, 
+                          withPhoto: false 
+                        });
+                      }
+                    }}
+                    disabled={collectMutation.isPending}
+                    className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold"
+                  >
+                    {collectMutation.isPending ? "Collecting..." : "Collect This Item"}
                   </Button>
                 ) : (
                   <Button
