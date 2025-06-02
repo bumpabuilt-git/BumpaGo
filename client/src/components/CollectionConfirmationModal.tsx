@@ -174,13 +174,15 @@ export default function CollectionConfirmationModal({
                   {/* Item Image with exclusive badge overlay */}
                   <div className="relative mb-1">
                     {item.imageUrl ? (
-                      <img 
-                        src={item.imageUrl} 
-                        alt={item.name} 
-                        className="w-full h-40 object-cover rounded-md"
-                      />
+                      <div className="w-full aspect-[4/3] overflow-hidden rounded-md">
+                        <img 
+                          src={item.imageUrl} 
+                          alt={item.name} 
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
                     ) : (
-                      <div className="w-full h-40 bg-gray-200 rounded-md flex items-center justify-center">
+                      <div className="w-full aspect-[4/3] bg-gray-200 rounded-md flex items-center justify-center">
                         <span className="text-gray-500 text-sm">No Image</span>
                       </div>
                     )}
@@ -195,7 +197,7 @@ export default function CollectionConfirmationModal({
 
                   {/* Item Description - expandable */}
                   <div className="mt-1">
-                    <span className={`text-black leading-tight item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : ''}`}>
+                    <span className={`text-black leading-snug item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : ''}`}>
                       {isDescriptionExpanded 
                         ? item.description || ''
                         : item.description && item.description.length > 190 
