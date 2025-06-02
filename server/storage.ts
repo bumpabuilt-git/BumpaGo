@@ -58,6 +58,8 @@ export interface IStorage {
 
   // Raffle entry methods
   createRaffleEntry(entry: InsertRaffleEntry): Promise<RaffleEntry>;
+  getAllRaffleEntries(): Promise<any[]>;
+  updateRaffleEntry(id: string, updates: Partial<RaffleEntry>): Promise<RaffleEntry>;
 
   // Leaderboard methods
   getLeaderboard(): Promise<any[]>;

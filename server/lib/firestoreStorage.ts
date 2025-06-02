@@ -1124,4 +1124,85 @@ export class FirestoreStorage implements IStorage {
     const doc = await docRef.get();
     return { id: parseInt(docRef.id), ...doc.data() } as RaffleEntry;
   }
+
+  async getAllRaffleEntries(): Promise<any[]> {
+    try {
+      const snapshot = await collections.raffleEntries.get();
+      
+      const entries = await Promise.all(snapshot.docs.map(async (doc) => {
+        const data = doc.data();
+        
+        // Get profile information
+        let profileFirstName = '';
+        let profileLastName = '';
+        let userFirstName = '';
+        let userLastName = '';
+        
+        if (data.profileId) {
+          try {
+            const profileSnapshot = await collections.profiles
+              .where('id', '==', data.profileId)
+              .get();
+            
+            if (!profileSnapshot.empty) {
+              const profile = profileSnapshot.docs[0].data();
+              profileFirstName = profile.firstName || '';
+              profileLastName = profile.lastName || '';
+              
+              // Get user information
+              if (profile.userId) {
+                const userSnapshot = await collections.users
+                  .where('id', '==', profile.userId)
+                  .get();
+                
+                if (!userSnapshot.empty) {
+                  const user = userSnapshot.docs[0].data();
+                  userFirstName = user.firstName || '';
+                  userLastName = user.lastName || '';
+                }
+              }
+            }
+          } catch (error) {
+            console.error("Error fetching profile/user data for raffle entry:", error);
+          }
+        }
+        
+        return {
+          id: doc.id,
+          huntId: data.huntId,
+          profileId: data.profileId,
+          entryType: data.entryType,
+          validated: data.validated || false,
+          submittedAt: data.submittedAt || data.timestamp || new Date(),
+          profileFirstName,
+          profileLastName,
+          userFirstName,
+          userLastName
+        };
+      }));
+      
+      return entries;
+    } catch (error) {
+      console.error("Error fetching raffle entries:", error);
+      throw error;
+    }
+  }
+
+  async updateRaffleEntry(id: string, updates: Partial<RaffleEntry>): Promise<RaffleEntry> {
+    try {
+      const entryRef = collections.raffleEntries.doc(id);
+      await entryRef.update(updates);
+      
+      const updatedDoc = await entryRef.get();
+      const data = updatedDoc.data();
+      
+      return {
+        id: updatedDoc.id,
+        ...data
+      } as RaffleEntry;
+    } catch (error) {
+      console.error("Error updating raffle entry:", error);
+      throw error;
+    }
+  }
 }
