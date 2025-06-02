@@ -288,6 +288,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/users/:firebaseUid/preferences", async (req, res) => {
+    try {
+      const { firebaseUid } = req.params;
+      const { emailPreferences } = req.body;
+      
+      console.log("Updating email preferences for user:", firebaseUid, emailPreferences);
+      
+      const user = await storage.getUserByFirebaseUid(firebaseUid);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const updatedUser = await storage.updateUser(user.id, { emailPreferences });
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Email preferences update error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Profile routes
   app.post("/api/profiles", async (req, res) => {
     try {
