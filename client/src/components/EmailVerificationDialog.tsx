@@ -32,10 +32,30 @@ export default function EmailVerificationDialog({ isOpen, onVerificationComplete
     if (!userData?.emailValidationExpiry || !isOpen) return;
 
     const calculateTimeRemaining = () => {
-      const expiryTime = new Date(userData.emailValidationExpiry._seconds * 1000 + userData.emailValidationExpiry._nanoseconds / 1000000);
+      let expiryTime;
+      
+      // Handle different timestamp formats
+      if (userData.emailValidationExpiry._seconds) {
+        // Firestore timestamp format
+        expiryTime = new Date(userData.emailValidationExpiry._seconds * 1000 + (userData.emailValidationExpiry._nanoseconds || 0) / 1000000);
+      } else if (typeof userData.emailValidationExpiry === 'string') {
+        // ISO string format
+        expiryTime = new Date(userData.emailValidationExpiry);
+      } else {
+        // Direct date object
+        expiryTime = new Date(userData.emailValidationExpiry);
+      }
+      
       const now = new Date();
       const remainingMs = expiryTime.getTime() - now.getTime();
       const remainingSeconds = Math.max(0, Math.floor(remainingMs / 1000));
+      
+      console.log('Email validation expiry calculation:', {
+        expiryTime: expiryTime.toISOString(),
+        now: now.toISOString(),
+        remainingMs,
+        remainingSeconds
+      });
       
       setTimeLeft(remainingSeconds);
       if (remainingSeconds <= 0) {
@@ -43,8 +63,11 @@ export default function EmailVerificationDialog({ isOpen, onVerificationComplete
       }
     };
 
-    // Calculate immediately
+    // Calculate immediately and then every second
     calculateTimeRemaining();
+    const interval = setInterval(calculateTimeRemaining, 1000);
+    
+    return () => clearInterval(interval);
   }, [userData, isOpen]);
 
   // Timer countdown
