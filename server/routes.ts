@@ -821,12 +821,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/email/test-verification', requireAdmin, async (req, res) => {
     try {
+      console.log('=== TEST VERIFICATION EMAIL REQUEST ===');
+      console.log('Request body:', req.body);
+      
       const { email } = req.body;
       if (!email) {
+        console.log('Error: No email provided');
         return res.status(400).json({ error: 'Email address is required' });
       }
 
+      console.log('Importing email service...');
       const { sendEmailValidationLink } = await import('./lib/emailService');
+      console.log('Email service imported successfully');
       
       // Generate a test verification code
       const testCode = 'TEST-' + Math.random().toString(36).substr(2, 8).toUpperCase();
@@ -839,18 +845,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Test verification email - Environment:', process.env.NODE_ENV);
       console.log('Test verification email - Base URL:', baseUrl);
       console.log('Test verification email - Test code:', testCode);
+      console.log('Test verification email - Target email:', email);
       
+      console.log('Calling sendEmailValidationLink...');
       const success = await sendEmailValidationLink(email, 'Test', testCode, baseUrl, undefined);
+      console.log('Email sending result:', success);
       
-      res.json({ 
+      const response = { 
         success, 
         message: success ? 'Test verification email sent successfully' : 'Failed to send test verification email',
         testCode: testCode,
         verificationUrl: `${baseUrl}/api/auth/verify-email-link?code=${testCode}`
-      });
+      };
+      
+      console.log('Sending response:', response);
+      res.json(response);
     } catch (error) {
       console.error('Test verification email sending error:', error);
-      res.status(500).json({ error: 'Failed to send test verification email' });
+      console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+      res.status(500).json({ 
+        error: 'Failed to send test verification email',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 
