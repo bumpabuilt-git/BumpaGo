@@ -1509,13 +1509,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Email delivery diagnostic endpoint
   app.post('/api/admin/email/diagnose-delivery', requireAdmin, async (req, res) => {
     try {
-      const { email } = req.body;
+      const { email, testValidation } = req.body;
       const testEmail = email || 'adam@bumpabuilt.com';
       
       console.log('=== EMAIL DELIVERY DIAGNOSTIC ===');
       console.log('Testing email delivery to:', testEmail);
+      console.log('Test validation format:', testValidation);
       
-      const { verifyEmailConnection, sendTestEmail } = await import('./lib/emailService');
+      const { verifyEmailConnection, sendTestEmail, sendEmailValidationLink } = await import('./lib/emailService');
       
       // Test SMTP connection
       const connectionTest = await verifyEmailConnection();
@@ -1535,15 +1536,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Try sending simple test email
-      const emailSent = await sendTestEmail(testEmail);
-      console.log('Email Send Result:', emailSent ? 'SUCCESS' : 'FAILED');
+      let emailSent;
+      let emailType = 'test';
+      
+      if (testValidation) {
+        // Test validation email format
+        console.log('Testing validation email format...');
+        const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : 'http://localhost:5000';
+        emailSent = await sendEmailValidationLink(testEmail, 'Test User', 'test-validation-code', baseUrl);
+        emailType = 'validation';
+      } else {
+        // Try sending simple test email
+        emailSent = await sendTestEmail(testEmail);
+      }
+      
+      console.log(`${emailType} Email Send Result:`, emailSent ? 'SUCCESS' : 'FAILED');
       
       res.json({
         success: emailSent,
         connectionTest,
         emailSent,
-        message: emailSent ? 'Diagnostic email sent - check your inbox and spam folder' : 'Email sending failed',
+        emailType,
+        message: emailSent ? `${emailType} email sent - check your inbox and spam folder` : `${emailType} email sending failed`,
         recommendations: emailSent ? [
           'Check your spam/junk folder thoroughly',
           'Check for the email from "BumpaGo" or your configured sender name',
@@ -1561,7 +1575,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false,
         error: 'Diagnostic test failed',
-        details: error.message 
+        details: (error as Error).message 
       });
     }
   });

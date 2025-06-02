@@ -103,11 +103,11 @@ export default function EmailTest() {
   });
 
   const diagnoseDeliveryMutation = useMutation({
-    mutationFn: (email: string) =>
+    mutationFn: ({ email, testValidation }: { email: string; testValidation?: boolean }) =>
       fetch('/api/admin/email/diagnose-delivery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, testValidation }),
       }).then(res => res.json()),
     onSuccess: (data) => {
       toast({
@@ -198,7 +198,19 @@ export default function EmailTest() {
       });
       return;
     }
-    diagnoseDeliveryMutation.mutate(testEmail);
+    diagnoseDeliveryMutation.mutate({ email: testEmail });
+  };
+
+  const handleTestValidationEmail = () => {
+    if (!testEmail) {
+      toast({
+        variant: "destructive",
+        title: "Email Required",
+        description: "Please enter an email address",
+      });
+      return;
+    }
+    diagnoseDeliveryMutation.mutate({ email: testEmail, testValidation: true });
   };
 
   const handleTestValidationFormat = () => {
@@ -282,16 +294,16 @@ export default function EmailTest() {
                     disabled={diagnoseDeliveryMutation.isPending}
                     className="flex-1 sm:flex-none"
                   >
-                    {diagnoseDeliveryMutation.isPending ? "Running Diagnostic..." : "Diagnose Email Delivery"}
+                    {diagnoseDeliveryMutation.isPending ? "Running..." : "Test Regular Email"}
                   </Button>
                   
                   <Button 
-                    onClick={handleTestValidationFormat}
-                    disabled={testValidationFormatMutation.isPending}
+                    onClick={handleTestValidationEmail}
+                    disabled={diagnoseDeliveryMutation.isPending}
                     variant="outline"
                     className="flex-1 sm:flex-none"
                   >
-                    {testValidationFormatMutation.isPending ? "Sending..." : "Test Validation Format"}
+                    {diagnoseDeliveryMutation.isPending ? "Sending..." : "Test Validation Email"}
                   </Button>
                 </div>
               </div>
