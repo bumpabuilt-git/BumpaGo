@@ -85,6 +85,13 @@ export default function CollectionConfirmationModal({
     }
   }, [isOpen, allProfiles, profileId]);
 
+  // Reset description expansion when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      setIsDescriptionExpanded(false);
+    }
+  }, [isOpen]);
+
   // Find the correct location using the same logic as CollectionGrid
   const actualLocation = locations?.find((loc: any) => loc.locationId === item?.locationId) || 
                          locations?.[0] || // Fallback to first location if no match
@@ -364,7 +371,7 @@ export default function CollectionConfirmationModal({
                   <div className={`text-black leading-tight item-description ${isDescriptionExpanded ? '' : 'line-clamp-4'}`}>
                     {item.description || ''}
                   </div>
-                  {item.description && item.description.length > 150 && (
+                  {item.description && item.description.length > 144 && (
                     <button
                       onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
                       className="text-[#173075] text-sm font-medium mt-1 hover:underline"
