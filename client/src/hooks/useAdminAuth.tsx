@@ -11,12 +11,16 @@ export function useAdminAuth() {
   });
 
   const isAdmin = userData?.roles?.includes("admin") || false;
+  const isModerator = userData?.roles?.includes("moderator") || false;
+  const isAdminOrModerator = isAdmin || isModerator;
   const loading = authLoading || userDataLoading;
 
   return {
     user,
     userData,
     isAdmin,
+    isModerator,
+    isAdminOrModerator,
     loading,
     isAuthenticated: !!user,
   };

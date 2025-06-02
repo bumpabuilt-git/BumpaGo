@@ -111,9 +111,9 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
               <Trophy className="text-white h-10 w-10" />
             </div>
             
-            <h2 className="font-display text-2xl text-gray-900 mb-2">Processing Collection...</h2>
+            <h2 className="font-display text-2xl text-gray-900 mb-2">Collection Complete!</h2>
             <p className="text-gray-600 mb-6">
-              Sending confirmation email and entering you into the raffle...
+              It looks like you've completed the {activeHunt?.name || 'collection'} collection! Please wait while we validate that.
             </p>
             
             <div className="flex justify-center">
