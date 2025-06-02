@@ -87,6 +87,9 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                             <p style="color: #6c757d; font-size: 12px; font-weight: normal; margin: 0 0 8px 0; line-height: 1.4; font-family: Arial, sans-serif;">
                                 © ${new Date().getFullYear()} Bumpa Built. All rights reserved.
                             </p>
+                            <p style="color: #6c757d; font-size: 12px; font-weight: normal; margin: 0 0 8px 0; line-height: 1.4; font-family: Arial, sans-serif;">
+                                48 South Rd. Unit 11, Somers, CT 06071
+                            </p>
                             <p style="color: #6c757d; font-size: 12px; font-weight: normal; margin: 0; line-height: 1.4; font-family: Arial, sans-serif;">
                                 <a href="https://bumpabuilt.com/terms-of-service" style="color: #173075; text-decoration: none; font-weight: normal;">Terms of Service</a> | 
                                 <a href="https://bumpabuilt.com/privacy-policy" style="color: #173075; text-decoration: none; font-weight: normal;">Privacy Policy</a>
