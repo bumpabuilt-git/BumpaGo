@@ -1575,23 +1575,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('=== VALIDATION EMAIL FORMAT TEST ===');
       console.log('Testing validation email format to:', testEmail);
       
-      const { sendEmail } = await import('./lib/emailService');
-      const { buildEmailVerificationEmail, formatEmailContent: formatEmail } = await import('./lib/emailTemplate');
+      const { sendEmailValidationLink } = await import('./lib/emailService');
       
-      // Create a test validation link (safe, non-functional)
+      // Use the actual validation email function with a test link
       const testValidationLink = `https://bumpago.com/test-validation-link`;
-      
-      // Build the exact same email format as real validation emails
-      const emailTemplate = buildEmailVerificationEmail('Test', testValidationLink);
-      const formattedEmail = formatEmail(emailTemplate);
+      const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : 'http://localhost:5000';
       
       console.log('Sending validation format test email...');
-      const emailSent = await sendEmail(testEmail, 'Test: Verify Your Email - BumpaGo', formattedEmail.html, formattedEmail.text);
+      const emailSent = await sendEmailValidationLink(testEmail, 'Test User', 'test-validation-code', baseUrl);
       
       res.json({
         success: emailSent,
         message: emailSent ? 'Validation format test email sent - check your inbox and spam folder' : 'Failed to send validation format test',
-        testLink: testValidationLink,
         recommendations: emailSent ? [
           'Check if you received this validation-style email',
           'Compare delivery time with the simple test email',
@@ -1607,7 +1602,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false,
         error: 'Validation format test failed',
-        details: error.message 
+        details: (error as Error).message 
       });
     }
   });
