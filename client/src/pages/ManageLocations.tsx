@@ -340,7 +340,12 @@ export default function ManageLocations() {
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2">
                     <MapPin className="h-5 w-5 text-blue-600" />
-                    <CardTitle className="text-lg">{location.name}</CardTitle>
+                    <div>
+                      <CardTitle className="text-lg">{location.name}</CardTitle>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                        {location.city}, {location.state}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex gap-1">
                     <Button
@@ -360,11 +365,6 @@ export default function ManageLocations() {
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="pt-0">
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {location.city}, {location.state}
-                </p>
-              </CardContent>
             </Card>
           ))}
         </div>
