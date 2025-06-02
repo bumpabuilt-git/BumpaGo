@@ -27,10 +27,7 @@ export default function ForgotPassword() {
 
     setIsLoading(true);
     try {
-      await sendPasswordResetEmail(auth, email.trim(), {
-        url: `${window.location.origin}/login`,
-        handleCodeInApp: false,
-      });
+      await sendPasswordResetEmail(auth, email.trim());
       
       setEmailSent(true);
       toast({
