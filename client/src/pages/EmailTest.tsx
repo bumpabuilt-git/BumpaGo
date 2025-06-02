@@ -102,6 +102,29 @@ export default function EmailTest() {
     },
   });
 
+  const diagnoseDeliveryMutation = useMutation({
+    mutationFn: (email: string) =>
+      fetch('/api/admin/email/diagnose-delivery', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      }).then(res => res.json()),
+    onSuccess: (data) => {
+      toast({
+        title: data.success ? "Diagnostic Complete" : "Delivery Issue Found",
+        description: data.message,
+        variant: data.success ? "default" : "destructive",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Diagnostic Failed",
+        description: error.message || "Failed to run email delivery diagnostic",
+      });
+    },
+  });
+
   const handleTestConnection = () => {
     testConnectionMutation.mutate();
   };
@@ -143,6 +166,18 @@ export default function EmailTest() {
     sendCompletionTestMutation.mutate(testEmail);
   };
 
+  const handleDiagnoseDelivery = () => {
+    if (!testEmail) {
+      toast({
+        variant: "destructive",
+        title: "Email Required",
+        description: "Please enter an email address",
+      });
+      return;
+    }
+    diagnoseDeliveryMutation.mutate(testEmail);
+  };
+
   return (
     <Layout>
       <div className="p-6">
@@ -179,6 +214,41 @@ export default function EmailTest() {
               >
                 {testConnectionMutation.isPending ? "Testing..." : "Test Connection"}
               </Button>
+            </CardContent>
+          </Card>
+
+          {/* Email Delivery Diagnostic */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Mail className="h-5 w-5" />
+                Email Delivery Diagnostic
+              </CardTitle>
+              <CardDescription>
+                Run a comprehensive diagnostic to identify email delivery issues
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="diagnosticEmail">Test Email Address</Label>
+                  <Input
+                    id="diagnosticEmail"
+                    type="email"
+                    placeholder="test@example.com"
+                    value={testEmail}
+                    onChange={(e) => setTestEmail(e.target.value)}
+                  />
+                </div>
+                
+                <Button 
+                  onClick={handleDiagnoseDelivery}
+                  disabled={diagnoseDeliveryMutation.isPending}
+                  className="w-full sm:w-auto"
+                >
+                  {diagnoseDeliveryMutation.isPending ? "Running Diagnostic..." : "Diagnose Email Delivery"}
+                </Button>
+              </div>
             </CardContent>
           </Card>
 

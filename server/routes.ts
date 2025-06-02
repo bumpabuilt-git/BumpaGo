@@ -1506,6 +1506,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Email delivery diagnostic endpoint
+  app.post('/api/admin/email/diagnose-delivery', requireAdmin, async (req, res) => {
+    try {
+      const { email } = req.body;
+      const testEmail = email || 'adam@bumpabuilt.com';
+      
+      console.log('=== EMAIL DELIVERY DIAGNOSTIC ===');
+      console.log('Testing email delivery to:', testEmail);
+      
+      const { verifyEmailConnection, sendTestEmail } = await import('./lib/emailService');
+      
+      // Test SMTP connection
+      const connectionTest = await verifyEmailConnection();
+      console.log('SMTP Connection Test:', connectionTest ? 'PASS' : 'FAIL');
+      
+      if (!connectionTest) {
+        return res.json({
+          success: false,
+          connectionTest: false,
+          emailSent: false,
+          error: 'SMTP connection failed',
+          recommendations: [
+            'Check your SMTP credentials',
+            'Verify SMTP server settings',
+            'Contact your email provider'
+          ]
+        });
+      }
+      
+      // Try sending simple test email
+      const emailSent = await sendTestEmail(testEmail);
+      console.log('Email Send Result:', emailSent ? 'SUCCESS' : 'FAILED');
+      
+      res.json({
+        success: emailSent,
+        connectionTest,
+        emailSent,
+        message: emailSent ? 'Diagnostic email sent - check your inbox and spam folder' : 'Email sending failed',
+        recommendations: emailSent ? [
+          'Check your spam/junk folder thoroughly',
+          'Check for the email from "BumpaGo" or your configured sender name',
+          'Try with a different email address (Gmail, Yahoo, etc.)',
+          'Contact your email provider about delivery filtering'
+        ] : [
+          'Check SMTP server credentials',
+          'Verify email server configuration',
+          'Check server logs for detailed error messages'
+        ]
+      });
+      
+    } catch (error) {
+      console.error('Email delivery diagnostic error:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Diagnostic test failed',
+        details: error.message 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
