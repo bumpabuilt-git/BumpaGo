@@ -209,8 +209,8 @@ export function buildEmailVerificationEmail(firstName: string, verificationLink:
   
   return {
     content,
-    title: "Verify Your BumpaGo Account",
-    preheader: "Just one more step to start your adventure!"
+    title: "Complete Your BumpaGo Account Setup",
+    preheader: "Welcome to BumpaGo! One quick step to get started."
   };
 }
 

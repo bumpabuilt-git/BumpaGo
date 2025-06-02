@@ -122,7 +122,7 @@ export async function sendEmailValidationLink(userEmail: string, firstName: stri
   console.log('Base URL:', baseUrl);
   console.log('QR Code:', qrCode);
   
-  const subject = "Verify Your Email - BumpaGo";
+  const subject = "Complete Your BumpaGo Account Setup";
   
   // Build validation URL
   let validationUrl = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
