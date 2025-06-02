@@ -42,10 +42,11 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
   // Hunt completion mutation
   const completeHuntMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('/api/hunt/complete', 'POST', {
+      const response = await apiRequest('POST', '/api/hunt/complete', {
         profileId: profileId,
         huntId: activeHunt?.id
       });
+      return await response.json();
     },
     onSuccess: (data) => {
       toast({
