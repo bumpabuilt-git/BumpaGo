@@ -215,3 +215,32 @@ export async function sendCollectionCompletionEmail(profile: Profile, huntName: 
     return false;
   }
 }
+
+export async function sendCollectionCompletionEmailWithUserEmail(userEmail: string, firstName: string, huntName: string): Promise<boolean> {
+  try {
+    console.log("=== SENDING COLLECTION COMPLETION EMAIL ===");
+    console.log("To:", userEmail);
+    console.log("First name:", firstName);
+    console.log("Hunt name:", huntName);
+    
+    const baseUrl = process.env.REPL_URL || 'http://localhost:5000';
+    const emailTemplate = buildCollectionCompletionEmail(firstName, huntName);
+    emailTemplate.baseUrl = baseUrl;
+    
+    const formattedEmail = formatEmailContent(emailTemplate);
+    const subject = `Congratulations! ${firstName} completed the ${huntName} collection!`;
+    
+    console.log("Email subject:", subject);
+    console.log("About to send email...");
+    
+    const result = await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
+    
+    console.log("Email send result:", result);
+    console.log("=== EMAIL SEND COMPLETE ===");
+    
+    return result;
+  } catch (error) {
+    console.error('Collection completion email error:', error);
+    return false;
+  }
+}

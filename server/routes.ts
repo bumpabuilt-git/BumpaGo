@@ -668,19 +668,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         emailSent: false,
       });
 
-      // Get profile and hunt information for emails
+      // Get profile and user information for emails
       const profile = await storage.getProfile(profileId);
       if (profile) {
         try {
-          // Get all hunts to find the active one
-          const hunts = await storage.getAllHunts();
-          const activeHunt = hunts.find(h => h.isActive) || hunts[0];
-          const huntName = activeHunt?.name || "Scavenger Hunt";
-          
-          // Send collection completion email
-          const { sendCollectionCompletionEmail } = await import('./lib/emailService');
-          await sendCollectionCompletionEmail(profile, huntName);
-          await storage.markEmailSent(completion.id);
+          // Get the user record to access the email address
+          const user = await storage.getUser(profile.userId);
+          if (user && user.email) {
+            // Get all hunts to find the active one
+            const hunts = await storage.getAllHunts();
+            const activeHunt = hunts.find(h => h.isActive) || hunts[0];
+            const huntName = activeHunt?.name || "Scavenger Hunt";
+            
+            console.log("=== COLLECTION COMPLETION EMAIL ===");
+            console.log("Profile:", profile.firstName, profile.lastName);
+            console.log("User email:", user.email);
+            console.log("Hunt name:", huntName);
+            
+            // Send collection completion email with correct email address
+            const { sendCollectionCompletionEmailWithUserEmail } = await import('./lib/emailService');
+            await sendCollectionCompletionEmailWithUserEmail(user.email, profile.firstName, huntName);
+            await storage.markEmailSent(completion.id);
+          } else {
+            console.error("No user or email found for profile:", profileId);
+          }
         } catch (emailError) {
           console.error("Failed to send collection completion email:", emailError);
           // Continue anyway - we have the completion record
