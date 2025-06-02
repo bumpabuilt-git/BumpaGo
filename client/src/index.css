@@ -137,6 +137,10 @@
 .trading-card .item-description { 
   font-size: clamp(13.2px, 3.025vw, 18.15px); 
   line-height: 1.3;
+}
+
+/* Only apply line clamping when not expanded */
+.trading-card .item-description.line-clamp-4 { 
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
