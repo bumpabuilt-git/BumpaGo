@@ -134,6 +134,12 @@ export async function sendEmailValidationLink(userEmail: string, firstName: stri
     validationUrl += `&qr=${qrCode}`;
   }
   
+  console.log('=== EMAIL SERVICE DEBUG ===');
+  console.log('Email:', userEmail);
+  console.log('Base URL:', baseUrl);
+  console.log('Validation URL:', validationUrl);
+  console.log('Environment:', process.env.NODE_ENV);
+  
   const emailTemplate = buildEmailVerificationEmail(firstName, validationUrl);
   const formattedEmail = formatEmailContent(emailTemplate);
   

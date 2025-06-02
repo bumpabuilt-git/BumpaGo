@@ -1,0 +1,111 @@
+Auth state changed: User logged in
+Console.js:61 AuthContext: QR code from parameter: undefined
+Console.js:61 AuthContext: QR code from URL: null
+Console.js:61 AuthContext: Final QR code used: null
+Console.js:61 AuthContext: Full URL search params: 
+Console.js:61 AuthContext: Sending user data to API: {
+  "firebaseUid": "EyhTDt40ilQBK29TLsdCNaj3tuw1",
+  "firstName": "",
+  "lastName": "",
+  "email": "adam@bumpabuilt.com",
+  "dateOfBirth": "1987-07-24",
+  "zipcode": ""
+}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: undefined
+Console.js:61 CollectionGrid - filteredItems: undefined
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: undefined
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard QR: Waiting for profile and user... {profile: false, user: true}
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'EyhTDt40ilQBK29TLsdCNaj3tuw1', allProfiles: Array(0)}
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+Console.js:61 App.tsx: URL check - QR from URL: null
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App.tsx: URL check - redirect param: null
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: undefined
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=4, totalCollected=0, remaining=4
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: undefined
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'EyhTDt40ilQBK29TLsdCNaj3tuw1', allProfiles: Array(0)}
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: undefined
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: undefined
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=4, totalCollected=0, remaining=4
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 11
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'EyhTDt40ilQBK29TLsdCNaj3tuw1', allProfiles: Array(0)}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: undefined
+Console.js:61 CompletionModal - huntId: 1748225726194
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 11
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'EyhTDt40ilQBK29TLsdCNaj3tuw1', allProfiles: Array(0)}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: undefined
+Console.js:61 CompletionModal - huntId: 1748225726194
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 11
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'EyhTDt40ilQBK29TLsdCNaj3tuw1', allProfiles: Array(0)}
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 Password reset check - userData: {id: 220663502, firebaseUid: 'EyhTDt40ilQBK29TLsdCNaj3tuw1', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+Console.js:61 Requires password reset: false
+Console.js:61 User info check - needs info: true
+Console.js:61 Email verification check - userData: {id: 220663502, firebaseUid: 'EyhTDt40ilQBK29TLsdCNaj3tuw1', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+Console.js:61 Email validated: false
+Console.js:61 User needs email verification - showing dialog
+Console.js:61 Profile check - found profiles: 0
+Console.js:61 No profiles found - redirecting to onboarding
+Console.js:61 Redirecting to onboarding
