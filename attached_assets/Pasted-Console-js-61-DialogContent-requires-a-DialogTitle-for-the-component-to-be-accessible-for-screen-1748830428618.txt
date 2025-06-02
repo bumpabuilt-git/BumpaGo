@@ -1,0 +1,75 @@
+Console.js:61 `DialogContent` requires a `DialogTitle` for the component to be accessible for screen reader users.
+
+If you want to hide the `DialogTitle`, you can wrap it with our VisuallyHidden component.
+
+For more information, see https://radix-ui.com/primitives/docs/components/dialog
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ @radix-ui_react-dialog.js?v=c9293515:324
+commitHookEffectListMount @ chunk-WERSD76P.js?v=c9293515:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=c9293515:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=c9293515:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=c9293515:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=c9293515:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=c9293515:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=c9293515:19447
+commitRootImpl @ chunk-WERSD76P.js?v=c9293515:19416
+commitRoot @ chunk-WERSD76P.js?v=c9293515:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=c9293515:18895
+flushSyncCallbacks @ chunk-WERSD76P.js?v=c9293515:9119
+commitRootImpl @ chunk-WERSD76P.js?v=c9293515:19432
+commitRoot @ chunk-WERSD76P.js?v=c9293515:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=c9293515:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=c9293515:18718
+workLoop @ chunk-WERSD76P.js?v=c9293515:197
+flushWork @ chunk-WERSD76P.js?v=c9293515:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=c9293515:384Understand this error
+Console.js:61 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ @radix-ui_react-dialog.js?v=c9293515:338
+commitHookEffectListMount @ chunk-WERSD76P.js?v=c9293515:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=c9293515:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=c9293515:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=c9293515:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=c9293515:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=c9293515:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=c9293515:19447
+commitRootImpl @ chunk-WERSD76P.js?v=c9293515:19416
+commitRoot @ chunk-WERSD76P.js?v=c9293515:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=c9293515:18895
+flushSyncCallbacks @ chunk-WERSD76P.js?v=c9293515:9119
+commitRootImpl @ chunk-WERSD76P.js?v=c9293515:19432
+commitRoot @ chunk-WERSD76P.js?v=c9293515:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=c9293515:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=c9293515:18718
+workLoop @ chunk-WERSD76P.js?v=c9293515:197
+flushWork @ chunk-WERSD76P.js?v=c9293515:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=c9293515:384Understand this warning
+Console.js:61 Dashboard: Modal profileId: 1027949519 currentProfile: 1027949519 firstProfile: 1027949519 allProfiles count: 1
+Console.js:61 CollectionGrid - profileId: 1027949519
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: [{…}]
+Console.js:61 CollectionGrid - collections: (2) [{…}, {…}]
+Console.js:61 CollectionGrid - allCollections: (80) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CompletionModal - huntId: 1748225726194
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 1
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza
+Console.js:61 CompletionModal - huntId: 1748225726194
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 1
+Console.js:61 Dashboard: Modal profileId: 1027949519 currentProfile: 1027949519 firstProfile: 1027949519 allProfiles count: 1
+Console.js:61 CollectionGrid - profileId: 1027949519
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (13) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: [{…}]
+Console.js:61 CollectionGrid - collections: (2) [{…}, {…}]
+Console.js:61 CollectionGrid - allCollections: (80) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CompletionModal - huntId: 1748225726194
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 1
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 Location ID undefined not found, using fallback location: Mario's Pizza

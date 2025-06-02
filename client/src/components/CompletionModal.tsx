@@ -79,8 +79,12 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
 
   // Trigger hunt completion when modal opens
   const handleCompleteHunt = () => {
+    console.log('handleCompleteHunt called - profileId:', profileId, 'huntId:', activeHunt?.id);
     if (profileId && activeHunt?.id) {
+      console.log('Triggering completion mutation...');
       completeHuntMutation.mutate();
+    } else {
+      console.log('Missing profileId or huntId - not triggering mutation');
     }
   };
 
