@@ -66,20 +66,10 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         throw new Error('Invalid item data received');
       }
 
-      // Check if this profile has already collected this item
-      const collectionsResponse = await fetch(`/api/collections/${profileId}`);
-      const collections = await collectionsResponse.json();
-      const alreadyCollected = collections.some((collection: any) => collection.itemId === item.id);
-
-      if (alreadyCollected) {
-        toast({
-          title: "Already Collected",
-          description: `You have already collected ${item.name}!`,
-          variant: "destructive",
-          duration: 5000,
-        });
-        return;
-      }
+      // Note: We'll let the collection modal handle checking if this specific profile
+      // has already collected the item, rather than blocking here. This allows
+      // the modal to show for multi-profile accounts where other profiles may
+      // still need to collect the item.
 
       // Check for exclusive item availability
       if (item.isExclusive && item.quantityAvailable) {
