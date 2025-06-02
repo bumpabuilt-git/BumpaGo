@@ -34,12 +34,23 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       return;
     }
 
+    // Extract QR code from URL if it's a full URL
+    let qrCodeValue = code.trim();
+    if (qrCodeValue.includes('/collect/')) {
+      // Extract the QR code from URLs like https://bumpago.com/collect/QR6QOI2DCYQ6
+      const parts = qrCodeValue.split('/collect/');
+      if (parts.length > 1) {
+        qrCodeValue = parts[1];
+        console.log("Extracted QR code from URL:", qrCodeValue);
+      }
+    }
+
     setIsSearching(true);
     
     try {
       // First, find the item by QR code
-      console.log("Searching for QR code:", code.trim());
-      const response = await fetch(`/api/items/by-qr/${code.trim()}`);
+      console.log("Searching for QR code:", qrCodeValue);
+      const response = await fetch(`/api/items/by-qr/${qrCodeValue}`);
       
       if (!response.ok) {
         if (response.status === 404) {
