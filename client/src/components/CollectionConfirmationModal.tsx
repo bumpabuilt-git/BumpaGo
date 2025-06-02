@@ -211,47 +211,47 @@ export default function CollectionConfirmationModal({
                       )}
                     </span>
                   </div>
-                </div>
 
-                {/* Location Card */}
-                <a 
-                  href={location.website || '#'} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="block no-underline"
-                >
-                  <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200 hover:border-[#173075] transition-colors">
-                    <div className="flex items-center gap-3">
-                      <div className="flex-shrink-0">
-                        {location.logoUrl ? (
-                          <img 
-                            src={location.logoUrl} 
-                            alt={location.name} 
-                            className="w-12 h-12 object-cover rounded-md"
-                          />
-                        ) : (
-                          <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
-                            <span className="text-gray-400 text-xs">Logo</span>
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-black text-lg leading-tight mb-1">{location.name}</h3>
-                        <p className="text-gray-600 text-sm leading-tight">{location.street}, {location.city}, {location.state}</p>
-                        {location.phoneNumber && (
-                          <p className="text-gray-600 text-sm leading-tight">{location.phoneNumber}</p>
-                        )}
-                        {location.website && (
-                          <p className="text-[#173075] text-sm leading-tight hover:underline">{location.website.replace(/^https?:\/\//, '')}</p>
-                        )}
+                  {/* Location Card */}
+                  <a 
+                    href={location.website || '#'} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="block no-underline"
+                  >
+                    <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200 hover:border-[#173075] transition-colors">
+                      <div className="flex items-center gap-3">
+                        <div className="flex-shrink-0">
+                          {location.logoUrl ? (
+                            <img 
+                              src={location.logoUrl} 
+                              alt={location.name} 
+                              className="w-12 h-12 object-cover rounded-md"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
+                              <span className="text-gray-400 text-xs">Logo</span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-bold text-black text-lg leading-tight mb-1">{location.name}</h3>
+                          <p className="text-gray-600 text-sm leading-tight">{location.street}, {location.city}, {location.state}</p>
+                          {location.phoneNumber && (
+                            <p className="text-gray-600 text-sm leading-tight">{location.phoneNumber}</p>
+                          )}
+                          {location.website && (
+                            <p className="text-[#173075] text-sm leading-tight hover:underline">{location.website.replace(/^https?:\/\//, '')}</p>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </a>
+                  </a>
 
-                {/* Hunt Banner */}
-                <div className="bg-[#173075] text-white text-center py-2 px-4 rounded-lg mt-2 font-bold text-lg">
-                  Scoop and Seek
+                  {/* Hunt Banner */}
+                  <div className="bg-[#173075] text-white text-center py-2 px-4 rounded-lg mt-2 font-bold text-lg">
+                    Scoop and Seek
+                  </div>
                 </div>
               </div>
 
