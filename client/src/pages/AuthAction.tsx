@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Eye, EyeOff, CheckCircle, AlertCircle, KeyRound, Mail } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import Layout from "../components/Layout";
 
 export default function AuthAction() {
   const [, setLocation] = useLocation();
@@ -127,77 +128,83 @@ export default function AuthAction() {
 
   if (isVerifying) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-md w-full space-y-8">
-          <Card>
-            <CardContent className="flex items-center justify-center py-8">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-navy mx-auto mb-4"></div>
-                <p className="text-gray-600">Verifying your request...</p>
-              </div>
-            </CardContent>
-          </Card>
+      <Layout>
+        <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-md w-full space-y-8">
+            <Card>
+              <CardContent className="flex items-center justify-center py-8">
+                <div className="text-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-navy mx-auto mb-4"></div>
+                  <p className="text-gray-600">Verifying your request...</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-md w-full space-y-8">
-          <Card>
-            <CardHeader className="text-center">
-              <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
-                <AlertCircle className="h-6 w-6 text-red-600" />
-              </div>
-              <CardTitle className="text-xl text-gray-900">Action Failed</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center space-y-4">
-              <p className="text-gray-600">{error}</p>
-              <Button 
-                onClick={() => setLocation("/login")}
-                className="w-full bg-navy hover:bg-navy/90"
-              >
-                Go to Login
-              </Button>
-            </CardContent>
-          </Card>
+      <Layout>
+        <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-md w-full space-y-8">
+            <Card>
+              <CardHeader className="text-center">
+                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                  <AlertCircle className="h-6 w-6 text-red-600" />
+                </div>
+                <CardTitle className="text-xl text-gray-900">Action Failed</CardTitle>
+              </CardHeader>
+              <CardContent className="text-center space-y-4">
+                <p className="text-gray-600">{error}</p>
+                <Button 
+                  onClick={() => setLocation("/login")}
+                  className="w-full bg-navy hover:bg-navy/90"
+                >
+                  Go to Login
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-md w-full space-y-8">
-          <Card>
-            <CardHeader className="text-center">
-              <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
-                <CheckCircle className="h-6 w-6 text-green-600" />
-              </div>
-              <CardTitle className="text-xl text-gray-900">
-                {actionMode === "resetPassword" ? "Password Reset Complete" : "Email Verified"}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center space-y-4">
-              <p className="text-gray-600">
-                {actionMode === "resetPassword" 
-                  ? "Your password has been successfully reset. You can now sign in with your new password."
-                  : "Your email has been successfully verified. You can now use all features of BumpaGo."
-                }
-              </p>
-              <Button 
-                onClick={() => setLocation("/login")}
-                className="w-full bg-navy hover:bg-navy/90"
-              >
-                Sign In to BumpaGo
-              </Button>
-            </CardContent>
-          </Card>
+      <Layout>
+        <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-md w-full space-y-8">
+            <Card>
+              <CardHeader className="text-center">
+                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                  <CheckCircle className="h-6 w-6 text-green-600" />
+                </div>
+                <CardTitle className="text-xl text-gray-900">
+                  {actionMode === "resetPassword" ? "Password Reset Complete" : "Email Verified"}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-center space-y-4">
+                <p className="text-gray-600">
+                  {actionMode === "resetPassword" 
+                    ? "Your password has been successfully reset. You can now sign in with your new password."
+                    : "Your email has been successfully verified. You can now use all features of BumpaGo."
+                  }
+                </p>
+                <Button 
+                  onClick={() => setLocation("/login")}
+                  className="w-full bg-navy hover:bg-navy/90"
+                >
+                  Sign In to BumpaGo
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
