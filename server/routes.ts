@@ -188,6 +188,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ? 'https://bumpago.com' 
           : `http://${req.get('host')}`;
         
+        console.log('=== EMAIL VERIFICATION LINK DEBUG ===');
+        console.log('Environment:', process.env.NODE_ENV);
+        console.log('Request host:', req.get('host'));
+        console.log('Base URL for verification link:', baseUrl);
+        console.log('Validation code:', code);
+        
         // Pass QR code to email validation link
         const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
         if (success) {
