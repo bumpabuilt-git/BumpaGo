@@ -103,19 +103,11 @@ export default function CollectionValidation() {
                 <ArrowLeft className="h-4 w-4" />
                 Back to Admin
               </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                  Collection Validation
-                </h1>
-                <p className="text-gray-600 dark:text-gray-400">
-                  Verify completed collections for raffle eligibility
-                </p>
-              </div>
             </div>
           </div>
 
           <div className="space-y-6">
-            {/* Hunt Selection */}
+            {/* Hunt Selection and Collection Entries Combined */}
             <Card>
               <CardHeader>
                 <CardTitle>Select Collection to Validate</CardTitle>
@@ -123,7 +115,7 @@ export default function CollectionValidation() {
                   Choose a hunt to view and validate completion entries
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-6">
                 <Select value={selectedHuntId} onValueChange={setSelectedHuntId}>
                   <SelectTrigger className="w-full max-w-md">
                     <SelectValue placeholder="Select a hunt..." />
@@ -140,76 +132,68 @@ export default function CollectionValidation() {
                     )}
                   </SelectContent>
                 </Select>
+
+                {/* Collection Entries */}
+                {selectedHuntId && (
+                  <div>
+                    {entriesLoading ? (
+                      <div className="flex items-center justify-center py-8">
+                        <div className="text-center">
+                          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-navy mx-auto mb-4"></div>
+                          <p className="text-gray-600 dark:text-gray-400">Loading entries...</p>
+                        </div>
+                      </div>
+                    ) : collectionEntries.length === 0 ? (
+                      <div className="text-center py-8">
+                        <p className="text-gray-600 dark:text-gray-400">
+                          No collection completion entries found for this hunt.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {collectionEntries.map((entry: RaffleEntry) => (
+                          <div
+                            key={entry.id}
+                            className="flex items-center justify-between p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                          >
+                            <div className="flex-1">
+                              <p className="font-medium text-gray-900 dark:text-gray-100">
+                                {entry.userFirstName} {entry.userLastName}: {entry.profileFirstName} {entry.profileLastName}
+                              </p>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">
+                                Submitted: {new Date(entry.submittedAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <Button
+                              onClick={() => handleValidateEntry(entry.id)}
+                              disabled={validateEntryMutation.isPending}
+                              variant={entry.validated ? "default" : "outline"}
+                              className={
+                                entry.validated
+                                  ? "bg-green-600 hover:bg-green-700 text-white"
+                                  : "bg-navy hover:bg-navy/90 text-white"
+                              }
+                            >
+                              {entry.validated ? (
+                                <>
+                                  <CheckCircle className="h-4 w-4 mr-2" />
+                                  Verified
+                                </>
+                              ) : (
+                                <>
+                                  <Circle className="h-4 w-4 mr-2" />
+                                  Verify
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </CardContent>
             </Card>
-
-            {/* Collection Entries */}
-            {selectedHuntId && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Collection Completion Entries</CardTitle>
-                  <CardDescription>
-                    Entries requiring validation for raffle eligibility
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {entriesLoading ? (
-                    <div className="flex items-center justify-center py-8">
-                      <div className="text-center">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-navy mx-auto mb-4"></div>
-                        <p className="text-gray-600 dark:text-gray-400">Loading entries...</p>
-                      </div>
-                    </div>
-                  ) : collectionEntries.length === 0 ? (
-                    <div className="text-center py-8">
-                      <p className="text-gray-600 dark:text-gray-400">
-                        No collection completion entries found for this hunt.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {collectionEntries.map((entry: RaffleEntry) => (
-                        <div
-                          key={entry.id}
-                          className="flex items-center justify-between p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-                        >
-                          <div className="flex-1">
-                            <p className="font-medium text-gray-900 dark:text-gray-100">
-                              {entry.userFirstName} {entry.userLastName}: {entry.profileFirstName} {entry.profileLastName}
-                            </p>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">
-                              Submitted: {new Date(entry.submittedAt).toLocaleDateString()}
-                            </p>
-                          </div>
-                          <Button
-                            onClick={() => handleValidateEntry(entry.id)}
-                            disabled={validateEntryMutation.isPending}
-                            variant={entry.validated ? "default" : "outline"}
-                            className={
-                              entry.validated
-                                ? "bg-green-600 hover:bg-green-700 text-white"
-                                : "bg-navy hover:bg-navy/90 text-white"
-                            }
-                          >
-                            {entry.validated ? (
-                              <>
-                                <CheckCircle className="h-4 w-4 mr-2" />
-                                Verified
-                              </>
-                            ) : (
-                              <>
-                                <Circle className="h-4 w-4 mr-2" />
-                                Verify
-                              </>
-                            )}
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
           </div>
         </div>
       </Layout>
