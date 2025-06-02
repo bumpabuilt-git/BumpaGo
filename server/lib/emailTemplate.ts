@@ -188,7 +188,11 @@ export function buildEmailVerificationEmail(firstName: string, verificationLink:
     </h1>
     
     <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-      Welcome to BumpaGo! Before you can start collecting miniatures, please verify your email address by clicking the button below.
+      Hi ${firstName},
+    </p>
+    
+    <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+      Welcome to your treasure hunting adventure! Before you can start collecting miniatures, please verify your email address by clicking the button below.
     </p>
     
     <div style="text-align: center; margin: 32px 0;">
@@ -197,10 +201,6 @@ export function buildEmailVerificationEmail(firstName: string, verificationLink:
         Verify Email Address
       </a>
     </div>
-
-    <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-      After verifying your email you will get to finish creating your user account then add collector profiles for you, your family, and even your friends!
-    </p>
     
     <p style="color: #666666; font-size: 14px; line-height: 1.5; margin: 24px 0 0 0; text-align: center;">
       If you didn't create a BumpaGo account, you can safely ignore this email.
