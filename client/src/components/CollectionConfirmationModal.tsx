@@ -41,13 +41,13 @@ export default function CollectionConfirmationModal({
   const queryClient = useQueryClient();
 
   // Get all items to calculate global collection count
-  const { data: allItems = [] } = useQuery({
+  const { data: allItems = [] } = useQuery<Item[]>({
     queryKey: ['/api/items'],
     enabled: !!item
   });
 
   // Get all collections to calculate global collection count
-  const { data: allCollections = [] } = useQuery({
+  const { data: allCollections = [] } = useQuery<Collection[]>({
     queryKey: ['/api/collections'],
     enabled: !!item
   });
@@ -65,10 +65,13 @@ export default function CollectionConfirmationModal({
     allItems.find((i: Item) => i.id === item?.id) : null;
 
   // Get the location for this item
-  const currentLocation = currentItem ? 
-    useQuery({
-      queryKey: ['/api/locations']
-    }).data?.find((loc: Location) => loc.id === currentItem.locationId) : null;
+  const { data: allLocations = [] } = useQuery<Location[]>({
+    queryKey: ['/api/locations'],
+    enabled: !!currentItem
+  });
+  
+  const currentLocation = currentItem && allLocations.length > 0 ? 
+    allLocations.find((loc: Location) => loc.id === currentItem.locationId) : null;
 
   // Check if current user has any collections (for first-time tooltip)
   const userCollections = allCollections.some((collection: Collection) => {

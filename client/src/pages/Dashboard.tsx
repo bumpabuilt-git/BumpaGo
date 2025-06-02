@@ -748,14 +748,36 @@ export default function Dashboard() {
         const firstProfile = allProfiles && allProfiles.length > 0 ? allProfiles[0] : null;
         const modalProfileId = currentProfile?.id || firstProfile?.id;
         console.log("Dashboard: Modal profileId:", modalProfileId, "currentProfile:", currentProfile?.id, "firstProfile:", firstProfile?.id, "allProfiles count:", allProfiles?.length);
+        
+        const handleProfileChange = (profileId: number) => {
+          const selectedProfile = allProfiles?.find((p: any) => p.id === profileId);
+          if (selectedProfile) {
+            setCurrentProfile(selectedProfile);
+          }
+        };
+
+        const handleCollect = (profileId: number, withPhoto: boolean) => {
+          // This will be handled by the existing collection logic
+          console.log("Collecting for profile:", profileId, "with photo:", withPhoto);
+        };
+
+        const handleCameraCapture = () => {
+          // Handle camera capture logic
+          console.log("Camera capture requested");
+        };
+
         return (
           <CollectionConfirmationModal
             isOpen={showCollectionModal}
             onClose={handleCollectionComplete}
             item={foundItem}
             location={foundLocation}
-            profileId={modalProfileId || undefined}
-            isFromQRScan={isFromQRScan}
+            profileId={modalProfileId || 0}
+            profiles={allProfiles || []}
+            onCollect={handleCollect}
+            onCameraCapture={handleCameraCapture}
+            onProfileChange={handleProfileChange}
+            isCollecting={false}
           />
         );
       })()}
