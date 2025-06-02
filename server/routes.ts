@@ -197,6 +197,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('Validation code:', code);
         console.log('QR code:', qrCode);
         
+        // In development, also log the direct verification link for manual testing
+        if (process.env.NODE_ENV !== 'production') {
+          const directLink = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
+          console.log('🔗 DEVELOPMENT: Direct verification link:', directLink);
+          console.log('📧 If email not received, you can manually verify using the link above');
+        }
+        
         const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
         if (success) {
           console.log(`✅ User creation verification email sent to ${user.email}`);
