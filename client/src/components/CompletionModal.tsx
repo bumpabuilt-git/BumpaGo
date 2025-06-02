@@ -62,10 +62,6 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
     onSuccess: (data) => {
       console.log('onSuccess called with:', data);
       setIsCompleted(true);
-      toast({
-        title: "Collection Complete!",
-        description: `Congratulations! Collection completion email has been sent automatically.`,
-      });
       queryClient.invalidateQueries({ queryKey: ["/api/raffle/entries"] });
     },
     onError: (error: any) => {
@@ -81,11 +77,13 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
   // Format end date - we'll need to get this from the hunt data
   const formatEndDate = (dateString: string) => {
     if (!dateString) return "the collection deadline";
-    const date = new Date(dateString);
+    // Parse the date string and ensure we get the correct date regardless of timezone
+    const date = new Date(dateString + 'T23:59:59.999Z');
     return date.toLocaleDateString('en-US', { 
       year: 'numeric', 
       month: 'long', 
-      day: 'numeric' 
+      day: 'numeric',
+      timeZone: 'UTC'
     });
   };
 
