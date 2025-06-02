@@ -56,6 +56,20 @@ app.use((req, res, next) => {
     await setupVite(app, server);
   } else {
     serveStatic(app);
+    
+    // Add catch-all route for client-side routing in production
+    // This must come after serveStatic to ensure static files are served first
+    app.get("*", (req, res) => {
+      // Don't interfere with API routes
+      if (req.path.startsWith('/api/')) {
+        return res.status(404).json({ error: 'API route not found' });
+      }
+      
+      // For all other routes (including /collect/*, /admin/*, etc.), serve the React app
+      const path = require('path');
+      const distPath = path.resolve(__dirname, "public");
+      res.sendFile(path.resolve(distPath, "index.html"));
+    });
   }
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
