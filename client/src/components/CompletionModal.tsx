@@ -77,8 +77,8 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
   // Format end date - we'll need to get this from the hunt data
   const formatEndDate = (dateString: string) => {
     if (!dateString) return "the collection deadline";
-    // Parse the date string and ensure we get the correct date regardless of timezone
-    const date = new Date(dateString + 'T23:59:59.999Z');
+    // Parse the ISO date string and format it correctly
+    const date = new Date(dateString);
     return date.toLocaleDateString('en-US', { 
       year: 'numeric', 
       month: 'long', 
