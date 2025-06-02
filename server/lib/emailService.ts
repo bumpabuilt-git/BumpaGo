@@ -100,12 +100,12 @@ export async function sendEmail(to: string, subject: string, html: string, text?
         'X-Priority': '3',
         'X-MSMail-Priority': 'Normal',
         'Importance': 'normal',
-        'Reply-To': process.env.FROM_EMAIL,
-        'Return-Path': process.env.FROM_EMAIL,
+        'Reply-To': process.env.FROM_EMAIL || '',
+        'Return-Path': process.env.FROM_EMAIL || '',
         'Message-ID': `<${Date.now()}.${Math.random().toString(36)}@bumpago.com>`,
         'List-Unsubscribe': '<https://bumpago.com/preferences>',
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
-      }
+      } as any
     });
     
     console.log(`✅ Email sent to ${to}: ${subject}`);
