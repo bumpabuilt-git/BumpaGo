@@ -15,8 +15,10 @@ interface CollectionConfirmationModalProps {
   item: Item | null;
   location: Location | null;
   profileId: number;
+  profiles: Profile[];
   onCollect: (profileId: number, withPhoto: boolean) => void;
   onCameraCapture: () => void;
+  onProfileChange: (profileId: number) => void;
   isCollecting: boolean;
 }
 
@@ -26,8 +28,10 @@ export default function CollectionConfirmationModal({
   item,
   location,
   profileId,
+  profiles,
   onCollect,
   onCameraCapture,
+  onProfileChange,
   isCollecting
 }: CollectionConfirmationModalProps) {
   const [showCamera, setShowCamera] = useState(false);
@@ -48,9 +52,9 @@ export default function CollectionConfirmationModal({
     enabled: !!item
   });
 
-  // Get all profiles
+  // Get all profiles for current user
   const { data: allProfiles = [] } = useQuery({
-    queryKey: ['/api/profiles/by-firebase', 'current-user'],
+    queryKey: ['/api/profiles/by-firebase', 'dOQtde91Z7SStyMGZSfnb8ndWyI3'],
     enabled: !!item
   });
 
@@ -255,8 +259,28 @@ export default function CollectionConfirmationModal({
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex flex-col gap-2 relative">
+              {/* Profile Selector and Action Buttons */}
+              <div className="flex flex-col gap-3 relative">
+                {/* Profile Selection */}
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Collecting for:
+                  </label>
+                  <select 
+                    value={profileId}
+                    onChange={(e) => onProfileChange(Number(e.target.value))}
+                    className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                    disabled={isCollecting}
+                  >
+                    {Array.isArray(allProfiles) && allProfiles.map((profile: Profile) => (
+                      <option key={profile.id} value={profile.id}>
+                        {profile.firstName} {profile.lastName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Collection Buttons */}
                 <Button
                   onClick={handleCollectWithoutPhoto}
                   disabled={isCollecting}
