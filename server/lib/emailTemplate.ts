@@ -7,7 +7,7 @@ interface EmailTemplateOptions {
 
 export function formatEmailContent(options: EmailTemplateOptions): { html: string; text: string } {
   const { content, title = "BumpaGo", preheader = "Explore – Discover – Collect", baseUrl } = options;
-  const logoUrl = 'https://firebasestorage.googleapis.com/v0/b/bumpa-scavenger-hunt.firebasestorage.app/o/branding%2Fbumpa%20built%20toolbox%20only.png?alt=media';
+  const logoUrl = 'https://bumpago.com/bumpa-toolbox-logo.png';
 
   // HTML version with inline styles for email client compatibility
   const html = `
