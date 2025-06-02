@@ -124,20 +124,24 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     await processQRCode(qrCode);
   };
 
-  const startCamera = () => {
+  const startCamera = async () => {
     if (scannerRef.current) {
       scannerRef.current.clear();
     }
 
     setIsScanning(true);
     
-    // Create new scanner instance
+    // Create new scanner instance with optimized settings
     scannerRef.current = new Html5QrcodeScanner(
       scannerElementId,
       {
         fps: 10,
         qrbox: { width: 250, height: 250 },
-        aspectRatio: 1.777778
+        aspectRatio: 1.777778,
+        rememberLastUsedCamera: true, // Remember camera choice
+        showTorchButtonIfSupported: true, // Show flashlight if available
+        showZoomSliderIfSupported: false,
+        defaultZoomValueIfSupported: 2
       },
       false
     );
