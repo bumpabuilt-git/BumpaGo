@@ -178,19 +178,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.createUser(parsedUserData);
       console.log("Created user result:", JSON.stringify(user, null, 2));
       
-      // Automatically mark new users as email validated to skip verification
+      // Automatically send verification email for new users
       try {
-        console.log("Automatically validating email for new user...");
-        // Update user to mark email as validated
-        await storage.updateUser(user.id, { 
-          emailValidated: true,
-          emailValidationCode: null,
-          emailValidationExpiry: null 
-        });
-        console.log("✅ User email automatically validated");
-      } catch (validationError) {
-        console.error("Failed to auto-validate email:", validationError);
-        // Don't fail the user creation if validation update fails
+        const code = await storage.generateEmailValidationCode(user.id);
+        const { sendEmailValidationLink } = await import('./lib/emailService');
+        
+        // Build validation link with host info
+        const baseUrl = process.env.NODE_ENV === 'production' 
+          ? 'https://bumpago.com' 
+          : `http://${req.get('host')}`;
+        
+        // Pass QR code to email validation link
+        const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
+        if (success) {
+          console.log(`✅ Email sent to ${user.email}: Verify Your Email - Bumpa Built`);
+        } else {
+          console.log(`❌ Failed to send email to ${user.email}`);
+        }
+      } catch (emailError) {
+        console.error("Failed to send verification email:", emailError);
+        // Don't fail the user creation if email fails
       }
       
       res.json(user);
