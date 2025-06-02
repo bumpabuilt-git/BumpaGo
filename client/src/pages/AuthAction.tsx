@@ -129,7 +129,7 @@ export default function AuthAction() {
   if (isVerifying) {
     return (
       <Layout>
-        <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
           <div className="max-w-md w-full space-y-8">
             <Card>
               <CardContent className="flex items-center justify-center py-8">
@@ -148,7 +148,7 @@ export default function AuthAction() {
   if (error) {
     return (
       <Layout>
-        <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
           <div className="max-w-md w-full space-y-8">
             <Card>
               <CardHeader className="text-center">
@@ -176,7 +176,7 @@ export default function AuthAction() {
   if (success) {
     return (
       <Layout>
-        <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
           <div className="max-w-md w-full space-y-8">
             <Card>
               <CardHeader className="text-center">
@@ -212,7 +212,7 @@ export default function AuthAction() {
   if (actionMode === "resetPassword") {
     return (
       <Layout>
-        <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full space-y-8">
           <Card>
             <CardHeader className="text-center">
