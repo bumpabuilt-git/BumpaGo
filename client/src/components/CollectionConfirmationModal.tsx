@@ -6,7 +6,7 @@ import { X, Search, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { Location, Item, Profile, Collection } from "@shared/schema";
+import { Location, Item, Profile, Collection, Hunt } from "@shared/schema";
 import bumpaBuiltLogo from "@assets/bumpa built toolbox only.png";
 
 interface CollectionConfirmationModalProps {
@@ -54,6 +54,14 @@ export default function CollectionConfirmationModal({
     enabled: !!item
   });
 
+  // Get hunt data for the item
+  const { data: allHunts = [] } = useQuery<Hunt[]>({
+    queryKey: ['/api/hunts'],
+    enabled: !!item
+  });
+
+  const hunt = allHunts.find((h: Hunt) => h.id === item?.huntId);
+
   // Calculate global collection count for this item
   const globalCollectionCount = allCollections.length > 0 && allItems.length > 0 ? 
     allCollections.filter((collection: Collection) => {
@@ -90,14 +98,7 @@ export default function CollectionConfirmationModal({
     return collection.profileId === selectedProfileId && collection.itemId === item?.id;
   });
 
-  // Debug logging for collection detection
-  console.log("Collection check debug:", {
-    selectedProfileId,
-    itemId: item?.id,
-    allCollections,
-    hasCollectedItem,
-    fromQRScan
-  });
+
 
   // Sync selectedProfileId with the prop when it changes
   useEffect(() => {
@@ -155,6 +156,16 @@ export default function CollectionConfirmationModal({
           {/* Scrollable content area */}
           <div className="flex-1 overflow-y-auto p-2 pt-0" style={{ maxHeight: 'calc(90vh - 60px)' }}>
             <div className="space-y-2">
+              {/* Hunt Name Section */}
+              {hunt && (
+                <div 
+                  className="px-4 py-3 border border-[#173075] text-[#173075] font-semibold text-center"
+                  style={{ backgroundColor: '#e7a74f' }}
+                >
+                  The {hunt.name} Collection
+                </div>
+              )}
+              
               {/* Trading Card - Navy border with light blue interior */}
               <div className="bg-[#173075] p-2 rounded-xl trading-card">
                 <div className="bg-[#B2DCF6] rounded-lg p-3 flex flex-col min-h-0">
