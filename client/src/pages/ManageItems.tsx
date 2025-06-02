@@ -280,13 +280,19 @@ export default function ManageItems() {
   };
 
   // Filter items based on search term
-  const filteredItems = items?.filter((item: Item) =>
-    item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.qrCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.huntName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.locationName?.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const filteredItems = items?.filter((item: Item) => {
+    const term = searchTerm.toLowerCase();
+    const huntName = getHuntName(item.huntId).toLowerCase();
+    const locationName = getLocationName(item.locationId).toLowerCase();
+    
+    return (
+      item.name.toLowerCase().includes(term) ||
+      item.description?.toLowerCase().includes(term) ||
+      item.qrCode.toLowerCase().includes(term) ||
+      huntName.includes(term) ||
+      locationName.includes(term)
+    );
+  }) || [];
 
   if (isLoading) {
     return (
