@@ -69,15 +69,17 @@ function Router() {
   const { needsOnboarding, checkingProfiles } = useProfileCheck();
   const { setPendingQRCode, setPendingItem, pendingItem } = useQRCode();
 
-  // Check for QR code and email verification in URL when app loads
+  // Check for QR code, email verification, and redirect in URL when app loads
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const qrFromUrl = urlParams.get('qr');
     const verified = urlParams.get('verified');
+    const redirect = urlParams.get('redirect');
     
     console.log("App.tsx: URL check - current URL:", window.location.href);
     console.log("App.tsx: URL check - QR from URL:", qrFromUrl);
     console.log("App.tsx: URL check - verified param:", verified);
+    console.log("App.tsx: URL check - redirect param:", redirect);
     
     // Handle email verification - just clear the parameter, the redirect already happened
     if (verified === 'true') {
@@ -86,6 +88,12 @@ function Router() {
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.delete('verified');
       window.history.replaceState({}, '', newUrl.toString());
+    }
+    
+    // Handle redirect parameter for non-authenticated users
+    if (redirect && !user) {
+      console.log("App.tsx: Found redirect parameter for non-authenticated user, storing for post-login:", redirect);
+      localStorage.setItem('pendingRedirect', redirect);
     }
     
     // Handle QR codes for both authenticated and non-authenticated users
@@ -119,11 +127,24 @@ function Router() {
     }
   }, [user, setPendingQRCode, setPendingItem]);
 
-  // When user logs in and we have a pending QR code, redirect to dashboard with QR
+  // When user logs in, handle pending redirects (preferences page from unsubscribe link) or QR codes
   useEffect(() => {
-    if (user && pendingItem?.qrCode && window.location.pathname !== '/dashboard') {
-      console.log("App: User logged in with pending QR code, redirecting to dashboard:", pendingItem.qrCode);
-      window.location.href = `/dashboard?qr=${pendingItem.qrCode}`;
+    if (user) {
+      const pendingRedirect = localStorage.getItem('pendingRedirect');
+      
+      if (pendingRedirect) {
+        console.log("App: User logged in with pending redirect, redirecting to:", pendingRedirect);
+        localStorage.removeItem('pendingRedirect');
+        // Clear redirect parameter from URL
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.delete('redirect');
+        window.history.replaceState({}, '', newUrl.toString());
+        // Navigate to the intended page
+        window.location.href = `/${pendingRedirect}`;
+      } else if (pendingItem?.qrCode && window.location.pathname !== '/dashboard') {
+        console.log("App: User logged in with pending QR code, redirecting to dashboard:", pendingItem.qrCode);
+        window.location.href = `/dashboard?qr=${pendingItem.qrCode}`;
+      }
     }
   }, [user, pendingItem]);
 

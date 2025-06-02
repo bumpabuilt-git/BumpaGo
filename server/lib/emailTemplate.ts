@@ -91,7 +91,7 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                                 48 South Rd. Unit 11, Somers, CT 06071
                             </p>
                             <p style="color: #6c757d; font-size: 12px; font-weight: normal; margin: 0; line-height: 1.4; font-family: Arial, sans-serif;">
-                                <a href="https://bumpabuilt.com/terms-of-service" style="color: #173075; text-decoration: none; font-weight: normal;">Terms of Service</a> | <a href="https://bumpabuilt.com/privacy-policy" style="color: #173075; text-decoration: none; font-weight: normal;">Privacy Policy</a> | <a href="https://bumpago.com/preferences" style="color: #173075; text-decoration: none; font-weight: normal;">Unsubscribe</a>
+                                <a href="https://bumpabuilt.com/terms-of-service" style="color: #173075; text-decoration: none; font-weight: normal;">Terms of Service</a> | <a href="https://bumpabuilt.com/privacy-policy" style="color: #173075; text-decoration: none; font-weight: normal;">Privacy Policy</a> | <a href="https://bumpago.com/preferences?redirect=preferences" style="color: #173075; text-decoration: none; font-weight: normal;">Unsubscribe</a>
                             </p>
                         </td>
                     </tr>
