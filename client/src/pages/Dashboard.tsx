@@ -762,8 +762,8 @@ export default function Dashboard() {
         };
 
         const handleCameraCapture = () => {
-          // Handle camera capture logic
-          console.log("Camera capture requested");
+          // Open the QR scanner modal
+          setShowQRCodeModal(true);
         };
 
         return (

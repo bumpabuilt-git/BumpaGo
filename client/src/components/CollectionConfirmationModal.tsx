@@ -83,6 +83,11 @@ export default function CollectionConfirmationModal({
     return profiles.some((profile: Profile) => profile.id === collection.profileId);
   });
 
+  // Check if the current profile has already collected this item
+  const hasCollectedItem = allCollections.some((collection: Collection) => {
+    return collection.profileId === profileId && collection.itemId === item?.id;
+  });
+
   useEffect(() => {
     if (isOpen && !userHasAnyCollections) {
       const timer = setTimeout(() => {
@@ -277,23 +282,25 @@ export default function CollectionConfirmationModal({
                   </select>
                 </div>
 
-                {/* Collection Buttons */}
-                <Button
-                  onClick={handleCollectWithoutPhoto}
-                  disabled={isCollecting}
-                  className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold"
-                >
-                  {isCollecting ? 'Collecting...' : 'Collect Item'}
-                </Button>
-                
-                <Button
-                  onClick={handleCollectWithPhoto}
-                  disabled={isCollecting}
-                  variant="outline"
-                  className="w-full border-[#173075] text-[#173075] hover:bg-[#173075] hover:text-white py-3 text-lg font-semibold"
-                >
-                  Collect with Photo
-                </Button>
+                {/* Collection Button */}
+                {hasCollectedItem ? (
+                  <Button
+                    disabled
+                    className="w-full bg-green-600 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
+                  >
+                    Collected ✓
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={() => {
+                      onClose();
+                      onCameraCapture();
+                    }}
+                    className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold"
+                  >
+                    Scan QR Code
+                  </Button>
+                )}
 
                 {/* First time tooltip */}
                 {showFirstTimeTooltip && (
