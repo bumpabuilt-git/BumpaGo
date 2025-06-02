@@ -255,17 +255,17 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                         `Completed on ${(() => {
                           const timestamp = entry.mostRecentNonExclusiveCollection.submittedAt;
                           if (timestamp && timestamp._seconds) {
-                            return new Date(timestamp._seconds * 1000).toLocaleDateString();
+                            return new Date(timestamp._seconds * 1000).toLocaleDateString('en-US', { timeZone: 'UTC' });
                           }
-                          return new Date(timestamp).toLocaleDateString();
+                          return new Date(timestamp).toLocaleDateString('en-US', { timeZone: 'UTC' });
                         })()}` :
                         !entry.isComplete && entry.mostRecentNonExclusiveCollection && entry.mostRecentItemName ?
                         `${entry.mostRecentItemName} collected on ${(() => {
                           const timestamp = entry.mostRecentNonExclusiveCollection.submittedAt;
                           if (timestamp && timestamp._seconds) {
-                            return new Date(timestamp._seconds * 1000).toLocaleDateString();
+                            return new Date(timestamp._seconds * 1000).toLocaleDateString('en-US', { timeZone: 'UTC' });
                           }
-                          return new Date(timestamp).toLocaleDateString();
+                          return new Date(timestamp).toLocaleDateString('en-US', { timeZone: 'UTC' });
                         })()}` :
                         entry.isComplete ? "Hunt Complete!" : "In progress"
                       }
@@ -322,7 +322,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
                   </p>
                 )}
                 <p className="text-xs text-gray-500">
-                  Last collected: {item.lastCollected ? new Date(item.lastCollected._seconds * 1000).toLocaleDateString() : 'Never'}
+                  Last collected: {item.lastCollected ? new Date(item.lastCollected._seconds * 1000).toLocaleDateString('en-US', { timeZone: 'UTC' }) : 'Never'}
                 </p>
               </div>
               <div className="text-right">
