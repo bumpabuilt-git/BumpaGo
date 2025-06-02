@@ -81,10 +81,17 @@ export default function CollectionValidation() {
     validateEntryMutation.mutate(entryId);
   };
 
-  // Filter entries to show only collection completion entries
+  // Filter entries to show only collection completion entries for the selected hunt
   const collectionEntries = raffleEntries?.filter((entry: RaffleEntry) => 
-    entry.entryType === 'collection_complete'
+    entry.entryType === 'collection_complete' && 
+    entry.huntId && 
+    entry.huntId.toString() === selectedHuntId
   ) || [];
+
+  // Debug logging
+  console.log('Collection Validation - raffleEntries:', raffleEntries);
+  console.log('Collection Validation - selectedHuntId:', selectedHuntId);
+  console.log('Collection Validation - filtered collectionEntries:', collectionEntries);
 
   return (
     <ModeratorRoute>
