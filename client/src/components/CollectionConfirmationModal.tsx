@@ -211,7 +211,7 @@ export default function CollectionConfirmationModal({
 
                   {/* Location Card */}
                   <a 
-                    href={location.website || '#'} 
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.name} ${location.street} ${location.city} ${location.state}`)}`}
                     target="_blank" 
                     rel="noopener noreferrer"
                     className="block no-underline"
