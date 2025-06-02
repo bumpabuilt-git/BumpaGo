@@ -1,0 +1,155 @@
+Auth state changed: User logged in
+Console.js:61 AuthContext: QR code from parameter: undefined
+Console.js:61 AuthContext: QR code from URL: null
+Console.js:61 AuthContext: Final QR code used: null
+Console.js:61 AuthContext: Full URL search params: 
+Console.js:61 AuthContext: Sending user data to API: {
+  "firebaseUid": "V0nTXMDBD9Rou6eb8sK8WqSUc9i1",
+  "firstName": "",
+  "lastName": "",
+  "email": "adam@bumpabuilt.com",
+  "dateOfBirth": "1987-07-24",
+  "zipcode": ""
+}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: undefined
+Console.js:61 CollectionGrid - filteredItems: undefined
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: undefined
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard QR: Waiting for profile and user... {profile: false, user: true}
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'V0nTXMDBD9Rou6eb8sK8WqSUc9i1', allProfiles: Array(0)}
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+Console.js:61 App.tsx: URL check - QR from URL: null
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App.tsx: URL check - redirect param: null
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: undefined
+Console.js:61 CollectionGrid - filteredItems: undefined
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: undefined
+Console.js:61 CollectionGrid - filteredItems: undefined
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: undefined
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'V0nTXMDBD9Rou6eb8sK8WqSUc9i1', allProfiles: Array(0)}
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: undefined
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=4, totalCollected=0, remaining=4
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: undefined
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'V0nTXMDBD9Rou6eb8sK8WqSUc9i1', allProfiles: Array(0)}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: null
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 Item Golden Beardie: isExclusive=true, quantityAvailable=4, totalCollected=0, remaining=4
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 11
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'V0nTXMDBD9Rou6eb8sK8WqSUc9i1', allProfiles: Array(0)}
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: undefined
+Console.js:61 CollectionGrid - items: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 CompletionModal - huntId: 1748225726194
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 11
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'V0nTXMDBD9Rou6eb8sK8WqSUc9i1', allProfiles: Array(0)}
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 Dashboard: Modal profileId: undefined currentProfile: undefined firstProfile: undefined allProfiles count: 0
+Console.js:61 CollectionGrid - profileId: undefined
+Console.js:61 CollectionGrid - huntId: 1748225726194
+Console.js:61 CollectionGrid - locations: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - items: (23) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - filteredItems: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 CollectionGrid - collections: undefined
+Console.js:61 CollectionGrid - allCollections: [{…}]
+Console.js:61 CompletionModal - huntId: 1748225726194
+Console.js:61 CompletionModal - activeHunt: {id: 1748225726194, name: 'Scoop and Seek', description: 'Collect all the minis before the ice cream melts!', isActive: true, startDate: '2025-06-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 11
+Console.js:61 ManageHunters - profiles data: []
+Console.js:61 Dashboard: Profiles loading status: {profilesLoading: false, allProfilesLength: 0, userUid: 'V0nTXMDBD9Rou6eb8sK8WqSUc9i1', allProfiles: Array(0)}
+Console.js:61 Password reset check - userData: {id: 981031121, firebaseUid: 'V0nTXMDBD9Rou6eb8sK8WqSUc9i1', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+Console.js:61 Requires password reset: false
+Console.js:61 User info check - needs info: true
+Console.js:61 Email verification check - userData: {id: 981031121, firebaseUid: 'V0nTXMDBD9Rou6eb8sK8WqSUc9i1', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+Console.js:61 Email validated: false
+Console.js:61 User needs email verification - showing dialog
+Console.js:61 Profile check - found profiles: 0
+Console.js:61 No profiles found - redirecting to onboarding
+Console.js:61 Redirecting to onboarding
+Console.js:61 Email validation expiry calculation: {expiryTime: '2025-06-02T16:34:39.350Z', now: '2025-06-02T16:19:40.615Z', remainingMs: 898735, remainingSeconds: 898}
+Console.js:61 Warning: React does not recognize the `hideCloseButton` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `hideclosebutton` instead. If you accidentally passed it from a parent component, remove it from the DOM element.
+    at div
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=38038bf5:42:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-5426RCQ3.js?v=38038bf5:59:7
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=38038bf5:79:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=38038bf5:56:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=38038bf5:42:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-EWTECJPC.js?v=38038bf5:34:5
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-dialog.js?v=38038bf5:234:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-dialog.js?v=38038bf5:157:58
+    at Presence (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-6OLV3M6S.js?v=38038bf5:24:11)
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-dialog.js?v=38038bf5:148:64
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=38038bf5:79:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LXTJ4TFU.js?v=38038bf5:56:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=38038bf5:42:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-5426RCQ3.js?v=38038bf5:258:22
+    at Presence (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-6OLV3M6S.js?v=38038bf5:24:11)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-O46BVKQA.js?v=38038bf5:48:15)
+    at DialogPortal (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-dialog.js?v=38038bf5:110:11)
+    at _c3 (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/ui/dialog.tsx:52:12)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-O46BVKQA.js?v=38038bf5:48:15)
+    at Dialog (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-dialog.js?v=38038bf5:51:5)
+    at EmailVerificationDialog (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/EmailVerificationDialog.tsx:25:51)
+    at Router (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/App.tsx?v=uBVzvevkhigN4pPSXJfX0:86:29)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-O46BVKQA.js?v=38038bf5:48:15)
+    at TooltipProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=38038bf5:59:5)
+    at QRCodeProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/contexts/QRCodeContext.tsx:21:34)
+    at AuthProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/contexts/AuthContext.tsx:31:32)
+    at QueryClientProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=38038bf5:2805:3)
+    at App

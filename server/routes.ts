@@ -1431,6 +1431,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin route to manually send validation email
+  app.post("/api/admin/send-validation-email", requireAdmin, async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ error: 'Email is required' });
+      }
+
+      console.log('=== ADMIN MANUAL VALIDATION EMAIL ===');
+      console.log('Admin sending validation email to:', email);
+
+      // Find user by email
+      const users = await storage.getAllUsers();
+      const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+      
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      console.log('Found user:', user.firstName, user.lastName);
+
+      // Generate new validation code
+      const code = await storage.generateEmailValidationCode(user.id);
+      const { sendEmailValidationLink } = await import('./lib/emailService');
+      
+      // Build validation link
+      const baseUrl = process.env.NODE_ENV === 'production' 
+        ? 'https://bumpago.com' 
+        : `http://${req.get('host')}`;
+      
+      console.log('About to send admin-triggered validation email...');
+      const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl);
+      
+      if (success) {
+        console.log('✅ Admin validation email sent successfully');
+        res.json({ success: true, message: 'Validation email sent successfully' });
+      } else {
+        console.log('❌ Admin validation email failed');
+        res.status(500).json({ error: 'Failed to send validation email' });
+      }
+    } catch (error) {
+      console.error('Manual validation email error:', error);
+      res.status(500).json({ error: 'Failed to send validation email' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
