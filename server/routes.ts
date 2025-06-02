@@ -843,13 +843,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate a test verification code
       const testCode = 'TEST-' + Math.random().toString(36).substr(2, 8).toUpperCase();
       
-      // Use the same base URL logic as the main verification flow
-      const baseUrl = process.env.NODE_ENV === 'production' 
-        ? 'https://bumpago.com' 
-        : `https://${req.get('host')}`;
+      // For testing purposes, force use of production domain to test delivery
+      const baseUrl = 'https://bumpago.com';
       
       console.log('Test verification email - Environment:', process.env.NODE_ENV);
-      console.log('Test verification email - Base URL:', baseUrl);
+      console.log('Test verification email - Base URL (forced production):', baseUrl);
       console.log('Test verification email - Test code:', testCode);
       console.log('Test verification email - Target email:', email);
       
