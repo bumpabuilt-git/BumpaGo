@@ -184,22 +184,22 @@ export function buildWelcomeEmail(firstName: string): EmailTemplateOptions {
 export function buildEmailVerificationEmail(firstName: string, verificationLink: string): EmailTemplateOptions {
   const content = `
     <h1 style="color: #173075; font-size: 28px; font-weight: 700; margin: 0 0 24px 0; text-align: center;">
-      Verify Your Email Address
+      Welcome to BumpaGo!
     </h1>
     
     <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-      Welcome to the BumpaGo adventure. Please verify your email address by clicking the button below.
+      Thank you for joining BumpaGo! To complete your account setup and start your adventure, please click the button below.
     </p>
     
     <div style="text-align: center; margin: 32px 0;">
       <a href="${verificationLink}" 
          style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600; font-size: 18px;">
-        Verify Email Address
+        Complete Account Setup
       </a>
     </div>
     
     <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-      After you verify this email you will complete your user details then add your first collector (you, a family member, or a friend!). You can always add more collectors by pressing the dropdown on the Collection tab.
+      After you complete your account setup, you'll add your first collector profile (yourself, a family member, or a friend!). You can always add more collectors later from your dashboard.
     </p>
     
     <p style="color: #666666; font-size: 14px; line-height: 1.5; margin: 24px 0 0 0; text-align: center;">
