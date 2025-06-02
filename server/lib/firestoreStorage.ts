@@ -1140,23 +1140,31 @@ export class FirestoreStorage implements IStorage {
         
         if (data.profileId) {
           try {
+            console.log("Looking up profile for profileId:", data.profileId);
             const profileSnapshot = await collections.profiles
               .where('id', '==', data.profileId)
               .get();
             
+            console.log("Profile snapshot empty:", profileSnapshot.empty, "size:", profileSnapshot.size);
+            
             if (!profileSnapshot.empty) {
               const profile = profileSnapshot.docs[0].data();
+              console.log("Found profile data:", profile);
               profileFirstName = profile.firstName || '';
               profileLastName = profile.lastName || '';
               
               // Get user information
               if (profile.userId) {
+                console.log("Looking up user for userId:", profile.userId);
                 const userSnapshot = await collections.users
                   .where('id', '==', profile.userId)
                   .get();
                 
+                console.log("User snapshot empty:", userSnapshot.empty, "size:", userSnapshot.size);
+                
                 if (!userSnapshot.empty) {
                   const user = userSnapshot.docs[0].data();
+                  console.log("Found user data:", user);
                   userFirstName = user.firstName || '';
                   userLastName = user.lastName || '';
                 }
@@ -1167,13 +1175,25 @@ export class FirestoreStorage implements IStorage {
           }
         }
         
+        // Convert Firestore timestamp to JavaScript Date
+        let submittedDate = new Date();
+        if (data.submittedAt && data.submittedAt._seconds) {
+          submittedDate = new Date(data.submittedAt._seconds * 1000);
+        } else if (data.timestamp && data.timestamp._seconds) {
+          submittedDate = new Date(data.timestamp._seconds * 1000);
+        } else if (data.submittedAt) {
+          submittedDate = data.submittedAt;
+        } else if (data.timestamp) {
+          submittedDate = data.timestamp;
+        }
+
         return {
           id: doc.id,
           huntId: data.huntId,
           profileId: data.profileId,
           entryType: data.entryType,
           validated: data.validated || false,
-          submittedAt: data.submittedAt || data.timestamp || new Date(),
+          submittedAt: submittedDate,
           profileFirstName,
           profileLastName,
           userFirstName,
