@@ -371,11 +371,11 @@ export default function CollectionConfirmationModal({
                   <span className={`text-black leading-tight item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : ''}`}>
                     {isDescriptionExpanded 
                       ? item.description || ''
-                      : item.description && item.description.length > 120 
-                        ? `${item.description.substring(0, 120)}...`
+                      : item.description && item.description.length > 130 
+                        ? `${item.description.substring(0, 130)}...`
                         : item.description || ''
                     }
-                    {item.description && item.description.length > 120 && (
+                    {item.description && item.description.length > 130 && (
                       <span
                         onClick={(e) => {
                           e.preventDefault();
