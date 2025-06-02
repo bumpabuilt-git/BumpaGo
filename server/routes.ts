@@ -186,10 +186,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const code = await storage.generateEmailValidationCode(user.id);
         const { sendEmailValidationLink } = await import('./lib/emailService');
         
-        // Build validation link with host info
+        // Build validation link with host info - use HTTPS for development to avoid email filtering
         const baseUrl = process.env.NODE_ENV === 'production' 
           ? 'https://bumpago.com' 
-          : `http://${req.get('host')}`;
+          : `https://${req.get('host')}`;
         
         console.log('Environment:', process.env.NODE_ENV);
         console.log('Request host:', req.get('host'));
@@ -870,10 +870,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const code = await storage.generateEmailValidationCode(user.id);
       const { sendEmailValidationLink } = await import('./lib/emailService');
       
-      // Build validation link with host info
+      // Build validation link with host info - use HTTPS for development to avoid email filtering
       const baseUrl = process.env.NODE_ENV === 'production' 
         ? 'https://bumpago.com' 
-        : `http://${req.get('host')}`;
+        : `https://${req.get('host')}`;
       
       console.log('=== UNIFIED EMAIL VALIDATION DEBUG ===');
       console.log('Environment:', process.env.NODE_ENV);
