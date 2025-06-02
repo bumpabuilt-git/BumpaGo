@@ -770,6 +770,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/admin/email/test-completion', requireAdmin, async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ error: 'Email address is required' });
+      }
+
+      const { sendCollectionCompletionEmail } = await import('./lib/emailService');
+      
+      // Create a test profile for the collection completion email
+      const testProfile = {
+        id: 999999,
+        userId: 999999,
+        firstName: 'Test',
+        lastName: 'User',
+        isSelf: true,
+        createdAt: new Date(),
+        email: email
+      };
+
+      const testHuntName = 'May Mini Mania';
+      const success = await sendCollectionCompletionEmail(testProfile as any, testHuntName);
+      
+      res.json({ 
+        success, 
+        message: success ? 'Test collection completion email sent successfully' : 'Failed to send test collection completion email',
+        huntName: testHuntName
+      });
+    } catch (error) {
+      console.error('Test collection completion email sending error:', error);
+      res.status(500).json({ error: 'Failed to send test collection completion email' });
+    }
+  });
+
   // Email validation routes - send proper verification link
   app.post('/api/auth/send-validation-code', async (req, res) => {
     try {

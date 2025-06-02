@@ -80,6 +80,28 @@ export default function EmailTest() {
     },
   });
 
+  const sendCompletionTestMutation = useMutation({
+    mutationFn: (email: string) =>
+      fetch('/api/admin/email/test-completion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "Collection Completion Email Sent",
+        description: `Test collection completion email sent successfully to ${testEmail}`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Email Failed",
+        description: error.message || "Failed to send test collection completion email",
+      });
+    },
+  });
+
   const handleTestConnection = () => {
     testConnectionMutation.mutate();
   };
@@ -107,6 +129,18 @@ export default function EmailTest() {
       return;
     }
     sendRewardTestMutation.mutate(testEmail);
+  };
+
+  const handleSendCompletionTest = () => {
+    if (!testEmail) {
+      toast({
+        variant: "destructive",
+        title: "Email Required",
+        description: "Please enter an email address",
+      });
+      return;
+    }
+    sendCompletionTestMutation.mutate(testEmail);
   };
 
   return (
@@ -214,6 +248,41 @@ export default function EmailTest() {
                   className="w-full sm:w-auto"
                 >
                   {sendRewardTestMutation.isPending ? "Sending..." : "Send Test Reward Email"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Collection Completion Email Test */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CheckCircle className="h-5 w-5" />
+                Test Collection Completion Email
+              </CardTitle>
+              <CardDescription>
+                Send a sample collection completion email with congratulations and grand prize instructions
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="completionEmail">Recipient Email</Label>
+                  <Input
+                    id="completionEmail"
+                    type="email"
+                    placeholder="test@example.com"
+                    value={testEmail}
+                    onChange={(e) => setTestEmail(e.target.value)}
+                  />
+                </div>
+                
+                <Button 
+                  onClick={handleSendCompletionTest}
+                  disabled={sendCompletionTestMutation.isPending}
+                  className="w-full sm:w-auto"
+                >
+                  {sendCompletionTestMutation.isPending ? "Sending..." : "Send Test Collection Completion Email"}
                 </Button>
               </div>
             </CardContent>
