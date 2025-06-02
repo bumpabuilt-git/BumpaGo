@@ -17,7 +17,6 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isCompleted, setIsCompleted] = useState(false);
-  const [rewardCode, setRewardCode] = useState<string>("");
   
   // Get hunt and items data
   const { data: hunts } = useQuery({
@@ -62,7 +61,6 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
     },
     onSuccess: (data) => {
       console.log('onSuccess called with:', data);
-      setRewardCode(data.rewardCode);
       setIsCompleted(true);
       toast({
         title: "Collection Complete!",
@@ -103,7 +101,6 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
   useEffect(() => {
     if (!isOpen) {
       setIsCompleted(false);
-      setRewardCode("");
     }
   }, [isOpen]);
 
@@ -149,7 +146,7 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
                 ✅ Confirmation email sent automatically
               </p>
               <p className="text-green-700 text-sm">
-                Your reward code: <span className="font-mono font-bold">{rewardCode}</span>
+                You've been entered into the raffle drawing!
               </p>
             </div>
             
