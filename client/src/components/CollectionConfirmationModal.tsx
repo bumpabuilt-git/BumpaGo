@@ -90,6 +90,15 @@ export default function CollectionConfirmationModal({
     return collection.profileId === selectedProfileId && collection.itemId === item?.id;
   });
 
+  // Debug logging for collection detection
+  console.log("Collection check debug:", {
+    selectedProfileId,
+    itemId: item?.id,
+    allCollections,
+    hasCollectedItem,
+    fromQRScan
+  });
+
   // Sync selectedProfileId with the prop when it changes
   useEffect(() => {
     setSelectedProfileId(profileId);
