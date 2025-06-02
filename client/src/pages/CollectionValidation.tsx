@@ -52,10 +52,7 @@ export default function CollectionValidation() {
   // Mutation to validate an entry
   const validateEntryMutation = useMutation({
     mutationFn: async (entryId: string) => {
-      return apiRequest(`/api/admin/raffle-entries/${entryId}/validate`, {
-        method: 'PATCH',
-        body: JSON.stringify({ validated: true }),
-      });
+      return apiRequest('PATCH', `/api/admin/raffle-entries/${entryId}/validate`, { validated: true });
     },
     onSuccess: () => {
       toast({
