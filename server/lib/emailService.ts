@@ -204,6 +204,47 @@ export async function sendTestEmail(adminEmail: string): Promise<boolean> {
   return await sendEmail(adminEmail, "BumpaGo Email Test", formattedEmail.html, formattedEmail.text);
 }
 
+// Test validation email using the same format as working test email
+export async function sendTestValidationEmail(userEmail: string): Promise<boolean> {
+  const testContent = `
+    <h1 style="color: #173075; font-size: 28px; font-weight: 700; margin: 0 0 24px 0; text-align: center;">
+      Test Email Validation
+    </h1>
+    
+    <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+      This is a test validation email. If you're receiving this, it means validation emails should work properly.
+    </p>
+    
+    <div style="text-align: center; margin: 32px 0;">
+      <a href="https://bumpago.com" 
+         style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600; font-size: 18px;">
+        Test Validation Link
+      </a>
+    </div>
+    
+    <div style="background-color: #f8f9fa; border-left: 4px solid #173075; padding: 16px; margin: 24px 0;">
+      <p style="color: #173075; font-size: 16px; font-weight: 600; margin: 0 0 8px 0;">
+        Email Validation Test: ✅ Success
+      </p>
+      <p style="color: #666666; font-size: 14px; margin: 0;">
+        This email uses the same format as real validation emails.
+      </p>
+    </div>
+  `;
+  
+  const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
+  const emailTemplate = {
+    content: testContent,
+    title: "BumpaGo Test Validation",
+    preheader: "Testing validation email delivery",
+    baseUrl
+  };
+  
+  const formattedEmail = formatEmailContent(emailTemplate);
+  
+  return await sendEmail(userEmail, "BumpaGo Test Validation", formattedEmail.html, formattedEmail.text);
+}
+
 export async function sendCollectionCompletionEmail(profile: Profile, huntName: string): Promise<boolean> {
   try {
     // Use the actual email from the profile if available, otherwise construct one

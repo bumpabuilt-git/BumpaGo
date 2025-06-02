@@ -1477,6 +1477,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin route to send test validation email
+  app.post("/api/admin/send-test-validation", requireAdmin, async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ error: 'Email is required' });
+      }
+
+      console.log('=== ADMIN TEST VALIDATION EMAIL ===');
+      console.log('Admin sending test validation email to:', email);
+
+      const { sendTestValidationEmail } = await import('./lib/emailService');
+      
+      console.log('About to send test validation email...');
+      const success = await sendTestValidationEmail(email);
+      
+      if (success) {
+        console.log('✅ Test validation email sent successfully');
+        res.json({ success: true, message: 'Test validation email sent successfully' });
+      } else {
+        console.log('❌ Test validation email failed');
+        res.status(500).json({ error: 'Failed to send test validation email' });
+      }
+    } catch (error) {
+      console.error('Test validation email error:', error);
+      res.status(500).json({ error: 'Failed to send test validation email' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
