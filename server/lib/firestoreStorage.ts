@@ -1140,31 +1140,61 @@ export class FirestoreStorage implements IStorage {
         
         if (data.profileId) {
           try {
-            console.log("Looking up profile for profileId:", data.profileId);
-            const profileSnapshot = await collections.profiles
-              .where('id', '==', data.profileId)
-              .get();
+            console.log("Looking up profile for profileId:", data.profileId, "type:", typeof data.profileId);
             
-            console.log("Profile snapshot empty:", profileSnapshot.empty, "size:", profileSnapshot.size);
+            // Try to find profile by document ID first, then by id field
+            let profileSnapshot = await collections.profiles.doc(data.profileId.toString()).get();
+            let profile = null;
             
-            if (!profileSnapshot.empty) {
-              const profile = profileSnapshot.docs[0].data();
-              console.log("Found profile data:", profile);
+            if (profileSnapshot.exists) {
+              profile = profileSnapshot.data();
+              console.log("Found profile by document ID:", profile);
+            } else {
+              // Try finding by id field
+              console.log("Profile not found by doc ID, trying by id field");
+              const querySnapshot = await collections.profiles
+                .where('id', '==', Number(data.profileId))
+                .get();
+              
+              console.log("Profile query snapshot empty:", querySnapshot.empty, "size:", querySnapshot.size);
+              
+              if (!querySnapshot.empty) {
+                profile = querySnapshot.docs[0].data();
+                console.log("Found profile by id field:", profile);
+              }
+            }
+            
+            if (profile) {
               profileFirstName = profile.firstName || '';
               profileLastName = profile.lastName || '';
               
               // Get user information
               if (profile.userId) {
-                console.log("Looking up user for userId:", profile.userId);
-                const userSnapshot = await collections.users
-                  .where('id', '==', profile.userId)
-                  .get();
+                console.log("Looking up user for userId:", profile.userId, "type:", typeof profile.userId);
                 
-                console.log("User snapshot empty:", userSnapshot.empty, "size:", userSnapshot.size);
+                // Try finding user by document ID first, then by id field
+                let userSnapshot = await collections.users.doc(profile.userId.toString()).get();
+                let user = null;
                 
-                if (!userSnapshot.empty) {
-                  const user = userSnapshot.docs[0].data();
-                  console.log("Found user data:", user);
+                if (userSnapshot.exists) {
+                  user = userSnapshot.data();
+                  console.log("Found user by document ID:", user);
+                } else {
+                  // Try finding by id field
+                  console.log("User not found by doc ID, trying by id field");
+                  const userQuerySnapshot = await collections.users
+                    .where('id', '==', Number(profile.userId))
+                    .get();
+                  
+                  console.log("User query snapshot empty:", userQuerySnapshot.empty, "size:", userQuerySnapshot.size);
+                  
+                  if (!userQuerySnapshot.empty) {
+                    user = userQuerySnapshot.docs[0].data();
+                    console.log("Found user by id field:", user);
+                  }
+                }
+                
+                if (user) {
                   userFirstName = user.firstName || '';
                   userLastName = user.lastName || '';
                 }
