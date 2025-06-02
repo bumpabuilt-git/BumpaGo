@@ -359,11 +359,19 @@ export default function CollectionConfirmationModal({
                   )}
                 </div>
                 
-                {/* Item Description - flows directly below image with fixed height for 4 lines */}
-                <div className="mt-1 description-container">
-                  <p className="text-black leading-tight item-description">
+                {/* Item Description - expandable */}
+                <div className="mt-1">
+                  <div className={`text-black leading-tight item-description ${isDescriptionExpanded ? '' : 'line-clamp-4'}`}>
                     {item.description || ''}
-                  </p>
+                  </div>
+                  {item.description && item.description.length > 150 && (
+                    <button
+                      onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
+                      className="text-[#173075] text-sm font-medium mt-1 hover:underline"
+                    >
+                      {isDescriptionExpanded ? 'less' : 'more'}
+                    </button>
+                  )}
                 </div>
               </div>
 

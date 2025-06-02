@@ -4,6 +4,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Line clamp utility */
+.line-clamp-4 {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 :root {
   /* Primary colors - Indigo theme */
   --background: 0 0% 100%;
