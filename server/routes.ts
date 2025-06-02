@@ -819,6 +819,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/admin/email/test-verification', requireAdmin, async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ error: 'Email address is required' });
+      }
+
+      const { sendEmailValidationLink } = await import('./lib/emailService');
+      
+      // Generate a test verification code
+      const testCode = 'TEST-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+      
+      // Use the same base URL logic as the main verification flow
+      const baseUrl = process.env.NODE_ENV === 'production' 
+        ? 'https://bumpago.com' 
+        : `https://${req.get('host')}`;
+      
+      console.log('Test verification email - Environment:', process.env.NODE_ENV);
+      console.log('Test verification email - Base URL:', baseUrl);
+      console.log('Test verification email - Test code:', testCode);
+      
+      const success = await sendEmailValidationLink(email, 'Test', testCode, baseUrl, undefined);
+      
+      res.json({ 
+        success, 
+        message: success ? 'Test verification email sent successfully' : 'Failed to send test verification email',
+        testCode: testCode,
+        verificationUrl: `${baseUrl}/api/auth/verify-email-link?code=${testCode}`
+      });
+    } catch (error) {
+      console.error('Test verification email sending error:', error);
+      res.status(500).json({ error: 'Failed to send test verification email' });
+    }
+  });
+
   app.post('/api/admin/email/test-completion', requireAdmin, async (req, res) => {
     try {
       const { email } = req.body;

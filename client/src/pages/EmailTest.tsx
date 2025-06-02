@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Send, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import Layout from '@/components/Layout';
@@ -102,6 +102,29 @@ export default function EmailTest() {
     },
   });
 
+  const sendVerificationTestMutation = useMutation({
+    mutationFn: (email: string) =>
+      fetch('/api/admin/email/test-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      }).then(res => res.json()),
+    onSuccess: (data) => {
+      toast({
+        title: "Verification Email Sent",
+        description: `Test verification email sent successfully to ${testEmail}`,
+      });
+      console.log('Test verification link:', data.verificationUrl);
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Email Failed",
+        description: error.message || "Failed to send test verification email",
+      });
+    },
+  });
+
   const handleTestConnection = () => {
     testConnectionMutation.mutate();
   };
@@ -141,6 +164,18 @@ export default function EmailTest() {
       return;
     }
     sendCompletionTestMutation.mutate(testEmail);
+  };
+
+  const handleSendVerificationTest = () => {
+    if (!testEmail) {
+      toast({
+        variant: "destructive",
+        title: "Email Required",
+        description: "Please enter an email address",
+      });
+      return;
+    }
+    sendVerificationTestMutation.mutate(testEmail);
   };
 
   return (
@@ -248,6 +283,41 @@ export default function EmailTest() {
                   className="w-full sm:w-auto"
                 >
                   {sendRewardTestMutation.isPending ? "Sending..." : "Send Test Reward Email"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Email Verification Test */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="h-5 w-5" />
+                Test Email Verification
+              </CardTitle>
+              <CardDescription>
+                Send a sample email verification message with the actual verification link template
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="verificationEmail">Recipient Email</Label>
+                  <Input
+                    id="verificationEmail"
+                    type="email"
+                    placeholder="test@example.com"
+                    value={testEmail}
+                    onChange={(e) => setTestEmail(e.target.value)}
+                  />
+                </div>
+                
+                <Button 
+                  onClick={handleSendVerificationTest}
+                  disabled={sendVerificationTestMutation.isPending}
+                  className="w-full sm:w-auto"
+                >
+                  {sendVerificationTestMutation.isPending ? "Sending..." : "Send Test Verification Email"}
                 </Button>
               </div>
             </CardContent>
