@@ -9,6 +9,7 @@ import { QRCodeProvider } from "./contexts/QRCodeContext";
 import Login from "@/pages/Login";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
+import AuthAction from "@/pages/AuthAction";
 import Onboarding from "@/pages/Onboarding";
 import Dashboard from "@/pages/Dashboard";
 import Collection from "@/pages/Collection";
@@ -185,6 +186,7 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
+      <Route path="/auth-action" component={AuthAction} />
       <Route path="/onboarding">
         <ProtectedRoute>
           <Onboarding />
