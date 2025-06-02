@@ -50,7 +50,7 @@ export default function CollectionConfirmationModal({
 
   // Get all collections to calculate global collection count
   const { data: allCollections = [] } = useQuery<Collection[]>({
-    queryKey: ['/api/collections'],
+    queryKey: ['/api/admin/collections'],
     enabled: !!item
   });
 
