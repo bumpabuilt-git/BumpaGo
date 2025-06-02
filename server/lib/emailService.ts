@@ -126,6 +126,13 @@ export async function sendEmail(to: string, subject: string, html: string, text?
 
 // Email validation link sending function
 export async function sendEmailValidationLink(userEmail: string, firstName: string, code: string, baseUrl: string, qrCode?: string): Promise<boolean> {
+  console.log('=== EMAIL VALIDATION SENDING DEBUG ===');
+  console.log('User email:', userEmail);
+  console.log('First name:', firstName);
+  console.log('Code:', code);
+  console.log('Base URL:', baseUrl);
+  console.log('QR Code:', qrCode);
+  
   const subject = "Verify Your Email - BumpaGo";
   
   // Build validation URL
@@ -134,10 +141,21 @@ export async function sendEmailValidationLink(userEmail: string, firstName: stri
     validationUrl += `&qr=${qrCode}`;
   }
   
+  console.log('Validation URL:', validationUrl);
+  
   const emailTemplate = buildEmailVerificationEmail(firstName, validationUrl);
   const formattedEmail = formatEmailContent(emailTemplate);
   
-  return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
+  console.log('Email template title:', emailTemplate.title);
+  console.log('Email template preheader:', emailTemplate.preheader);
+  console.log('About to send validation email...');
+  
+  const result = await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
+  
+  console.log('Validation email send result:', result);
+  console.log('=== EMAIL VALIDATION SENDING COMPLETE ===');
+  
+  return result;
 }
 
 
