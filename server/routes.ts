@@ -1566,6 +1566,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test exact validation email format
+  app.post('/api/admin/email/test-validation-format', requireAdmin, async (req, res) => {
+    try {
+      const { email } = req.body;
+      const testEmail = email || 'adam@bumpabuilt.com';
+      
+      console.log('=== VALIDATION EMAIL FORMAT TEST ===');
+      console.log('Testing validation email format to:', testEmail);
+      
+      const { sendEmail } = await import('./lib/emailService');
+      const { buildEmailVerificationEmail, formatEmailContent: formatEmail } = await import('./lib/emailTemplate');
+      
+      // Create a test validation link (safe, non-functional)
+      const testValidationLink = `https://bumpago.com/test-validation-link`;
+      
+      // Build the exact same email format as real validation emails
+      const emailTemplate = buildEmailVerificationEmail('Test', testValidationLink);
+      const formattedEmail = formatEmail(emailTemplate);
+      
+      console.log('Sending validation format test email...');
+      const emailSent = await sendEmail(testEmail, 'Test: Verify Your Email - BumpaGo', formattedEmail.html, formattedEmail.text);
+      
+      res.json({
+        success: emailSent,
+        message: emailSent ? 'Validation format test email sent - check your inbox and spam folder' : 'Failed to send validation format test',
+        testLink: testValidationLink,
+        recommendations: emailSent ? [
+          'Check if you received this validation-style email',
+          'Compare delivery time with the simple test email',
+          'Check spam folder specifically for validation emails'
+        ] : [
+          'Validation email format may have delivery issues',
+          'Check server logs for specific errors'
+        ]
+      });
+      
+    } catch (error) {
+      console.error('Validation format test error:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Validation format test failed',
+        details: error.message 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

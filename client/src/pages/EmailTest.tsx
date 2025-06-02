@@ -125,6 +125,29 @@ export default function EmailTest() {
     },
   });
 
+  const testValidationFormatMutation = useMutation({
+    mutationFn: (email: string) =>
+      fetch('/api/admin/email/test-validation-format', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      }).then(res => res.json()),
+    onSuccess: (data) => {
+      toast({
+        title: data.success ? "Validation Format Test Sent" : "Validation Format Test Failed",
+        description: data.message,
+        variant: data.success ? "default" : "destructive",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Test Failed",
+        description: error.message || "Failed to send validation format test",
+      });
+    },
+  });
+
   const handleTestConnection = () => {
     testConnectionMutation.mutate();
   };
@@ -176,6 +199,18 @@ export default function EmailTest() {
       return;
     }
     diagnoseDeliveryMutation.mutate(testEmail);
+  };
+
+  const handleTestValidationFormat = () => {
+    if (!testEmail) {
+      toast({
+        variant: "destructive",
+        title: "Email Required",
+        description: "Please enter an email address",
+      });
+      return;
+    }
+    testValidationFormatMutation.mutate(testEmail);
   };
 
   return (
@@ -241,13 +276,24 @@ export default function EmailTest() {
                   />
                 </div>
                 
-                <Button 
-                  onClick={handleDiagnoseDelivery}
-                  disabled={diagnoseDeliveryMutation.isPending}
-                  className="w-full sm:w-auto"
-                >
-                  {diagnoseDeliveryMutation.isPending ? "Running Diagnostic..." : "Diagnose Email Delivery"}
-                </Button>
+                <div className="flex gap-2 flex-wrap">
+                  <Button 
+                    onClick={handleDiagnoseDelivery}
+                    disabled={diagnoseDeliveryMutation.isPending}
+                    className="flex-1 sm:flex-none"
+                  >
+                    {diagnoseDeliveryMutation.isPending ? "Running Diagnostic..." : "Diagnose Email Delivery"}
+                  </Button>
+                  
+                  <Button 
+                    onClick={handleTestValidationFormat}
+                    disabled={testValidationFormatMutation.isPending}
+                    variant="outline"
+                    className="flex-1 sm:flex-none"
+                  >
+                    {testValidationFormatMutation.isPending ? "Sending..." : "Test Validation Format"}
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>
