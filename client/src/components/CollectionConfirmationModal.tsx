@@ -48,6 +48,9 @@ export default function CollectionConfirmationModal({
   const tooltipTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const tooltipAutoCloseRef = useRef<NodeJS.Timeout | null>(null);
   
+  // State for expandable description
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  
   // Fetch all locations to find the correct one
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
@@ -275,14 +278,14 @@ export default function CollectionConfirmationModal({
         <DialogOverlay />
         <DialogPrimitive.Content
           className={cn(
-            "fixed left-[50%] top-[50%] z-50 grid w-[calc(100vw-1rem)] max-w-[400px] translate-x-[-50%] translate-y-[-50%] gap-2 border bg-background p-2 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg"
+            "fixed left-[50%] top-[50%] z-50 grid w-[calc(100vw-1rem)] max-w-[400px] max-h-[90vh] translate-x-[-50%] translate-y-[-50%] gap-2 border bg-background p-2 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg overflow-hidden"
           )}
           onPointerDownOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
         >
-          <div className="space-y-2">
+          <div className="flex flex-col max-h-full">
             {/* Close X button positioned above the trading card */}
-            <div className="flex justify-end">
+            <div className="flex justify-end flex-shrink-0 mb-2">
               <DialogPrimitive.Close
                 className="opacity-70 hover:opacity-100 transition-opacity focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
                 onClick={() => onClose()}
@@ -292,6 +295,9 @@ export default function CollectionConfirmationModal({
                 <span className="sr-only">Close</span>
               </DialogPrimitive.Close>
             </div>
+            
+            {/* Scrollable content area */}
+            <div className="flex-1 overflow-y-auto space-y-2">
             {/* Trading Card - Navy border with light blue interior */}
           <div className="bg-[#173075] p-2 rounded-xl trading-card">
             <div className="bg-[#B2DCF6] rounded-lg p-3 flex flex-col min-h-0">
@@ -517,6 +523,7 @@ export default function CollectionConfirmationModal({
             </div>
           </div>
           )}
+            </div>
           </div>
         </DialogPrimitive.Content>
       </DialogPortal>
