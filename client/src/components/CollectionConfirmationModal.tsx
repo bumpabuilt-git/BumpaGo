@@ -372,17 +372,17 @@ export default function CollectionConfirmationModal({
                     {item.description || ''}
                   </div>
                   {item.description && item.description.length > 144 && (
-                    <button
+                    <span
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
                         console.log("Description expand clicked, current state:", isDescriptionExpanded);
                         setIsDescriptionExpanded(!isDescriptionExpanded);
                       }}
-                      className="text-[#173075] text-sm font-medium mt-1 hover:underline focus:outline-none"
+                      className="text-[#173075] text-sm font-medium mt-1 hover:underline cursor-pointer focus:outline-none"
                     >
                       {isDescriptionExpanded ? 'less' : 'more'}
-                    </button>
+                    </span>
                   )}
                 </div>
               </div>
