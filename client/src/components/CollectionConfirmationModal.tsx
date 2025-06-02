@@ -371,7 +371,7 @@ export default function CollectionConfirmationModal({
                   <div className={`text-black leading-tight item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : 'line-clamp-4'}`}>
                     {item.description || ''}
                   </div>
-                  {item.description && item.description.length > 144 && (
+                  {item.description && item.description.length > 120 && (
                     <span
                       onClick={(e) => {
                         e.preventDefault();
