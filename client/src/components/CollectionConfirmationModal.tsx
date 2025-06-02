@@ -368,13 +368,18 @@ export default function CollectionConfirmationModal({
                 
                 {/* Item Description - expandable */}
                 <div className="mt-1">
-                  <div className={`text-black leading-tight item-description ${isDescriptionExpanded ? '' : 'line-clamp-4'}`}>
+                  <div className={`text-black leading-tight item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : 'line-clamp-4'}`}>
                     {item.description || ''}
                   </div>
                   {item.description && item.description.length > 144 && (
                     <button
-                      onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
-                      className="text-[#173075] text-sm font-medium mt-1 hover:underline"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        console.log("Description expand clicked, current state:", isDescriptionExpanded);
+                        setIsDescriptionExpanded(!isDescriptionExpanded);
+                      }}
+                      className="text-[#173075] text-sm font-medium mt-1 hover:underline focus:outline-none"
                     >
                       {isDescriptionExpanded ? 'less' : 'more'}
                     </button>
