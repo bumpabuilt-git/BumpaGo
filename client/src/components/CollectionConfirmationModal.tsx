@@ -246,7 +246,7 @@ export default function CollectionConfirmationModal({
                   </a>
 
                   {/* Hunt Collection Title */}
-                  <div className="text-center mt-2">
+                  <div className="bg-[#FFD700] text-center mt-2 py-2 px-4">
                     <p className="text-[#173075] font-bold text-lg">
                       The Scoop and Seek Collection
                     </p>
