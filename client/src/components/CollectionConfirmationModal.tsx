@@ -52,12 +52,6 @@ export default function CollectionConfirmationModal({
     enabled: !!item
   });
 
-  // Get all profiles for current user
-  const { data: allProfiles = [] } = useQuery({
-    queryKey: ['/api/profiles/by-firebase', 'dOQtde91Z7SStyMGZSfnb8ndWyI3'],
-    enabled: !!item
-  });
-
   // Calculate global collection count for this item
   const globalCollectionCount = allCollections.length > 0 && allItems.length > 0 ? 
     allCollections.filter((collection: Collection) => {
@@ -78,12 +72,12 @@ export default function CollectionConfirmationModal({
 
   // Check if current user has any collections (for first-time tooltip)
   const userCollections = allCollections.some((collection: Collection) => {
-    return allProfiles.some((profile: Profile) => profile.id === collection.profileId);
+    return profiles.some((profile: Profile) => profile.id === collection.profileId);
   });
 
   const userHasAnyCollections = allCollections.some((collection: Collection) => {
-    if (!allProfiles) return false;
-    return allProfiles.some((profile: Profile) => profile.id === collection.profileId);
+    if (!profiles) return false;
+    return profiles.some((profile: Profile) => profile.id === collection.profileId);
   });
 
   useEffect(() => {
@@ -272,7 +266,7 @@ export default function CollectionConfirmationModal({
                     className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
                     disabled={isCollecting}
                   >
-                    {Array.isArray(allProfiles) && allProfiles.map((profile: Profile) => (
+                    {Array.isArray(profiles) && profiles.map((profile: Profile) => (
                       <option key={profile.id} value={profile.id}>
                         {profile.firstName} {profile.lastName}
                       </option>
