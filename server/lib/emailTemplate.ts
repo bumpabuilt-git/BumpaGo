@@ -7,7 +7,7 @@ interface EmailTemplateOptions {
 
 export function formatEmailContent(options: EmailTemplateOptions): { html: string; text: string } {
   const { content, title = "BumpaGo", preheader = "Explore – Discover – Collect", baseUrl } = options;
-  const logoUrl = baseUrl ? `${baseUrl}/bumpa-toolbox-logo.png` : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMzAiIGZpbGw9IiMxNzMwNzUiLz4KPHR4dCB4PSIzMCIgeT0iMzYiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMCIgZmlsbD0iI0JFQkE0MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+🧰PC90ZXh0Pgo8L3N2Zz4=';
+  const logoUrl = 'https://firebasestorage.googleapis.com/v0/b/bumpa-scavenger-hunt.firebasestorage.app/o/branding%2Fbumpa%20built%20toolbox%20only.png?alt=media';
 
   // HTML version with inline styles for email client compatibility
   const html = `
@@ -74,8 +74,8 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                     
                     <!-- Call-to-action banner (optional accent) -->
                     <tr>
-                        <td style="background: linear-gradient(135deg, #BEBA40 0%, #E7A74F 100%); padding: 16px 24px; text-align: center;">
-                            <p style="color: #173075; font-size: 14px; font-weight: normal; margin: 0; letter-spacing: 0.3px; font-family: Arial, sans-serif;">
+                        <td style="background-color: #173075; padding: 16px 24px; text-align: center;">
+                            <p style="color: #ffffff; font-size: 14px; font-weight: normal; margin: 0; letter-spacing: 0.3px; font-family: Arial, sans-serif;">
                                 Ready to continue your adventure? Open the BumpaGo app!
                             </p>
                         </td>
@@ -161,7 +161,7 @@ export function buildWelcomeEmail(firstName: string): EmailTemplateOptions {
     
     <div style="text-align: center; margin: 32px 0;">
       <a href="https://bumpabuilt.com/" 
-         style="display: inline-block; background: linear-gradient(135deg, #BEBA40 0%, #E7A74F 100%); color: #173075; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; font-size: 16px;">
+         style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; font-size: 16px;">
         Start Your Adventure
       </a>
     </div>
@@ -190,7 +190,7 @@ export function buildEmailVerificationEmail(firstName: string, verificationLink:
     
     <div style="text-align: center; margin: 32px 0;">
       <a href="${verificationLink}" 
-         style="display: inline-block; background: linear-gradient(135deg, #BEBA40 0%, #E7A74F 100%); color: #173075; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600; font-size: 18px;">
+         style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600; font-size: 18px;">
         Verify Email Address
       </a>
     </div>
@@ -217,7 +217,7 @@ export function buildRewardEmail(firstName: string, rewardCode: string): EmailTe
       You've completed a hunt and earned an exclusive reward! Here's your special reward code:
     </p>
     
-    <div style="background-color: #f8f9fa; border: 2px dashed #BEBA40; border-radius: 8px; padding: 24px; text-align: center; margin: 24px 0;">
+    <div style="background-color: #f8f9fa; border: 2px dashed #173075; border-radius: 8px; padding: 24px; text-align: center; margin: 24px 0;">
       <p style="color: #173075; font-size: 24px; font-weight: 700; margin: 0; letter-spacing: 2px;">
         ${rewardCode}
       </p>
@@ -229,7 +229,7 @@ export function buildRewardEmail(firstName: string, rewardCode: string): EmailTe
     
     <div style="text-align: center; margin: 32px 0;">
       <a href="https://bumpabuilt.com/" 
-         style="display: inline-block; background: linear-gradient(135deg, #BEBA40 0%, #E7A74F 100%); color: #173075; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; font-size: 16px;">
+         style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; font-size: 16px;">
         Continue Hunting
       </a>
     </div>
