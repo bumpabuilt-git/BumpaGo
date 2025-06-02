@@ -1407,6 +1407,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Collection Validation API Routes
+  app.get("/api/raffle-entries", requireAdmin, async (req, res) => {
+    try {
+      const entries = await storage.getAllRaffleEntries();
+      res.json(entries);
+    } catch (error: any) {
+      console.error("Error fetching raffle entries:", error);
+      res.status(500).json({ message: "Failed to fetch raffle entries" });
+    }
+  });
+
+  app.patch("/api/raffle-entries/:id/validate", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { validated } = req.body;
+      
+      const updatedEntry = await storage.updateRaffleEntry(id, { validated });
+      res.json(updatedEntry);
+    } catch (error: any) {
+      console.error("Error updating raffle entry validation:", error);
+      res.status(500).json({ message: "Failed to update validation status" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
