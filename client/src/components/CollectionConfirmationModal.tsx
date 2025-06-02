@@ -264,6 +264,8 @@ export default function CollectionConfirmationModal({
                     onChange={(e) => onProfileChange(Number(e.target.value))}
                     className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
                     disabled={isCollecting}
+                    autoFocus={false}
+                    tabIndex={-1}
                   >
                     {Array.isArray(profiles) && profiles.map((profile: Profile) => (
                       <option key={profile.id} value={profile.id}>
