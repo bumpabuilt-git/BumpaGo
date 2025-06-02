@@ -35,7 +35,6 @@ export default function CollectionConfirmationModal({
   isCollecting
 }: CollectionConfirmationModalProps) {
   const [showCamera, setShowCamera] = useState(false);
-  const [showFirstTimeTooltip, setShowFirstTimeTooltip] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -89,18 +88,8 @@ export default function CollectionConfirmationModal({
   });
 
   useEffect(() => {
-    if (isOpen && !userHasAnyCollections) {
-      const timer = setTimeout(() => {
-        setShowFirstTimeTooltip(true);
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen, userHasAnyCollections]);
-
-  useEffect(() => {
     if (!isOpen) {
       setShowCamera(false);
-      setShowFirstTimeTooltip(false);
       setIsDescriptionExpanded(false);
     }
   }, [isOpen]);
@@ -304,26 +293,7 @@ export default function CollectionConfirmationModal({
                   </Button>
                 )}
 
-                {/* First time tooltip */}
-                {showFirstTimeTooltip && (
-                  <div className="absolute -top-20 left-1/2 transform -translate-x-1/2 z-50">
-                    <div className="bg-white border-2 border-green-500 p-4 text-black font-medium shadow-lg relative max-w-[250px] rounded-md">
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="text-sm">Congrats on your first find! Tap below to claim your item.</p>
-                        <Button
-                          onClick={() => setShowFirstTimeTooltip(false)}
-                          variant="ghost"
-                          size="sm"
-                          className="h-5 w-5 p-0 hover:bg-gray-100 flex-shrink-0"
-                        >
-                          <X className="h-3 w-3" />
-                        </Button>
-                      </div>
-                      {/* Arrow pointing down to the button */}
-                      <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-green-500"></div>
-                    </div>
-                  </div>
-                )}
+
               </div>
             </div>
           </div>
