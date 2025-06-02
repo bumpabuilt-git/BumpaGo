@@ -637,7 +637,7 @@ export default function Dashboard() {
                             // Past
                             return (
                               <p className="text-xs text-gray-500 font-medium">
-                                Ended on {endDate.toLocaleDateString()}
+                                Ended on {endDate.toLocaleDateString('en-US', { timeZone: 'UTC' })}
                               </p>
                             );
                           }
@@ -692,7 +692,7 @@ export default function Dashboard() {
                         <h4 className="font-medium text-gray-900">{hunt.name}</h4>
                         <p className="text-sm text-gray-600">{hunt.description}</p>
                         <p className="text-xs text-gray-500 font-medium">
-                          Ended on {new Date(hunt.endDate).toLocaleDateString()}
+                          Ended on {new Date(hunt.endDate).toLocaleDateString('en-US', { timeZone: 'UTC' })}
                         </p>
                       </div>
                     </div>

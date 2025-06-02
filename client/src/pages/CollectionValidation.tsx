@@ -161,7 +161,7 @@ export default function CollectionValidation() {
                                 {entry.userFirstName} {entry.userLastName}: {entry.profileFirstName} {entry.profileLastName}
                               </p>
                               <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Submitted: {new Date(entry.submittedAt).toLocaleDateString()}
+                                Submitted: {new Date(entry.submittedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
                               </p>
                             </div>
                             <Button

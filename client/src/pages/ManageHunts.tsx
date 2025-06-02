@@ -420,16 +420,16 @@ export default function ManageHunts() {
                 <div className="space-y-2 text-xs text-gray-500">
                   {hunt.startDate && (
                     <div>
-                      <span className="font-medium">Start:</span> {new Date(hunt.startDate).toLocaleDateString()}
+                      <span className="font-medium">Start:</span> {new Date(hunt.startDate).toLocaleDateString('en-US', { timeZone: 'UTC' })}
                     </div>
                   )}
                   {hunt.endDate && (
                     <div>
-                      <span className="font-medium">End:</span> {new Date(hunt.endDate).toLocaleDateString()}
+                      <span className="font-medium">End:</span> {new Date(hunt.endDate).toLocaleDateString('en-US', { timeZone: 'UTC' })}
                     </div>
                   )}
                   <div>
-                    <span className="font-medium">Created:</span> {new Date(hunt.createdAt).toLocaleDateString()}
+                    <span className="font-medium">Created:</span> {new Date(hunt.createdAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
                   </div>
                 </div>
               </CardContent>

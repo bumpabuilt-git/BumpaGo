@@ -134,7 +134,7 @@ export default function Raffle() {
                       {winner.profile?.firstName} {winner.profile?.lastName}
                     </p>
                     <p className="text-sm text-gray-500">
-                      {new Date(winner.drawnAt).toLocaleDateString()}
+                      {new Date(winner.drawnAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
                     </p>
                   </div>
                   <div className="text-right">

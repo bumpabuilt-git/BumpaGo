@@ -104,7 +104,7 @@ export default function Moderation() {
                           {collection.location?.itemName || "Unknown Item"}
                         </h3>
                         <span className="text-sm text-gray-500">
-                          {new Date(collection.submittedAt).toLocaleDateString()}
+                          {new Date(collection.submittedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
                         </span>
                       </div>
                       <p className="text-sm text-gray-600 mb-3">
