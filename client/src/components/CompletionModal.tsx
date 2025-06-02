@@ -1,7 +1,9 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trophy } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface CompletionModalProps {
   isOpen: boolean;
@@ -11,6 +13,9 @@ interface CompletionModalProps {
 }
 
 export default function CompletionModal({ isOpen, onClose, profileId, huntId }: CompletionModalProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
   // Get hunt and items data
   const { data: hunts } = useQuery({
     queryKey: ["/api/admin/hunts"],
@@ -34,6 +39,32 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
   console.log('CompletionModal - activeHunt:', activeHunt);
   console.log('CompletionModal - nonExclusiveCount:', nonExclusiveCount);
 
+  // Hunt completion mutation
+  const completeHuntMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('/api/hunt/complete', 'POST', {
+        profileId: profileId,
+        huntId: activeHunt?.id
+      });
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Collection Complete!",
+        description: `Congratulations! Collection completion email has been sent. Reward code: ${data.rewardCode}`,
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/hunt/completions"] });
+      onClose();
+    },
+    onError: (error: any) => {
+      console.error('Hunt completion error:', error);
+      toast({
+        title: "Already Complete",
+        description: "This collection has already been completed for this profile.",
+        variant: "destructive",
+      });
+    }
+  });
+
   // Format end date - we'll need to get this from the hunt data
   const formatEndDate = (dateString: string) => {
     if (!dateString) return "the collection deadline";
@@ -43,6 +74,13 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
       month: 'long', 
       day: 'numeric' 
     });
+  };
+
+  // Trigger hunt completion when modal opens
+  const handleCompleteHunt = () => {
+    if (profileId && activeHunt?.id) {
+      completeHuntMutation.mutate();
+    }
   };
 
   return (
@@ -66,8 +104,16 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
           
           <div className="space-y-3">
             <Button
+              onClick={handleCompleteHunt}
+              disabled={completeHuntMutation.isPending}
+              className="w-full bg-green-600 hover:bg-green-700 text-white"
+            >
+              {completeHuntMutation.isPending ? "Sending Email..." : "Claim Prize & Send Email"}
+            </Button>
+            <Button
               onClick={onClose}
-              className="w-full bg-primary-500 hover:bg-primary-600 text-white"
+              variant="outline"
+              className="w-full"
             >
               Continue Collecting
             </Button>

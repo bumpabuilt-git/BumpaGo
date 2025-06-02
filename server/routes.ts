@@ -626,14 +626,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Hunt completion
   app.post("/api/hunt/complete", async (req, res) => {
     try {
-      const { profileId } = req.body;
+      const { profileId, huntId } = req.body;
       
-      // Check if hunt is actually complete
+      // Get collections for this profile
       const collections = await storage.getCollectionsByProfile(profileId);
       const approvedCollections = collections.filter(c => c.photoStatus === "approved");
       
-      if (approvedCollections.length < 8) {
-        return res.status(400).json({ message: "Hunt not yet complete" });
+      // Get all items and hunts to determine required completion count
+      const items = await storage.getAllItems();
+      const hunts = await storage.getAllHunts();
+      
+      // Determine which hunt we're checking
+      const targetHunt = huntId ? hunts.find(h => h.id === huntId) : hunts.find(h => h.isActive) || hunts[0];
+      if (!targetHunt) {
+        return res.status(400).json({ message: "No hunt found" });
+      }
+      
+      // Get non-exclusive items for this hunt only
+      const huntItems = items.filter(item => item.huntId === targetHunt.id);
+      const nonExclusiveItems = huntItems.filter(item => !item.isExclusive);
+      const nonExclusiveItemIds = nonExclusiveItems.map(item => item.id);
+      
+      // Count approved collections for non-exclusive items in this hunt
+      const approvedNonExclusiveCollections = approvedCollections.filter(c => 
+        nonExclusiveItemIds.includes(c.itemId)
+      );
+      
+      if (approvedNonExclusiveCollections.length < nonExclusiveItems.length) {
+        return res.status(400).json({ 
+          message: "Hunt not yet complete",
+          required: nonExclusiveItems.length,
+          collected: approvedNonExclusiveCollections.length
+        });
       }
 
       // Generate reward code and create completion record
