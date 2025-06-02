@@ -27,12 +27,7 @@ export default function ForgotPassword() {
 
     setIsLoading(true);
     try {
-      const actionCodeSettings = {
-        url: `${window.location.origin}/auth-action`,
-        handleCodeInApp: true,
-      };
-      
-      await sendPasswordResetEmail(auth, email.trim(), actionCodeSettings);
+      await sendPasswordResetEmail(auth, email.trim());
       
       setEmailSent(true);
       toast({
