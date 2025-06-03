@@ -41,75 +41,78 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const signUp = async (email: string, password: string, dateOfBirth?: string, qrCode?: string, zipCode?: string) => {
     try {
-      const userCredential = await signUpUser(email, password);
+      // Use the QR code passed as parameter, or fallback to URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const qrFromUrl = urlParams.get('qr');
+      const finalQRCode = qrCode || qrFromUrl; // Use parameter first, then URL
+      console.log("AuthContext: QR code from parameter:", qrCode);
+      console.log("AuthContext: QR code from URL:", qrFromUrl);
+      console.log("AuthContext: Final QR code used:", finalQRCode);
+      console.log("AuthContext: Full URL search params:", window.location.search);
       
-      // Handle user document creation or update after Firebase signup
-      if (userCredential.user) {
-        // Use the QR code passed as parameter, or fallback to URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const qrFromUrl = urlParams.get('qr');
-        const finalQRCode = qrCode || qrFromUrl; // Use parameter first, then URL
-        console.log("AuthContext: QR code from parameter:", qrCode);
-        console.log("AuthContext: QR code from URL:", qrFromUrl);
-        console.log("AuthContext: Final QR code used:", finalQRCode);
-        console.log("AuthContext: Full URL search params:", window.location.search);
+      // First check if a user with this email already exists (guest user completing account)
+      const checkResponse = await fetch('/api/users/check-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+      
+      if (checkResponse.ok) {
+        const checkData = await checkResponse.json();
         
-        try {
-          // First check if a user with this email already exists (guest user completing account)
-          const checkResponse = await fetch('/api/users/check-email', {
-            method: 'POST',
+        if (checkData.exists && checkData.user && checkData.user.status === 'new') {
+          // This is a guest user completing their account - create Firebase account and update existing record
+          console.log("AuthContext: Guest user found, creating Firebase account and updating record");
+          
+          const userCredential = await signUpUser(email, password);
+          
+          await fetch(`/api/users/${checkData.user.id}`, {
+            method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ email }),
+            body: JSON.stringify({
+              firebaseUid: userCredential.user.uid,
+              status: 'active',
+              dateOfBirth: dateOfBirth || "",
+              zipcode: zipCode || "",
+            }),
           });
           
-          if (checkResponse.ok) {
-            const checkData = await checkResponse.json();
-            
-            if (checkData.exists && checkData.user && checkData.user.status === 'new') {
-              // This is a guest user completing their account - update their existing record
-              console.log("AuthContext: Updating existing guest user with firebaseUID");
-              
-              await fetch(`/api/users/${checkData.user.id}`, {
-                method: 'PATCH',
-                headers: {
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                  firebaseUid: userCredential.user.uid,
-                  status: 'active',
-                  dateOfBirth: dateOfBirth || "",
-                  zipcode: zipCode || "",
-                }),
-              });
-            } else {
-              // New user - create their document
-              const userData = {
-                firebaseUid: userCredential.user.uid,
-                firstName: "", // Will be filled during onboarding
-                lastName: "", // Will be filled during onboarding
-                email: userCredential.user.email || email,
-                dateOfBirth: dateOfBirth || "", // Date of birth from signup form
-                zipcode: zipCode || "", // Zipcode from signup form
-                qrCode: finalQRCode || undefined, // Include QR code if present
-              };
-              
-              console.log("AuthContext: Creating new user document:", JSON.stringify(userData, null, 2));
-              
-              await fetch("/api/users", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify(userData),
-              });
-            }
-          }
-        } catch (dbError) {
-          console.error("Error handling user document:", dbError);
-          // Don't throw here - let the user continue even if DB operation fails
+          console.log("AuthContext: Guest user account completed successfully");
+        } else if (checkData.exists) {
+          // User already exists with active status - this shouldn't happen in normal flow
+          throw new Error("An account with this email already exists. Please sign in instead.");
+        } else {
+          // New user - create Firebase account and user document
+          console.log("AuthContext: New user, creating Firebase account and user document");
+          
+          const userCredential = await signUpUser(email, password);
+          
+          const userData = {
+            firebaseUid: userCredential.user.uid,
+            firstName: "", // Will be filled during onboarding
+            lastName: "", // Will be filled during onboarding
+            email: userCredential.user.email || email,
+            dateOfBirth: dateOfBirth || "", // Date of birth from signup form
+            zipcode: zipCode || "", // Zipcode from signup form
+            qrCode: finalQRCode || undefined, // Include QR code if present
+          };
+          
+          console.log("AuthContext: Creating new user document:", JSON.stringify(userData, null, 2));
+          
+          await fetch("/api/users", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(userData),
+          });
         }
+      } else {
+        throw new Error("Failed to check existing user status");
       }
     } catch (error) {
       console.error("Error signing up:", error);
@@ -119,6 +122,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const signIn = async (email: string, password: string) => {
     try {
+      // Clear localStorage before signing in
+      localStorage.removeItem('selectedUserId');
+      localStorage.removeItem('selectedProfileId');
+      localStorage.removeItem('guestCollections');
+      
       await signInUser(email, password);
     } catch (error) {
       console.error("Error signing in:", error);
@@ -128,6 +136,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const signOut = async () => {
     try {
+      // Clear localStorage when signing out
+      localStorage.removeItem('selectedUserId');
+      localStorage.removeItem('selectedProfileId');
+      localStorage.removeItem('guestCollections');
+      
       await signOutUser();
     } catch (error) {
       console.error("Error signing out:", error);
