@@ -310,11 +310,10 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
                   </div>
                 </div>
 
-                <div className="flex space-x-2">
+                <div className="flex space-x-3 pt-2">
                   <Button
                     type="submit"
-                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white border-0"
-                    style={{ backgroundColor: '#2563eb', color: 'white' }}
+                    className="flex-1 bg-[#173075] hover:bg-[#173075]/90 text-white border-0 font-semibold py-3 rounded-lg transition-colors shadow-md"
                     disabled={profileMutation.isPending}
                   >
                     {profileMutation.isPending 
@@ -326,7 +325,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
                     type="button"
                     variant="outline"
                     onClick={() => setShowAddForm(false)}
-                    className="flex-1"
+                    className="flex-1 border-2 border-[#173075] text-[#173075] hover:bg-[#173075] hover:text-white font-semibold py-3 rounded-lg transition-colors"
                   >
                     Cancel
                   </Button>
