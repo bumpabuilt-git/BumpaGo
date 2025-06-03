@@ -419,6 +419,7 @@ export default function NewDashboard() {
       })()}
 
       {/* Collection Confirmation Modal */}
+      {console.log("NewDashboard rendering modal with:", { isModalOpen, selectedItem: selectedItem?.name, selectedLocation: selectedLocation?.name, fromQRScan })}
       <CollectionConfirmationModal
         isOpen={isModalOpen}
         onClose={handleCloseModal}
