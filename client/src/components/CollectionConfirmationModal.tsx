@@ -309,7 +309,7 @@ export default function CollectionConfirmationModal({
                     Item Collected!
                   </Button>
                 ) : fromQRScan ? (
-                  // QR scan mode - always show navy button, but disable if not logged in
+                  // QR scan mode - always show enabled navy button
                   <Button
                     onClick={() => {
                       if (!profiles || profiles.length === 0) {
@@ -320,7 +320,7 @@ export default function CollectionConfirmationModal({
                       console.log("Collecting item from QR scan for profile:", selectedProfileId);
                       onCollect(selectedProfileId, false);
                     }}
-                    disabled={isCollecting || (!profiles || profiles.length === 0) || selectedProfileId === 0}
+                    disabled={isCollecting}
                     className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
                   >
                     {isCollecting ? "Collecting..." : "Add to my Collection"}
