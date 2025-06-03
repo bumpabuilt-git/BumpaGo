@@ -214,30 +214,38 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     setQrCode("");
   };
 
-  // Cleanup scanner when modal closes
+  // Combined effect to handle modal state changes
   useEffect(() => {
-    if (!isOpen) {
+    if (isOpen) {
+      // Reset states when modal opens
+      setScanMode('camera');
+      setQrCode("");
+      setIsSearching(false);
+      
+      // Small delay to ensure DOM is ready and state is set
+      setTimeout(() => {
+        startCamera();
+      }, 150);
+    } else {
+      // Cleanup when modal closes
       stopCamera();
+      setScanMode('camera'); // Reset to camera mode for next time
+      setQrCode("");
+      setIsSearching(false);
     }
   }, [isOpen]);
 
-  // Start camera automatically when modal opens (defaults to camera mode)
+  // Handle scan mode changes when modal is already open
   useEffect(() => {
     if (isOpen && scanMode === 'camera') {
-      // Small delay to ensure DOM is ready
+      // Only start camera if we're switching to camera mode while modal is open
       setTimeout(() => {
         startCamera();
       }, 100);
+    } else if (scanMode === 'manual') {
+      stopCamera();
     }
-  }, [isOpen, scanMode]);
-
-  // Automatically request camera permissions when modal first opens
-  useEffect(() => {
-    if (isOpen) {
-      // Ensure we're in camera mode when modal opens
-      setScanMode('camera');
-    }
-  }, [isOpen]);
+  }, [scanMode]); // Only depend on scanMode, not isOpen
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
