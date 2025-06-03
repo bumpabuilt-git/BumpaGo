@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
 
   // Get all profiles for this user
   const { data: profiles } = useQuery({
-    queryKey: [`/api/profiles/by-firebase/${firebaseUid}`],
+    queryKey: ["/api/profiles/by-firebase", firebaseUid],
     queryFn: async () => {
       console.log("Fetching profiles for firebaseUid:", firebaseUid);
       const response = await fetch(`/api/profiles/by-firebase/${firebaseUid}`);
@@ -54,6 +54,13 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
     enabled: isOpen && !!firebaseUid,
   });
 
+  // Clear cache when modal opens to ensure fresh data
+  useEffect(() => {
+    if (isOpen && firebaseUid) {
+      queryClient.invalidateQueries({ queryKey: ["/api/profiles/by-firebase", firebaseUid] });
+    }
+  }, [isOpen, firebaseUid, queryClient]);
+
   // Debug: Log the profiles data
   console.log("ManageHunters - profiles data:", profiles);
 
@@ -66,7 +73,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
     },
     onSuccess: () => {
       // Invalidate the correct query key to refresh the profiles list
-      queryClient.invalidateQueries({ queryKey: [`/api/profiles/by-firebase/${firebaseUid}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/profiles/by-firebase", firebaseUid] });
       setShowAddForm(false);
       setShowWhoQuestion(false);
       setFirstName("");
