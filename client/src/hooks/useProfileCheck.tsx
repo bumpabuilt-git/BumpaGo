@@ -48,10 +48,20 @@ export function useProfileCheck() {
                 setLocation("/onboarding");
               }
             } else if (needsUserInfo) {
-              // User has profiles but missing user info, send to onboarding for user info update
-              console.log('User info incomplete - redirecting to onboarding for user update');
-              setNeedsOnboarding(true);
-              setLocation("/onboarding");
+              // Check if user has QR code in URL - if so, let them complete collection first
+              const urlParams = new URLSearchParams(window.location.search);
+              const qrFromUrl = urlParams.get('qr');
+              
+              if (qrFromUrl) {
+                // User has QR code, let them complete collection first, then handle user info
+                console.log('User info incomplete but QR code present - allowing collection to proceed');
+                setNeedsOnboarding(false);
+              } else {
+                // No QR code, send to onboarding for user info update
+                console.log('User info incomplete - redirecting to onboarding for user update');
+                setNeedsOnboarding(true);
+                setLocation("/onboarding");
+              }
             } else {
               console.log('Profiles found and user info complete, user can stay on dashboard');
               setNeedsOnboarding(false);

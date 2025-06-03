@@ -150,11 +150,24 @@ export default function CollectionConfirmationModal({
         description: "Your account has been set up successfully.",
       });
 
-      // Wait a moment for Firebase auth state to propagate, then close modal
+      // Wait for authentication to propagate, then redirect to dashboard with QR code
       console.log("User account created and activated successfully");
-      setTimeout(() => {
-        onClose();
-      }, 1000);
+      
+      // Get the current QR code from the URL or context
+      const urlParams = new URLSearchParams(window.location.search);
+      const qrCode = urlParams.get('qr');
+      
+      if (qrCode) {
+        // Redirect to dashboard with QR code to reopen the collection modal
+        setTimeout(() => {
+          window.location.href = `/new-dashboard?qr=${qrCode}`;
+        }, 1500);
+      } else {
+        // Fallback - just close modal if no QR code found
+        setTimeout(() => {
+          onClose();
+        }, 1000);
+      }
 
     } catch (error: any) {
       console.error("Error creating account:", error);
