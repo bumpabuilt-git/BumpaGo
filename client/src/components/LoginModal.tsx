@@ -201,7 +201,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setLoading(true);
     try {
       // Create Firebase account for the returning guest user
-      await signUp(email, password, zipCode, dateOfBirth);
+      await signUp(email, password, dateOfBirth, undefined, zipCode);
       // Modal will close automatically via useEffect when user is set
     } catch (error: any) {
       toast({

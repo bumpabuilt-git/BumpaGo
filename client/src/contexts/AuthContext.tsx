@@ -5,7 +5,7 @@ import { auth, signUpUser, signInUser, signOutUser } from "@/lib/firebase";
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signUp: (email: string, password: string, dateOfBirth?: string, qrCode?: string) => Promise<void>;
+  signUp: (email: string, password: string, dateOfBirth?: string, qrCode?: string, zipCode?: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -39,7 +39,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return unsubscribe;
   }, []);
 
-  const signUp = async (email: string, password: string, dateOfBirth?: string, qrCode?: string) => {
+  const signUp = async (email: string, password: string, dateOfBirth?: string, qrCode?: string, zipCode?: string) => {
     try {
       const userCredential = await signUpUser(email, password);
       
@@ -80,6 +80,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
                   firebaseUid: userCredential.user.uid,
                   status: 'active',
                   dateOfBirth: dateOfBirth || "",
+                  zipcode: zipCode || "",
                 }),
               });
             } else {
@@ -90,7 +91,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 lastName: "", // Will be filled during onboarding
                 email: userCredential.user.email || email,
                 dateOfBirth: dateOfBirth || "", // Date of birth from signup form
-                zipcode: "", // Will be filled during onboarding
+                zipcode: zipCode || "", // Zipcode from signup form
                 qrCode: finalQRCode || undefined, // Include QR code if present
               };
               
