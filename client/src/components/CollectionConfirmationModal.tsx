@@ -40,9 +40,32 @@ export default function CollectionConfirmationModal({
   const [showCamera, setShowCamera] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState(profileId);
+  const [guestEmail, setGuestEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+
+  // Email validation function
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  // Handle email input change
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const email = e.target.value;
+    setGuestEmail(email);
+    
+    if (email && !validateEmail(email)) {
+      setEmailError("Please enter a valid email address");
+    } else {
+      setEmailError("");
+    }
+  };
+
+  // Check if collection button should be enabled
+  const isCollectionEnabled = user || (guestEmail && validateEmail(guestEmail) && !emailError);
 
   // Get all items to calculate global collection count
   const { data: allItems = [] } = useQuery<Item[]>({
@@ -300,6 +323,28 @@ export default function CollectionConfirmationModal({
                   </div>
                 )}
 
+                {/* Email field for non-authenticated users when QR code is present */}
+                {!user && fromQRScan && (
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      Email address:
+                    </label>
+                    <input
+                      type="email"
+                      value={guestEmail}
+                      onChange={handleEmailChange}
+                      placeholder="Enter your email to collect this item"
+                      className={`w-full p-2 border rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075] ${
+                        emailError ? 'border-red-500' : 'border-gray-300'
+                      }`}
+                      disabled={isCollecting}
+                    />
+                    {emailError && (
+                      <p className="text-red-500 text-sm mt-1">{emailError}</p>
+                    )}
+                  </div>
+                )}
+
                 {/* Collection Button */}
                 {hasCollectedItem ? (
                   <Button
@@ -309,18 +354,21 @@ export default function CollectionConfirmationModal({
                     Item Collected!
                   </Button>
                 ) : fromQRScan ? (
-                  // QR scan mode - always show enabled navy button
+                  // QR scan mode - button enabled based on authentication and email validation
                   <Button
                     onClick={() => {
-                      if (!profiles || profiles.length === 0) {
-                        // Could show a toast or redirect to login here
+                      if (!user && (!guestEmail || !validateEmail(guestEmail))) {
+                        console.log("Valid email required to collect");
+                        return;
+                      }
+                      if (user && (!profiles || profiles.length === 0)) {
                         console.log("Login required to collect");
                         return;
                       }
                       console.log("Collecting item from QR scan for profile:", selectedProfileId);
                       onCollect(selectedProfileId, false);
                     }}
-                    disabled={isCollecting}
+                    disabled={isCollecting || !isCollectionEnabled}
                     className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
                   >
                     {isCollecting ? "Collecting..." : "Add to my Collection"}
