@@ -143,9 +143,9 @@ function Router() {
         window.history.replaceState({}, '', newUrl.toString());
         // Navigate to the intended page
         window.location.href = `/${pendingRedirect}`;
-      } else if (pendingItem?.qrCode && window.location.pathname !== '/dashboard') {
-        console.log("App: User logged in with pending QR code, redirecting to dashboard:", pendingItem.qrCode);
-        window.location.href = `/dashboard?qr=${pendingItem.qrCode}`;
+      } else if (pendingItem?.qrCode && window.location.pathname !== '/new-dashboard') {
+        console.log("App: User logged in with pending QR code, redirecting to new-dashboard:", pendingItem.qrCode);
+        window.location.href = `/new-dashboard?qr=${pendingItem.qrCode}`;
       }
     }
   }, [user, pendingItem]);
