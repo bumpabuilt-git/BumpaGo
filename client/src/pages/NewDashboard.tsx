@@ -19,6 +19,7 @@ export default function NewDashboard() {
   const [selectedLocation, setSelectedLocation] = useState<any>(null);
   const [selectedProfileId, setSelectedProfileId] = useState<number>(0);
   const [showQRCodeModal, setShowQRCodeModal] = useState(false);
+  const [fromQRScan, setFromQRScan] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -28,6 +29,10 @@ export default function NewDashboard() {
 
   const { data: profiles } = useQuery({
     queryKey: ["/api/profiles"],
+  });
+
+  const { data: items } = useQuery({
+    queryKey: ["/api/items"],
   });
 
   const { data: locations } = useQuery({
@@ -73,6 +78,42 @@ export default function NewDashboard() {
       setSelectedProfileId(profiles[0].id);
     }
   }, [profiles, selectedProfileId]);
+
+  // Check for QR code parameter in URL and auto-open collection modal
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrCode = urlParams.get('qr');
+    
+    if (qrCode && items && locations && !isModalOpen) {
+      console.log("QR code from URL parameter:", qrCode);
+      
+      // Find the item that matches this QR code
+      const foundItem = items.find((item: any) => item.qrCode === qrCode);
+      
+      if (foundItem) {
+        // Find the location for this item
+        const foundLocation = locations.find((location: any) => location.id === foundItem.locationId);
+        
+        console.log("Item found via URL QR scan:", foundItem, "Location:", foundLocation);
+        setSelectedItem(foundItem);
+        setSelectedLocation(foundLocation);
+        setFromQRScan(true);
+        setIsModalOpen(true);
+        
+        // Clear the QR parameter from URL after processing
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.delete('qr');
+        window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
+      } else {
+        console.log("No item found for QR code:", qrCode);
+        toast({
+          title: "Item Not Found",
+          description: "The QR code doesn't match any available items.",
+          variant: "destructive",
+        });
+      }
+    }
+  }, [items, locations, isModalOpen, toast]);
 
   // Find the default hunt (earliest start date that hasn't passed end date)
   const getDefaultHunt = () => {
@@ -127,6 +168,7 @@ export default function NewDashboard() {
     console.log("Item clicked:", item, "Location:", location);
     setSelectedItem(item);
     setSelectedLocation(location);
+    setFromQRScan(false);
     setIsModalOpen(true);
   };
 
@@ -387,7 +429,7 @@ export default function NewDashboard() {
         onCameraCapture={handleCameraCapture}
         onProfileChange={handleProfileChange}
         isCollecting={collectMutation.isPending}
-        fromQRScan={false}
+        fromQRScan={fromQRScan}
       />
 
       {/* QR Code Scanner Modal */}
