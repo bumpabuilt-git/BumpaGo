@@ -461,7 +461,7 @@ export default function Dashboard() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-              <span>{currentProfile?.isSelf ? 'Your Collection' : `${currentProfile?.firstName || profile?.firstName || 'My'}'s Collection`}</span>
+              <span>{currentProfile?.isSelf ? 'Your Collection' : currentProfile?.firstName ? `${currentProfile.firstName}'s Collection` : 'Collection'}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="leaderboard"
@@ -728,12 +728,14 @@ export default function Dashboard() {
       />
 
       {/* Manage Collectors Modal */}
-      <ManageCollectors
-        isOpen={showManageHunters}
-        onClose={() => setShowManageHunters(false)}
-        firebaseUid={user.uid}
-        currentProfileId={currentProfile?.id}
-      />
+      {user.uid && (
+        <ManageCollectors
+          isOpen={showManageHunters}
+          onClose={() => setShowManageHunters(false)}
+          firebaseUid={user.uid}
+          currentProfileId={currentProfile?.id}
+        />
+      )}
 
       {/* QR Code Modal */}
       <QRCodeModal
