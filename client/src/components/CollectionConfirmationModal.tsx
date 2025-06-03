@@ -48,6 +48,10 @@ export default function CollectionConfirmationModal({
   const [birthYear, setBirthYear] = useState("");
   const [ageError, setAgeError] = useState("");
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
+  const [showCollectorInfo, setShowCollectorInfo] = useState(false);
+  const [collectorFirstName, setCollectorFirstName] = useState("");
+  const [collectorLastInitial, setCollectorLastInitial] = useState("");
+  const [collectorError, setCollectorError] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -128,7 +132,7 @@ export default function CollectionConfirmationModal({
     }
   };
 
-  // Handle age verification and proceed with collection
+  // Handle age verification and show collector info form
   const handleAgeVerification = () => {
     if (!validateAge(birthMonth, birthDay, birthYear)) {
       setAgeError("You must be 13 years or older to collect items");
@@ -136,13 +140,30 @@ export default function CollectionConfirmationModal({
     }
     
     setAgeError("");
-    console.log("Age verified, proceeding with collection");
+    console.log("Age verified, showing collector info form");
+    setShowCollectorInfo(true);
+  };
+
+  // Handle collector info validation and proceed with collection
+  const handleCollectorInfo = () => {
+    if (!collectorFirstName.trim()) {
+      setCollectorError("Please enter a first name");
+      return;
+    }
+    if (!collectorLastInitial.trim()) {
+      setCollectorError("Please enter a last initial");
+      return;
+    }
+    
+    setCollectorError("");
+    console.log("Collector info validated, proceeding with collection");
     onCollect(selectedProfileId, false);
   };
 
   // Check if collection button should be enabled
   const isCollectionEnabled = user || (guestEmail && validateEmail(guestEmail) && !emailError);
   const isAgeVerificationEnabled = birthMonth && birthDay && birthYear && validateAge(birthMonth, birthDay, birthYear);
+  const isCollectorInfoEnabled = collectorFirstName.trim() && collectorLastInitial.trim();
 
   // Get all items to calculate global collection count
   const { data: allItems = [] } = useQuery<Item[]>({
@@ -401,7 +422,7 @@ export default function CollectionConfirmationModal({
                 )}
 
                 {/* Email field for non-authenticated users when QR code is present */}
-                {!user && fromQRScan && !showAgeVerification && (
+                {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && (
                   <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-700 mb-2 block">
                       Email address:
@@ -423,7 +444,7 @@ export default function CollectionConfirmationModal({
                 )}
 
                 {/* Age verification form for new users */}
-                {!user && fromQRScan && showAgeVerification && (
+                {!user && fromQRScan && showAgeVerification && !showCollectorInfo && (
                   <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-700 mb-2 block">
                       Date of Birth (must be 13 or older):
@@ -487,6 +508,46 @@ export default function CollectionConfirmationModal({
                   </div>
                 )}
 
+                {/* Collector information form */}
+                {!user && fromQRScan && showCollectorInfo && (
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      Who is collecting this item?
+                    </label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">First Name</label>
+                        <input
+                          type="text"
+                          value={collectorFirstName}
+                          onChange={(e) => setCollectorFirstName(e.target.value)}
+                          placeholder="First name"
+                          className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                          disabled={isCollecting}
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">Last Initial</label>
+                        <input
+                          type="text"
+                          value={collectorLastInitial}
+                          onChange={(e) => setCollectorLastInitial(e.target.value.slice(0, 1))}
+                          placeholder="Last initial"
+                          className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                          disabled={isCollecting}
+                          maxLength={1}
+                        />
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-2">
+                      Collectors can be you, your family, or friends. You can add more collectors after you log in.
+                    </p>
+                    {collectorError && (
+                      <p className="text-red-500 text-sm mt-2">{collectorError}</p>
+                    )}
+                  </div>
+                )}
+
                 {/* Collection Button */}
                 {hasCollectedItem ? (
                   <Button
@@ -507,6 +568,9 @@ export default function CollectionConfirmationModal({
                         }
                         console.log("Collecting item from QR scan for profile:", selectedProfileId);
                         onCollect(selectedProfileId, false);
+                      } else if (showCollectorInfo) {
+                        // Collector info step
+                        handleCollectorInfo();
                       } else if (showAgeVerification) {
                         // Age verification step
                         handleAgeVerification();
@@ -519,13 +583,15 @@ export default function CollectionConfirmationModal({
                       isCollecting || 
                       isCheckingEmail || 
                       (user && (!profiles || profiles.length === 0)) ||
-                      (!user && !showAgeVerification && !isCollectionEnabled) ||
-                      (!user && showAgeVerification && !isAgeVerificationEnabled)
+                      (!user && !showAgeVerification && !showCollectorInfo && !isCollectionEnabled) ||
+                      (!user && showAgeVerification && !showCollectorInfo && !isAgeVerificationEnabled) ||
+                      (!user && showCollectorInfo && !isCollectorInfoEnabled)
                     }
                     className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
                   >
                     {isCollecting ? "Collecting..." : 
                      isCheckingEmail ? "Checking..." :
+                     showCollectorInfo ? "Add to Collection" :
                      showAgeVerification ? "Continue" : 
                      "Add to my Collection"}
                   </Button>
