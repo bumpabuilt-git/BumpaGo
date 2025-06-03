@@ -42,6 +42,12 @@ export default function CollectionConfirmationModal({
   const [selectedProfileId, setSelectedProfileId] = useState(profileId);
   const [guestEmail, setGuestEmail] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [showAgeVerification, setShowAgeVerification] = useState(false);
+  const [birthMonth, setBirthMonth] = useState("");
+  const [birthDay, setBirthDay] = useState("");
+  const [birthYear, setBirthYear] = useState("");
+  const [ageError, setAgeError] = useState("");
+  const [isCheckingEmail, setIsCheckingEmail] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -64,8 +70,79 @@ export default function CollectionConfirmationModal({
     }
   };
 
+  // Age validation function
+  const validateAge = (month: string, day: string, year: string) => {
+    if (!month || !day || !year) return false;
+    
+    const birthDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+    const today = new Date();
+    const age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      return age - 1 >= 13;
+    }
+    return age >= 13;
+  };
+
+  // Handle email checking and age verification
+  const handleEmailSubmit = async () => {
+    if (!guestEmail || !validateEmail(guestEmail)) {
+      setEmailError("Please enter a valid email address");
+      return;
+    }
+
+    setIsCheckingEmail(true);
+    try {
+      const response = await fetch("/api/users/check-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email: guestEmail }),
+      });
+
+      if (response.ok) {
+        const { exists } = await response.json();
+        if (exists) {
+          // User exists, proceed with collection
+          console.log("User exists, proceeding with collection");
+          onCollect(selectedProfileId, false);
+        } else {
+          // User doesn't exist, show age verification
+          console.log("User doesn't exist, showing age verification");
+          setShowAgeVerification(true);
+        }
+      } else {
+        throw new Error("Failed to check email");
+      }
+    } catch (error) {
+      console.error("Error checking email:", error);
+      toast({
+        title: "Error",
+        description: "Failed to verify email. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCheckingEmail(false);
+    }
+  };
+
+  // Handle age verification and proceed with collection
+  const handleAgeVerification = () => {
+    if (!validateAge(birthMonth, birthDay, birthYear)) {
+      setAgeError("You must be 13 years or older to collect items");
+      return;
+    }
+    
+    setAgeError("");
+    console.log("Age verified, proceeding with collection");
+    onCollect(selectedProfileId, false);
+  };
+
   // Check if collection button should be enabled
   const isCollectionEnabled = user || (guestEmail && validateEmail(guestEmail) && !emailError);
+  const isAgeVerificationEnabled = birthMonth && birthDay && birthYear && validateAge(birthMonth, birthDay, birthYear);
 
   // Get all items to calculate global collection count
   const { data: allItems = [] } = useQuery<Item[]>({
@@ -324,7 +401,7 @@ export default function CollectionConfirmationModal({
                 )}
 
                 {/* Email field for non-authenticated users when QR code is present */}
-                {!user && fromQRScan && (
+                {!user && fromQRScan && !showAgeVerification && (
                   <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-700 mb-2 block">
                       Email address:
@@ -337,10 +414,75 @@ export default function CollectionConfirmationModal({
                       className={`w-full p-2 border rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075] ${
                         emailError ? 'border-red-500' : 'border-gray-300'
                       }`}
-                      disabled={isCollecting}
+                      disabled={isCollecting || isCheckingEmail}
                     />
                     {emailError && (
                       <p className="text-red-500 text-sm mt-1">{emailError}</p>
+                    )}
+                  </div>
+                )}
+
+                {/* Age verification form for new users */}
+                {!user && fromQRScan && showAgeVerification && (
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      Date of Birth (must be 13 or older):
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">Month</label>
+                        <select
+                          value={birthMonth}
+                          onChange={(e) => setBirthMonth(e.target.value)}
+                          className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                          disabled={isCollecting}
+                        >
+                          <option value="">Month</option>
+                          {Array.from({ length: 12 }, (_, i) => (
+                            <option key={i + 1} value={i + 1}>
+                              {new Date(0, i).toLocaleString('default', { month: 'long' })}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">Day</label>
+                        <select
+                          value={birthDay}
+                          onChange={(e) => setBirthDay(e.target.value)}
+                          className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                          disabled={isCollecting}
+                        >
+                          <option value="">Day</option>
+                          {Array.from({ length: 31 }, (_, i) => (
+                            <option key={i + 1} value={i + 1}>
+                              {i + 1}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">Year</label>
+                        <select
+                          value={birthYear}
+                          onChange={(e) => setBirthYear(e.target.value)}
+                          className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                          disabled={isCollecting}
+                        >
+                          <option value="">Year</option>
+                          {Array.from({ length: 100 }, (_, i) => {
+                            const year = new Date().getFullYear() - i;
+                            return (
+                              <option key={year} value={year}>
+                                {year}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
+                    </div>
+                    {ageError && (
+                      <p className="text-red-500 text-sm mt-2">{ageError}</p>
                     )}
                   </div>
                 )}
@@ -354,24 +496,38 @@ export default function CollectionConfirmationModal({
                     Item Collected!
                   </Button>
                 ) : fromQRScan ? (
-                  // QR scan mode - button enabled based on authentication and email validation
+                  // QR scan mode - multi-step flow for guests
                   <Button
                     onClick={() => {
-                      if (!user && (!guestEmail || !validateEmail(guestEmail))) {
-                        console.log("Valid email required to collect");
-                        return;
+                      if (user) {
+                        // Authenticated user - proceed with collection
+                        if (!profiles || profiles.length === 0) {
+                          console.log("Login required to collect");
+                          return;
+                        }
+                        console.log("Collecting item from QR scan for profile:", selectedProfileId);
+                        onCollect(selectedProfileId, false);
+                      } else if (showAgeVerification) {
+                        // Age verification step
+                        handleAgeVerification();
+                      } else {
+                        // Email validation step
+                        handleEmailSubmit();
                       }
-                      if (user && (!profiles || profiles.length === 0)) {
-                        console.log("Login required to collect");
-                        return;
-                      }
-                      console.log("Collecting item from QR scan for profile:", selectedProfileId);
-                      onCollect(selectedProfileId, false);
                     }}
-                    disabled={isCollecting || !isCollectionEnabled}
+                    disabled={
+                      isCollecting || 
+                      isCheckingEmail || 
+                      (user && (!profiles || profiles.length === 0)) ||
+                      (!user && !showAgeVerification && !isCollectionEnabled) ||
+                      (!user && showAgeVerification && !isAgeVerificationEnabled)
+                    }
                     className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
                   >
-                    {isCollecting ? "Collecting..." : "Add to my Collection"}
+                    {isCollecting ? "Collecting..." : 
+                     isCheckingEmail ? "Checking..." :
+                     showAgeVerification ? "Continue" : 
+                     "Add to my Collection"}
                   </Button>
                 ) : (
                   // Regular mode - always show scan QR code option

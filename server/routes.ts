@@ -435,6 +435,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check if user exists by email
+  app.post("/api/users/check-email", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+      
+      console.log("Checking if user exists with email:", email);
+      
+      // Query Firestore users collection to find user by email
+      const usersRef = adminDb.collection('users');
+      const snapshot = await usersRef.where('email', '==', email).get();
+      
+      const exists = !snapshot.empty;
+      console.log("User exists:", exists);
+      
+      res.json({ exists });
+    } catch (error) {
+      console.error("Error checking user email:", error);
+      res.status(500).json({ message: "Failed to check email" });
+    }
+  });
+
   // QR CODE LOOKUP - Different route pattern to test for conflicts
   app.get("/api/qr-lookup/:qrCode", (req, res) => {
     console.log("=== QR LOOKUP ROUTE HIT ===");
