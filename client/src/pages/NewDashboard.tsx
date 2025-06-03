@@ -84,8 +84,12 @@ export default function NewDashboard() {
     const urlParams = new URLSearchParams(window.location.search);
     const qrCode = urlParams.get('qr');
     
+    console.log("NewDashboard QR effect - QR code:", qrCode, "Items:", !!items, "Locations:", !!locations, "Modal open:", isModalOpen);
+    
     if (qrCode && items && locations && !isModalOpen) {
       console.log("QR code from URL parameter:", qrCode);
+      console.log("Available items:", items.length);
+      console.log("Available locations:", locations.length);
       
       // Find the item that matches this QR code
       const foundItem = items.find((item: any) => item.qrCode === qrCode);
@@ -106,6 +110,7 @@ export default function NewDashboard() {
         window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
       } else {
         console.log("No item found for QR code:", qrCode);
+        console.log("All items:", items);
         toast({
           title: "Item Not Found",
           description: "The QR code doesn't match any available items.",
