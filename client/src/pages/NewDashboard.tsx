@@ -67,7 +67,9 @@ export default function NewDashboard() {
         title: "Success!",
         description: "Item collected successfully!",
       });
-      setIsModalOpen(false);
+      
+      // Close the modal and return to dashboard
+      handleCloseModal();
     },
     onError: (error: any) => {
       toast({
