@@ -32,7 +32,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
   const [isForSelf, setIsForSelf] = useState(false);
 
   // Get all profiles for this user
-  const { data: profiles } = useQuery({
+  const { data: profiles, isLoading: profilesLoading } = useQuery({
     queryKey: ["/api/profiles/by-firebase", firebaseUid],
     queryFn: async () => {
       console.log("Fetching profiles for firebaseUid:", firebaseUid);
@@ -46,6 +46,8 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
       return data;
     },
     enabled: isOpen && !!firebaseUid,
+    refetchOnMount: true,
+    refetchOnWindowFocus: false
   });
 
   // Get user data to ensure we have the user ID
@@ -57,6 +59,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
   // Clear cache when modal opens to ensure fresh data
   useEffect(() => {
     if (isOpen && firebaseUid) {
+      queryClient.removeQueries({ queryKey: ["/api/profiles/by-firebase"] });
       queryClient.invalidateQueries({ queryKey: ["/api/profiles/by-firebase", firebaseUid] });
     }
   }, [isOpen, firebaseUid, queryClient]);
@@ -224,18 +227,10 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
                 </div>
               </div>
             )) : (
-              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                <div className="h-8 w-8 rounded-full bg-primary-100 flex items-center justify-center">
-                  <User className="h-4 w-4 text-primary-600" />
-                </div>
-                <div className="flex-1">
-                  <p className="font-medium text-gray-900">
-                    Adam Rivard
-                  </p>
-                  <Badge variant="secondary" className="text-xs mt-1">
-                    You
-                  </Badge>
-                </div>
+              <div className="text-center py-6">
+                <User className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+                <p className="text-gray-500 text-sm">No collectors yet</p>
+                <p className="text-gray-400 text-xs">Add your first collector to get started</p>
               </div>
             )}
           </div>
