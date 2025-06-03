@@ -710,8 +710,11 @@ export default function CollectionConfirmationModal({
                 {/* Age verification form for new users */}
                 {!user && fromQRScan && showAgeVerification && !showCollectorInfo && (
                   <div className="bg-white p-3 rounded-lg border border-gray-200">
+                    <p className="text-sm text-gray-700 mb-3">
+                      Account holders must be 13 years or older to ensure compliance with child privacy laws per COPPA. You will create profiles for yourself and your family members on the next screen.
+                    </p>
                     <label className="text-sm font-medium text-gray-700 mb-2 block">
-                      Date of Birth (must be 13 or older):
+                      Date of Birth:
                     </label>
                     <div className="grid grid-cols-3 gap-2">
                       <div>
