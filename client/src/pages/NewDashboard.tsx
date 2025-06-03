@@ -87,7 +87,7 @@ export default function NewDashboard() {
       
       {/* Collection Countdown Banner */}
       {currentHunt && (
-        <div className="bg-gradient-to-r from-orange-400 to-orange-500 text-white py-3 px-4 text-center font-medium">
+        <div className="py-3 px-4 text-center font-medium text-gray-800" style={{ backgroundColor: '#b2dcf6' }}>
           {(() => {
             const now = new Date();
             const startDate = new Date(currentHunt.startDate);
