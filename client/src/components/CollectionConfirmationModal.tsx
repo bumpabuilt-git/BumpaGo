@@ -48,6 +48,9 @@ export default function CollectionConfirmationModal({
   const [birthYear, setBirthYear] = useState("");
   const [ageError, setAgeError] = useState("");
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
+  
+  // Find the selected profile for button text
+  const selectedProfile = profiles?.find(profile => profile.id === selectedProfileId);
   const [showCollectorInfo, setShowCollectorInfo] = useState(false);
   const [collectorFirstName, setCollectorFirstName] = useState("");
   const [collectorLastInitial, setCollectorLastInitial] = useState("");
@@ -638,7 +641,7 @@ export default function CollectionConfirmationModal({
                      isCheckingEmail ? "Checking..." :
                      showCollectorInfo ? "Add to Collection" :
                      showAgeVerification ? "Continue" : 
-                     "Add to my Collection"}
+                     user && selectedProfile ? `Add to ${selectedProfile.firstName}'s Collection` : "Add to my Collection"}
                   </Button>
                 ) : (
                   // Regular mode - always show scan QR code option
