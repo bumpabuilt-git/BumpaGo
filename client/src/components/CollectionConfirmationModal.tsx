@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { Location, Item, Profile, Collection } from "@shared/schema";
+import { Location, Item, Profile, Collection, Hunt } from "@shared/schema";
 import bumpaBuiltLogo from "@assets/bumpa built toolbox only.png";
 
 interface CollectionConfirmationModalProps {
@@ -46,7 +46,7 @@ export default function CollectionConfirmationModal({
 
   // Get all items to calculate global collection count
   const { data: allItems = [] } = useQuery<Item[]>({
-    queryKey: ['/api/items'],
+    queryKey: ['/api/admin/items'],
     enabled: !!item
   });
 
@@ -127,7 +127,7 @@ export default function CollectionConfirmationModal({
     enabled: !!item
   });
 
-  if (!item || !location) return null;
+  if (!item) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={() => {}}>
@@ -227,40 +227,42 @@ export default function CollectionConfirmationModal({
                   </div>
 
                   {/* Location Card */}
-                  <a 
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.name} ${location.street} ${location.city} ${location.state}`)}`}
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="block no-underline"
-                  >
-                    <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200 hover:border-[#173075] transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="flex-shrink-0">
-                          {location.logoUrl ? (
-                            <img 
-                              src={location.logoUrl} 
-                              alt={location.name} 
-                              className="w-12 h-12 object-cover rounded-md"
-                            />
-                          ) : (
-                            <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
-                              <span className="text-gray-400 text-xs">Logo</span>
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-bold text-black text-base leading-tight mb-1">{location.name}</h3>
-                          <p className="text-gray-600 text-xs leading-tight">{location.street}, {location.city}, {location.state}</p>
-                          {location.phoneNumber && (
-                            <p className="text-gray-600 text-xs leading-tight">{location.phoneNumber}</p>
-                          )}
-                          {location.website && (
-                            <p className="text-[#173075] text-xs leading-tight hover:underline">{location.website.replace(/^https?:\/\//, '')}</p>
-                          )}
+                  {location && (
+                    <a 
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.name} ${location.street} ${location.city} ${location.state}`)}`}
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="block no-underline"
+                    >
+                      <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200 hover:border-[#173075] transition-colors">
+                        <div className="flex items-center gap-3">
+                          <div className="flex-shrink-0">
+                            {location.logoUrl ? (
+                              <img 
+                                src={location.logoUrl} 
+                                alt={location.name} 
+                                className="w-12 h-12 object-cover rounded-md"
+                              />
+                            ) : (
+                              <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
+                                <span className="text-gray-400 text-xs">Logo</span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-bold text-black text-base leading-tight mb-1">{location.name}</h3>
+                            <p className="text-gray-600 text-xs leading-tight">{location.street}, {location.city}, {location.state}</p>
+                            {location.phoneNumber && (
+                              <p className="text-gray-600 text-xs leading-tight">{location.phoneNumber}</p>
+                            )}
+                            {location.website && (
+                              <p className="text-[#173075] text-xs leading-tight hover:underline">{location.website.replace(/^https?:\/\//, '')}</p>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </a>
+                    </a>
+                  )}
 
                   {/* Hunt Banner */}
                   <div className="bg-[#e7a74f] text-[#173075] text-center py-2 px-4 border border-[#173075] mt-2 font-bold text-lg">
