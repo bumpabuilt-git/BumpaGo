@@ -73,15 +73,25 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
     setLoading(true);
     try {
-      const response = await fetch(`/api/users/check-email/${encodeURIComponent(email)}`);
-      const data = await response.json();
+      const response = await fetch('/api/users/check-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
       
-      if (data.exists) {
-        setUserExists(true);
-        setAuthStep('login');
+      if (response.ok) {
+        const data = await response.json();
+        if (data.exists) {
+          setUserExists(true);
+          setAuthStep('login');
+        } else {
+          setUserExists(false);
+          setAuthStep('age');
+        }
       } else {
-        setUserExists(false);
-        setAuthStep('age');
+        throw new Error('Failed to check email');
       }
     } catch (error) {
       toast({
