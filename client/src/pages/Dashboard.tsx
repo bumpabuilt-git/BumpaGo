@@ -564,6 +564,7 @@ export default function Dashboard() {
               })()}
             </div>
           )}
+          {console.log("Dashboard: About to render CollectionGrid with props:", { profileId: currentProfile?.id, huntId: selectedHuntId })}
           <CollectionGrid 
             profileId={currentProfile?.id} 
             huntId={selectedHuntId} 
