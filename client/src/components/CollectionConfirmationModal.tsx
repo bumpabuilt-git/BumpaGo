@@ -66,12 +66,10 @@ export default function CollectionConfirmationModal({
   const activeHunt = allHunts.find((hunt: Hunt) => hunt.id === item?.huntId);
 
   // Calculate global collection count for this item
-  const globalCollectionCount = allCollections.length > 0 && allItems.length > 0 ? 
-    allCollections.filter((collection: Collection) => {
-      if (!allItems) return false;
-      const matchingItem = allItems.find((i: Item) => i.id === collection.itemId);
-      return matchingItem?.id === item?.id;
-    }).length : 0;
+  const globalCollectionCount = item && allCollections.length > 0 ? 
+    allCollections.filter((collection: Collection) => 
+      collection.itemId === item.id && collection.photoStatus === 'approved'
+    ).length : 0;
 
   // Get the current item to check if it exists
   const currentItem = allItems.length > 0 ? 
