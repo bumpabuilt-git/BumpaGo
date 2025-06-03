@@ -12,7 +12,7 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
 export default function NewDashboard() {
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const [currentHuntId, setCurrentHuntId] = useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
@@ -112,7 +112,7 @@ export default function NewDashboard() {
         variant: "destructive",
       });
     }
-  }, [items, locations, isModalOpen, toast]);
+  }, [items, locations, isModalOpen, toast, location]);
 
   // Find the default hunt (earliest start date that hasn't passed end date)
   const getDefaultHunt = () => {
