@@ -221,11 +221,7 @@ function Router() {
           <Dashboard />
         </ProtectedRoute>
       </Route>
-      <Route path="/new-dashboard">
-        <ProtectedRoute>
-          <NewDashboard />
-        </ProtectedRoute>
-      </Route>
+      <Route path="/new-dashboard" component={NewDashboard} />
       <Route path="/collect/:qrCode" component={Collection} />
       <Route path="/moderation">
         <ProtectedRoute>
