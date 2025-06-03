@@ -157,7 +157,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       await signIn(email, password);
       // Modal will close automatically via useEffect when user is set
     } catch (error: any) {
-      setLoginError(error.message || "Invalid email or password. Please try again.");
+      setLoginError("The email or password you entered is incorrect. Please try again.");
     } finally {
       setLoading(false);
     }

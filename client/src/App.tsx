@@ -295,13 +295,7 @@ function Router() {
       </Route>
       <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
-      <Route path="/">
-        {user ? (
-          showEmailVerification ? <Login /> : (needsOnboarding ? <Onboarding /> : <Dashboard />)
-        ) : (
-          <Login />
-        )}
-      </Route>
+      <Route path="/" component={NewDashboard} />
       <Route component={NotFound} />
     </Switch>
     </>
