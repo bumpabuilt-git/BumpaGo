@@ -360,7 +360,14 @@ export default function NewDashboard() {
                 </label>
                 <select
                   value={selectedProfileId}
-                  onChange={(e) => setSelectedProfileId(Number(e.target.value))}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (value === "add_collector") {
+                      setShowManageHuntersModal(true);
+                    } else {
+                      setSelectedProfileId(Number(value));
+                    }
+                  }}
                   className="min-w-48 p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
                 >
                   {profiles.map((profile: any) => (
@@ -368,6 +375,9 @@ export default function NewDashboard() {
                       {profile.firstName} {profile.lastName}
                     </option>
                   ))}
+                  <option value="add_collector" className="text-blue-600 font-medium">
+                    + Add Collector
+                  </option>
                 </select>
               </div>
             )}
