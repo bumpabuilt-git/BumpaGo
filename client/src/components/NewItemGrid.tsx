@@ -5,9 +5,10 @@ import toolboxLogo from "@assets/bumpa built toolbox only.png";
 
 interface NewItemGridProps {
   onItemClick?: (item: any, location: any) => void;
+  huntId?: number | null;
 }
 
-export default function NewItemGrid({ onItemClick }: NewItemGridProps) {
+export default function NewItemGrid({ onItemClick, huntId }: NewItemGridProps) {
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
   });
@@ -25,9 +26,15 @@ export default function NewItemGrid({ onItemClick }: NewItemGridProps) {
     queryKey: ["/api/admin/collections"],
   });
 
-  // Find the active hunt (earliest start date that hasn't passed end date)
+  // Find the active hunt by huntId or fallback to earliest start date that hasn't passed end date
   const getActiveHunt = () => {
     if (!hunts || !Array.isArray(hunts)) return null;
+    
+    // If huntId is provided, find that specific hunt
+    if (huntId) {
+      const specificHunt = hunts.find((hunt: any) => hunt.id === huntId);
+      if (specificHunt) return specificHunt;
+    }
     
     const now = new Date();
     const activeHunts = hunts.filter((hunt: any) => {

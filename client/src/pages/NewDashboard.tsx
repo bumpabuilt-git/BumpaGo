@@ -5,14 +5,19 @@ import Leaderboard from "@/components/Leaderboard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy, ChevronDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 
 export default function NewDashboard() {
+  const [, setLocation] = useLocation();
+  const [currentHuntId, setCurrentHuntId] = useState<number | null>(null);
+
   const { data: hunts } = useQuery({
     queryKey: ["/api/admin/hunts"],
   });
 
-  // Find the active hunt (earliest start date that hasn't passed end date)
-  const getActiveHunt = () => {
+  // Find the default hunt (earliest start date that hasn't passed end date)
+  const getDefaultHunt = () => {
     if (!hunts || !Array.isArray(hunts)) return null;
     
     const now = new Date();
@@ -31,8 +36,37 @@ export default function NewDashboard() {
     return activeHunts[0];
   };
 
-  const activeHunt = getActiveHunt();
-  const selectedHuntId = activeHunt?.id || null;
+  // Initialize currentHuntId with URL parameter or default hunt
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const huntFromUrl = urlParams.get('hunt');
+    
+    if (huntFromUrl && hunts) {
+      const foundHunt = hunts.find((hunt: any) => hunt.id.toString() === huntFromUrl);
+      if (foundHunt) {
+        setCurrentHuntId(foundHunt.id);
+        return;
+      }
+    }
+    
+    // Fall back to default hunt
+    const defaultHunt = getDefaultHunt();
+    if (defaultHunt) {
+      setCurrentHuntId(defaultHunt.id);
+    }
+  }, [hunts]);
+
+  const currentHunt = hunts?.find((hunt: any) => hunt.id === currentHuntId) || getDefaultHunt();
+  const selectedHuntId = currentHunt?.id || null;
+
+  // Function to change current collection
+  const changeCurrentCollection = (huntId: number) => {
+    setCurrentHuntId(huntId);
+    // Update URL to reflect current hunt
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.set('hunt', huntId.toString());
+    window.history.pushState({}, '', newUrl.toString());
+  };
 
   const handleItemClick = (item: any, location: any) => {
     console.log("Item clicked:", item, "Location:", location);
@@ -41,7 +75,7 @@ export default function NewDashboard() {
 
   return (
     <Layout>
-      <NewDashboardBanner />
+      <NewDashboardBanner huntId={selectedHuntId} />
       
       {/* Navigation Tabs */}
       <Tabs defaultValue="items" className="w-full">
@@ -65,7 +99,7 @@ export default function NewDashboard() {
 
         <TabsContent value="items" className="m-0">
           <div className="container mx-auto px-4 py-6">
-            <NewItemGrid onItemClick={handleItemClick} />
+            <NewItemGrid onItemClick={handleItemClick} huntId={selectedHuntId} />
           </div>
         </TabsContent>
 
@@ -91,7 +125,7 @@ export default function NewDashboard() {
               {otherActiveHunts.map((hunt: any) => (
                 <button
                   key={hunt.id}
-                  onClick={() => window.location.href = `/new-dashboard?hunt=${hunt.id}`}
+                  onClick={() => changeCurrentCollection(hunt.id)}
                   className="w-full text-left p-3 bg-white rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors"
                 >
                   <div className="flex items-center justify-between">
@@ -170,7 +204,7 @@ export default function NewDashboard() {
               {pastHunts.map((hunt: any) => (
                 <button
                   key={hunt.id}
-                  onClick={() => window.location.href = `/new-dashboard?hunt=${hunt.id}`}
+                  onClick={() => changeCurrentCollection(hunt.id)}
                   className="w-full text-left p-3 bg-white rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors opacity-75"
                 >
                   <div className="flex items-center justify-between">

@@ -1,13 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
 
-export default function NewDashboardBanner() {
+interface NewDashboardBannerProps {
+  huntId?: number | null;
+}
+
+export default function NewDashboardBanner({ huntId }: NewDashboardBannerProps) {
   const { data: hunts } = useQuery({
     queryKey: ["/api/admin/hunts"],
   });
 
-  // Find the active hunt (earliest start date that hasn't passed end date)
+  // Find the active hunt by huntId or fallback to earliest start date that hasn't passed end date
   const getActiveHunt = () => {
     if (!hunts || !Array.isArray(hunts)) return null;
+    
+    // If huntId is provided, find that specific hunt
+    if (huntId) {
+      const specificHunt = hunts.find((hunt: any) => hunt.id === huntId);
+      if (specificHunt) return specificHunt;
+    }
     
     const now = new Date();
     const activeHunts = hunts.filter((hunt: any) => {
