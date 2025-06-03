@@ -88,10 +88,16 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                       Manage Collectors
                     </DropdownMenuItem>
                     {(currentUser?.roles?.includes('admin') || currentUser?.roles?.includes('moderator') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
-                      <DropdownMenuItem onClick={() => setLocation('/admin')}>
-                        <Settings className="mr-2 h-4 w-4" />
-                        Admin Tools
-                      </DropdownMenuItem>
+                      <>
+                        <DropdownMenuItem onClick={() => setLocation('/admin')}>
+                          <Settings className="mr-2 h-4 w-4" />
+                          Admin Tools
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setLocation('/admin/reports')}>
+                          <BarChart3 className="mr-2 h-4 w-4" />
+                          Reports
+                        </DropdownMenuItem>
+                      </>
                     )}
                     <DropdownMenuItem onClick={handleLogout}>
                       <LogOut className="mr-2 h-4 w-4" />
