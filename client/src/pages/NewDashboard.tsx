@@ -33,10 +33,12 @@ export default function NewDashboard() {
 
   const { data: items } = useQuery({
     queryKey: ["/api/items"],
+    enabled: true,
   });
 
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
+    enabled: true,
   });
 
   // Collection mutation
@@ -84,39 +86,43 @@ export default function NewDashboard() {
     const urlParams = new URLSearchParams(window.location.search);
     const qrCode = urlParams.get('qr');
     
-    console.log("NewDashboard QR effect - QR code:", qrCode, "Items:", !!items, "Locations:", !!locations, "Modal open:", isModalOpen);
+    // Only proceed if we have a QR code, data is loaded, and modal is not already open
+    if (!qrCode || !items || !locations || isModalOpen) {
+      console.log("QR check skipped - QR:", !!qrCode, "Items:", !!items, "Locations:", !!locations, "Modal:", isModalOpen);
+      return;
+    }
     
-    if (qrCode && items && locations && !isModalOpen) {
-      console.log("QR code from URL parameter:", qrCode);
-      console.log("Available items:", items.length);
-      console.log("Available locations:", locations.length);
+    console.log("Processing QR code from URL:", qrCode);
+    
+    // Find the item that matches this QR code
+    const foundItem = items.find((item: any) => item.qrCode === qrCode);
+    
+    if (foundItem) {
+      // Find the location for this item
+      const foundLocation = locations.find((location: any) => location.id === foundItem.locationId);
       
-      // Find the item that matches this QR code
-      const foundItem = items.find((item: any) => item.qrCode === qrCode);
+      console.log("Opening modal for item:", foundItem.name, "at location:", foundLocation?.name);
+      setSelectedItem(foundItem);
+      setSelectedLocation(foundLocation);
+      setFromQRScan(true);
+      setIsModalOpen(true);
       
-      if (foundItem) {
-        // Find the location for this item
-        const foundLocation = locations.find((location: any) => location.id === foundItem.locationId);
-        
-        console.log("Item found via URL QR scan:", foundItem, "Location:", foundLocation);
-        setSelectedItem(foundItem);
-        setSelectedLocation(foundLocation);
-        setFromQRScan(true);
-        setIsModalOpen(true);
-        
-        // Clear the QR parameter from URL after processing
-        const newUrl = new URL(window.location.href);
-        newUrl.searchParams.delete('qr');
-        window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
-      } else {
-        console.log("No item found for QR code:", qrCode);
-        console.log("All items:", items);
-        toast({
-          title: "Item Not Found",
-          description: "The QR code doesn't match any available items.",
-          variant: "destructive",
-        });
-      }
+      // Clear the QR parameter from URL after processing
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete('qr');
+      window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
+    } else {
+      console.log("No item found for QR code:", qrCode);
+      toast({
+        title: "Item Not Found",
+        description: "The QR code doesn't match any available items.",
+        variant: "destructive",
+      });
+      
+      // Clear the invalid QR parameter
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete('qr');
+      window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
     }
   }, [items, locations, isModalOpen, toast]);
 
