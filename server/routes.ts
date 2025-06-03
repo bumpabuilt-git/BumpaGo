@@ -1666,10 +1666,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const activeUsers = allUsers.filter(user => user.status === 'active').length;
       const totalUsers = allUsers.length;
       
+      // Calculate users created today
+      const today = new Date();
+      today.setHours(0, 0, 0, 0); // Start of today
+      const usersCreatedToday = allUsers.filter(user => {
+        const userCreatedDate = new Date(user.createdAt);
+        return userCreatedDate >= today;
+      }).length;
+      
       res.json({
         newUsers,
         activeUsers,
-        totalUsers
+        totalUsers,
+        usersCreatedToday
       });
     } catch (error: any) {
       console.error("Error fetching user stats:", error);
