@@ -10,6 +10,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function NewDashboard() {
   const [location, setLocation] = useLocation();
@@ -22,13 +23,16 @@ export default function NewDashboard() {
   const [fromQRScan, setFromQRScan] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const { data: hunts } = useQuery({
     queryKey: ["/api/admin/hunts"],
   });
 
   const { data: profiles } = useQuery({
-    queryKey: ["/api/profiles"],
+    queryKey: ["/api/profiles/by-firebase", user?.uid],
+    queryFn: () => fetch(`/api/profiles/by-firebase/${user?.uid}`).then(res => res.json()),
+    enabled: !!user?.uid,
   });
 
   const { data: items } = useQuery({
