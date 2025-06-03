@@ -56,7 +56,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         
         try {
           // First check if a user with this email already exists (guest user completing account)
-          const checkResponse = await fetch('/api/auth/check-email', {
+          const checkResponse = await fetch('/api/users/check-email', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -67,11 +67,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (checkResponse.ok) {
             const checkData = await checkResponse.json();
             
-            if (checkData.exists && checkData.userStatus === 'new') {
+            if (checkData.exists && checkData.user && checkData.user.status === 'new') {
               // This is a guest user completing their account - update their existing record
               console.log("AuthContext: Updating existing guest user with firebaseUID");
               
-              await fetch(`/api/users/${checkData.userId}`, {
+              await fetch(`/api/users/${checkData.user.id}`, {
                 method: 'PATCH',
                 headers: {
                   'Content-Type': 'application/json',
