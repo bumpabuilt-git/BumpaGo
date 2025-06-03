@@ -10,80 +10,11 @@ export function useEmailVerification() {
   const [, setLocation] = useLocation();
   const { pendingItem } = useQRCode();
 
-  // Check if user needs email verification
+  // Email verification disabled - no longer required for user flow
   useEffect(() => {
-    const checkEmailVerification = async () => {
-      if (user?.uid) {
-        try {
-          // Check for expired verification link parameter
-          const urlParams = new URLSearchParams(window.location.search);
-          const expiredFromUrl = urlParams.get('expired');
-          
-          if (expiredFromUrl === 'true') {
-            // Clear expired parameter from URL since server already handled sending email
-            const qrCode = urlParams.get('qr');
-            const newUrl = window.location.pathname + (qrCode ? `?qr=${qrCode}` : '');
-            window.history.replaceState({}, '', newUrl);
-            
-            // Show toast that email was sent (server already sent it)
-            const { toast } = await import('@/hooks/use-toast');
-            toast({
-              title: "New Verification Email Sent",
-              description: "We've sent you a new verification email. Please check your inbox and click the link to continue.",
-              variant: "default",
-            });
-            
-            // Show verification dialog
-            setUserNeedsVerification(true);
-            setShowEmailVerification(true);
-            return;
-          }
-
-          // First check if user has profiles - if they do, they've already been through verification
-          const profilesResponse = await fetch(`/api/profiles/by-firebase/${user.uid}`);
-          if (profilesResponse.ok) {
-            const profiles = await profilesResponse.json();
-            if (profiles && profiles.length > 0) {
-              console.log('User has profiles - skipping email verification');
-              setUserNeedsVerification(false);
-              setShowEmailVerification(false);
-              return;
-            }
-          }
-          
-          // If no profiles, check email verification status
-          const response = await fetch(`/api/users/${user.uid}`);
-          if (response.ok) {
-            const userData = await response.json();
-            console.log('Email verification check - userData:', userData);
-            console.log('Email validated:', userData.emailValidated);
-            
-            // Only show verification if user exists and email is explicitly false (not true or null)
-            if (userData && userData.emailValidated === false) {
-              console.log('User needs email verification - showing dialog');
-              setUserNeedsVerification(true);
-              setShowEmailVerification(true);
-            } else {
-              console.log('User email already verified or validation not needed');
-              setUserNeedsVerification(false);
-              setShowEmailVerification(false);
-            }
-          }
-        } catch (error) {
-          console.error('Error checking email verification status:', error);
-          // On error, don't show verification dialog
-          setUserNeedsVerification(false);
-          setShowEmailVerification(false);
-        }
-      } else {
-        setUserNeedsVerification(false);
-        setShowEmailVerification(false);
-      }
-    };
-
-    // Add a small delay for new users coming from onboarding to ensure data is ready
-    const timer = setTimeout(checkEmailVerification, 500);
-    return () => clearTimeout(timer);
+    // Always set verification to false - email verification is disabled
+    setUserNeedsVerification(false);
+    setShowEmailVerification(false);
   }, [user]);
 
   const handleEmailVerificationComplete = async () => {
