@@ -67,7 +67,10 @@ export default function NewDashboard() {
       if (!response.ok) throw new Error('Failed to create collection');
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      // Store the collecting profile ID for dashboard selection
+      localStorage.setItem('lastCollectingProfile', variables.profileId.toString());
+      
       // Invalidate all relevant queries to refresh the dashboard in real-time
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
@@ -95,10 +98,31 @@ export default function NewDashboard() {
     }
   });
 
-  // Initialize selected profile with first available profile
+  // Initialize selected profile with priority: lastCollectingProfile > self profile > first profile
   useEffect(() => {
     if (profiles && profiles.length > 0 && selectedProfileId === 0) {
-      setSelectedProfileId(profiles[0].id);
+      // Check for last collecting profile from localStorage
+      const lastCollectingProfile = localStorage.getItem('lastCollectingProfile');
+      
+      if (lastCollectingProfile) {
+        const lastProfileId = Number(lastCollectingProfile);
+        const lastProfile = profiles.find((p: any) => p.id === lastProfileId);
+        
+        if (lastProfile) {
+          setSelectedProfileId(lastProfileId);
+          // Clear the stored profile after using it
+          localStorage.removeItem('lastCollectingProfile');
+          return;
+        }
+      }
+      
+      // Fallback to self profile if available, otherwise first profile
+      const selfProfile = profiles.find((p: any) => p.isSelf);
+      if (selfProfile) {
+        setSelectedProfileId(selfProfile.id);
+      } else {
+        setSelectedProfileId(profiles[0].id);
+      }
     }
   }, [profiles, selectedProfileId]);
 
