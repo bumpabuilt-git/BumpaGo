@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, Search, User, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,7 @@ export default function CollectionConfirmationModal({
   const [showManageCollectors, setShowManageCollectors] = useState(false);
   const [guestEmail, setGuestEmail] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [showEmailTooltip, setShowEmailTooltip] = useState(false);
   const [showAgeVerification, setShowAgeVerification] = useState(false);
   const [birthMonth, setBirthMonth] = useState("");
   const [birthDay, setBirthDay] = useState("");
@@ -445,8 +447,22 @@ export default function CollectionConfirmationModal({
     if (!isOpen) {
       setShowCamera(false);
       setIsDescriptionExpanded(false);
+      setShowEmailTooltip(false);
     }
   }, [isOpen]);
+
+  // Show email tooltip after 2 seconds for non-authenticated users
+  useEffect(() => {
+    if (!user && fromQRScan && !showAgeVerification && !showCollectorInfo && isOpen) {
+      const timer = setTimeout(() => {
+        setShowEmailTooltip(true);
+      }, 2000);
+
+      return () => clearTimeout(timer);
+    } else {
+      setShowEmailTooltip(false);
+    }
+  }, [user, fromQRScan, showAgeVerification, showCollectorInfo, isOpen]);
 
   const handleCollectWithoutPhoto = () => {
     console.log("Collecting without photo for profile:", profileId);
@@ -652,16 +668,25 @@ export default function CollectionConfirmationModal({
                     <label className="text-sm font-medium text-gray-700 mb-2 block">
                       Email address:
                     </label>
-                    <input
-                      type="email"
-                      value={guestEmail}
-                      onChange={handleEmailChange}
-                      placeholder="Enter your email to collect this item"
-                      className={`w-full p-2 border rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075] ${
-                        emailError ? 'border-red-500' : 'border-gray-300'
-                      }`}
-                      disabled={isCollecting || isCheckingEmail}
-                    />
+                    <TooltipProvider>
+                      <Tooltip open={showEmailTooltip} onOpenChange={setShowEmailTooltip}>
+                        <TooltipTrigger asChild>
+                          <input
+                            type="email"
+                            value={guestEmail}
+                            onChange={handleEmailChange}
+                            placeholder="Enter your email to collect this item"
+                            className={`w-full p-2 border rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075] ${
+                              emailError ? 'border-red-500' : 'border-gray-300'
+                            }`}
+                            disabled={isCollecting || isCheckingEmail}
+                          />
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="bg-[#173075] text-white border-[#173075]">
+                          <p>Enter your email here to start your collection!</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                     {emailError && (
                       <p className="text-red-500 text-sm mt-1">{emailError}</p>
                     )}
