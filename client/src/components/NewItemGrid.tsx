@@ -190,7 +190,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
 
                 {/* Item image container */}
                 <div className="w-full aspect-[4/3] mb-2 overflow-hidden relative bg-white">
-                  <div className="w-full h-full grayscale">
+                  <div className={`w-full h-full ${!isCollectedByProfile ? 'grayscale' : ''}`}>
                     {item.imageUrl ? (
                       <img
                         src={item.imageUrl}
@@ -210,9 +210,8 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                   
                   {/* Collection Status Badge */}
                   {isCollectedByProfile && (
-                    <div className="absolute top-2 left-2 bg-green-500 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-                      <Check className="h-3 w-3" />
-                      Collected
+                    <div className="absolute top-2 left-2 bg-green-500 text-white rounded-full shadow-lg p-1 flex items-center justify-center">
+                      <Check className="h-4 w-4" />
                     </div>
                   )}
                   
@@ -221,7 +220,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                     const totalCollected = allCollections?.filter(c => c.itemId === item.id && c.photoStatus === 'approved').length || 0;
                     const remaining = Math.max(0, (item.quantityAvailable || 1) - totalCollected);
                     return (
-                      <div className={`absolute top-2 ${isCollectedByProfile ? 'left-24' : 'left-2'} bg-[#E7A74F] text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1`}>
+                      <div className={`absolute top-2 ${isCollectedByProfile ? 'left-12' : 'left-2'} bg-[#E7A74F] text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1`}>
                         <Star className="h-3 w-3 fill-white" />
                         {remaining} left
                       </div>
