@@ -32,7 +32,7 @@ export default function NewDashboard() {
   });
 
   const { data: items } = useQuery({
-    queryKey: ["/api/items"],
+    queryKey: ["/api/admin/items"],
     enabled: true,
   });
 
