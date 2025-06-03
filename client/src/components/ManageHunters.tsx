@@ -1,35 +1,43 @@
 import { useState, useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, User, Users, RefreshCw } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { Users, User, Plus } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import type { Profile } from "@/types";
+import { apiRequest } from "@/lib/queryClient";
+
+interface Profile {
+  id: number;
+  userId: number;
+  firstName: string;
+  lastName: string;
+  birthMonth?: number;
+  birthDay?: number;
+  isSelf: boolean;
+  createdAt: string;
+}
 
 interface ManageCollectorsProps {
   isOpen: boolean;
   onClose: () => void;
   firebaseUid: string;
-  currentProfileId: number;
-  onProfileAdded?: () => void; // Optional callback for when a profile is successfully added
+  currentProfileId?: number | null;
+  onProfileAdded?: () => void;
 }
 
 export default function ManageCollectors({ isOpen, onClose, firebaseUid, currentProfileId, onProfileAdded }: ManageCollectorsProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showAddForm, setShowAddForm] = useState(false);
-  const [showWhoQuestion, setShowWhoQuestion] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [birthMonth, setBirthMonth] = useState<number | undefined>(undefined);
   const [birthDay, setBirthDay] = useState<number | undefined>(undefined);
-  const [isForSelf, setIsForSelf] = useState(false);
 
   // Get all profiles for this user
   const { data: profiles, isLoading: profilesLoading } = useQuery({
@@ -67,29 +75,22 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
   // Debug: Log the profiles data
   console.log("ManageHunters - profiles data:", profiles);
 
-  // Check if there's already a self profile
-  const hasSelfProfile = profiles?.some((profile: Profile) => profile.isSelf) || false;
-
   const createProfileMutation = useMutation({
     mutationFn: async (profileData: { userId: number; firstName: string; lastName: string; birthMonth?: number; birthDay?: number; isSelf: boolean }) => {
       return apiRequest("POST", `/api/profiles`, profileData);
     },
     onSuccess: () => {
-      // Invalidate the correct query key to refresh the profiles list
       queryClient.invalidateQueries({ queryKey: ["/api/profiles/by-firebase", firebaseUid] });
       setShowAddForm(false);
-      setShowWhoQuestion(false);
       setFirstName("");
       setLastName("");
       setBirthMonth(undefined);
       setBirthDay(undefined);
-      setIsForSelf(false);
       toast({
         title: "Success",
-        description: "Hunter profile created successfully!",
+        description: "Collector profile created successfully!",
       });
       
-      // Call the custom success callback if provided
       if (onProfileAdded) {
         onProfileAdded();
       }
@@ -98,61 +99,27 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
       console.error("Error creating profile:", error);
       toast({
         title: "Error",
-        description: "Failed to create hunter profile. Please try again.",
+        description: "Failed to create collector profile. Please try again.",
         variant: "destructive",
       });
     },
   });
 
   const handleAddHunterClick = () => {
-    if (hasSelfProfile) {
-      // Skip the "who" question and go straight to name form for someone else
-      setIsForSelf(false);
-      setShowAddForm(true);
-    } else {
-      // Show the "who" question first
-      setShowWhoQuestion(true);
-    }
-  };
-
-  const handleWhoSelection = (isSelf: boolean) => {
-    setIsForSelf(isSelf);
-    
-    if (isSelf && userData) {
-      // Auto-populate all fields from user document
-      setFirstName((userData as any).firstName || "");
-      setLastName((userData as any).lastName || "");
-      
-      // Extract birth month and day from dateOfBirth
-      if ((userData as any).dateOfBirth) {
-        const [year, month, day] = (userData as any).dateOfBirth.split('-');
-        setBirthMonth(parseInt(month));
-        setBirthDay(parseInt(day));
-      }
-    } else {
-      // Clear fields for someone else
-      setFirstName("");
-      setLastName("");
-      setBirthMonth(undefined);
-      setBirthDay(undefined);
-    }
-    
-    setShowWhoQuestion(false);
     setShowAddForm(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firstName.trim() || !lastName.trim()) {
+    if (!firstName.trim()) {
       toast({
         title: "Error",
-        description: "Please enter both first and last name.",
+        description: "Please enter a first name.",
         variant: "destructive",
       });
       return;
     }
 
-    // Get userId from user data or existing profiles
     const userId = (userData as any)?.id || profiles?.[0]?.userId;
     if (!userId) {
       toast({
@@ -163,39 +130,41 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
       return;
     }
 
-    // Extract birth month and day for profile
-    let profileBirthMonth = undefined;
-    let profileBirthDay = undefined;
-    
-    if (isForSelf && (userData as any)?.dateOfBirth) {
-      // Auto-populate from user's date of birth (YYYY-MM-DD format)
-      const [year, month, day] = (userData as any).dateOfBirth.split('-');
-      profileBirthMonth = parseInt(month);
-      profileBirthDay = parseInt(day);
-    } else if (!isForSelf) {
-      // Use manually selected values for other profiles
-      profileBirthMonth = birthMonth;
-      profileBirthDay = birthDay;
-    }
-
     createProfileMutation.mutate({
       userId: userId,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
-      birthMonth: profileBirthMonth,
-      birthDay: profileBirthDay,
-      isSelf: isForSelf,
+      birthMonth: birthMonth,
+      birthDay: birthDay,
+      isSelf: false,
     });
   };
 
   const handleClose = () => {
     setShowAddForm(false);
-    setShowWhoQuestion(false);
     setFirstName("");
     setLastName("");
-    setIsForSelf(false);
+    setBirthMonth(undefined);
+    setBirthDay(undefined);
     onClose();
   };
+
+  const months = [
+    { value: 1, label: "January" },
+    { value: 2, label: "February" },
+    { value: 3, label: "March" },
+    { value: 4, label: "April" },
+    { value: 5, label: "May" },
+    { value: 6, label: "June" },
+    { value: 7, label: "July" },
+    { value: 8, label: "August" },
+    { value: 9, label: "September" },
+    { value: 10, label: "October" },
+    { value: 11, label: "November" },
+    { value: 12, label: "December" }
+  ];
+
+  const days = Array.from({ length: 31 }, (_, i) => i + 1);
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -236,7 +205,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
           </div>
 
           {/* Add Hunter Button or Forms */}
-          {!showWhoQuestion && !showAddForm ? (
+          {!showAddForm ? (
             <Button
               onClick={handleAddHunterClick}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white border-0"
@@ -245,144 +214,77 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
               <Plus className="mr-2 h-4 w-4" />
               Add Collector
             </Button>
-          ) : showWhoQuestion ? (
-            <Card className="p-4">
-              <div className="space-y-4">
-                <p className="text-center text-gray-700 font-medium">Who will be collecting?</p>
-                <div className="space-y-2">
-                  <Button
-                    onClick={() => handleWhoSelection(true)}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white border-0"
-                    style={{ backgroundColor: '#2563eb', color: 'white' }}
-                  >
-                    This is for me
-                  </Button>
-                  <Button
-                    onClick={() => handleWhoSelection(false)}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white border-0"
-                    style={{ backgroundColor: '#2563eb', color: 'white' }}
-                  >
-                    This is for someone else
-                  </Button>
-                </div>
-                <Button
-                  onClick={() => setShowWhoQuestion(false)}
-                  variant="outline"
-                  className="w-full"
-                >
-                  Cancel
-                </Button>
-              </div>
-            </Card>
           ) : (
             <Card className="p-4">
               <form onSubmit={handleSubmit} className="space-y-4">
-                {isForSelf ? (
-                  // Show confirmation for self profile with auto-populated data
-                  <div className="space-y-4">
-                    <div className="text-center">
-                      <h3 className="text-lg font-semibold text-gray-800">Create Your Profile</h3>
-                      <p className="text-sm text-gray-600 mt-2">
-                        We'll use your account information to create your collector profile:
-                      </p>
-                    </div>
-                    
-                    <div className="bg-gray-50 p-4 rounded-lg space-y-2">
-                      <div className="flex justify-between">
-                        <span className="font-medium text-gray-700">Name:</span>
-                        <span className="text-gray-900">{firstName} {lastName}</span>
-                      </div>
-                      {birthMonth && birthDay && (
-                        <div className="flex justify-between">
-                          <span className="font-medium text-gray-700">Birthday:</span>
-                          <span className="text-gray-900">
-                            {new Date(0, birthMonth - 1).toLocaleString('default', { month: 'long' })} {birthDay}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  // Show form fields for someone else
-                  <>
-                    <div>
-                      <Label htmlFor="firstName">First Name</Label>
-                      <Input
-                        id="firstName"
-                        value={firstName}
-                        onChange={(e) => setFirstName(e.target.value)}
-                        placeholder="Enter first name"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="lastName">Last Name</Label>
-                      <Input
-                        id="lastName"
-                        value={lastName}
-                        onChange={(e) => setLastName(e.target.value)}
-                        placeholder="Enter last name"
-                        required
-                      />
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="birthMonth">Birth Month (Optional)</Label>
-                        <Select 
-                          value={birthMonth?.toString() || ""} 
-                          onValueChange={(value) => setBirthMonth(value ? parseInt(value) : undefined)}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select month" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="1">January</SelectItem>
-                            <SelectItem value="2">February</SelectItem>
-                            <SelectItem value="3">March</SelectItem>
-                            <SelectItem value="4">April</SelectItem>
-                            <SelectItem value="5">May</SelectItem>
-                            <SelectItem value="6">June</SelectItem>
-                            <SelectItem value="7">July</SelectItem>
-                            <SelectItem value="8">August</SelectItem>
-                            <SelectItem value="9">September</SelectItem>
-                            <SelectItem value="10">October</SelectItem>
-                            <SelectItem value="11">November</SelectItem>
-                            <SelectItem value="12">December</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      
-                      <div>
-                        <Label htmlFor="birthDay">Birth Day (Optional)</Label>
-                        <Select 
-                          value={birthDay?.toString() || ""} 
-                          onValueChange={(value) => setBirthDay(value ? parseInt(value) : undefined)}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select day" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
-                              <SelectItem key={day} value={day.toString()}>
-                                {day}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  </>
-                )}
+                <div>
+                  <Label htmlFor="firstName">First Name</Label>
+                  <Input
+                    id="firstName"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="Enter first name"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lastName">Last Initial</Label>
+                  <Input
+                    id="lastName"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Enter last initial"
+                  />
+                </div>
                 
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="birthMonth">Birth Month (Optional)</Label>
+                    <Select 
+                      value={birthMonth?.toString() || ""} 
+                      onValueChange={(value) => setBirthMonth(value ? parseInt(value) : undefined)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select month" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {months.map((month) => (
+                          <SelectItem key={month.value} value={month.value.toString()}>
+                            {month.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="birthDay">Birth Day (Optional)</Label>
+                    <Select 
+                      value={birthDay?.toString() || ""} 
+                      onValueChange={(value) => setBirthDay(value ? parseInt(value) : undefined)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select day" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {days.map((day) => (
+                          <SelectItem key={day} value={day.toString()}>
+                            {day}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="flex space-x-2">
                   <Button
                     type="submit"
-                    disabled={createProfileMutation.isPending}
                     className="flex-1 bg-blue-600 hover:bg-blue-700 text-white border-0"
                     style={{ backgroundColor: '#2563eb', color: 'white' }}
+                    disabled={createProfileMutation.isPending}
                   >
-                    {createProfileMutation.isPending ? "Adding..." : "Add Collector"}
+                    {createProfileMutation.isPending ? "Creating..." : "Create Profile"}
                   </Button>
                   <Button
                     type="button"
