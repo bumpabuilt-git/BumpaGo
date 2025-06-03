@@ -192,10 +192,10 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-3">
-            <Users className="h-5 w-5" />
+      <DialogContent className="sm:max-w-md bg-white border-2 border-[#173075] rounded-xl shadow-xl">
+        <DialogHeader className="pb-4 border-b border-gray-200">
+          <DialogTitle className="flex items-center gap-3 text-xl font-bold text-[#173075]">
+            <Users className="h-6 w-6 text-[#173075]" />
             Manage Collectors
           </DialogTitle>
         </DialogHeader>
@@ -204,16 +204,16 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
           {/* Profiles List */}
           <div className="space-y-2">
             {profiles && profiles.length > 0 ? profiles.map((profile: Profile) => (
-              <div key={profile.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                <div className="h-8 w-8 rounded-full bg-primary-100 flex items-center justify-center">
-                  <User className="h-4 w-4 text-primary-600" />
+              <div key={profile.id} className="flex items-center gap-3 p-4 bg-[#f8fafc] border border-gray-200 rounded-xl hover:border-[#173075] transition-colors">
+                <div className="h-10 w-10 rounded-full bg-[#173075] flex items-center justify-center">
+                  <User className="h-5 w-5 text-white" />
                 </div>
                 <div className="flex-1">
-                  <p className="font-medium text-gray-900">
+                  <p className="font-semibold text-[#173075] text-lg">
                     {profile.firstName} {profile.lastName}
                   </p>
                   {profile.isSelf && (
-                    <Badge variant="secondary" className="text-xs mt-1">
+                    <Badge variant="secondary" className="text-xs mt-1 bg-[#173075] text-white hover:bg-[#173075]">
                       You
                     </Badge>
                   )}
@@ -222,16 +222,16 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
                   variant="ghost"
                   size="sm"
                   onClick={() => handleEditProfile(profile)}
-                  className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600"
+                  className="h-9 w-9 p-0 text-[#173075] hover:text-white hover:bg-[#173075] border border-[#173075] rounded-lg transition-colors"
                 >
                   <Edit className="h-4 w-4" />
                 </Button>
               </div>
             )) : (
-              <div className="text-center py-6">
-                <User className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-                <p className="text-gray-500 text-sm">No collectors yet</p>
-                <p className="text-gray-400 text-xs">Add your first collector to get started</p>
+              <div className="text-center py-8 bg-[#f8fafc] border-2 border-dashed border-gray-300 rounded-xl">
+                <User className="h-16 w-16 text-[#173075] mx-auto mb-4" />
+                <p className="text-[#173075] text-lg font-semibold">No collectors yet</p>
+                <p className="text-gray-600 text-sm mt-1">Add your first collector to get started</p>
               </div>
             )}
           </div>
@@ -240,43 +240,44 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
           {!showAddForm ? (
             <Button
               onClick={handleAddHunterClick}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white border-0"
-              style={{ backgroundColor: '#2563eb', color: 'white' }}
+              className="w-full bg-[#173075] hover:bg-[#173075]/90 text-white border-0 font-semibold text-lg py-3 rounded-xl transition-colors shadow-lg"
             >
-              <Plus className="mr-2 h-4 w-4" />
+              <Plus className="mr-2 h-5 w-5" />
               Add Collector
             </Button>
           ) : (
-            <Card className="p-4">
-              <form onSubmit={handleSubmit} className="space-y-4">
+            <Card className="p-6 border-2 border-[#173075] rounded-xl shadow-lg bg-white">
+              <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
-                  <Label htmlFor="firstName">First Name</Label>
+                  <Label htmlFor="firstName" className="text-[#173075] font-semibold text-sm">First Name</Label>
                   <Input
                     id="firstName"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="Enter first name"
                     required
+                    className="mt-2 border-2 border-gray-300 focus:border-[#173075] focus:ring-[#173075] rounded-lg"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="lastName">Last Initial</Label>
+                  <Label htmlFor="lastName" className="text-[#173075] font-semibold text-sm">Last Initial</Label>
                   <Input
                     id="lastName"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="Enter last initial"
+                    className="mt-2 border-2 border-gray-300 focus:border-[#173075] focus:ring-[#173075] rounded-lg"
                   />
                 </div>
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="birthMonth">Birth Month (Optional)</Label>
+                    <Label htmlFor="birthMonth" className="text-[#173075] font-semibold text-sm">Birth Month (Optional)</Label>
                     <Select 
                       value={birthMonth?.toString() || ""} 
                       onValueChange={(value) => setBirthMonth(value ? parseInt(value) : undefined)}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="mt-2 border-2 border-gray-300 focus:border-[#173075] focus:ring-[#173075] rounded-lg">
                         <SelectValue placeholder="Select month" />
                       </SelectTrigger>
                       <SelectContent>
@@ -290,12 +291,12 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
                   </div>
                   
                   <div>
-                    <Label htmlFor="birthDay">Birth Day (Optional)</Label>
+                    <Label htmlFor="birthDay" className="text-[#173075] font-semibold text-sm">Birth Day (Optional)</Label>
                     <Select 
                       value={birthDay?.toString() || ""} 
                       onValueChange={(value) => setBirthDay(value ? parseInt(value) : undefined)}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="mt-2 border-2 border-gray-300 focus:border-[#173075] focus:ring-[#173075] rounded-lg">
                         <SelectValue placeholder="Select day" />
                       </SelectTrigger>
                       <SelectContent>
