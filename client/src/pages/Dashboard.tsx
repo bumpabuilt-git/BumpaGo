@@ -374,7 +374,8 @@ export default function Dashboard() {
     return null;
   }
 
-  if (profilesLoading || !allProfiles) {
+  // Only show loading for logged-in users who are still loading profiles
+  if (user.uid && (profilesLoading || !allProfiles)) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
