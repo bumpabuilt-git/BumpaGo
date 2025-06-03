@@ -309,26 +309,22 @@ export default function CollectionConfirmationModal({
                     Item Collected!
                   </Button>
                 ) : fromQRScan ? (
-                  // QR scan mode - check for login before allowing collection
-                  !profiles || profiles.length === 0 ? (
-                    <Button
-                      disabled
-                      className="w-full bg-gray-400 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
-                    >
-                      Login Required to Collect
-                    </Button>
-                  ) : (
-                    <Button
-                      onClick={() => {
-                        console.log("Collecting item from QR scan for profile:", selectedProfileId);
-                        onCollect(selectedProfileId, false);
-                      }}
-                      disabled={isCollecting || selectedProfileId === 0}
-                      className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
-                    >
-                      {isCollecting ? "Collecting..." : "Add to my Collection"}
-                    </Button>
-                  )
+                  // QR scan mode - always show navy button, but disable if not logged in
+                  <Button
+                    onClick={() => {
+                      if (!profiles || profiles.length === 0) {
+                        // Could show a toast or redirect to login here
+                        console.log("Login required to collect");
+                        return;
+                      }
+                      console.log("Collecting item from QR scan for profile:", selectedProfileId);
+                      onCollect(selectedProfileId, false);
+                    }}
+                    disabled={isCollecting || (!profiles || profiles.length === 0) || selectedProfileId === 0}
+                    className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
+                  >
+                    {isCollecting ? "Collecting..." : "Add to my Collection"}
+                  </Button>
                 ) : (
                   // Regular mode - always show scan QR code option
                   <Button
