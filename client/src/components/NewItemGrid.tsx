@@ -6,9 +6,10 @@ import toolboxLogo from "@assets/bumpa built toolbox only.png";
 interface NewItemGridProps {
   onItemClick?: (item: any, location: any) => void;
   huntId?: number | null;
+  profileId?: number;
 }
 
-export default function NewItemGrid({ onItemClick, huntId }: NewItemGridProps) {
+export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemGridProps) {
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
   });
@@ -24,6 +25,13 @@ export default function NewItemGrid({ onItemClick, huntId }: NewItemGridProps) {
   // Fetch all collections to calculate exclusive item quantities
   const { data: allCollections } = useQuery({
     queryKey: ["/api/admin/collections"],
+  });
+
+  // Fetch collections for specific profile if profileId is provided
+  const { data: profileCollections } = useQuery({
+    queryKey: ["/api/collections", profileId],
+    queryFn: () => fetch(`/api/collections/${profileId}`).then(res => res.json()),
+    enabled: !!profileId,
   });
 
   // Find the active hunt by huntId or fallback to earliest start date that hasn't passed end date
@@ -146,10 +154,19 @@ export default function NewItemGrid({ onItemClick, huntId }: NewItemGridProps) {
           
           const globalCollectionCount = getGlobalCollectionCount(item.id);
           
+          // Check if this item is collected by the selected profile
+          const isCollectedByProfile = profileId && profileCollections 
+            ? profileCollections.some((c: any) => c.itemId === item.id && c.photoStatus === 'approved')
+            : false;
+          
           return (
             <Card 
               key={item.id}
-              className={`border-4 rounded-xl overflow-hidden shadow-lg cursor-pointer transition-transform hover:scale-105 bg-[#d9d9d9] border-[#737373]`}
+              className={`border-4 rounded-xl overflow-hidden shadow-lg cursor-pointer transition-transform hover:scale-105 ${
+                isCollectedByProfile 
+                  ? 'bg-green-100 border-green-500' 
+                  : 'bg-[#d9d9d9] border-[#737373]'
+              }`}
               onClick={() => onItemClick?.(item, assignedLocation)}
             >
               <CardContent className="p-2">
@@ -191,12 +208,20 @@ export default function NewItemGrid({ onItemClick, huntId }: NewItemGridProps) {
                     )}
                   </div>
                   
+                  {/* Collection Status Badge */}
+                  {isCollectedByProfile && (
+                    <div className="absolute top-2 left-2 bg-green-500 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                      <Check className="h-3 w-3" />
+                      Collected
+                    </div>
+                  )}
+                  
                   {/* Exclusive Item Badge */}
                   {(item.isExclusive === true) && (() => {
                     const totalCollected = allCollections?.filter(c => c.itemId === item.id && c.photoStatus === 'approved').length || 0;
                     const remaining = Math.max(0, (item.quantityAvailable || 1) - totalCollected);
                     return (
-                      <div className="absolute top-2 left-2 bg-[#E7A74F] text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                      <div className={`absolute top-2 ${isCollectedByProfile ? 'left-24' : 'left-2'} bg-[#E7A74F] text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1`}>
                         <Star className="h-3 w-3 fill-white" />
                         {remaining} left
                       </div>
