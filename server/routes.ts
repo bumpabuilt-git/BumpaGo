@@ -435,6 +435,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update user by document ID
+  app.patch("/api/users/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      console.log(`Updating user ${id} with:`, updates);
+      
+      // Update the user document directly in Firestore
+      const userRef = adminDb.collection('users').doc(id);
+      await userRef.update(updates);
+      
+      // Get the updated document
+      const updatedDoc = await userRef.get();
+      const updatedUser = { id: updatedDoc.id, ...updatedDoc.data() };
+      
+      console.log("User updated successfully:", updatedUser);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update user" });
+    }
+  });
+
   // Check if user exists by email
   app.post("/api/users/check-email", async (req, res) => {
     try {
@@ -459,7 +483,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         res.json({ 
           exists: true, 
-          user: userData 
+          user: { ...userData, id: userDoc.id }
         });
       } else {
         res.json({ exists: false });
