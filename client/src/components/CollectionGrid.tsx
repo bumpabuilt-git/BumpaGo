@@ -47,6 +47,7 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
   console.log("CollectionGrid - filteredItems:", filteredItems);
   console.log("CollectionGrid - collections:", collections);
   console.log("CollectionGrid - allCollections:", allCollections);
+  console.log("CollectionGrid - Starting render logic...");
 
   const getCollectionForItem = (itemId: number) => {
     return collections?.find((c: any) => c.itemId === itemId);
