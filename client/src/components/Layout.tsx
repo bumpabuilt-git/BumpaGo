@@ -87,7 +87,7 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                       <Users className="mr-2 h-4 w-4" />
                       Manage Collectors
                     </DropdownMenuItem>
-                    {(currentUser?.roles?.includes('admin') || currentUser?.roles?.includes('moderator') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
+                    {((currentUser as any)?.roles?.includes('admin') || (currentUser as any)?.roles?.includes('moderator') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
                       <>
                         <DropdownMenuItem onClick={() => setLocation('/admin')}>
                           <Settings className="mr-2 h-4 w-4" />
