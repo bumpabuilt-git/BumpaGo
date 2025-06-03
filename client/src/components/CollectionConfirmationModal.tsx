@@ -40,6 +40,7 @@ export default function CollectionConfirmationModal({
   const [showCamera, setShowCamera] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState(profileId);
+  const [guestEmail, setGuestEmail] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -300,6 +301,24 @@ export default function CollectionConfirmationModal({
                   </div>
                 )}
 
+                {/* Email Input for Non-Authenticated Users */}
+                {!user && fromQRScan && (
+                  <div className="mb-4">
+                    <label htmlFor="guestEmail" className="block text-sm font-medium text-gray-700 mb-2">
+                      Email Address (required)
+                    </label>
+                    <input
+                      type="email"
+                      id="guestEmail"
+                      value={guestEmail}
+                      onChange={(e) => setGuestEmail(e.target.value)}
+                      placeholder="Enter your email address"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                      required
+                    />
+                  </div>
+                )}
+
                 {/* Collection Button */}
                 {hasCollectedItem ? (
                   <Button
@@ -312,6 +331,22 @@ export default function CollectionConfirmationModal({
                   // QR scan mode - always show enabled navy button
                   <Button
                     onClick={() => {
+                      if (!user && (!guestEmail || !guestEmail.trim())) {
+                        toast({
+                          title: "Email Required",
+                          description: "Please enter your email address to collect this item.",
+                          variant: "destructive",
+                        });
+                        return;
+                      }
+                      if (!user && guestEmail && !guestEmail.includes("@")) {
+                        toast({
+                          title: "Invalid Email",
+                          description: "Please enter a valid email address.",
+                          variant: "destructive",
+                        });
+                        return;
+                      }
                       if (!profiles || profiles.length === 0) {
                         // Could show a toast or redirect to login here
                         console.log("Login required to collect");
