@@ -5,7 +5,7 @@ import { Check, Lock, Search, Star, MapPin } from "lucide-react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
 
 interface CollectionGridProps {
-  profileId: number;
+  profileId?: number;
   huntId?: number | null;
   onItemClick?: (item: any, location: any) => void;
 }
