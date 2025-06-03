@@ -86,6 +86,10 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setLocation('/dashboard')}>
+                    <Menu className="mr-2 h-4 w-4" />
+                    Dashboard
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => window.open('https://bumpabuilt.com/', '_blank')}>
                     <ExternalLink className="mr-2 h-4 w-4" />
                     Visit the Store
