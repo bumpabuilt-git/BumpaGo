@@ -1677,6 +1677,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/admin/reports/collection-stats", requireAdmin, async (req, res) => {
+    try {
+      const allCollections = await storage.getAllCollections();
+      const allHunts = await storage.getAllHunts();
+      const allItems = await storage.getAllItems();
+      
+      // Group collections by hunt (collections -> items -> hunts)
+      const collectionsByHunt = allHunts.map(hunt => {
+        const huntItems = allItems.filter(item => item.huntId === hunt.id);
+        const huntItemIds = huntItems.map(item => item.id);
+        const huntCollections = allCollections.filter(collection => 
+          huntItemIds.includes(collection.itemId)
+        );
+        return {
+          huntId: hunt.id,
+          huntName: hunt.name,
+          collectionsCount: huntCollections.length
+        };
+      });
+      
+      res.json({
+        totalCollections: allCollections.length,
+        collectionsByHunt
+      });
+    } catch (error: any) {
+      console.error("Error fetching collection stats:", error);
+      res.status(500).json({ message: "Failed to fetch collection statistics" });
+    }
+  });
+
   // Collection Validation API Routes
   app.get("/api/admin/raffle-entries", requireAdmin, async (req, res) => {
     try {
