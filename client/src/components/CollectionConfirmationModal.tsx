@@ -711,7 +711,7 @@ export default function CollectionConfirmationModal({
                 {!user && fromQRScan && showAgeVerification && !showCollectorInfo && (
                   <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <p className="text-sm text-gray-700 mb-3">
-                      Account holders must be 13 years or older to ensure compliance with child privacy laws per COPPA. You will create profiles for yourself and your family members on the next screen.
+                      Account holders must be 13 years or older to ensure compliance with child privacy laws per COPPA. You can create profiles for yourself and/or your family members on the next screen.
                     </p>
                     <label className="text-sm font-medium text-gray-700 mb-2 block">
                       Date of Birth:
@@ -863,6 +863,9 @@ export default function CollectionConfirmationModal({
                     <label className="text-sm font-medium text-gray-700 mb-2 block">
                       Who is collecting this item?
                     </label>
+                    <p className="text-xs text-gray-500 mb-3">
+                      Collectors can be you, your family, or friends. You can add more collectors after you log in.
+                    </p>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="text-xs text-gray-600 mb-1 block">First Name</label>
@@ -888,9 +891,6 @@ export default function CollectionConfirmationModal({
                         />
                       </div>
                     </div>
-                    <p className="text-xs text-gray-500 mt-2">
-                      Collectors can be you, your family, or friends. You can add more collectors after you log in.
-                    </p>
                     {collectorError && (
                       <p className="text-red-500 text-sm mt-2">{collectorError}</p>
                     )}
