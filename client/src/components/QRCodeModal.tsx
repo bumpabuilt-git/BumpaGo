@@ -94,7 +94,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       const huntParam = currentParams.get('hunt');
       
       // Build new URL with QR parameter
-      let newUrl = '/new-dashboard';
+      let newUrl = '/';
       const newParams = new URLSearchParams();
       if (huntParam) {
         newParams.set('hunt', huntParam);

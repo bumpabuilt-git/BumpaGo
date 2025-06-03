@@ -44,10 +44,9 @@ export function useProfileCheck() {
                 console.log('User info incomplete but QR code present - allowing collection to proceed');
                 setNeedsOnboarding(false);
               } else {
-                // No QR code, send to onboarding for user info update
-                console.log('User info incomplete - redirecting to onboarding for user update');
-                setNeedsOnboarding(true);
-                setLocation("/onboarding");
+                // No QR code, keep user on home page for user info update
+                console.log('User info incomplete - user can update info on home page');
+                setNeedsOnboarding(false);
               }
             } else {
               console.log('Profiles found and user info complete, user can stay on dashboard');

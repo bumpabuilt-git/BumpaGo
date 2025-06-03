@@ -10,8 +10,6 @@ import Login from "@/pages/Login";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import AuthAction from "@/pages/AuthAction";
-import Onboarding from "@/pages/Onboarding";
-import Dashboard from "@/pages/Dashboard";
 import NewDashboard from "@/pages/NewDashboard";
 import Collection from "@/pages/Collection";
 import Moderation from "@/pages/Moderation";
@@ -143,9 +141,9 @@ function Router() {
         window.history.replaceState({}, '', newUrl.toString());
         // Navigate to the intended page
         window.location.href = `/${pendingRedirect}`;
-      } else if (pendingItem?.qrCode && window.location.pathname !== '/new-dashboard') {
-        console.log("App: User logged in with pending QR code, redirecting to new-dashboard:", pendingItem.qrCode);
-        window.location.href = `/new-dashboard?qr=${pendingItem.qrCode}`;
+      } else if (pendingItem?.qrCode && window.location.pathname !== '/') {
+        console.log("App: User logged in with pending QR code, redirecting to home:", pendingItem.qrCode);
+        window.location.href = `/?qr=${pendingItem.qrCode}`;
       }
     }
   }, [user, pendingItem]);
@@ -211,17 +209,7 @@ function Router() {
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
       <Route path="/auth-action" component={AuthAction} />
-      <Route path="/onboarding">
-        <ProtectedRoute>
-          <Onboarding />
-        </ProtectedRoute>
-      </Route>
-      <Route path="/dashboard">
-        <ProtectedRoute>
-          <Dashboard />
-        </ProtectedRoute>
-      </Route>
-      <Route path="/new-dashboard" component={NewDashboard} />
+      <Route path="/" component={NewDashboard} />
       <Route path="/collect/:qrCode" component={Collection} />
       <Route path="/moderation">
         <ProtectedRoute>

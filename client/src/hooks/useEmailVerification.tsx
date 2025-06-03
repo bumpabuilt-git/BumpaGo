@@ -104,21 +104,21 @@ export function useEmailVerification() {
             const qrCode = qrFromUrl || pendingItem?.qrCode;
             
             if (qrCode) {
-              setLocation(`/onboarding?qr=${qrCode}`);
+              setLocation(`/?qr=${qrCode}`);
             } else {
-              setLocation("/onboarding");
+              setLocation("/");
             }
           } else {
-            // Existing user goes to dashboard
+            // Existing user goes to home
             // Check for QR code from URL or context
             const urlParams = new URLSearchParams(window.location.search);
             const qrFromUrl = urlParams.get('qr');
             const qrCode = qrFromUrl || pendingItem?.qrCode;
             
             if (qrCode) {
-              setLocation(`/dashboard?qr=${qrCode}`);
+              setLocation(`/?qr=${qrCode}`);
             } else {
-              setLocation("/dashboard");
+              setLocation("/");
             }
           }
         }
