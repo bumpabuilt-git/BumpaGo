@@ -3,7 +3,7 @@ import NewItemGrid from "@/components/NewItemGrid";
 import NewDashboardBanner from "@/components/NewDashboardBanner";
 import Leaderboard from "@/components/Leaderboard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trophy } from "lucide-react";
+import { Trophy, ChevronDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 export default function NewDashboard() {
@@ -73,6 +73,137 @@ export default function NewDashboard() {
           <Leaderboard huntId={selectedHuntId} />
         </TabsContent>
       </Tabs>
+
+      {/* Other Active Collections Section */}
+      {(() => {
+        const now = new Date();
+        const otherActiveHunts = hunts?.filter((hunt: any) => {
+          const endDate = new Date(hunt.endDate);
+          return hunt.isActive && endDate > now && hunt.id !== selectedHuntId;
+        }) || [];
+        
+        return otherActiveHunts.length > 0 && (
+          <div className="p-4 bg-gray-50 border-t border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-900 mb-3">
+              Want to have more fun? Check out these other collections
+            </h3>
+            <div className="space-y-2">
+              {otherActiveHunts.map((hunt: any) => (
+                <button
+                  key={hunt.id}
+                  onClick={() => window.location.href = `/new-dashboard?hunt=${hunt.id}`}
+                  className="w-full text-left p-3 bg-white rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
+                        {hunt.bannerImageUrl ? (
+                          <img
+                            src={hunt.bannerImageUrl}
+                            alt={hunt.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
+                            <span className="text-white text-lg">🏆</span>
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-gray-900">{hunt.name}</h4>
+                        <p className="text-sm text-gray-600">{hunt.description}</p>
+                        {(() => {
+                          const now = new Date();
+                          const startDate = new Date(hunt.startDate);
+                          const endDate = new Date(hunt.endDate);
+                          
+                          if (startDate > now) {
+                            // Upcoming
+                            const daysUntilStart = Math.ceil((startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                            return (
+                              <p className="text-xs text-blue-600 font-medium">
+                                Starts in {daysUntilStart} day{daysUntilStart !== 1 ? 's' : ''}
+                              </p>
+                            );
+                          } else if (endDate > now) {
+                            // Active/Ongoing
+                            const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                            return (
+                              <p className="text-xs text-green-600 font-medium">
+                                Ends in {daysLeft} day{daysLeft !== 1 ? 's' : ''}
+                              </p>
+                            );
+                          } else {
+                            // Past
+                            return (
+                              <p className="text-xs text-gray-500 font-medium">
+                                Ended on {endDate.toLocaleDateString('en-US', { timeZone: 'UTC' })}
+                              </p>
+                            );
+                          }
+                        })()}
+                      </div>
+                    </div>
+                    <ChevronDown className="h-5 w-5 text-gray-400 transform -rotate-90" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Past Collections Section */}
+      {(() => {
+        const now = new Date();
+        const pastHunts = hunts?.filter((hunt: any) => {
+          const endDate = new Date(hunt.endDate);
+          return hunt.isActive && endDate <= now && hunt.id !== selectedHuntId;
+        }) || [];
+        
+        return pastHunts.length > 0 && (
+          <div className="p-4 bg-gray-100 border-t border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-900 mb-3">
+              Relive the fun of past collections
+            </h3>
+            <div className="space-y-2">
+              {pastHunts.map((hunt: any) => (
+                <button
+                  key={hunt.id}
+                  onClick={() => window.location.href = `/new-dashboard?hunt=${hunt.id}`}
+                  className="w-full text-left p-3 bg-white rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors opacity-75"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
+                        {hunt.bannerImageUrl ? (
+                          <img
+                            src={hunt.bannerImageUrl}
+                            alt={hunt.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-r from-gray-400 to-gray-600 flex items-center justify-center">
+                            <span className="text-white text-lg">🏆</span>
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-gray-900">{hunt.name}</h4>
+                        <p className="text-sm text-gray-600">{hunt.description}</p>
+                        <p className="text-xs text-gray-500 font-medium">
+                          Ended on {new Date(hunt.endDate).toLocaleDateString('en-US', { timeZone: 'UTC' })}
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronDown className="h-5 w-5 text-gray-400 transform -rotate-90" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
     </Layout>
   );
 }
