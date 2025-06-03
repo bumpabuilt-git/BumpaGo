@@ -108,12 +108,6 @@ export default function NewItemGrid({ onItemClick }: NewItemGridProps) {
 
   return (
     <div className="p-4">
-      {/* Hunt Title */}
-      <div className="mb-4">
-        <h2 className="text-2xl font-bold text-navy">{activeHunt.name}</h2>
-        <p className="text-gray-600">{activeHunt.description}</p>
-      </div>
-
       {/* Collection Grid */}
       <div className="grid grid-cols-2 min-[480px]:grid-cols-3 md:grid-cols-4 gap-3">
         {filteredItems?.sort((a: any, b: any) => {

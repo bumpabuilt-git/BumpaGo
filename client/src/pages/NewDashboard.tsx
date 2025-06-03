@@ -1,5 +1,6 @@
 import Layout from "@/components/Layout";
 import NewItemGrid from "@/components/NewItemGrid";
+import NewDashboardBanner from "@/components/NewDashboardBanner";
 
 export default function NewDashboard() {
   const handleItemClick = (item: any, location: any) => {
@@ -9,6 +10,7 @@ export default function NewDashboard() {
 
   return (
     <Layout>
+      <NewDashboardBanner />
       <div className="container mx-auto px-4 py-6">
         <NewItemGrid onItemClick={handleItemClick} />
       </div>
