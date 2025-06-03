@@ -304,14 +304,14 @@ export default function NewDashboard() {
           <div className="container mx-auto px-4 py-6">
             {/* Profile Selector for logged-in users */}
             {user && profiles && profiles.length > 0 && (
-              <div className="mb-6">
-                <label className="text-sm font-medium text-gray-700 mb-2 block">
+              <div className="mb-6 flex items-center gap-3">
+                <label className="text-sm font-medium text-gray-700">
                   Collector:
                 </label>
                 <select
                   value={selectedProfileId}
                   onChange={(e) => setSelectedProfileId(Number(e.target.value))}
-                  className="w-fit p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                  className="min-w-48 p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
                 >
                   {profiles.map((profile: any) => (
                     <option key={profile.id} value={profile.id}>
