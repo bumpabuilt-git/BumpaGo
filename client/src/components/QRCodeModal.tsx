@@ -108,9 +108,6 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       console.log("Redirecting to:", newUrl);
       setLocation(newUrl);
       
-      // Force a page reload to ensure the QR parameter is processed
-      window.location.href = newUrl;
-      
     } catch (error: any) {
       console.error("Error finding item:", error);
       toast({
