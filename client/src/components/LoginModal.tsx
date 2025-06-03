@@ -19,7 +19,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const { signUp, signIn, user } = useAuth();
   const { toast } = useToast();
   const { pendingItem, pendingQRCode, setPendingQRCode, setPendingItem } = useQRCode();
-  const [authStep, setAuthStep] = useState<'email' | 'login' | 'age' | 'password' | 'complete'>('email');
+  const [authStep, setAuthStep] = useState<'email' | 'login' | 'age' | 'password' | 'complete' | 'profile'>('email');
   const [userExists, setUserExists] = useState(false);
   const [userStatus, setUserStatus] = useState<'new' | 'active' | null>(null);
   const [email, setEmail] = useState("");
@@ -32,6 +32,11 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isOldEnough, setIsOldEnough] = useState(false);
   const [loginError, setLoginError] = useState("");
+  
+  // Profile creation fields
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [profileError, setProfileError] = useState("");
 
   // Reset form when modal opens
   useEffect(() => {
@@ -49,6 +54,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       setShowConfirmPassword(false);
       setIsOldEnough(false);
       setLoginError("");
+      setFirstName("");
+      setLastName("");
+      setProfileError("");
     }
   }, [isOpen]);
 
@@ -246,16 +254,16 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
     setLoading(true);
     try {
-      await signUp(email, password, dateOfBirth);
+      await signUp(email, password, dateOfBirth, undefined, zipCode);
       
       toast({
         title: "Account Created Successfully!",
-        description: "Please check your email for a verification link to continue.",
+        description: "Now let's create your first collector profile.",
         variant: "default",
       });
       
-      // Reset to email step to allow user to see verification status
-      setAuthStep('email');
+      // Move to profile creation step for new users
+      setAuthStep('profile');
       setPassword('');
       setConfirmPassword('');
       
@@ -270,12 +278,66 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     }
   };
 
+  // Handle profile creation
+  const handleProfileSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!firstName.trim() || !lastName.trim()) {
+      setProfileError("Please enter both first and last name.");
+      return;
+    }
+
+    setLoading(true);
+    setProfileError("");
+
+    try {
+      // Extract birth month and day from dateOfBirth
+      const birthDate = new Date(dateOfBirth);
+      const birthMonth = birthDate.getMonth() + 1; // JavaScript months are 0-indexed
+      const birthDay = birthDate.getDate();
+
+      const profileData = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        birthMonth,
+        birthDay,
+        isSelf: true
+      };
+
+      const response = await fetch('/api/profiles', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(profileData),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create profile');
+      }
+
+      toast({
+        title: "Profile Created!",
+        description: `Welcome to BumpaGo, ${firstName}! Your collector profile is ready.`,
+        variant: "default",
+      });
+
+      // Modal will close automatically via useEffect when user is set
+      
+    } catch (error: any) {
+      setProfileError(error.message || "Failed to create profile. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Go back to previous step
   const goBack = () => {
     if (authStep === 'login' || authStep === 'age') {
       setAuthStep('email');
     } else if (authStep === 'password') {
       setAuthStep('age');
+    } else if (authStep === 'profile') {
+      setAuthStep('password');
     }
   };
 
@@ -606,6 +668,64 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   className="flex-1 bg-navy hover:bg-navy/90 text-white"
                 >
                   {loading ? "Completing Account..." : "Complete Account"}
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {/* Profile Creation Step */}
+          {authStep === 'profile' && (
+            <form onSubmit={handleProfileSubmit} className="space-y-4">
+              <div className="text-center mb-4">
+                <h3 className="text-lg font-semibold text-gray-900">Create Your Collector Profile</h3>
+                <p className="text-sm text-gray-600 mt-1">
+                  Let's set up your first collector profile to start hunting!
+                </p>
+              </div>
+
+              <div>
+                <Label htmlFor="firstName">First Name *</Label>
+                <Input
+                  id="firstName"
+                  type="text"
+                  placeholder="Enter your first name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="lastName">Last Name *</Label>
+                <Input
+                  id="lastName"
+                  type="text"
+                  placeholder="Enter your last name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  required
+                />
+              </div>
+
+              {profileError && (
+                <p className="text-red-500 text-sm">{profileError}</p>
+              )}
+
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={goBack}
+                  className="flex-1"
+                >
+                  Back
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={loading || !firstName.trim() || !lastName.trim()}
+                  className="flex-1 bg-navy hover:bg-navy/90 text-white"
+                >
+                  {loading ? "Creating Profile..." : "Create Profile"}
                 </Button>
               </div>
             </form>
