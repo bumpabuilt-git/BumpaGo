@@ -60,10 +60,12 @@ export default function CollectionConfirmationModal({
   const [collectorLastInitial, setCollectorLastInitial] = useState("");
   const [collectorError, setCollectorError] = useState("");
   const [showPasswordCreation, setShowPasswordCreation] = useState(false);
+  const [showPasswordLogin, setShowPasswordLogin] = useState(false);
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -179,6 +181,61 @@ export default function CollectionConfirmationModal({
     }
   };
 
+  // Handle password login for returning users
+  const handlePasswordLogin = async () => {
+    if (!password.trim()) {
+      setPasswordError("Please enter your password");
+      return;
+    }
+
+    setIsLoggingIn(true);
+    setPasswordError("");
+
+    try {
+      const { signInWithEmailAndPassword } = await import("firebase/auth");
+      const { auth } = await import("../lib/firebase");
+
+      // Sign in the user with Firebase
+      await signInWithEmailAndPassword(auth, guestEmail, password);
+
+      toast({
+        title: "Logged In!",
+        description: "Welcome back! You're now logged in.",
+      });
+
+      // Wait for authentication to propagate, then redirect to dashboard with QR code
+      console.log("User logged in successfully");
+      
+      // Get the current QR code from the URL or context
+      const urlParams = new URLSearchParams(window.location.search);
+      const qrCode = urlParams.get('qr');
+      
+      if (qrCode) {
+        // Redirect to dashboard with QR code to reopen the collection modal
+        setTimeout(() => {
+          window.location.href = `/new-dashboard?qr=${qrCode}`;
+        }, 1500);
+      } else {
+        // Fallback - just close modal if no QR code found
+        setTimeout(() => {
+          onClose();
+        }, 1000);
+      }
+
+    } catch (error: any) {
+      console.error("Error logging in:", error);
+      if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        setPasswordError("Incorrect password. Please try again.");
+      } else if (error.code === 'auth/user-not-found') {
+        setPasswordError("No account found with this email.");
+      } else {
+        setPasswordError(error.message || "Failed to log in. Please try again.");
+      }
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
   // Handle email checking and age verification
   const handleEmailSubmit = async () => {
     if (!guestEmail || !validateEmail(guestEmail)) {
@@ -204,9 +261,9 @@ export default function CollectionConfirmationModal({
             console.log("Returning guest user found, showing password creation");
             setShowPasswordCreation(true);
           } else {
-            // User exists with active status, proceed with collection
-            console.log("Active user exists, proceeding with collection");
-            onCollect(selectedProfileId, false);
+            // User exists with active status, show password login
+            console.log("Active user exists, showing password login");
+            setShowPasswordLogin(true);
           }
         } else {
           // User doesn't exist, show age verification
@@ -698,6 +755,34 @@ export default function CollectionConfirmationModal({
                   </div>
                 )}
 
+                {/* Password login form for returning active users */}
+                {!user && fromQRScan && showPasswordLogin && (
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
+                    <div className="mb-3">
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">Welcome back!</h3>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Please enter your password to log in and continue collecting.
+                      </p>
+                    </div>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">Password</label>
+                        <input
+                          type="password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Enter your password"
+                          className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                          disabled={isLoggingIn}
+                        />
+                      </div>
+                    </div>
+                    {passwordError && (
+                      <p className="text-red-500 text-sm mt-2">{passwordError}</p>
+                    )}
+                  </div>
+                )}
+
                 {/* Collector information form */}
                 {!user && fromQRScan && showCollectorInfo && (
                   <div className="bg-white p-3 rounded-lg border border-gray-200">
@@ -761,6 +846,9 @@ export default function CollectionConfirmationModal({
                       } else if (showPasswordCreation) {
                         // Password creation step for returning guests
                         handlePasswordCreation();
+                      } else if (showPasswordLogin) {
+                        // Password login step for returning active users
+                        handlePasswordLogin();
                       } else if (showCollectorInfo) {
                         // Collector info step
                         handleCollectorInfo();
