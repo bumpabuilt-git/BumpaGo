@@ -19,10 +19,12 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const { signUp, signIn, user } = useAuth();
   const { toast } = useToast();
   const { pendingItem, pendingQRCode, setPendingQRCode, setPendingItem } = useQRCode();
-  const [authStep, setAuthStep] = useState<'email' | 'login' | 'age' | 'password'>('email');
+  const [authStep, setAuthStep] = useState<'email' | 'login' | 'age' | 'password' | 'complete'>('email');
   const [userExists, setUserExists] = useState(false);
+  const [userStatus, setUserStatus] = useState<'new' | 'active' | null>(null);
   const [email, setEmail] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
+  const [zipCode, setZipCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -36,8 +38,10 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     if (isOpen) {
       setAuthStep('email');
       setUserExists(false);
+      setUserStatus(null);
       setEmail("");
       setDateOfBirth("");
+      setZipCode("");
       setPassword("");
       setConfirmPassword("");
       setLoading(false);
@@ -87,9 +91,19 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         const data = await response.json();
         if (data.exists) {
           setUserExists(true);
-          setAuthStep('login');
+          // Check user status to determine next step
+          if (data.user && data.user.status === "new") {
+            // Returning guest user needs to complete account setup
+            setUserStatus('new');
+            setAuthStep('complete');
+          } else {
+            // Active user can log in directly
+            setUserStatus('active');
+            setAuthStep('login');
+          }
         } else {
           setUserExists(false);
+          setUserStatus(null);
           setAuthStep('age');
         }
       } else {
@@ -158,6 +172,43 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       // Modal will close automatically via useEffect when user is set
     } catch (error: any) {
       setLoginError("The email or password you entered is incorrect. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle account completion for returning guest users
+  const handleAccountCompletion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!zipCode || !password || !confirmPassword) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      toast({
+        title: "Password Mismatch",
+        description: "Passwords do not match. Please try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // Create Firebase account for the returning guest user
+      await signUp(email, password, zipCode, dateOfBirth);
+      // Modal will close automatically via useEffect when user is set
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to complete account setup. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -248,6 +299,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             {authStep === 'login' && 'Welcome Back!'}
             {authStep === 'age' && 'Tell us about yourself'}
             {authStep === 'password' && 'Create your password'}
+            {authStep === 'complete' && 'Complete Your Account'}
           </DialogTitle>
           
           <p className="text-sm text-gray-600">
@@ -255,6 +307,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             {authStep === 'login' && 'Sign in to your account'}
             {authStep === 'age' && 'We need to verify your age'}
             {authStep === 'password' && 'Secure your new account'}
+            {authStep === 'complete' && 'Finish setting up your account with a zip code and password'}
           </p>
         </DialogHeader>
 
