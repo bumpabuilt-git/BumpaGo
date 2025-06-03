@@ -22,6 +22,7 @@ export interface IStorage {
   getProfile(id: number): Promise<Profile | undefined>;
   getProfilesByUser(userId: number): Promise<Profile[]>;
   createProfile(profile: InsertProfile): Promise<Profile>;
+  updateProfile(id: number, updates: Partial<Profile>): Promise<Profile>;
 
   // Location methods
   getAllLocations(): Promise<Location[]>;
@@ -249,6 +250,17 @@ export class MemStorage implements IStorage {
     };
     this.profiles.set(id, profile);
     return profile;
+  }
+
+  async updateProfile(id: number, updates: Partial<Profile>): Promise<Profile> {
+    const profile = this.profiles.get(id);
+    if (!profile) {
+      throw new Error("Profile not found");
+    }
+    
+    const updated: Profile = { ...profile, ...updates };
+    this.profiles.set(id, updated);
+    return updated;
   }
 
   async getAllLocations(): Promise<Location[]> {

@@ -354,6 +354,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/profiles/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      console.log("Profile update request body:", req.body);
+      console.log("Profile ID:", id);
+      
+      const profile = await storage.updateProfile(id, updates);
+      res.json(profile);
+    } catch (error) {
+      console.error("Profile update error:", error);
+      res.status(400).json({ message: "Failed to update profile" });
+    }
+  });
+
   app.get("/api/profiles/user/:userId", async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);

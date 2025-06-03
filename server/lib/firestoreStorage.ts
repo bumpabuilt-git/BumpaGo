@@ -429,6 +429,37 @@ export class FirestoreStorage implements IStorage {
     } as Profile;
   }
 
+  async updateProfile(id: number, updates: Partial<Profile>): Promise<Profile> {
+    console.log("Updating profile with ID:", id, "updates:", updates);
+    const docRef = collections.profiles.doc(id.toString());
+    
+    // Get current profile to ensure it exists
+    const currentDoc = await docRef.get();
+    if (!currentDoc.exists) {
+      throw new Error("Profile not found");
+    }
+    
+    // Update the document
+    await docRef.update(updates);
+    
+    // Get updated profile
+    const updatedDoc = await docRef.get();
+    const data = updatedDoc.data();
+    console.log("Profile updated successfully:", data);
+    
+    return { 
+      id: id, 
+      userId: data?.userId,
+      firebaseUid: data?.firebaseUid,
+      firstName: data?.firstName,
+      lastName: data?.lastName,
+      birthMonth: data?.birthMonth,
+      birthDay: data?.birthDay,
+      isSelf: data?.isSelf || true,
+      createdAt: data?.createdAt?.toDate()
+    } as Profile;
+  }
+
   // Location methods
   async getAllLocations(): Promise<Location[]> {
     const snapshot = await collections.locations.get();
