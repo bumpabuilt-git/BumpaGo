@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "./contexts/AuthContext";
 import { QRCodeProvider } from "./contexts/QRCodeContext";
-import Login from "@/pages/Login";
+
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import AuthAction from "@/pages/AuthAction";
@@ -205,7 +205,7 @@ function Router() {
     <>
       <MetaTags />
       <Switch>
-      <Route path="/login" component={Login} />
+
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
       <Route path="/auth-action" component={AuthAction} />
