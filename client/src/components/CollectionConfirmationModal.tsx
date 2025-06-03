@@ -824,7 +824,7 @@ export default function CollectionConfirmationModal({
                 )}
 
                 {/* Collection Button */}
-                {hasCollectedItem ? (
+                {hasCollectedItem && fromQRScan ? (
                   <Button
                     disabled
                     className="w-full bg-green-600 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
