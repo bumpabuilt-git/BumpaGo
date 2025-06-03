@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Settings, LogOut, Menu, ExternalLink } from "lucide-react";
+import { Settings, LogOut, Menu, ExternalLink, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -8,9 +8,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Footer from "@/components/Footer";
 import LoginModal from "@/components/LoginModal";
+import ManageHunters from "@/components/ManageHunters";
 import logoPath from "@assets/bumpa built toolbox only navy background.png";
 import { useState } from "react";
 
@@ -23,6 +24,8 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
   const [location, setLocation] = useLocation();
   const { user, signOut } = useAuth();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [showManageHuntersModal, setShowManageHuntersModal] = useState(false);
+  const queryClient = useQueryClient();
 
   // Get current user data with roles
   const { data: currentUser } = useQuery({
@@ -103,6 +106,10 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                         <Settings className="mr-2 h-4 w-4" />
                         Preferences
                       </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setShowManageHuntersModal(true)}>
+                        <Users className="mr-2 h-4 w-4" />
+                        Manage Collectors
+                      </DropdownMenuItem>
                       {(currentUser?.roles?.includes('admin') || currentUser?.roles?.includes('moderator') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
                         <DropdownMenuItem onClick={() => setLocation('/admin')}>
                           <Settings className="mr-2 h-4 w-4" />
@@ -143,6 +150,20 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
         isOpen={isLoginModalOpen} 
         onClose={() => setIsLoginModalOpen(false)} 
       />
+
+      {/* Manage Collectors Modal */}
+      {user && (
+        <ManageHunters
+          isOpen={showManageHuntersModal}
+          onClose={() => setShowManageHuntersModal(false)}
+          firebaseUid={user.uid}
+          onProfileAdded={() => {
+            setShowManageHuntersModal(false);
+            // Refresh profiles query to update the UI
+            queryClient.invalidateQueries({ queryKey: ["/api/profiles/by-firebase", user.uid] });
+          }}
+        />
+      )}
     </div>
   );
 }
