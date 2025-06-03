@@ -303,9 +303,9 @@ export default function Login() {
       await signIn(email, password);
       const qrParam = new URLSearchParams(window.location.search).get('qr');
       if (qrParam) {
-        setLocation(`/dashboard?qr=${qrParam}`);
+        setLocation(`/?qr=${qrParam}`);
       } else {
-        setLocation("/dashboard");
+        setLocation("/");
       }
     } catch (error: any) {
       toast({

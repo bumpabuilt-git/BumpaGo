@@ -58,9 +58,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       onClose();
       const qrParam = new URLSearchParams(window.location.search).get('qr');
       if (qrParam) {
-        setLocation(`/dashboard?qr=${qrParam}`);
+        setLocation(`/?qr=${qrParam}`);
       } else {
-        setLocation("/dashboard");
+        setLocation("/");
       }
     }
   }, [user, isOpen, onClose, setLocation]);

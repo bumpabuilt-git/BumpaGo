@@ -32,7 +32,7 @@ export default function PrintMap() {
       <div className="print:hidden bg-white border-b border-gray-200 p-4 flex items-center justify-between">
         <Button
           variant="ghost"
-          onClick={() => setLocation("/dashboard")}
+          onClick={() => setLocation("/")}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Dashboard

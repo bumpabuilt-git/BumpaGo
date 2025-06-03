@@ -20,7 +20,7 @@ export default function Admin() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setLocation("/dashboard")}
+              onClick={() => setLocation("/")}
               className="text-navy hover:bg-navy/10"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
