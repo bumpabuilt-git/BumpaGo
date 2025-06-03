@@ -451,12 +451,12 @@ export default function CollectionConfirmationModal({
     }
   }, [isOpen]);
 
-  // Show email tooltip after 2 seconds for non-authenticated users
+  // Show email tooltip after 3 seconds for non-authenticated users
   useEffect(() => {
     if (!user && fromQRScan && !showAgeVerification && !showCollectorInfo && isOpen) {
       const timer = setTimeout(() => {
         setShowEmailTooltip(true);
-      }, 2000);
+      }, 3000);
 
       return () => clearTimeout(timer);
     } else {
@@ -558,7 +558,7 @@ export default function CollectionConfirmationModal({
                   </div>
 
                   {/* Item Description - expandable */}
-                  <div className="mt-1">
+                  <div className="mt-1 relative">
                     <p className={`text-black leading-[0.8] item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : ''}`}>
                       {isDescriptionExpanded 
                         ? item.description || ''
@@ -580,6 +580,25 @@ export default function CollectionConfirmationModal({
                         </span>
                       )}
                     </p>
+                    
+                    {/* Email tooltip overlay on item description for non-authenticated users */}
+                    {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && showEmailTooltip && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-auto z-10">
+                        <div className="bg-white text-black px-4 py-3 rounded-lg shadow-lg text-center max-w-[280px] relative border-4 border-green-500">
+                          <button
+                            onClick={() => setShowEmailTooltip(false)}
+                            className="absolute -top-2 -right-2 bg-gray-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-gray-600"
+                          >
+                            ×
+                          </button>
+                          <p className="text-lg font-medium">Enter your email below to start your collection</p>
+                          {/* Arrow pointing down */}
+                          <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2">
+                            <div className="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[12px] border-t-green-500"></div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Location Card */}
@@ -619,25 +638,6 @@ export default function CollectionConfirmationModal({
                           </div>
                         </div>
                       </a>
-                      
-                      {/* Email tooltip overlay on location block for non-authenticated users */}
-                      {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && showEmailTooltip && (
-                        <div className="absolute inset-0 flex items-center justify-center pointer-events-auto z-10">
-                          <div className="bg-white text-black px-4 py-3 rounded-lg shadow-lg text-center max-w-[280px] relative border-4 border-green-500">
-                            <button
-                              onClick={() => setShowEmailTooltip(false)}
-                              className="absolute -top-2 -right-2 bg-gray-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-gray-600"
-                            >
-                              ×
-                            </button>
-                            <p className="text-sm font-medium">Enter your email below to start your collection</p>
-                            {/* Arrow pointing down */}
-                            <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2">
-                              <div className="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[12px] border-t-green-500"></div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
                     </div>
                   )}
 
