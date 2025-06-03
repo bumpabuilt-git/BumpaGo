@@ -762,6 +762,9 @@ export default function CollectionConfirmationModal({
                           className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
                           disabled={isCreatingAccount}
                         />
+                        {passwordConfirmation && password !== passwordConfirmation && (
+                          <p className="text-red-500 text-sm mt-1">Passwords do not match</p>
+                        )}
                       </div>
                     </div>
                     {passwordError && (
@@ -882,7 +885,7 @@ export default function CollectionConfirmationModal({
                       isLoggingIn ||
                       (user && (!profiles || profiles.length === 0)) ||
                       (!user && !showPasswordCreation && !showPasswordLogin && !showAgeVerification && !showCollectorInfo && !isCollectionEnabled) ||
-                      (!user && showPasswordCreation && (!password || !passwordConfirmation)) ||
+                      (!user && showPasswordCreation && (!password || !passwordConfirmation || password !== passwordConfirmation)) ||
                       (!user && showPasswordLogin && !password) ||
                       (!user && showAgeVerification && !showCollectorInfo && !isAgeVerificationEnabled) ||
                       (!user && showCollectorInfo && !isCollectorInfoEnabled)

@@ -117,7 +117,7 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                   ) : (
                     <DropdownMenuItem onClick={() => setIsLoginModalOpen(true)}>
                       <LogOut className="mr-2 h-4 w-4" />
-                      Log In
+                      Log In / Sign Up
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>
