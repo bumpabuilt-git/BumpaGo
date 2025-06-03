@@ -166,7 +166,7 @@ export default function CollectionConfirmationModal({
       if (qrCode) {
         // Redirect to dashboard with QR code to reopen the collection modal
         setTimeout(() => {
-          window.location.href = `/new-dashboard?qr=${qrCode}`;
+          window.location.href = `/?qr=${qrCode}`;
         }, 1500);
       } else {
         // Fallback - just close modal if no QR code found
@@ -215,7 +215,7 @@ export default function CollectionConfirmationModal({
       if (qrCode) {
         // Redirect to dashboard with QR code to reopen the collection modal
         setTimeout(() => {
-          window.location.href = `/new-dashboard?qr=${qrCode}`;
+          window.location.href = `/?qr=${qrCode}`;
         }, 1500);
       } else {
         // Fallback - just close modal if no QR code found
@@ -954,7 +954,7 @@ export default function CollectionConfirmationModal({
             
             if (qrCode) {
               // Refresh the page with the QR code to reopen the collection modal
-              window.location.href = `/new-dashboard?qr=${qrCode}`;
+              window.location.href = `/?qr=${qrCode}`;
             } else {
               // Fallback - just close this modal and refresh to show updated profiles
               onClose();
