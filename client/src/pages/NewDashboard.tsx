@@ -4,6 +4,7 @@ import NewDashboardBanner from "@/components/NewDashboardBanner";
 import Leaderboard from "@/components/Leaderboard";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
 import QRCodeModal from "@/components/QRCodeModal";
+import ManageHunters from "@/components/ManageHunters";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy, ChevronDown } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +22,7 @@ export default function NewDashboard() {
   const [selectedProfileId, setSelectedProfileId] = useState<number>(0);
   const [showQRCodeModal, setShowQRCodeModal] = useState(false);
   const [fromQRScan, setFromQRScan] = useState(false);
+  const [showManageHuntersModal, setShowManageHuntersModal] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -125,6 +127,14 @@ export default function NewDashboard() {
       }
     }
   }, [profiles, selectedProfileId]);
+
+  // Auto-open ManageHunters modal for authenticated users with no profiles
+  useEffect(() => {
+    if (user && profiles && profiles.length === 0 && !showManageHuntersModal) {
+      console.log("No profiles found - opening ManageHunters modal automatically");
+      setShowManageHuntersModal(true);
+    }
+  }, [user, profiles, showManageHuntersModal]);
 
   // Check for QR code parameter in URL and auto-open collection modal
   useEffect(() => {
@@ -549,6 +559,21 @@ export default function NewDashboard() {
         profileId={selectedProfileId}
         onItemFound={handleItemFound}
       />
+
+      {/* Automatic Profile Creation Modal */}
+      {user && (
+        <ManageHunters
+          isOpen={showManageHuntersModal}
+          onClose={() => setShowManageHuntersModal(false)}
+          firebaseUid={user.uid}
+          currentProfileId={selectedProfileId}
+          onProfileAdded={() => {
+            setShowManageHuntersModal(false);
+            // Refresh profiles query to update the UI
+            queryClient.invalidateQueries({ queryKey: ["/api/profiles/by-firebase", user.uid] });
+          }}
+        />
+      )}
     </Layout>
   );
 }

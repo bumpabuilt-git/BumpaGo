@@ -60,9 +60,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     }
   }, [isOpen]);
 
-  // Close modal and redirect when user is authenticated
+  // Close modal and redirect when user is authenticated, but not during profile creation
   useEffect(() => {
-    if (user && isOpen) {
+    if (user && isOpen && authStep !== 'profile') {
       onClose();
       const qrParam = new URLSearchParams(window.location.search).get('qr');
       if (qrParam) {
@@ -71,7 +71,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         setLocation("/");
       }
     }
-  }, [user, isOpen, onClose, setLocation]);
+  }, [user, isOpen, onClose, setLocation, authStep]);
 
   // Handle email submission
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -321,7 +321,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         variant: "default",
       });
 
-      // Modal will close automatically via useEffect when user is set
+      // Close modal and redirect to dashboard
+      onClose();
+      const qrParam = new URLSearchParams(window.location.search).get('qr');
+      if (qrParam) {
+        setLocation(`/?qr=${qrParam}`);
+      } else {
+        setLocation("/");
+      }
       
     } catch (error: any) {
       setProfileError(error.message || "Failed to create profile. Please try again.");
