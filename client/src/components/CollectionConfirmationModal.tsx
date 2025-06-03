@@ -554,18 +554,7 @@ export default function CollectionConfirmationModal({
                       </div>
                     )}
 
-                    {/* Email tooltip overlay on image for non-authenticated users */}
-                    {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && showEmailTooltip && (
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="bg-white text-black px-4 py-3 rounded-lg shadow-lg text-center max-w-[280px] relative border-2 border-green-500">
-                          <p className="text-sm font-medium">Enter your email below to start your collection</p>
-                          {/* Arrow pointing down */}
-                          <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2">
-                            <div className="w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[8px] border-t-green-500"></div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
+
                   </div>
 
                   {/* Item Description - expandable */}
@@ -595,14 +584,15 @@ export default function CollectionConfirmationModal({
 
                   {/* Location Card */}
                   {location && (
-                    <a 
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.name} ${location.street} ${location.city} ${location.state}`)}`}
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="block no-underline"
-                    >
-                      <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200 hover:border-[#173075] transition-colors">
-                        <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <a 
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.name} ${location.street} ${location.city} ${location.state}`)}`}
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="block no-underline"
+                      >
+                        <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200 hover:border-[#173075] transition-colors">
+                          <div className="flex items-center gap-3">
                           <div className="flex-shrink-0">
                             {location.logoUrl ? (
                               <img 
@@ -626,9 +616,29 @@ export default function CollectionConfirmationModal({
                               <p className="text-[#173075] text-xs leading-tight hover:underline">{location.website.replace(/^https?:\/\//, '')}</p>
                             )}
                           </div>
+                          </div>
                         </div>
-                      </div>
-                    </a>
+                      </a>
+                      
+                      {/* Email tooltip overlay on location block for non-authenticated users */}
+                      {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && showEmailTooltip && (
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-auto z-10">
+                          <div className="bg-white text-black px-4 py-3 rounded-lg shadow-lg text-center max-w-[280px] relative border-4 border-green-500">
+                            <button
+                              onClick={() => setShowEmailTooltip(false)}
+                              className="absolute -top-2 -right-2 bg-gray-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-gray-600"
+                            >
+                              ×
+                            </button>
+                            <p className="text-sm font-medium">Enter your email below to start your collection</p>
+                            {/* Arrow pointing down */}
+                            <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2">
+                              <div className="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[12px] border-t-green-500"></div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   )}
 
                   {/* Hunt Banner */}
