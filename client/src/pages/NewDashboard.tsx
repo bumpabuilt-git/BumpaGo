@@ -35,6 +35,12 @@ export default function NewDashboard() {
     enabled: !!user?.uid,
   });
 
+  const { data: userData } = useQuery({
+    queryKey: ["/api/users", user?.uid],
+    queryFn: () => fetch(`/api/users/${user?.uid}`).then(res => res.json()),
+    enabled: !!user?.uid,
+  });
+
   const { data: items } = useQuery({
     queryKey: ["/api/admin/items"],
     enabled: true,
@@ -155,15 +161,25 @@ export default function NewDashboard() {
     return activeHunts[0];
   };
 
-  // Initialize currentHuntId with URL parameter or default hunt
+  // Initialize currentHuntId with URL parameter, user's currentHunt, or default hunt
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const huntFromUrl = urlParams.get('hunt');
     
+    // First priority: URL parameter
     if (huntFromUrl && hunts) {
       const foundHunt = hunts.find((hunt: any) => hunt.id.toString() === huntFromUrl);
       if (foundHunt) {
         setCurrentHuntId(foundHunt.id);
+        return;
+      }
+    }
+    
+    // Second priority: User's currentHunt field (for logged-in users)
+    if (userData?.currentHunt && hunts) {
+      const userCurrentHunt = hunts.find((hunt: any) => hunt.id === userData.currentHunt);
+      if (userCurrentHunt) {
+        setCurrentHuntId(userCurrentHunt.id);
         return;
       }
     }
@@ -173,7 +189,7 @@ export default function NewDashboard() {
     if (defaultHunt) {
       setCurrentHuntId(defaultHunt.id);
     }
-  }, [hunts]);
+  }, [hunts, userData]);
 
   // Function to change current collection
   const changeCurrentCollection = (huntId: number) => {
