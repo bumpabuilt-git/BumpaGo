@@ -10,22 +10,22 @@ interface LeaderboardProps {
 
 export default function Leaderboard({ huntId }: LeaderboardProps) {
   // Get all profiles
-  const { data: allProfiles } = useQuery({
+  const { data: allProfiles, isLoading: profilesLoading } = useQuery({
     queryKey: ["/api/profiles/all"],
   });
 
   // Get all collections
-  const { data: allCollections } = useQuery({
+  const { data: allCollections, isLoading: collectionsLoading } = useQuery({
     queryKey: ["/api/admin/collections"],
   });
 
   // Get all items for the hunt
-  const { data: items } = useQuery({
+  const { data: items, isLoading: itemsLoading } = useQuery({
     queryKey: ["/api/admin/items"],
   });
 
   // Get all locations
-  const { data: locations } = useQuery({
+  const { data: locations, isLoading: locationsLoading } = useQuery({
     queryKey: ["/api/locations"],
   });
 
@@ -200,7 +200,25 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
 
 
 
-  if (!huntId || leaderboard.length === 0) {
+  const isLoading = profilesLoading || collectionsLoading || itemsLoading || locationsLoading;
+
+  if (!huntId) {
+    return (
+      <div className="p-4 text-center">
+        <p className="text-gray-500">No hunt selected</p>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="p-4 text-center">
+        <p className="text-gray-500">Leaderboard Loading...</p>
+      </div>
+    );
+  }
+
+  if (leaderboard.length === 0) {
     return (
       <div className="p-4 text-center">
         <p className="text-gray-500">No collections found for this hunt yet. Be the first to start collecting!</p>
