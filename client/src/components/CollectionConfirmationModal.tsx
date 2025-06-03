@@ -6,6 +6,7 @@ import { X, Search, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 import { Location, Item, Profile, Collection } from "@shared/schema";
 import bumpaBuiltLogo from "@assets/bumpa built toolbox only.png";
 
@@ -41,6 +42,7 @@ export default function CollectionConfirmationModal({
   const [selectedProfileId, setSelectedProfileId] = useState(profileId);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   // Get all items to calculate global collection count
   const { data: allItems = [] } = useQuery<Item[]>({
@@ -271,30 +273,32 @@ export default function CollectionConfirmationModal({
 
               {/* Profile Selector and Action Buttons */}
               <div className="flex flex-col gap-3 relative">
-                {/* Profile Selection */}
-                <div className="bg-white p-3 rounded-lg border border-gray-200">
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
-                    Collecting for:
-                  </label>
-                  <select 
-                    value={selectedProfileId}
-                    onChange={(e) => {
-                      const newProfileId = Number(e.target.value);
-                      setSelectedProfileId(newProfileId);
-                      onProfileChange(newProfileId);
-                    }}
-                    className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
-                    disabled={isCollecting}
-                    autoFocus={false}
-                    tabIndex={-1}
-                  >
-                    {Array.isArray(profiles) && profiles.map((profile: Profile) => (
-                      <option key={profile.id} value={profile.id}>
-                        {profile.firstName} {profile.lastName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {/* Profile Selection - Only show when user is logged in */}
+                {user && (
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      Collecting for:
+                    </label>
+                    <select 
+                      value={selectedProfileId}
+                      onChange={(e) => {
+                        const newProfileId = Number(e.target.value);
+                        setSelectedProfileId(newProfileId);
+                        onProfileChange(newProfileId);
+                      }}
+                      className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                      disabled={isCollecting}
+                      autoFocus={false}
+                      tabIndex={-1}
+                    >
+                      {Array.isArray(profiles) && profiles.map((profile: Profile) => (
+                        <option key={profile.id} value={profile.id}>
+                          {profile.firstName} {profile.lastName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 {/* Collection Button */}
                 {hasCollectedItem ? (
