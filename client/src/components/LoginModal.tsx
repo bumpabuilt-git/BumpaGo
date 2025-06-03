@@ -180,10 +180,10 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   // Handle account completion for returning guest users
   const handleAccountCompletion = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!zipCode || !password || !confirmPassword) {
+    if (!password || !confirmPassword) {
       toast({
         title: "Missing Information",
-        description: "Please fill in all required fields.",
+        description: "Please enter and confirm your password.",
         variant: "destructive",
       });
       return;
@@ -299,7 +299,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             {authStep === 'login' && 'Welcome Back!'}
             {authStep === 'age' && 'Tell us about yourself'}
             {authStep === 'password' && 'Create your password'}
-            {authStep === 'complete' && 'Complete Your Account'}
+            {authStep === 'complete' && 'Welcome Back!'}
           </DialogTitle>
           
           <p className="text-sm text-gray-600">
@@ -307,7 +307,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             {authStep === 'login' && 'Sign in to your account'}
             {authStep === 'age' && 'We need to verify your age'}
             {authStep === 'password' && 'Secure your new account'}
-            {authStep === 'complete' && 'Finish setting up your account with a zip code and password'}
+            {authStep === 'complete' && "Let's finish setting up your account"}
           </p>
         </DialogHeader>
 
@@ -525,16 +525,16 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
           {authStep === 'complete' && (
             <form onSubmit={handleAccountCompletion} className="space-y-4">
               <div>
-                <Label htmlFor="zipCode">Zip Code *</Label>
+                <Label htmlFor="zipCode">Zip Code (Optional)</Label>
                 <Input
                   id="zipCode"
                   type="text"
                   placeholder="Enter your zip code"
                   value={zipCode}
                   onChange={(e) => setZipCode(e.target.value)}
-                  required
                   autoFocus
                 />
+                <p className="text-xs text-gray-500 mt-1">Used to personalize your experience</p>
               </div>
 
               <div>
@@ -602,7 +602,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 </Button>
                 <Button
                   type="submit"
-                  disabled={loading || !zipCode || !password || !confirmPassword || password !== confirmPassword}
+                  disabled={loading || !password || !confirmPassword || password !== confirmPassword}
                   className="flex-1 bg-navy hover:bg-navy/90 text-white"
                 >
                   {loading ? "Completing Account..." : "Complete Account"}
