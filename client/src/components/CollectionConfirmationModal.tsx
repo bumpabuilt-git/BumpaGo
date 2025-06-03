@@ -920,7 +920,7 @@ export default function CollectionConfirmationModal({
                   // Regular mode - always show scan QR code option
                   <Button
                     onClick={() => {
-                      window.location.href = "/";
+                      onClose();
                       onCameraCapture();
                     }}
                     className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold"
