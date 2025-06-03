@@ -156,7 +156,10 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       (decodedText: string) => {
         console.log("QR Code scanned:", decodedText);
         stopCamera();
-        processQRCode(decodedText);
+        // Small delay to ensure camera cleanup before redirect
+        setTimeout(() => {
+          processQRCode(decodedText);
+        }, 100);
       },
       (errorMessage: string) => {
         // Don't log every scan error, just silently continue
