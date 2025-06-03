@@ -9,6 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { Location, Item, Profile, Collection, Hunt } from "@shared/schema";
 import bumpaBuiltLogo from "@assets/bumpa built toolbox only.png";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 interface CollectionConfirmationModalProps {
   isOpen: boolean;
@@ -55,6 +57,11 @@ export default function CollectionConfirmationModal({
   const [collectorFirstName, setCollectorFirstName] = useState("");
   const [collectorLastInitial, setCollectorLastInitial] = useState("");
   const [collectorError, setCollectorError] = useState("");
+  const [showPasswordCreation, setShowPasswordCreation] = useState(false);
+  const [password, setPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -92,6 +99,24 @@ export default function CollectionConfirmationModal({
     return age >= 13;
   };
 
+  // Password validation function
+  const validatePasswords = () => {
+    if (!password || !passwordConfirmation) {
+      setPasswordError("Both password fields are required");
+      return false;
+    }
+    if (password.length < 6) {
+      setPasswordError("Password must be at least 6 characters long");
+      return false;
+    }
+    if (password !== passwordConfirmation) {
+      setPasswordError("Passwords do not match");
+      return false;
+    }
+    setPasswordError("");
+    return true;
+  };
+
   // Handle email checking and age verification
   const handleEmailSubmit = async () => {
     if (!guestEmail || !validateEmail(guestEmail)) {
@@ -110,11 +135,17 @@ export default function CollectionConfirmationModal({
       });
 
       if (response.ok) {
-        const { exists } = await response.json();
-        if (exists) {
-          // User exists, proceed with collection
-          console.log("User exists, proceeding with collection");
-          onCollect(selectedProfileId, false);
+        const data = await response.json();
+        if (data.exists) {
+          // Check if user has "new" status (returning guest user)
+          if (data.user && data.user.status === "new") {
+            console.log("Returning guest user found, showing password creation");
+            setShowPasswordCreation(true);
+          } else {
+            // User exists with active status, proceed with collection
+            console.log("Active user exists, proceeding with collection");
+            onCollect(selectedProfileId, false);
+          }
         } else {
           // User doesn't exist, show age verification
           console.log("User doesn't exist, showing age verification");
@@ -552,6 +583,45 @@ export default function CollectionConfirmationModal({
                     </div>
                     {ageError && (
                       <p className="text-red-500 text-sm mt-2">{ageError}</p>
+                    )}
+                  </div>
+                )}
+
+                {/* Password creation form for returning guests */}
+                {!user && fromQRScan && showPasswordCreation && (
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
+                    <div className="mb-3">
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">You came back for more!</h3>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Before you can collect your next item we need to finish setting up your account.
+                      </p>
+                    </div>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">Password</label>
+                        <input
+                          type="password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Enter a password"
+                          className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                          disabled={isCreatingAccount}
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">Confirm Password</label>
+                        <input
+                          type="password"
+                          value={passwordConfirmation}
+                          onChange={(e) => setPasswordConfirmation(e.target.value)}
+                          placeholder="Confirm your password"
+                          className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                          disabled={isCreatingAccount}
+                        />
+                      </div>
+                    </div>
+                    {passwordError && (
+                      <p className="text-red-500 text-sm mt-2">{passwordError}</p>
                     )}
                   </div>
                 )}
