@@ -304,7 +304,7 @@ export default function NewDashboard() {
           <div className="container mx-auto px-4 py-6">
             {/* Profile Selector for logged-in users */}
             {user && profiles && profiles.length > 0 && (
-              <div className="mb-6 flex items-center gap-3">
+              <div className="mb-6 flex items-center justify-center gap-3">
                 <label className="text-sm font-medium text-gray-700">
                   Collector:
                 </label>
