@@ -553,6 +553,19 @@ export default function CollectionConfirmationModal({
                         EXCLUSIVE
                       </div>
                     )}
+
+                    {/* Email tooltip overlay on image for non-authenticated users */}
+                    {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && showEmailTooltip && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="bg-[#173075] text-white px-4 py-3 rounded-lg shadow-lg text-center max-w-[280px] relative">
+                          <p className="text-sm font-medium">Enter your email here to start your collection!</p>
+                          {/* Arrow pointing down */}
+                          <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2">
+                            <div className="w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[8px] border-t-[#173075]"></div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Item Description - expandable */}
@@ -668,25 +681,16 @@ export default function CollectionConfirmationModal({
                     <label className="text-sm font-medium text-gray-700 mb-2 block">
                       Email address:
                     </label>
-                    <TooltipProvider>
-                      <Tooltip open={showEmailTooltip} onOpenChange={setShowEmailTooltip}>
-                        <TooltipTrigger asChild>
-                          <input
-                            type="email"
-                            value={guestEmail}
-                            onChange={handleEmailChange}
-                            placeholder="Enter your email to collect this item"
-                            className={`w-full p-2 border rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075] ${
-                              emailError ? 'border-red-500' : 'border-gray-300'
-                            }`}
-                            disabled={isCollecting || isCheckingEmail}
-                          />
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="bg-[#173075] text-white border-[#173075]">
-                          <p>Enter your email here to start your collection!</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                    <input
+                      type="email"
+                      value={guestEmail}
+                      onChange={handleEmailChange}
+                      placeholder="Enter your email to collect this item"
+                      className={`w-full p-2 border rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075] ${
+                        emailError ? 'border-red-500' : 'border-gray-300'
+                      }`}
+                      disabled={isCollecting || isCheckingEmail}
+                    />
                     {emailError && (
                       <p className="text-red-500 text-sm mt-1">{emailError}</p>
                     )}
