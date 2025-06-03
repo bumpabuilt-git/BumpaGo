@@ -132,46 +132,67 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
   };
 
   const startCamera = async () => {
-    if (scannerRef.current) {
-      scannerRef.current.clear();
-    }
-
-    setIsScanning(true);
-    
-    // Create new scanner instance with optimized settings
-    scannerRef.current = new Html5QrcodeScanner(
-      scannerElementId,
-      {
-        fps: 10,
-        qrbox: { width: 250, height: 250 },
-        aspectRatio: 1.777778,
-        rememberLastUsedCamera: true, // Remember camera choice
-        showTorchButtonIfSupported: true, // Show flashlight if available
-        showZoomSliderIfSupported: false,
-        defaultZoomValueIfSupported: 2
-      },
-      false
-    );
-
-    // Start scanning
-    scannerRef.current.render(
-      (decodedText: string) => {
-        console.log("QR Code scanned:", decodedText);
-        stopCamera();
-        // Small delay to ensure camera cleanup before redirect
-        setTimeout(() => {
-          processQRCode(decodedText);
-        }, 100);
-      },
-      (errorMessage: string) => {
-        // Don't log every scan error, just silently continue
+    try {
+      if (scannerRef.current) {
+        try {
+          scannerRef.current.clear();
+        } catch (error) {
+          // Silently handle cleanup errors
+        }
       }
-    );
+
+      setIsScanning(true);
+      
+      // Create new scanner instance with optimized settings
+      scannerRef.current = new Html5QrcodeScanner(
+        scannerElementId,
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 250 },
+          aspectRatio: 1.777778,
+          rememberLastUsedCamera: true, // Remember camera choice
+          showTorchButtonIfSupported: true, // Show flashlight if available
+          showZoomSliderIfSupported: false,
+          defaultZoomValueIfSupported: 2
+        },
+        false
+      );
+
+      // Start scanning
+      scannerRef.current.render(
+        (decodedText: string) => {
+          console.log("QR Code scanned:", decodedText);
+          stopCamera();
+          // Small delay to ensure camera cleanup before redirect
+          setTimeout(() => {
+            processQRCode(decodedText);
+          }, 100);
+        },
+        (errorMessage: string) => {
+          // Don't log every scan error, just silently continue
+        }
+      );
+    } catch (error) {
+      console.error("Error starting camera:", error);
+      setIsScanning(false);
+      // Automatically switch to manual mode if camera fails
+      setScanMode('manual');
+      toast({
+        title: "Camera Access Error",
+        description: "Unable to access camera. Please try manual entry.",
+        variant: "destructive",
+      });
+    }
   };
 
   const stopCamera = () => {
     if (scannerRef.current) {
-      scannerRef.current.clear();
+      try {
+        scannerRef.current.clear();
+      } catch (error) {
+        // Silently handle cleanup errors
+        console.log("Camera cleanup completed");
+      }
       scannerRef.current = null;
     }
     setIsScanning(false);
