@@ -99,12 +99,7 @@ export default function NewDashboard() {
     
     if (foundItem) {
       // Find the location for this item
-      console.log("Looking for location with locationId:", foundItem.locationId);
-      console.log("Available locations:", locations?.map((loc: any) => ({ id: loc.id, locationId: loc.locationId, name: loc.name })));
-      
       const foundLocation = locations.find((location: any) => location.locationId === foundItem.locationId);
-      
-      console.log("Opening modal for item:", foundItem.name, "at location:", foundLocation?.name);
       setSelectedItem(foundItem);
       setSelectedLocation(foundLocation);
       setFromQRScan(true);
@@ -197,6 +192,11 @@ export default function NewDashboard() {
     setIsModalOpen(false);
     setSelectedItem(null);
     setSelectedLocation(null);
+    
+    // Remove QR parameter from URL when closing modal
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.delete('qr');
+    window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
   };
 
   const handleItemFound = (item: any, location: any, fromQRScan = true) => {
@@ -422,7 +422,6 @@ export default function NewDashboard() {
       })()}
 
       {/* Collection Confirmation Modal */}
-      {console.log("NewDashboard rendering modal with:", { isModalOpen, selectedItem: selectedItem?.name, selectedLocation: selectedLocation?.name, fromQRScan })}
       <CollectionConfirmationModal
         isOpen={isModalOpen}
         onClose={handleCloseModal}

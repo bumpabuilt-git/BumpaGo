@@ -308,13 +308,20 @@ export default function CollectionConfirmationModal({
                   >
                     Item Collected!
                   </Button>
+                ) : !profiles || profiles.length === 0 ? (
+                  <Button
+                    disabled
+                    className="w-full bg-gray-400 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
+                  >
+                    Login Required to Collect
+                  </Button>
                 ) : fromQRScan ? (
                   <Button
                     onClick={() => {
                       console.log("Collecting item from QR scan for profile:", selectedProfileId);
                       onCollect(selectedProfileId, false);
                     }}
-                    disabled={isCollecting}
+                    disabled={isCollecting || selectedProfileId === 0}
                     className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
                   >
                     {isCollecting ? "Collecting..." : "Collect This Item"}
