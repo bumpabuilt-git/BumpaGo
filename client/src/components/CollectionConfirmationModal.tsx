@@ -150,9 +150,9 @@ export default function CollectionConfirmationModal({
         description: "Your account has been set up successfully.",
       });
 
-      // The user will now be authenticated, and profiles should be loaded
-      // We can proceed with the collection process
+      // Close the modal - the user is now authenticated and the page will reload with their profile data
       console.log("User account created and activated successfully");
+      onClose();
 
     } catch (error: any) {
       console.error("Error creating account:", error);
