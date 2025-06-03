@@ -2,19 +2,75 @@ import Layout from "@/components/Layout";
 import NewItemGrid from "@/components/NewItemGrid";
 import NewDashboardBanner from "@/components/NewDashboardBanner";
 import Leaderboard from "@/components/Leaderboard";
+import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy, ChevronDown } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
 export default function NewDashboard() {
   const [, setLocation] = useLocation();
   const [currentHuntId, setCurrentHuntId] = useState<number | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [selectedLocation, setSelectedLocation] = useState<any>(null);
+  const [selectedProfileId, setSelectedProfileId] = useState<number>(0);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: hunts } = useQuery({
     queryKey: ["/api/admin/hunts"],
   });
+
+  const { data: profiles } = useQuery({
+    queryKey: ["/api/profiles"],
+  });
+
+  const { data: locations } = useQuery({
+    queryKey: ["/api/locations"],
+  });
+
+  // Collection mutation
+  const collectMutation = useMutation({
+    mutationFn: async ({ profileId, itemId, withPhoto }: { profileId: number; itemId: number; withPhoto: boolean }) => {
+      const response = await fetch('/api/collections', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          profileId,
+          itemId,
+          photoUrl: null,
+          photoStatus: withPhoto ? 'pending' : 'approved'
+        })
+      });
+      if (!response.ok) throw new Error('Failed to create collection');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      toast({
+        title: "Success!",
+        description: "Item collected successfully!",
+      });
+      setIsModalOpen(false);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to collect item",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Initialize selected profile with first available profile
+  useEffect(() => {
+    if (profiles && profiles.length > 0 && selectedProfileId === 0) {
+      setSelectedProfileId(profiles[0].id);
+    }
+  }, [profiles, selectedProfileId]);
 
   // Find the default hunt (earliest start date that hasn't passed end date)
   const getDefaultHunt = () => {
@@ -67,7 +123,33 @@ export default function NewDashboard() {
 
   const handleItemClick = (item: any, location: any) => {
     console.log("Item clicked:", item, "Location:", location);
-    // Handle item click - could show modal or navigate to collection page
+    setSelectedItem(item);
+    setSelectedLocation(location);
+    setIsModalOpen(true);
+  };
+
+  const handleCollect = (profileId: number, withPhoto: boolean) => {
+    if (!selectedItem) return;
+    collectMutation.mutate({
+      profileId,
+      itemId: selectedItem.id,
+      withPhoto
+    });
+  };
+
+  const handleCameraCapture = () => {
+    // Camera functionality would be implemented here
+    console.log("Camera capture requested");
+  };
+
+  const handleProfileChange = (profileId: number) => {
+    setSelectedProfileId(profileId);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedItem(null);
+    setSelectedLocation(null);
   };
 
   // Get current hunt for countdown banner
@@ -283,6 +365,21 @@ export default function NewDashboard() {
           </div>
         );
       })()}
+
+      {/* Collection Confirmation Modal */}
+      <CollectionConfirmationModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        item={selectedItem}
+        location={selectedLocation}
+        profileId={selectedProfileId}
+        profiles={profiles || []}
+        onCollect={handleCollect}
+        onCameraCapture={handleCameraCapture}
+        onProfileChange={handleProfileChange}
+        isCollecting={collectMutation.isPending}
+        fromQRScan={false}
+      />
     </Layout>
   );
 }
