@@ -169,9 +169,9 @@ export default function CollectionConfirmationModal({
           window.location.href = `/?qr=${qrCode}`;
         }, 1500);
       } else {
-        // Fallback - just close modal if no QR code found
+        // Fallback - redirect to home page
         setTimeout(() => {
-          onClose();
+          window.location.href = "/";
         }, 1000);
       }
 
@@ -218,9 +218,9 @@ export default function CollectionConfirmationModal({
           window.location.href = `/?qr=${qrCode}`;
         }, 1500);
       } else {
-        // Fallback - just close modal if no QR code found
+        // Fallback - redirect to home page
         setTimeout(() => {
-          onClose();
+          window.location.href = "/";
         }, 1000);
       }
 
@@ -369,7 +369,7 @@ export default function CollectionConfirmationModal({
       });
       
       // Close the modal
-      onClose();
+      window.location.href = "/";
       
     } catch (error) {
       console.error("Error creating guest collection:", error);
@@ -920,7 +920,7 @@ export default function CollectionConfirmationModal({
                   // Regular mode - always show scan QR code option
                   <Button
                     onClick={() => {
-                      onClose();
+                      window.location.href = "/";
                       onCameraCapture();
                     }}
                     className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold"
@@ -957,7 +957,7 @@ export default function CollectionConfirmationModal({
               window.location.href = `/?qr=${qrCode}`;
             } else {
               // Fallback - just close this modal and refresh to show updated profiles
-              onClose();
+              window.location.href = "/";
               window.location.reload();
             }
           }}
