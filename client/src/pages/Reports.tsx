@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, UserPlus } from "lucide-react";
+import { Users, UserPlus, Package } from "lucide-react";
 
 interface UserStats {
   newUsers: number;
@@ -11,6 +11,10 @@ interface UserStats {
 export default function Reports() {
   const { data: userStats, isLoading } = useQuery<UserStats>({
     queryKey: ['/api/admin/reports/user-stats'],
+  });
+
+  const { data: collections } = useQuery({
+    queryKey: ["/api/admin/collections"],
   });
 
   if (isLoading) {
@@ -67,29 +71,20 @@ export default function Reports() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>User Status Breakdown</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <span className="text-sm font-medium">New Users:</span>
-              <span className="text-sm">{userStats?.newUsers || 0}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm font-medium">Active Users:</span>
-              <span className="text-sm">{userStats?.activeUsers || 0}</span>
-            </div>
-            <div className="border-t pt-4">
-              <div className="flex justify-between items-center font-semibold">
-                <span>Total:</span>
-                <span>{userStats?.totalUsers || 0}</span>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Items Collected</CardTitle>
+            <Package className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{collections?.length || 0}</div>
+            <p className="text-xs text-muted-foreground">
+              All time collections
+            </p>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
