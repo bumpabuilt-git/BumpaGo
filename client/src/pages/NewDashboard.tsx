@@ -376,14 +376,14 @@ export default function NewDashboard() {
       </Tabs>
 
       {/* SEO Content Section */}
-      <section className="mt-4 px-6 max-w-xl mx-auto text-center text-sm text-gray-700">
+      <section className="mt-4 px-4 w-full text-left text-sm text-gray-700">
         <h2 className="text-2xl font-bold text-navy mb-2">What is BumpaGo?</h2>
         <p className="mb-4">
           BumpaGo is a family-friendly scavenger hunt app that turns everyday outings into epic adventures. Kids collect hidden 3D-printed miniatures from local businesses while parents track their progress and join in on the fun.
         </p>
 
         <h3 className="text-2xl font-bold text-navy mb-1">How it Works</h3>
-        <ul className="list-disc text-left pl-5 mb-4">
+        <ul className="list-disc pl-5 mb-4">
           <li>Use the app to discover where all the minis are hiding</li>
           <li>Scan a QR code at each stop to log your finds</li>
           <li>Track your family's collection and see how you stack up on the leaderboard</li>
