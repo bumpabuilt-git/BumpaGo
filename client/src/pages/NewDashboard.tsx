@@ -56,9 +56,6 @@ export default function NewDashboard() {
     }
   }, [hunts]);
 
-  const currentHunt = hunts?.find((hunt: any) => hunt.id === currentHuntId) || getDefaultHunt();
-  const selectedHuntId = currentHunt?.id || null;
-
   // Function to change current collection
   const changeCurrentCollection = (huntId: number) => {
     setCurrentHuntId(huntId);
@@ -75,7 +72,7 @@ export default function NewDashboard() {
 
   return (
     <Layout>
-      <NewDashboardBanner huntId={selectedHuntId} />
+      <NewDashboardBanner huntId={currentHuntId} />
       
       {/* Navigation Tabs */}
       <Tabs defaultValue="items" className="w-full">
@@ -99,12 +96,12 @@ export default function NewDashboard() {
 
         <TabsContent value="items" className="m-0">
           <div className="container mx-auto px-4 py-6">
-            <NewItemGrid onItemClick={handleItemClick} huntId={selectedHuntId} />
+            <NewItemGrid onItemClick={handleItemClick} huntId={currentHuntId} />
           </div>
         </TabsContent>
 
         <TabsContent value="leaderboard" className="m-0">
-          <Leaderboard huntId={selectedHuntId} />
+          <Leaderboard huntId={currentHuntId} />
         </TabsContent>
       </Tabs>
 
@@ -113,7 +110,7 @@ export default function NewDashboard() {
         const now = new Date();
         const otherActiveHunts = hunts?.filter((hunt: any) => {
           const endDate = new Date(hunt.endDate);
-          return hunt.isActive && endDate > now && hunt.id !== selectedHuntId;
+          return hunt.isActive && endDate > now && hunt.id !== currentHuntId;
         }) || [];
         
         return otherActiveHunts.length > 0 && (
@@ -192,7 +189,7 @@ export default function NewDashboard() {
         const now = new Date();
         const pastHunts = hunts?.filter((hunt: any) => {
           const endDate = new Date(hunt.endDate);
-          return hunt.isActive && endDate <= now && hunt.id !== selectedHuntId;
+          return hunt.isActive && endDate <= now && hunt.id !== currentHuntId;
         }) || [];
         
         return pastHunts.length > 0 && (
