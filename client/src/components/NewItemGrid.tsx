@@ -149,7 +149,7 @@ export default function NewItemGrid({ onItemClick, huntId }: NewItemGridProps) {
           return (
             <Card 
               key={item.id}
-              className={`group border-4 rounded-xl overflow-hidden shadow-lg cursor-pointer transition-transform hover:scale-105 bg-[#d9d9d9] border-[#737373]`}
+              className={`border-4 rounded-xl overflow-hidden shadow-lg cursor-pointer transition-transform hover:scale-105 bg-[#d9d9d9] border-[#737373]`}
               onClick={() => onItemClick?.(item, assignedLocation)}
             >
               <CardContent className="p-2">
@@ -159,7 +159,7 @@ export default function NewItemGrid({ onItemClick, huntId }: NewItemGridProps) {
                     <img 
                       src={toolboxLogo} 
                       alt="Bumpa Built Logo" 
-                      className="h-3 w-auto flex-shrink-0 grayscale group-hover:grayscale-0 transition-all duration-200"
+                      className="h-3 w-auto flex-shrink-0 grayscale"
                     />
                     <h3 className="font-bold text-xs text-black leading-none truncate max-w-32">
                       {item.name}
@@ -173,7 +173,7 @@ export default function NewItemGrid({ onItemClick, huntId }: NewItemGridProps) {
 
                 {/* Item image container */}
                 <div className="w-full aspect-[4/3] mb-2 overflow-hidden relative bg-white">
-                  <div className="w-full h-full grayscale group-hover:grayscale-0 transition-all duration-200">
+                  <div className="w-full h-full grayscale">
                     {item.imageUrl ? (
                       <img
                         src={item.imageUrl}
