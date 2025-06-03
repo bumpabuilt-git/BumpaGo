@@ -340,6 +340,21 @@ export default function CollectionConfirmationModal({
       const result = await response.json();
       console.log("Guest collection created successfully:", result);
       
+      // Store guest collection data in localStorage for dashboard display
+      const guestCollections = JSON.parse(localStorage.getItem('guestCollections') || '[]');
+      const newGuestCollection = {
+        itemId: item?.id,
+        itemName: item?.name,
+        itemImageUrl: item?.imageUrl,
+        collectorName: `${collectorFirstName} ${collectorLastInitial}`,
+        collectedAt: new Date().toISOString(),
+        userId: result.userId,
+        profileId: result.profileId,
+        collectionId: result.collectionId
+      };
+      guestCollections.push(newGuestCollection);
+      localStorage.setItem('guestCollections', JSON.stringify(guestCollections));
+      
       // Invalidate all relevant queries to refresh the dashboard in real-time
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });

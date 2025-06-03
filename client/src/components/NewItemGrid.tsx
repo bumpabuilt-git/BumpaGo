@@ -154,10 +154,21 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
           
           const globalCollectionCount = getGlobalCollectionCount(item.id);
           
-          // Check if this item is collected by the selected profile
-          const isCollectedByProfile = profileId && profileCollections 
-            ? profileCollections.some((c: any) => c.itemId === item.id && c.photoStatus === 'approved')
-            : false;
+          // Check if this item is collected by the selected profile or by guest user
+          let isCollectedByProfile = false;
+          
+          if (profileId && profileCollections) {
+            // Check for authenticated user collections
+            isCollectedByProfile = profileCollections.some((c: any) => c.itemId === item.id && c.photoStatus === 'approved');
+          } else {
+            // Check for guest collections in localStorage
+            try {
+              const guestCollections = JSON.parse(localStorage.getItem('guestCollections') || '[]');
+              isCollectedByProfile = guestCollections.some((gc: any) => gc.itemId === item.id);
+            } catch (error) {
+              console.error('Error parsing guest collections:', error);
+            }
+          }
           
           return (
             <Card 
