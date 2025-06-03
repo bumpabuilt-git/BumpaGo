@@ -4,8 +4,36 @@ import NewDashboardBanner from "@/components/NewDashboardBanner";
 import Leaderboard from "@/components/Leaderboard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
 export default function NewDashboard() {
+  const { data: hunts } = useQuery({
+    queryKey: ["/api/admin/hunts"],
+  });
+
+  // Find the active hunt (earliest start date that hasn't passed end date)
+  const getActiveHunt = () => {
+    if (!hunts || !Array.isArray(hunts)) return null;
+    
+    const now = new Date();
+    const activeHunts = hunts.filter((hunt: any) => {
+      const endDate = new Date(hunt.endDate);
+      return endDate > now;
+    });
+    
+    if (activeHunts.length === 0) return null;
+    
+    // Sort by start date (earliest first)
+    activeHunts.sort((a: any, b: any) => {
+      return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+    });
+    
+    return activeHunts[0];
+  };
+
+  const activeHunt = getActiveHunt();
+  const selectedHuntId = activeHunt?.id || null;
+
   const handleItemClick = (item: any, location: any) => {
     console.log("Item clicked:", item, "Location:", location);
     // Handle item click - could show modal or navigate to collection page
@@ -42,7 +70,7 @@ export default function NewDashboard() {
         </TabsContent>
 
         <TabsContent value="leaderboard" className="m-0">
-          <Leaderboard />
+          <Leaderboard huntId={selectedHuntId} />
         </TabsContent>
       </Tabs>
     </Layout>
