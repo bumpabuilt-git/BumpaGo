@@ -545,25 +545,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("Creating guest user and collection with data:", req.body);
 
-      // Create user using existing storage interface
+      // Create user using existing storage interface with correct schema
+      const dateOfBirth = `${birthYear}-${birthMonth.padStart(2, '0')}-${birthDay.padStart(2, '0')}`;
+      
       const userData = {
-        email,
-        birthMonth: parseInt(birthMonth),
-        birthDay: parseInt(birthDay),
-        birthYear: parseInt(birthYear),
-        emailPreferences: {
-          marketing: true,
-          updates: true,
-          rewards: true
-        },
-        emailValidated: false,
         firebaseUid: "",
         firstName: "",
         lastName: "",
-        requiresPasswordReset: false,
-        role: "participant" as const,
+        email,
+        dateOfBirth,
+        zipcode: "",
+        roles: ["participant"],
         status: "new",
-        zipCode: ""
+        requiresPasswordReset: false,
+        emailValidated: false,
+        emailValidationCode: null,
+        emailValidationExpiry: null,
+        currentHunt: null,
+        emailPreferences: {
+          itemCollectionConfirmation: true,
+          collectionCompletion: true,
+          exclusiveItemReleases: true,
+          newCollectionReleased: true,
+          leaderboardUpdates: true
+        }
       };
 
       const user = await storage.createUser(userData);
