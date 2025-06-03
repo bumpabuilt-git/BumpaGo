@@ -52,7 +52,7 @@ export default function CollectionConfirmationModal({
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
   
   // Find the selected profile for button text
-  const selectedProfile = profiles?.find(profile => profile.id === selectedProfileId);
+  const selectedProfile = Array.isArray(profiles) ? profiles.find(profile => profile.id === selectedProfileId) : null;
   const [showCollectorInfo, setShowCollectorInfo] = useState(false);
   const [collectorFirstName, setCollectorFirstName] = useState("");
   const [collectorLastInitial, setCollectorLastInitial] = useState("");
@@ -150,9 +150,11 @@ export default function CollectionConfirmationModal({
         description: "Your account has been set up successfully.",
       });
 
-      // Close the modal - the user is now authenticated and the page will reload with their profile data
+      // Wait a moment for Firebase auth state to propagate, then close modal
       console.log("User account created and activated successfully");
-      onClose();
+      setTimeout(() => {
+        onClose();
+      }, 1000);
 
     } catch (error: any) {
       console.error("Error creating account:", error);
