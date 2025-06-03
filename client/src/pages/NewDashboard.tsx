@@ -99,7 +99,10 @@ export default function NewDashboard() {
     
     if (foundItem) {
       // Find the location for this item
-      const foundLocation = locations.find((location: any) => location.id === foundItem.locationId);
+      console.log("Looking for location with locationId:", foundItem.locationId);
+      console.log("Available locations:", locations?.map((loc: any) => ({ id: loc.id, locationId: loc.locationId, name: loc.name })));
+      
+      const foundLocation = locations.find((location: any) => location.locationId === foundItem.locationId);
       
       console.log("Opening modal for item:", foundItem.name, "at location:", foundLocation?.name);
       setSelectedItem(foundItem);
