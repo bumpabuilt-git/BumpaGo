@@ -21,8 +21,8 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
 
   const { data: collections } = useQuery({
     queryKey: ["/api/collections", profileId],
-    queryFn: () => fetch(`/api/collections/${profileId}`).then(res => res.json()),
-    enabled: !!profileId,
+    queryFn: () => profileId ? fetch(`/api/collections/${profileId}`).then(res => res.json()) : Promise.resolve([]),
+    enabled: true,
   });
 
   // Fetch all collections to calculate exclusive item quantities
