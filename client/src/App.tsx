@@ -23,6 +23,7 @@ import ManageHunts from "@/pages/ManageHunts";
 import ContentEditor from "@/pages/ContentEditor";
 import EmailTest from "@/pages/EmailTest";
 import CollectionValidation from "@/pages/CollectionValidation";
+import Reports from "@/pages/Reports";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import { Preferences } from "@/pages/Preferences";
@@ -274,6 +275,11 @@ function Router() {
       <Route path="/admin/collection-validation">
         <ProtectedRoute>
           <CollectionValidation />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/reports">
+        <ProtectedRoute>
+          <Reports />
         </ProtectedRoute>
       </Route>
       <Route path="/preferences">

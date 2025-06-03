@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Settings, LogOut, Menu, ExternalLink, Users } from "lucide-react";
+import { Settings, LogOut, Menu, ExternalLink, Users, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

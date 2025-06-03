@@ -1657,6 +1657,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reports API Routes
+  app.get("/api/admin/reports/user-stats", requireAdmin, async (req, res) => {
+    try {
+      const allUsers = await storage.getAllUsers();
+      
+      const newUsers = allUsers.filter(user => user.status === 'new').length;
+      const activeUsers = allUsers.filter(user => user.status === 'active').length;
+      const totalUsers = allUsers.length;
+      
+      res.json({
+        newUsers,
+        activeUsers,
+        totalUsers
+      });
+    } catch (error: any) {
+      console.error("Error fetching user stats:", error);
+      res.status(500).json({ message: "Failed to fetch user statistics" });
+    }
+  });
+
   // Collection Validation API Routes
   app.get("/api/admin/raffle-entries", requireAdmin, async (req, res) => {
     try {
