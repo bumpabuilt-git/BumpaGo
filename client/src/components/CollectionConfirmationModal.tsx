@@ -332,17 +332,16 @@ export default function CollectionConfirmationModal({
     allLocations.find((loc: Location) => loc.id === currentItem.locationId) : null;
 
   // Check if current user has any collections (for first-time tooltip)
-  const userCollections = allCollections.some((collection: Collection) => {
+  const userCollections = Array.isArray(allCollections) && Array.isArray(profiles) && allCollections.some((collection: Collection) => {
     return profiles.some((profile: Profile) => profile.id === collection.profileId);
   });
 
-  const userHasAnyCollections = allCollections.some((collection: Collection) => {
-    if (!profiles) return false;
+  const userHasAnyCollections = Array.isArray(allCollections) && Array.isArray(profiles) && allCollections.some((collection: Collection) => {
     return profiles.some((profile: Profile) => profile.id === collection.profileId);
   });
 
   // Check if the currently selected profile has already collected this item
-  const hasCollectedItem = allCollections.some((collection: Collection) => {
+  const hasCollectedItem = Array.isArray(allCollections) && allCollections.some((collection: Collection) => {
     return collection.profileId === selectedProfileId && collection.itemId === item?.id;
   });
 
