@@ -283,8 +283,10 @@ export default function CollectionConfirmationModal({
       const result = await response.json();
       console.log("Guest collection created successfully:", result);
       
-      // Invalidate collections cache to refresh the UI
+      // Invalidate all relevant queries to refresh the dashboard in real-time
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/profiles/all'] });
       
       // Show success message
       toast({

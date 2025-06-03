@@ -62,7 +62,16 @@ export default function NewDashboard() {
       return response.json();
     },
     onSuccess: () => {
+      // Invalidate all relevant queries to refresh the dashboard in real-time
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/profiles/all'] });
+      
+      // Invalidate specific profile collections if we have a selected profile
+      if (selectedProfileId) {
+        queryClient.invalidateQueries({ queryKey: ['/api/collections', selectedProfileId] });
+      }
+      
       toast({
         title: "Success!",
         description: "Item collected successfully!",
