@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Users, User, Plus } from "lucide-react";
+import { Users, User, Plus, Edit } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -38,6 +38,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
   const [lastName, setLastName] = useState("");
   const [birthMonth, setBirthMonth] = useState<number | undefined>(undefined);
   const [birthDay, setBirthDay] = useState<number | undefined>(undefined);
+  const [editingProfile, setEditingProfile] = useState<Profile | null>(null);
 
   // Get all profiles for this user
   const { data: profiles, isLoading: profilesLoading } = useQuery({
@@ -75,9 +76,15 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
   // Debug: Log the profiles data
   console.log("ManageHunters - profiles data:", profiles);
 
-  const createProfileMutation = useMutation({
-    mutationFn: async (profileData: { userId: number; firstName: string; lastName: string; birthMonth?: number; birthDay?: number; isSelf: boolean }) => {
-      return apiRequest("POST", `/api/profiles`, profileData);
+  const profileMutation = useMutation({
+    mutationFn: async (profileData: { id?: number; userId: number; firstName: string; lastName: string; birthMonth?: number; birthDay?: number; isSelf: boolean }) => {
+      if (profileData.id) {
+        // Update existing profile
+        return apiRequest("PATCH", `/api/profiles/${profileData.id}`, profileData);
+      } else {
+        // Create new profile
+        return apiRequest("POST", `/api/profiles`, profileData);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/profiles/by-firebase", firebaseUid] });
@@ -86,9 +93,10 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
       setLastName("");
       setBirthMonth(undefined);
       setBirthDay(undefined);
+      setEditingProfile(null);
       toast({
         title: "Success",
-        description: "Collector profile created successfully!",
+        description: editingProfile ? "Collector profile updated successfully!" : "Collector profile created successfully!",
       });
       
       if (onProfileAdded) {
@@ -96,16 +104,30 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
       }
     },
     onError: (error) => {
-      console.error("Error creating profile:", error);
+      console.error("Error with profile:", error);
       toast({
         title: "Error",
-        description: "Failed to create collector profile. Please try again.",
+        description: editingProfile ? "Failed to update collector profile. Please try again." : "Failed to create collector profile. Please try again.",
         variant: "destructive",
       });
     },
   });
 
   const handleAddHunterClick = () => {
+    setEditingProfile(null);
+    setFirstName("");
+    setLastName("");
+    setBirthMonth(undefined);
+    setBirthDay(undefined);
+    setShowAddForm(true);
+  };
+
+  const handleEditProfile = (profile: Profile) => {
+    setEditingProfile(profile);
+    setFirstName(profile.firstName);
+    setLastName(profile.lastName);
+    setBirthMonth(profile.birthMonth);
+    setBirthDay(profile.birthDay);
     setShowAddForm(true);
   };
 
@@ -130,7 +152,8 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
       return;
     }
 
-    createProfileMutation.mutate({
+    profileMutation.mutate({
+      id: editingProfile?.id,
       userId: userId,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
@@ -146,6 +169,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
     setLastName("");
     setBirthMonth(undefined);
     setBirthDay(undefined);
+    setEditingProfile(null);
     onClose();
   };
 
@@ -194,6 +218,14 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
                     </Badge>
                   )}
                 </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleEditProfile(profile)}
+                  className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600"
+                >
+                  <Edit className="h-4 w-4" />
+                </Button>
               </div>
             )) : (
               <div className="text-center py-6">
@@ -282,9 +314,12 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
                     type="submit"
                     className="flex-1 bg-blue-600 hover:bg-blue-700 text-white border-0"
                     style={{ backgroundColor: '#2563eb', color: 'white' }}
-                    disabled={createProfileMutation.isPending}
+                    disabled={profileMutation.isPending}
                   >
-                    {createProfileMutation.isPending ? "Creating..." : "Create Profile"}
+                    {profileMutation.isPending 
+                      ? (editingProfile ? "Updating..." : "Creating...") 
+                      : (editingProfile ? "Update Profile" : "Create Profile")
+                    }
                   </Button>
                   <Button
                     type="button"
