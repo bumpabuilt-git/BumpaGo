@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { QrCode, Camera, Keyboard, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Html5QrcodeScanner } from "html5-qrcode";
+import { useLocation } from "wouter";
 
 interface QRCodeModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ interface QRCodeModalProps {
 
 export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }: QRCodeModalProps) {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [qrCode, setQrCode] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [scanMode, setScanMode] = useState<'camera' | 'manual'>('camera');
@@ -48,8 +50,8 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     setIsSearching(true);
     
     try {
-      // First, find the item by QR code
-      console.log("Searching for QR code:", qrCodeValue);
+      // Validate that the QR code exists by checking the API
+      console.log("Validating QR code:", qrCodeValue);
       const response = await fetch(`/api/items/by-qr/${qrCodeValue}`);
       
       if (!response.ok) {
@@ -65,11 +67,6 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       if (!item || !item.id) {
         throw new Error('Invalid item data received');
       }
-
-      // Note: We'll let the collection modal handle checking if this specific profile
-      // has already collected the item, rather than blocking here. This allows
-      // the modal to show for multi-profile accounts where other profiles may
-      // still need to collect the item.
 
       // Check for exclusive item availability
       if (item.isExclusive && item.quantityAvailable) {
@@ -89,23 +86,28 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         }
       }
 
-      // Find the location for this item
-      const locations = await fetch("/api/locations").then(res => res.json());
-      let location = locations.find((loc: any) => loc.locationId === item.locationId);
-      
-      if (!location) {
-        console.warn(`Location ${item.locationId} not found, creating fallback`);
-        location = {
-          id: 0,
-          locationId: item.locationId,
-          name: "Unknown Location",
-          address: "Location not found"
-        };
-      }
-
-      // Close this modal and open the collection confirmation
+      // Close this modal and redirect to the new dashboard with QR parameter
       handleClose();
-      onItemFound(item, location, true);
+      
+      // Get current URL parameters to preserve hunt selection
+      const currentParams = new URLSearchParams(window.location.search);
+      const huntParam = currentParams.get('hunt');
+      
+      // Build new URL with QR parameter
+      let newUrl = '/new-dashboard';
+      const newParams = new URLSearchParams();
+      if (huntParam) {
+        newParams.set('hunt', huntParam);
+      }
+      newParams.set('qr', qrCodeValue);
+      
+      if (newParams.toString()) {
+        newUrl += '?' + newParams.toString();
+      }
+      
+      console.log("Redirecting to:", newUrl);
+      setLocation(newUrl);
+      
     } catch (error: any) {
       console.error("Error finding item:", error);
       toast({
