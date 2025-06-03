@@ -5,30 +5,45 @@ import { Check, Lock, Search, Star, MapPin } from "lucide-react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
 
 interface CollectionGridProps {
-  profileId: number;
+  profileId: number | null;
   huntId?: number | null;
+  locations?: any[];
+  items?: any[];
+  collections?: any[];
+  allCollections?: any[];
+  onItemFound?: (item: any, location: any) => void;
   onItemClick?: (item: any, location: any) => void;
+  isGuest?: boolean;
 }
 
-export default function CollectionGrid({ profileId, huntId, onItemClick }: CollectionGridProps) {
+export default function CollectionGrid({ profileId, huntId, onItemClick, locations: propLocations, items: propItems, collections: propCollections, allCollections: propAllCollections, isGuest = false }: CollectionGridProps) {
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
+    enabled: !propLocations,
   });
 
   const { data: items } = useQuery({
     queryKey: ["/api/admin/items"],
+    enabled: !propItems,
   });
 
   const { data: collections } = useQuery({
     queryKey: ["/api/collections", profileId],
     queryFn: () => fetch(`/api/collections/${profileId}`).then(res => res.json()),
-    enabled: !!profileId,
+    enabled: !!profileId && !propCollections,
   });
 
   // Fetch all collections to calculate exclusive item quantities
   const { data: allCollections } = useQuery({
     queryKey: ["/api/admin/collections"],
+    enabled: !propAllCollections,
   });
+
+  // Use props if provided, otherwise use query data
+  const actualLocations = propLocations || locations || [];
+  const actualItems = propItems || items || [];
+  const actualCollections = propCollections || collections || [];
+  const actualAllCollections = propAllCollections || allCollections || [];
 
   const { data: hunts } = useQuery({
     queryKey: ["/api/admin/hunts"],
