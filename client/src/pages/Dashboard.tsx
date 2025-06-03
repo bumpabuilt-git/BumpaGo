@@ -34,7 +34,6 @@ export default function Dashboard() {
   const { data: profilesData } = useProfiles(user?.uid);
   const allProfiles = profilesData || [];
   const profile = allProfiles[0]; // Get the first profile (main profile)
-  // For non-logged-in users, don't try to load collections (they'll see items only)
   const { data: collections } = useCollections(profile?.id);
   const { pendingModalData, setPendingModalData } = useQRCode();
 
@@ -55,9 +54,10 @@ export default function Dashboard() {
   }, [pendingModalData, setPendingModalData]);
   
   useEffect(() => {
-    // For non-logged-in users, we can still show QR codes but won't save collections
-    if (!user) {
-      console.log("Dashboard QR: User not logged in, QR codes will show items but won't save collections");
+    // Only process QR codes if we have a profile and user is authenticated
+    if (!profile || !user) {
+      console.log("Dashboard QR: Waiting for profile and user...", { profile: !!profile, user: !!user });
+      return;
     }
 
     console.log("=== DASHBOARD QR CHECK ===");
@@ -266,7 +266,7 @@ export default function Dashboard() {
     }
   }, [currentUser, hunts, selectedHuntId]);
 
-  // Get collections for the currently selected profile (only if logged in)
+  // Get collections for the currently selected profile
   const { data: currentCollections } = useCollections(currentProfile?.id);
 
   const handleLogout = async () => {
@@ -374,8 +374,7 @@ export default function Dashboard() {
     return null;
   }
 
-  // Only show loading for logged-in users who are still loading profiles
-  if (user.uid && (profilesLoading || !allProfiles)) {
+  if (profilesLoading || !allProfiles) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -462,7 +461,7 @@ export default function Dashboard() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-              <span>{currentProfile?.isSelf ? 'Your Collection' : currentProfile?.firstName ? `${currentProfile.firstName}'s Collection` : 'Collection'}</span>
+              <span>{currentProfile?.isSelf ? 'Your Collection' : `${currentProfile?.firstName || profile?.firstName || 'My'}'s Collection`}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="leaderboard"
@@ -564,7 +563,6 @@ export default function Dashboard() {
               })()}
             </div>
           )}
-          {console.log("Dashboard: About to render CollectionGrid with props:", { profileId: currentProfile?.id, huntId: selectedHuntId })}
           <CollectionGrid 
             profileId={currentProfile?.id} 
             huntId={selectedHuntId} 
@@ -730,14 +728,12 @@ export default function Dashboard() {
       />
 
       {/* Manage Collectors Modal */}
-      {user.uid && (
-        <ManageCollectors
-          isOpen={showManageHunters}
-          onClose={() => setShowManageHunters(false)}
-          firebaseUid={user.uid}
-          currentProfileId={currentProfile?.id}
-        />
-      )}
+      <ManageCollectors
+        isOpen={showManageHunters}
+        onClose={() => setShowManageHunters(false)}
+        firebaseUid={user.uid}
+        currentProfileId={currentProfile?.id}
+      />
 
       {/* QR Code Modal */}
       <QRCodeModal

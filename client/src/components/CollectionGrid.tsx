@@ -5,14 +5,12 @@ import { Check, Lock, Search, Star, MapPin } from "lucide-react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
 
 interface CollectionGridProps {
-  profileId?: number;
+  profileId: number;
   huntId?: number | null;
   onItemClick?: (item: any, location: any) => void;
 }
 
 export default function CollectionGrid({ profileId, huntId, onItemClick }: CollectionGridProps) {
-  console.log("CollectionGrid: Component called with props:", { profileId, huntId });
-  
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
   });
@@ -23,8 +21,8 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
 
   const { data: collections } = useQuery({
     queryKey: ["/api/collections", profileId],
-    queryFn: () => profileId ? fetch(`/api/collections/${profileId}`).then(res => res.json()) : Promise.resolve([]),
-    enabled: true,
+    queryFn: () => fetch(`/api/collections/${profileId}`).then(res => res.json()),
+    enabled: !!profileId,
   });
 
   // Fetch all collections to calculate exclusive item quantities
@@ -49,7 +47,6 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
   console.log("CollectionGrid - filteredItems:", filteredItems);
   console.log("CollectionGrid - collections:", collections);
   console.log("CollectionGrid - allCollections:", allCollections);
-  console.log("CollectionGrid - Starting render logic...");
 
   const getCollectionForItem = (itemId: number) => {
     return collections?.find((c: any) => c.itemId === itemId);
