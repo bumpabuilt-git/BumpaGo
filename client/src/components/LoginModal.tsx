@@ -29,6 +29,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isOldEnough, setIsOldEnough] = useState(false);
+  const [loginError, setLoginError] = useState("");
 
   // Reset form when modal opens
   useEffect(() => {
@@ -43,6 +44,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       setShowPassword(false);
       setShowConfirmPassword(false);
       setIsOldEnough(false);
+      setLoginError("");
     }
   }, [isOpen]);
 
@@ -150,15 +152,12 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     }
 
     setLoading(true);
+    setLoginError(""); // Clear any previous error
     try {
       await signIn(email, password);
       // Modal will close automatically via useEffect when user is set
     } catch (error: any) {
-      toast({
-        title: "Login Failed",
-        description: error.message || "Invalid email or password. Please try again.",
-        variant: "destructive",
-      });
+      setLoginError(error.message || "Invalid email or password. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -326,6 +325,12 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   </Button>
                 </div>
               </div>
+
+              {loginError && (
+                <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md p-3">
+                  {loginError}
+                </div>
+              )}
 
               <div className="flex gap-2">
                 <Button
