@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, UserPlus, Package, Calendar } from "lucide-react";
+import Layout from "@/components/Layout";
 
 interface UserStats {
   newUsers: number;
@@ -29,18 +30,21 @@ export default function Reports() {
 
   if (isLoading || collectionStatsLoading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-8">Reports</h1>
-        <div className="text-center">Loading statistics...</div>
-      </div>
+      <Layout>
+        <div className="px-4 py-8">
+          <h1 className="text-3xl font-bold mb-8">Reports</h1>
+          <div className="text-center">Loading statistics...</div>
+        </div>
+      </Layout>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">Reports</h1>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <Layout>
+      <div className="px-4 py-8">
+        <h1 className="text-3xl font-bold mb-8">Reports</h1>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">New Users</CardTitle>
@@ -134,6 +138,7 @@ export default function Reports() {
           </div>
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </Layout>
   );
 }
