@@ -1,0 +1,234 @@
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent } from "@/components/ui/card";
+import { Check, Search, Star, MapPin } from "lucide-react";
+import toolboxLogo from "@assets/bumpa built toolbox only.png";
+
+interface NewItemGridProps {
+  onItemClick?: (item: any, location: any) => void;
+}
+
+export default function NewItemGrid({ onItemClick }: NewItemGridProps) {
+  const { data: locations } = useQuery({
+    queryKey: ["/api/locations"],
+  });
+
+  const { data: items } = useQuery({
+    queryKey: ["/api/admin/items"],
+  });
+
+  const { data: hunts } = useQuery({
+    queryKey: ["/api/admin/hunts"],
+  });
+
+  // Fetch all collections to calculate exclusive item quantities
+  const { data: allCollections } = useQuery({
+    queryKey: ["/api/admin/collections"],
+  });
+
+  // Find the active hunt (earliest start date that hasn't passed end date)
+  const getActiveHunt = () => {
+    if (!hunts || !Array.isArray(hunts)) return null;
+    
+    const now = new Date();
+    const activeHunts = hunts.filter((hunt: any) => {
+      const endDate = new Date(hunt.endDate);
+      return endDate > now;
+    });
+    
+    if (activeHunts.length === 0) return null;
+    
+    // Sort by start date (earliest first)
+    activeHunts.sort((a: any, b: any) => {
+      return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+    });
+    
+    return activeHunts[0];
+  };
+
+  const activeHunt = getActiveHunt();
+  
+  // Filter items by active hunt
+  const filteredItems = activeHunt && items 
+    ? items.filter((item: any) => item.huntId === activeHunt.id) 
+    : [];
+
+  // Get global collection count for an item (deduplicated by profile)
+  const getGlobalCollectionCount = (itemId: number) => {
+    if (!allCollections) return 0;
+    
+    // Get all approved collections for this item
+    const itemCollections = allCollections.filter((c: any) => c.itemId === itemId && c.photoStatus === "approved");
+    
+    // Remove duplicate collections by profileId (keep most recent per profile)
+    const uniqueCollections = itemCollections.reduce((acc: any[], current: any) => {
+      const existing = acc.find(c => c.profileId === current.profileId);
+      if (!existing) {
+        acc.push(current);
+      } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+        // Replace with more recent submission
+        const index = acc.indexOf(existing);
+        acc[index] = current;
+      }
+      return acc;
+    }, []);
+    
+    return uniqueCollections.length;
+  };
+
+  const getAssignedLocation = (item: any) => {
+    // Return the actual assigned location by locationId text field
+    if (item.locationId && locations && Array.isArray(locations)) {
+      const actualLocation = locations.find((loc: any) => loc.locationId === item.locationId);
+      return actualLocation || null;
+    }
+    
+    return null;
+  };
+
+  const formatAddress = (location: any) => {
+    if (!location) return "";
+    const parts = [location.street, location.city, location.state, location.zip].filter(Boolean);
+    return parts.join(", ");
+  };
+
+  const getGoogleMapsUrl = (businessName: string, address: string) => {
+    // Search for the business name + address to get the business listing
+    const searchQuery = `${businessName} ${address}`;
+    const encodedQuery = encodeURIComponent(searchQuery);
+    return `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
+  };
+
+  if (!activeHunt) {
+    return (
+      <div className="p-4 text-center">
+        <p className="text-gray-600">No active hunt available</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4">
+      {/* Hunt Title */}
+      <div className="mb-4">
+        <h2 className="text-2xl font-bold text-navy">{activeHunt.name}</h2>
+        <p className="text-gray-600">{activeHunt.description}</p>
+      </div>
+
+      {/* Collection Grid */}
+      <div className="grid grid-cols-2 min-[480px]:grid-cols-3 md:grid-cols-4 gap-3">
+        {filteredItems?.sort((a: any, b: any) => {
+          // Helper function to get remaining quantity for exclusive items
+          const getQuantityLeft = (item: any) => {
+            if (!item.isExclusive || !item.quantityAvailable) return 0;
+            const collectionsForThisItem = allCollections?.filter((c: any) => c.itemId === item.id) || [];
+            return Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
+          };
+          
+          const aQuantityLeft = getQuantityLeft(a);
+          const bQuantityLeft = getQuantityLeft(b);
+          
+          // 1. Exclusive items with quantity > 0 go first
+          if (a.isExclusive && aQuantityLeft > 0 && (!b.isExclusive || bQuantityLeft === 0)) return -1;
+          if (b.isExclusive && bQuantityLeft > 0 && (!a.isExclusive || aQuantityLeft === 0)) return 1;
+          
+          // 2. Exclusive items with 0 quantity go to bottom
+          if (a.isExclusive && aQuantityLeft === 0 && (!b.isExclusive || bQuantityLeft > 0)) return 1;
+          if (b.isExclusive && bQuantityLeft === 0 && (!a.isExclusive || aQuantityLeft > 0)) return -1;
+          
+          // 3. If same status, maintain original order
+          return 0;
+        }).map((item: any) => {
+          const assignedLocation = getAssignedLocation(item);
+          const locationName = assignedLocation?.name || "Location TBD";
+          const address = formatAddress(assignedLocation);
+          const mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
+          
+          const globalCollectionCount = getGlobalCollectionCount(item.id);
+          
+          return (
+            <Card 
+              key={item.id}
+              className={`border-4 rounded-xl overflow-hidden shadow-lg cursor-pointer transition-transform hover:scale-105 bg-[#d9d9d9] border-[#737373]`}
+              onClick={() => onItemClick?.(item, assignedLocation)}
+            >
+              <CardContent className="p-2">
+                {/* Header with item name and collection count */}
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-1">
+                    <img 
+                      src={toolboxLogo} 
+                      alt="Bumpa Built Logo" 
+                      className="h-3 w-auto flex-shrink-0 grayscale"
+                    />
+                    <h3 className="font-bold text-xs text-black leading-none truncate max-w-32">
+                      {item.name}
+                    </h3>
+                  </div>
+                  <div className="flex items-center gap-1 text-black font-bold">
+                    <span className="text-xs">{globalCollectionCount}</span>
+                    <Search className="h-3 w-3" />
+                  </div>
+                </div>
+
+                {/* Item image container */}
+                <div className="w-full aspect-[4/3] mb-2 overflow-hidden relative bg-white">
+                  <div className="w-full h-full grayscale">
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-white py-4">
+                        <img
+                          src={toolboxLogo}
+                          alt="Bumpa Built Toolbox"
+                          className="w-1/2 h-auto object-contain"
+                        />
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* Exclusive Item Badge */}
+                  {(item.isExclusive === true) && (() => {
+                    const totalCollected = allCollections?.filter(c => c.itemId === item.id && c.photoStatus === 'approved').length || 0;
+                    const remaining = Math.max(0, (item.quantityAvailable || 1) - totalCollected);
+                    return (
+                      <div className="absolute top-2 left-2 bg-[#E7A74F] text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                        <Star className="h-3 w-3 fill-white" />
+                        {remaining} left
+                      </div>
+                    );
+                  })()}
+                </div>
+                
+                {/* Location with pin icon */}
+                <div className="bg-white rounded px-2 py-2 flex items-center gap-1">
+                  <MapPin className="h-3 w-3 text-gray-600 flex-shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    {mapsUrl ? (
+                      <a 
+                        href={mapsUrl} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-xs text-black font-medium hover:underline truncate block"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {locationName}
+                      </a>
+                    ) : (
+                      <span className="text-xs text-black font-medium truncate block">
+                        {locationName}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
