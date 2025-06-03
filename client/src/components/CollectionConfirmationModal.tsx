@@ -864,9 +864,11 @@ export default function CollectionConfirmationModal({
                       isCollecting || 
                       isCheckingEmail || 
                       isCreatingAccount ||
+                      isLoggingIn ||
                       (user && (!profiles || profiles.length === 0)) ||
-                      (!user && !showPasswordCreation && !showAgeVerification && !showCollectorInfo && !isCollectionEnabled) ||
+                      (!user && !showPasswordCreation && !showPasswordLogin && !showAgeVerification && !showCollectorInfo && !isCollectionEnabled) ||
                       (!user && showPasswordCreation && (!password || !passwordConfirmation)) ||
+                      (!user && showPasswordLogin && !password) ||
                       (!user && showAgeVerification && !showCollectorInfo && !isAgeVerificationEnabled) ||
                       (!user && showCollectorInfo && !isCollectorInfoEnabled)
                     }
@@ -875,7 +877,9 @@ export default function CollectionConfirmationModal({
                     {isCollecting ? "Collecting..." : 
                      isCheckingEmail ? "Checking..." :
                      isCreatingAccount ? "Creating Account..." :
+                     isLoggingIn ? "Logging In..." :
                      showPasswordCreation ? "Create Account" :
+                     showPasswordLogin ? "Log In" :
                      showCollectorInfo ? "Add to Collection" :
                      showAgeVerification ? "Continue" : 
                      user && selectedProfile ? `Add to ${selectedProfile.firstName}'s Collection` : "Add to my Collection"}
