@@ -85,46 +85,48 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
             )}
             
             <div className="flex items-center">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
-                    <Menu className="h-5 w-5 text-navy" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => window.open('https://bumpabuilt.com/', '_blank')}>
-                    <ExternalLink className="mr-2 h-4 w-4" />
-                    Visit the Store
-                  </DropdownMenuItem>
-                  {user ? (
-                    <>
-                      <DropdownMenuItem onClick={() => setLocation('/preferences')}>
-                        <Settings className="mr-2 h-4 w-4" />
-                        Preferences
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setShowManageHuntersModal(true)}>
-                        <Users className="mr-2 h-4 w-4" />
-                        Manage Collectors
-                      </DropdownMenuItem>
-                      {(currentUser?.roles?.includes('admin') || currentUser?.roles?.includes('moderator') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
-                        <DropdownMenuItem onClick={() => setLocation('/admin')}>
-                          <Settings className="mr-2 h-4 w-4" />
-                          Admin Tools
-                        </DropdownMenuItem>
-                      )}
-                      <DropdownMenuItem onClick={handleLogout}>
-                        <LogOut className="mr-2 h-4 w-4" />
-                        Log Out
-                      </DropdownMenuItem>
-                    </>
-                  ) : (
-                    <DropdownMenuItem onClick={() => setIsLoginModalOpen(true)}>
-                      <LogOut className="mr-2 h-4 w-4" />
-                      Log In / Sign Up
+              {user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="bg-white rounded-lg hover:bg-gray-100">
+                      <Menu className="h-5 w-5 text-navy" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => window.open('https://bumpabuilt.com/', '_blank')}>
+                      <ExternalLink className="mr-2 h-4 w-4" />
+                      Visit the Store
                     </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    <DropdownMenuItem onClick={() => setLocation('/preferences')}>
+                      <Settings className="mr-2 h-4 w-4" />
+                      Preferences
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setShowManageHuntersModal(true)}>
+                      <Users className="mr-2 h-4 w-4" />
+                      Manage Collectors
+                    </DropdownMenuItem>
+                    {(currentUser?.roles?.includes('admin') || currentUser?.roles?.includes('moderator') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
+                      <DropdownMenuItem onClick={() => setLocation('/admin')}>
+                        <Settings className="mr-2 h-4 w-4" />
+                        Admin Tools
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem onClick={handleLogout}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Log Out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="bg-white rounded-lg hover:bg-gray-100 text-navy font-medium"
+                  onClick={() => setIsLoginModalOpen(true)}
+                >
+                  Log In / Sign Up
+                </Button>
+              )}
             </div>
           </div>
         </div>
