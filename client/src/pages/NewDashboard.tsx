@@ -387,11 +387,11 @@ export default function NewDashboard() {
           <li>Use the app to discover where all the minis are hiding</li>
           <li>Scan a QR code at each stop to log your finds</li>
           <li>Track your family's collection and see how you stack up on the leaderboard</li>
-          <li>Complete the hunt to unlock rewards and enter to win the Bumpa Built Party!</li>
+          <li>Complete the collection to unlock rewards and a chance to win the Grand Prize!</li>
         </ul>
 
         <h3 className="text-2xl font-bold text-navy mb-1">Race for Exclusives</h3>
-        <p>
+        <p className="mb-4">
           Be the first to know when limited-edition minis are dropped! You'll get notified when exclusive items are released — but you'll have to act fast before they're gone.
         </p>
       </section>
