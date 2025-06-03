@@ -117,6 +117,51 @@ export default function CollectionConfirmationModal({
     return true;
   };
 
+  // Handle password creation for returning guest users
+  const handlePasswordCreation = async () => {
+    if (!validatePasswords()) {
+      return;
+    }
+
+    setIsCreatingAccount(true);
+    setPasswordError("");
+
+    try {
+      // Create Firebase authentication account
+      const userCredential = await createUserWithEmailAndPassword(auth, guestEmail, password);
+      const firebaseUser = userCredential.user;
+
+      // Update user status to "active" in the backend
+      const response = await fetch('/api/users/activate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          email: guestEmail,
+          firebaseUid: firebaseUser.uid 
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to activate user account');
+      }
+
+      toast({
+        title: "Account Created!",
+        description: "Your account has been set up successfully.",
+      });
+
+      // The user will now be authenticated, and profiles should be loaded
+      // We can proceed with the collection process
+      console.log("User account created and activated successfully");
+
+    } catch (error: any) {
+      console.error("Error creating account:", error);
+      setPasswordError(error.message || "Failed to create account. Please try again.");
+    } finally {
+      setIsCreatingAccount(false);
+    }
+  };
+
   // Handle email checking and age verification
   const handleEmailSubmit = async () => {
     if (!guestEmail || !validateEmail(guestEmail)) {
@@ -686,6 +731,9 @@ export default function CollectionConfirmationModal({
                         }
                         console.log("Collecting item from QR scan for profile:", selectedProfileId);
                         onCollect(selectedProfileId, false);
+                      } else if (showPasswordCreation) {
+                        // Password creation step for returning guests
+                        handlePasswordCreation();
                       } else if (showCollectorInfo) {
                         // Collector info step
                         handleCollectorInfo();
@@ -700,8 +748,10 @@ export default function CollectionConfirmationModal({
                     disabled={
                       isCollecting || 
                       isCheckingEmail || 
+                      isCreatingAccount ||
                       (user && (!profiles || profiles.length === 0)) ||
-                      (!user && !showAgeVerification && !showCollectorInfo && !isCollectionEnabled) ||
+                      (!user && !showPasswordCreation && !showAgeVerification && !showCollectorInfo && !isCollectionEnabled) ||
+                      (!user && showPasswordCreation && (!password || !passwordConfirmation)) ||
                       (!user && showAgeVerification && !showCollectorInfo && !isAgeVerificationEnabled) ||
                       (!user && showCollectorInfo && !isCollectorInfoEnabled)
                     }
@@ -709,6 +759,8 @@ export default function CollectionConfirmationModal({
                   >
                     {isCollecting ? "Collecting..." : 
                      isCheckingEmail ? "Checking..." :
+                     isCreatingAccount ? "Creating Account..." :
+                     showPasswordCreation ? "Create Account" :
                      showCollectorInfo ? "Add to Collection" :
                      showAgeVerification ? "Continue" : 
                      user && selectedProfile ? `Add to ${selectedProfile.firstName}'s Collection` : "Add to my Collection"}

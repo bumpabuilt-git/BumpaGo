@@ -452,10 +452,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const exists = !snapshot.empty;
       console.log("User exists:", exists);
       
-      res.json({ exists });
+      if (exists) {
+        const userDoc = snapshot.docs[0];
+        const userData = userDoc.data();
+        console.log("User data:", userData);
+        
+        res.json({ 
+          exists: true, 
+          user: userData 
+        });
+      } else {
+        res.json({ exists: false });
+      }
     } catch (error) {
       console.error("Error checking user email:", error);
       res.status(500).json({ message: "Failed to check email" });
+    }
+  });
+
+  // Activate user account for returning guests
+  app.post("/api/users/activate", async (req, res) => {
+    try {
+      const { email, firebaseUid } = req.body;
+      if (!email || !firebaseUid) {
+        return res.status(400).json({ message: "Email and Firebase UID are required" });
+      }
+      
+      console.log("Activating user account:", email, firebaseUid);
+      
+      // Find user by email in Firestore
+      const usersRef = adminDb.collection('users');
+      const snapshot = await usersRef.where('email', '==', email).get();
+      
+      if (snapshot.empty) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const userDoc = snapshot.docs[0];
+      const userData = userDoc.data();
+      
+      // Update user status to "active" and add Firebase UID
+      await userDoc.ref.update({
+        status: 'active',
+        firebaseUid: firebaseUid,
+        updatedAt: new Date().toISOString()
+      });
+      
+      console.log("User activated successfully:", email);
+      res.json({ success: true, message: "User activated successfully" });
+    } catch (error) {
+      console.error("Error activating user:", error);
+      res.status(500).json({ message: "Failed to activate user" });
     }
   });
 
