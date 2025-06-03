@@ -12,6 +12,7 @@ import ResetPassword from "@/pages/ResetPassword";
 import AuthAction from "@/pages/AuthAction";
 import Onboarding from "@/pages/Onboarding";
 import Dashboard from "@/pages/Dashboard";
+import NewDashboard from "@/pages/NewDashboard";
 import Collection from "@/pages/Collection";
 import Moderation from "@/pages/Moderation";
 import Raffle from "@/pages/Raffle";
@@ -218,6 +219,11 @@ function Router() {
       <Route path="/dashboard">
         <ProtectedRoute>
           <Dashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/new-dashboard">
+        <ProtectedRoute>
+          <NewDashboard />
         </ProtectedRoute>
       </Route>
       <Route path="/collect/:qrCode" component={Collection} />
