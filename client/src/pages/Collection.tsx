@@ -7,23 +7,17 @@ export default function Collection() {
   const [, setLocation] = useLocation();
   const { user, loading } = useAuth();
 
-  // When component mounts, redirect based on authentication status
+  // When component mounts, redirect to home page with QR code
   useEffect(() => {
     if (loading) return; // Wait for auth to load
     
     if (qrCode) {
       console.log("Collection: Processing QR code:", qrCode);
-      if (user) {
-        // User is authenticated, redirect to dashboard
-        console.log("Collection: User authenticated, redirecting to dashboard with QR:", qrCode);
-        setLocation(`/dashboard?qr=${qrCode}`);
-      } else {
-        // User is not authenticated, redirect to home page with QR code
-        console.log("Collection: User not authenticated, redirecting to home with QR:", qrCode);
-        setLocation(`/?qr=${qrCode}`);
-      }
+      // Always redirect to home page with QR code, regardless of auth status
+      console.log("Collection: Redirecting to home with QR:", qrCode);
+      setLocation(`/?qr=${qrCode}`);
     }
-  }, [qrCode, user, loading, setLocation]);
+  }, [qrCode, loading, setLocation]);
 
   // Return a simple loading state while redirecting
   return (
