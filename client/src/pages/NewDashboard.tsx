@@ -86,9 +86,15 @@ export default function NewDashboard() {
     const urlParams = new URLSearchParams(window.location.search);
     const qrCode = urlParams.get('qr');
     
+    console.log("QR parameter processing triggered - URL:", window.location.href);
+    console.log("QR parameter from URL:", qrCode);
+    console.log("Items loaded:", !!items, "count:", items?.length || 0);
+    console.log("Locations loaded:", !!locations, "count:", locations?.length || 0);
+    console.log("Modal currently open:", isModalOpen);
+    
     // Only proceed if we have a QR code, data is loaded, and modal is not already open
     if (!qrCode || !items || !locations || isModalOpen) {
-      console.log("QR check skipped - QR:", !!qrCode, "Items:", !!items, "Locations:", !!locations, "Modal:", isModalOpen);
+      console.log("QR check skipped - conditions not met");
       return;
     }
     
