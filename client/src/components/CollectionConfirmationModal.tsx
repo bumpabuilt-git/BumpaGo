@@ -439,8 +439,8 @@ export default function CollectionConfirmationModal({
 
               {/* Profile Selector and Action Buttons */}
               <div className="flex flex-col gap-3 relative">
-                {/* Profile Selection - Only show when user is logged in */}
-                {user && (
+                {/* Profile Selection - Only show when user is logged in AND QR code was scanned */}
+                {user && fromQRScan && (
                   <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-700 mb-2 block">
                       Collecting for:
