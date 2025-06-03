@@ -106,11 +106,6 @@ export default function NewDashboard() {
       setSelectedLocation(foundLocation);
       setFromQRScan(true);
       setIsModalOpen(true);
-      
-      // Clear the QR parameter from URL after processing
-      const newUrl = new URL(window.location.href);
-      newUrl.searchParams.delete('qr');
-      window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
     } else {
       console.log("No item found for QR code:", qrCode);
       toast({
@@ -118,11 +113,6 @@ export default function NewDashboard() {
         description: "The QR code doesn't match any available items.",
         variant: "destructive",
       });
-      
-      // Clear the invalid QR parameter
-      const newUrl = new URL(window.location.href);
-      newUrl.searchParams.delete('qr');
-      window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
     }
   }, [items, locations, isModalOpen, toast]);
 
