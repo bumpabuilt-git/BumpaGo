@@ -545,15 +545,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("Creating guest user and collection with data:", req.body);
 
-      // First, create the user record in Firestore
-      const { adminDb } = await import("./lib/firestore.js");
-      const usersRef = adminDb.collection('users');
-      
-      // Generate a unique user ID
-      const userId = Math.floor(Math.random() * 2147483647);
-      
+      // Create user using existing storage interface
       const userData = {
-        id: userId,
         email,
         birthMonth: parseInt(birthMonth),
         birthDay: parseInt(birthDay),
@@ -568,57 +561,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
         firstName: "",
         lastName: "",
         requiresPasswordReset: false,
-        role: "participant",
+        role: "participant" as const,
         status: "new",
-        zipCode: "",
-        createdAt: new Date()
+        zipCode: ""
       };
 
-      // Create user document with specific document ID
-      await usersRef.doc(userId.toString()).set(userData);
-      console.log("User created with ID:", userId);
+      const user = await storage.createUser(userData);
+      console.log("User created with ID:", user.id);
 
-      // Create profile for this user
-      const profileId = Math.floor(Math.random() * 2147483647);
-      const profilesRef = adminDb.collection('profiles');
-      
+      // Create profile using existing storage interface
       const profileData = {
-        id: profileId,
-        userId,
+        userId: user.id,
         firstName: collectorFirstName,
         lastName: collectorLastInitial,
         birthMonth: parseInt(birthMonth),
         birthDay: parseInt(birthDay),
-        isSelf: true,
-        createdAt: new Date()
+        isSelf: true
       };
 
-      await profilesRef.doc(profileId.toString()).set(profileData);
-      console.log("Profile created with ID:", profileId);
+      const profile = await storage.createProfile(profileData);
+      console.log("Profile created with ID:", profile.id);
 
-      // Create collection record
-      const collectionId = Math.floor(Math.random() * 2147483647);
-      const collectionsRef = adminDb.collection('collections');
-      
+      // Create collection using existing storage interface
       const collectionData = {
-        id: collectionId,
-        profileId,
+        profileId: profile.id,
         itemId: parseInt(itemId),
         photoUrl: null,
-        photoStatus: "approved", // Auto-approve guest collections
-        photoSubmissionDate: null,
-        collectedAt: new Date(),
-        createdAt: new Date()
+        photoStatus: "approved" as const, // Auto-approve guest collections
+        photoSubmissionDate: null
       };
 
-      await collectionsRef.doc(collectionId.toString()).set(collectionData);
-      console.log("Collection created with ID:", collectionId);
+      const collection = await storage.createCollection(collectionData);
+      console.log("Collection created with ID:", collection.id);
 
       res.json({ 
         success: true, 
-        userId, 
-        profileId, 
-        collectionId,
+        userId: user.id, 
+        profileId: profile.id, 
+        collectionId: collection.id,
         message: "Guest user and collection created successfully" 
       });
     } catch (error) {
