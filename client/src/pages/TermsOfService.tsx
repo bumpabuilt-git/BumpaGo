@@ -7,7 +7,7 @@ export default function TermsOfService() {
       <div className="max-w-4xl mx-auto p-6 bg-white min-h-screen">
         {/* Return to Collection Link */}
         <div className="mb-6">
-          <Link href="/dashboard">
+          <Link href="/">
             <span className="text-navy hover:underline font-medium cursor-pointer">
               ← Return to Collection
             </span>
@@ -68,7 +68,7 @@ export default function TermsOfService() {
 
           {/* Bottom Return to Collection Link */}
           <div className="mt-12 pt-6 border-t border-gray-200">
-            <Link href="/dashboard">
+            <Link href="/">
               <span className="text-navy hover:underline font-medium cursor-pointer">
                 ← Return to Collection
               </span>

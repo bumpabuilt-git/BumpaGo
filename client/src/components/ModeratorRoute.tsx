@@ -55,7 +55,7 @@ export default function ModeratorRoute({ children }: ModeratorRouteProps) {
             <h2 className="text-xl font-semibold text-gray-900 mb-2">Access Denied</h2>
             <p className="text-gray-600 mb-6">You don't have the required privileges to access this page.</p>
             <Button 
-              onClick={() => setLocation("/dashboard")}
+              onClick={() => setLocation("/")}
               className="w-full bg-navy hover:bg-navy/90 text-white"
             >
               Return to Dashboard
