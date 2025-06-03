@@ -11,7 +11,8 @@ import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import AuthAction from "@/pages/AuthAction";
 import Onboarding from "@/pages/Onboarding";
-import Dashboard from "@/pages/Dashboard";
+import Dashboard from "@/pages/DashboardSimple";
+import DashboardAuth from "@/pages/Dashboard";
 import Collection from "@/pages/Collection";
 import Moderation from "@/pages/Moderation";
 import Raffle from "@/pages/Raffle";
@@ -216,6 +217,11 @@ function Router() {
         </ProtectedRoute>
       </Route>
       <Route path="/dashboard" component={Dashboard} />
+      <Route path="/dashboard-auth">
+        <ProtectedRoute>
+          <DashboardAuth />
+        </ProtectedRoute>
+      </Route>
       <Route path="/collect/:qrCode" component={Collection} />
       <Route path="/moderation">
         <ProtectedRoute>
