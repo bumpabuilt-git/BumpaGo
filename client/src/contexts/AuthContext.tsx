@@ -43,7 +43,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       const userCredential = await signUpUser(email, password);
       
-      // Create user document in our database immediately after Firebase signup
+      // Handle user document creation or update after Firebase signup
       if (userCredential.user) {
         // Use the QR code passed as parameter, or fallback to URL
         const urlParams = new URLSearchParams(window.location.search);
@@ -54,29 +54,60 @@ export function AuthProvider({ children }: AuthProviderProps) {
         console.log("AuthContext: Final QR code used:", finalQRCode);
         console.log("AuthContext: Full URL search params:", window.location.search);
         
-        const userData = {
-          firebaseUid: userCredential.user.uid,
-          firstName: "", // Will be filled during onboarding
-          lastName: "", // Will be filled during onboarding
-          email: userCredential.user.email || email,
-          dateOfBirth: dateOfBirth || "", // Date of birth from signup form
-          zipcode: "", // Will be filled during onboarding
-          qrCode: finalQRCode || undefined, // Include QR code if present
-        };
-        
-        console.log("AuthContext: Sending user data to API:", JSON.stringify(userData, null, 2));
-        
         try {
-          await fetch("/api/users", {
-            method: "POST",
+          // First check if a user with this email already exists (guest user completing account)
+          const checkResponse = await fetch('/api/auth/check-email', {
+            method: 'POST',
             headers: {
-              "Content-Type": "application/json",
+              'Content-Type': 'application/json',
             },
-            body: JSON.stringify(userData),
+            body: JSON.stringify({ email }),
           });
+          
+          if (checkResponse.ok) {
+            const checkData = await checkResponse.json();
+            
+            if (checkData.exists && checkData.userStatus === 'new') {
+              // This is a guest user completing their account - update their existing record
+              console.log("AuthContext: Updating existing guest user with firebaseUID");
+              
+              await fetch(`/api/users/${checkData.userId}`, {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  firebaseUid: userCredential.user.uid,
+                  status: 'active',
+                  dateOfBirth: dateOfBirth || "",
+                }),
+              });
+            } else {
+              // New user - create their document
+              const userData = {
+                firebaseUid: userCredential.user.uid,
+                firstName: "", // Will be filled during onboarding
+                lastName: "", // Will be filled during onboarding
+                email: userCredential.user.email || email,
+                dateOfBirth: dateOfBirth || "", // Date of birth from signup form
+                zipcode: "", // Will be filled during onboarding
+                qrCode: finalQRCode || undefined, // Include QR code if present
+              };
+              
+              console.log("AuthContext: Creating new user document:", JSON.stringify(userData, null, 2));
+              
+              await fetch("/api/users", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(userData),
+              });
+            }
+          }
         } catch (dbError) {
-          console.error("Error creating user document:", dbError);
-          // Don't throw here - let the user continue even if DB creation fails
+          console.error("Error handling user document:", dbError);
+          // Don't throw here - let the user continue even if DB operation fails
         }
       }
     } catch (error) {
