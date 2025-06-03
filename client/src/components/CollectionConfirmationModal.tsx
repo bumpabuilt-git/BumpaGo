@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X, Search, User } from "lucide-react";
+import { X, Search, User, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -11,6 +11,7 @@ import { Location, Item, Profile, Collection, Hunt } from "@shared/schema";
 import bumpaBuiltLogo from "@assets/bumpa built toolbox only.png";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import ManageHunters from "@/components/ManageHunters";
 
 interface CollectionConfirmationModalProps {
   isOpen: boolean;
@@ -42,6 +43,7 @@ export default function CollectionConfirmationModal({
   const [showCamera, setShowCamera] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState(profileId);
+  const [showManageCollectors, setShowManageCollectors] = useState(false);
   const [guestEmail, setGuestEmail] = useState("");
   const [emailError, setEmailError] = useState("");
   const [showAgeVerification, setShowAgeVerification] = useState(false);
@@ -389,8 +391,9 @@ export default function CollectionConfirmationModal({
   if (!item) return null;
 
   return (
-    <Dialog open={isOpen} onOpenChange={() => {}}>
-      <DialogPortal>
+    <>
+      <Dialog open={isOpen} onOpenChange={() => {}}>
+        <DialogPortal>
         <DialogOverlay />
         <DialogPrimitive.Content
           className={cn(
@@ -541,9 +544,14 @@ export default function CollectionConfirmationModal({
                     <select 
                       value={selectedProfileId}
                       onChange={(e) => {
-                        const newProfileId = Number(e.target.value);
-                        setSelectedProfileId(newProfileId);
-                        onProfileChange(newProfileId);
+                        const value = e.target.value;
+                        if (value === "add_collector") {
+                          setShowManageCollectors(true);
+                        } else {
+                          const newProfileId = Number(value);
+                          setSelectedProfileId(newProfileId);
+                          onProfileChange(newProfileId);
+                        }
                       }}
                       className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
                       disabled={isCollecting}
@@ -555,6 +563,9 @@ export default function CollectionConfirmationModal({
                           {profile.firstName} {profile.lastName}
                         </option>
                       ))}
+                      <option value="add_collector" className="text-blue-600 font-medium">
+                        + Add Collector
+                      </option>
                     </select>
                   </div>
                 )}
@@ -799,5 +810,15 @@ export default function CollectionConfirmationModal({
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>
-  );
+
+    {/* Manage Collectors Modal */}
+    {user && (
+      <ManageHunters
+        isOpen={showManageCollectors}
+        onClose={() => setShowManageCollectors(false)}
+        firebaseUid={user.uid}
+        currentProfileId={selectedProfileId}
+      />
+    )}
+  </>;
 }
