@@ -70,9 +70,57 @@ export default function NewDashboard() {
     // Handle item click - could show modal or navigate to collection page
   };
 
+  // Get current hunt for countdown banner
+  const getCurrentHunt = () => {
+    if (!hunts || !Array.isArray(hunts)) return null;
+    if (currentHuntId) {
+      return hunts.find((hunt: any) => hunt.id === currentHuntId);
+    }
+    return getDefaultHunt();
+  };
+
+  const currentHunt = getCurrentHunt();
+
   return (
     <Layout>
       <NewDashboardBanner huntId={currentHuntId} />
+      
+      {/* Collection Countdown Banner */}
+      {currentHunt && (
+        <div className="bg-gradient-to-r from-orange-400 to-orange-500 text-white py-3 px-4 text-center font-medium">
+          {(() => {
+            const now = new Date();
+            const startDate = new Date(currentHunt.startDate);
+            const endDate = new Date(currentHunt.endDate);
+
+            if (startDate > now) {
+              // Not started yet
+              return `Starts on ${startDate.toLocaleDateString('en-US', { 
+                timeZone: 'UTC',
+                month: 'long', 
+                day: 'numeric', 
+                year: 'numeric' 
+              })}`;
+            } else if (endDate > now) {
+              // Active - show days left
+              const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+              if (daysLeft === 1) {
+                return "Last day to collect!";
+              } else {
+                return `${daysLeft} days left to collect!`;
+              }
+            } else {
+              // Ended
+              return `Ended on ${endDate.toLocaleDateString('en-US', { 
+                timeZone: 'UTC',
+                month: 'long', 
+                day: 'numeric', 
+                year: 'numeric' 
+              })}`;
+            }
+          })()}
+        </div>
+      )}
       
       {/* Navigation Tabs */}
       <Tabs defaultValue="items" className="w-full">
