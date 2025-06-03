@@ -860,10 +860,10 @@ export default function CollectionConfirmationModal({
                 {/* Collector information form */}
                 {!user && fromQRScan && showCollectorInfo && (
                   <div className="bg-white p-3 rounded-lg border border-gray-200">
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">
+                    <label className="text-lg font-medium text-gray-700 mb-2 block">
                       Who is collecting this item?
                     </label>
-                    <p className="text-xs text-gray-500 mb-3">
+                    <p className="text-sm text-gray-500 mb-3">
                       Collectors can be you, your family, or friends. You can add more collectors after you log in.
                     </p>
                     <div className="grid grid-cols-2 gap-3">
