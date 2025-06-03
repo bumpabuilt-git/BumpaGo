@@ -557,11 +557,11 @@ export default function CollectionConfirmationModal({
                     {/* Email tooltip overlay on image for non-authenticated users */}
                     {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && showEmailTooltip && (
                       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="bg-[#173075] text-white px-4 py-3 rounded-lg shadow-lg text-center max-w-[280px] relative">
-                          <p className="text-sm font-medium">Enter your email here to start your collection!</p>
+                        <div className="bg-white text-black px-4 py-3 rounded-lg shadow-lg text-center max-w-[280px] relative border-2 border-green-500">
+                          <p className="text-sm font-medium">Enter your email below to start your collection</p>
                           {/* Arrow pointing down */}
                           <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2">
-                            <div className="w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[8px] border-t-[#173075]"></div>
+                            <div className="w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[8px] border-t-green-500"></div>
                           </div>
                         </div>
                       </div>
