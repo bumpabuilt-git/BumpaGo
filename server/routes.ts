@@ -512,7 +512,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Activate user account for returning guests
   app.post("/api/users/activate", async (req, res) => {
     try {
-      const { email, firebaseUid } = req.body;
+      const { email, firebaseUid, zipcode } = req.body;
       if (!email || !firebaseUid) {
         return res.status(400).json({ message: "Email and Firebase UID are required" });
       }
@@ -530,12 +530,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userDoc = snapshot.docs[0];
       const userData = userDoc.data();
       
-      // Update user status to "active" and add Firebase UID
-      await userDoc.ref.update({
+      // Update user status to "active" and add Firebase UID and zipcode
+      const updateData: any = {
         status: 'active',
         firebaseUid: firebaseUid,
         updatedAt: new Date().toISOString()
-      });
+      };
+      
+      // Only update zipcode if it's provided
+      if (zipcode) {
+        updateData.zipcode = zipcode;
+      }
+      
+      await userDoc.ref.update(updateData);
       
       console.log("User activated successfully:", email);
       res.json({ success: true, message: "User activated successfully" });

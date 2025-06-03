@@ -66,6 +66,7 @@ export default function CollectionConfirmationModal({
   const [passwordError, setPasswordError] = useState("");
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [zipCode, setZipCode] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -141,7 +142,8 @@ export default function CollectionConfirmationModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           email: guestEmail,
-          firebaseUid: firebaseUser.uid 
+          firebaseUid: firebaseUser.uid,
+          zipcode: zipCode
         })
       });
 
@@ -765,6 +767,18 @@ export default function CollectionConfirmationModal({
                         {passwordConfirmation && password !== passwordConfirmation && (
                           <p className="text-red-500 text-sm mt-1">Passwords do not match</p>
                         )}
+                      </div>
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">Zip Code (Optional)</label>
+                        <input
+                          type="text"
+                          value={zipCode}
+                          onChange={(e) => setZipCode(e.target.value)}
+                          placeholder="Enter your zip code"
+                          className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                          disabled={isCreatingAccount}
+                        />
+                        <p className="text-xs text-gray-500 mt-1">We use this to personalize your experience</p>
                       </div>
                     </div>
                     {passwordError && (
