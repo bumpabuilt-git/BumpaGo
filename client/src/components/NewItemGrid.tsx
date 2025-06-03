@@ -164,7 +164,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
               key={item.id}
               className={`border-4 rounded-xl overflow-hidden shadow-lg cursor-pointer transition-transform hover:scale-105 ${
                 isCollectedByProfile 
-                  ? 'bg-green-100 border-green-500' 
+                  ? 'bg-[#B2DCF6] border-[#173075]' 
                   : 'bg-[#d9d9d9] border-[#737373]'
               }`}
               onClick={() => onItemClick?.(item, assignedLocation)}
@@ -176,7 +176,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                     <img 
                       src={toolboxLogo} 
                       alt="Bumpa Built Logo" 
-                      className="h-3 w-auto flex-shrink-0 grayscale"
+                      className={`h-3 w-auto flex-shrink-0 ${!isCollectedByProfile ? 'grayscale' : ''}`}
                     />
                     <h3 className="font-bold text-xs text-black leading-none truncate max-w-32">
                       {item.name}
