@@ -324,7 +324,7 @@ export default function CollectionConfirmationModal({
                     disabled={isCollecting || selectedProfileId === 0}
                     className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
                   >
-                    {isCollecting ? "Collecting..." : "Collect This Item"}
+                    {isCollecting ? "Collecting..." : "Add to my Collection"}
                   </Button>
                 ) : (
                   <Button
