@@ -11,6 +11,8 @@ interface CollectionGridProps {
 }
 
 export default function CollectionGrid({ profileId, huntId, onItemClick }: CollectionGridProps) {
+  console.log("CollectionGrid: Component called with props:", { profileId, huntId });
+  
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
   });
