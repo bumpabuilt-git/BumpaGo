@@ -3,6 +3,7 @@ import NewItemGrid from "@/components/NewItemGrid";
 import NewDashboardBanner from "@/components/NewDashboardBanner";
 import Leaderboard from "@/components/Leaderboard";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
+import QRCodeModal from "@/components/QRCodeModal";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy, ChevronDown } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +18,7 @@ export default function NewDashboard() {
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [selectedLocation, setSelectedLocation] = useState<any>(null);
   const [selectedProfileId, setSelectedProfileId] = useState<number>(0);
+  const [showQRCodeModal, setShowQRCodeModal] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -138,8 +140,7 @@ export default function NewDashboard() {
   };
 
   const handleCameraCapture = () => {
-    // Camera functionality would be implemented here
-    console.log("Camera capture requested");
+    setShowQRCodeModal(true);
   };
 
   const handleProfileChange = (profileId: number) => {
@@ -150,6 +151,14 @@ export default function NewDashboard() {
     setIsModalOpen(false);
     setSelectedItem(null);
     setSelectedLocation(null);
+  };
+
+  const handleItemFound = (item: any, location: any, fromQRScan = true) => {
+    console.log("Item found via QR scan:", item, "Location:", location);
+    setSelectedItem(item);
+    setSelectedLocation(location);
+    setShowQRCodeModal(false);
+    setIsModalOpen(true);
   };
 
   // Get current hunt for countdown banner
@@ -379,6 +388,14 @@ export default function NewDashboard() {
         onProfileChange={handleProfileChange}
         isCollecting={collectMutation.isPending}
         fromQRScan={false}
+      />
+
+      {/* QR Code Scanner Modal */}
+      <QRCodeModal
+        isOpen={showQRCodeModal}
+        onClose={() => setShowQRCodeModal(false)}
+        profileId={selectedProfileId}
+        onItemFound={handleItemFound}
       />
     </Layout>
   );
