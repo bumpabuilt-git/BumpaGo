@@ -200,7 +200,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     }
   }, [isOpen]);
 
-  // Start camera when modal opens and camera mode is selected
+  // Start camera automatically when modal opens (defaults to camera mode)
   useEffect(() => {
     if (isOpen && scanMode === 'camera') {
       // Small delay to ensure DOM is ready
@@ -209,6 +209,14 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       }, 100);
     }
   }, [isOpen, scanMode]);
+
+  // Automatically request camera permissions when modal first opens
+  useEffect(() => {
+    if (isOpen) {
+      // Ensure we're in camera mode when modal opens
+      setScanMode('camera');
+    }
+  }, [isOpen]);
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
