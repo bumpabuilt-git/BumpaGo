@@ -1,0 +1,459 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Eye, EyeOff } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
+import { useQRCode } from "@/contexts/QRCodeContext";
+
+interface LoginModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
+  const [, setLocation] = useLocation();
+  const { signUp, signIn, user } = useAuth();
+  const { toast } = useToast();
+  const { pendingItem, pendingQRCode, setPendingQRCode, setPendingItem } = useQRCode();
+  const [authStep, setAuthStep] = useState<'email' | 'login' | 'age' | 'password'>('email');
+  const [userExists, setUserExists] = useState(false);
+  const [email, setEmail] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isOldEnough, setIsOldEnough] = useState(false);
+
+  // Reset form when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setAuthStep('email');
+      setUserExists(false);
+      setEmail("");
+      setDateOfBirth("");
+      setPassword("");
+      setConfirmPassword("");
+      setLoading(false);
+      setShowPassword(false);
+      setShowConfirmPassword(false);
+      setIsOldEnough(false);
+    }
+  }, [isOpen]);
+
+  // Close modal and redirect when user is authenticated
+  useEffect(() => {
+    if (user && isOpen) {
+      onClose();
+      const qrParam = new URLSearchParams(window.location.search).get('qr');
+      if (qrParam) {
+        setLocation(`/dashboard?qr=${qrParam}`);
+      } else {
+        setLocation("/dashboard");
+      }
+    }
+  }, [user, isOpen, onClose, setLocation]);
+
+  // Handle email submission
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      toast({
+        title: "Email Required",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/users/check-email/${encodeURIComponent(email)}`);
+      const data = await response.json();
+      
+      if (data.exists) {
+        setUserExists(true);
+        setAuthStep('login');
+      } else {
+        setUserExists(false);
+        setAuthStep('age');
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to check email. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle age verification
+  const handleAgeSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dateOfBirth) {
+      toast({
+        title: "Date of Birth Required",
+        description: "Please enter your date of birth.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const birthDate = new Date(dateOfBirth);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+
+    if (age >= 13) {
+      setIsOldEnough(true);
+      setAuthStep('password');
+    } else {
+      toast({
+        title: "Age Restriction",
+        description: "You must be at least 13 years old to create an account.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Handle login
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password) {
+      toast({
+        title: "Password Required",
+        description: "Please enter your password.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await signIn(email, password);
+      // Modal will close automatically via useEffect when user is set
+    } catch (error: any) {
+      toast({
+        title: "Login Failed",
+        description: error.message || "Invalid email or password. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle signup password creation
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password || !confirmPassword) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter and confirm your password.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      toast({
+        title: "Password Mismatch",
+        description: "Passwords do not match. Please try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (password.length < 6) {
+      toast({
+        title: "Password Too Short",
+        description: "Password must be at least 6 characters long.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await signUp(email, password, dateOfBirth);
+      
+      toast({
+        title: "Account Created Successfully!",
+        description: "Please check your email for a verification link to continue.",
+        variant: "default",
+      });
+      
+      // Reset to email step to allow user to see verification status
+      setAuthStep('email');
+      setPassword('');
+      setConfirmPassword('');
+      
+    } catch (error: any) {
+      toast({
+        title: "Signup Failed",
+        description: error.message || "Failed to create account. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Go back to previous step
+  const goBack = () => {
+    if (authStep === 'login' || authStep === 'age') {
+      setAuthStep('email');
+    } else if (authStep === 'password') {
+      setAuthStep('age');
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          {pendingItem && (
+            <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-sm font-medium text-blue-900">
+                You're about to collect: <span className="font-bold">{pendingItem.name}</span>
+              </p>
+              <p className="text-xs text-blue-700 mt-1">
+                Complete your login to add this to your collection!
+              </p>
+            </div>
+          )}
+          
+          <DialogTitle className="text-2xl font-bold text-navy">
+            {authStep === 'email' && 'Welcome to BumpaGo'}
+            {authStep === 'login' && 'Welcome Back!'}
+            {authStep === 'age' && 'Tell us about yourself'}
+            {authStep === 'password' && 'Create your password'}
+          </DialogTitle>
+          
+          <p className="text-sm text-gray-600">
+            {authStep === 'email' && 'Enter your email to get started'}
+            {authStep === 'login' && 'Sign in to your account'}
+            {authStep === 'age' && 'We need to verify your age'}
+            {authStep === 'password' && 'Secure your new account'}
+          </p>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* Email Step */}
+          {authStep === 'email' && (
+            <form onSubmit={handleEmailSubmit} className="space-y-4">
+              <div>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="your@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoFocus
+                />
+              </div>
+
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-navy hover:bg-navy/90 text-white py-4 h-auto"
+              >
+                {loading ? "Checking..." : "Login / Sign Up"}
+              </Button>
+            </form>
+          )}
+
+          {/* Login Step */}
+          {authStep === 'login' && (
+            <form onSubmit={handleLoginSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  disabled
+                  className="bg-gray-50"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4 text-gray-500" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-gray-500" />
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={goBack}
+                  className="flex-1"
+                >
+                  Back
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="flex-1 bg-navy hover:bg-navy/90 text-white"
+                >
+                  {loading ? "Signing In..." : "Sign In"}
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {/* Age Verification Step */}
+          {authStep === 'age' && (
+            <form onSubmit={handleAgeSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="dateOfBirth">Date of Birth</Label>
+                <Input
+                  id="dateOfBirth"
+                  type="date"
+                  value={dateOfBirth}
+                  onChange={(e) => setDateOfBirth(e.target.value)}
+                  required
+                  autoFocus
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  You must be at least 13 years old to create an account
+                </p>
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={goBack}
+                  className="flex-1"
+                >
+                  Back
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="flex-1 bg-navy hover:bg-navy/90 text-white"
+                >
+                  Continue
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {/* Password Creation Step */}
+          {authStep === 'password' && (
+            <form onSubmit={handlePasswordSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4 text-gray-500" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-gray-500" />
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="confirmPassword">Confirm Password</Label>
+                <div className="relative">
+                  <Input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Confirm your password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4 text-gray-500" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-gray-500" />
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={goBack}
+                  className="flex-1"
+                >
+                  Back
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="flex-1 bg-navy hover:bg-navy/90 text-white"
+                >
+                  {loading ? "Creating Account..." : "Create Account"}
+                </Button>
+              </div>
+            </form>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

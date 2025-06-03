@@ -10,7 +10,9 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import Footer from "@/components/Footer";
+import LoginModal from "@/components/LoginModal";
 import logoPath from "@assets/bumpa built toolbox only navy background.png";
+import { useState } from "react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -20,6 +22,7 @@ interface LayoutProps {
 export default function Layout({ children, beforeContent }: LayoutProps) {
   const [location, setLocation] = useLocation();
   const { user, signOut } = useAuth();
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   // Get current user data with roles
   const { data: currentUser } = useQuery({
@@ -112,7 +115,7 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                       </DropdownMenuItem>
                     </>
                   ) : (
-                    <DropdownMenuItem onClick={() => setLocation('/')}>
+                    <DropdownMenuItem onClick={() => setIsLoginModalOpen(true)}>
                       <LogOut className="mr-2 h-4 w-4" />
                       Log In
                     </DropdownMenuItem>
@@ -134,6 +137,12 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
 
       {/* Footer */}
       <Footer />
+
+      {/* Login Modal */}
+      <LoginModal 
+        isOpen={isLoginModalOpen} 
+        onClose={() => setIsLoginModalOpen(false)} 
+      />
     </div>
   );
 }
