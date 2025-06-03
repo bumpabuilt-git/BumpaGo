@@ -367,7 +367,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             {authStep === 'email' && 'Welcome to BumpaGo'}
             {authStep === 'login' && 'Welcome Back!'}
             {authStep === 'age' && 'Tell us about yourself'}
-            {authStep === 'password' && 'Create your password'}
+            {authStep === 'password' && 'Finalize Your Account'}
             {authStep === 'complete' && 'Welcome Back!'}
           </DialogTitle>
           
@@ -375,7 +375,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             {authStep === 'email' && 'Enter your email to get started'}
             {authStep === 'login' && 'Sign in to your account'}
             {authStep === 'age' && 'We need to verify your age'}
-            {authStep === 'password' && 'Secure your new account'}
+            {authStep === 'password' && 'We need these last few details from you'}
             {authStep === 'complete' && "Let's finish setting up your account"}
           </p>
         </DialogHeader>
@@ -568,6 +568,20 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     )}
                   </Button>
                 </div>
+              </div>
+
+              <div>
+                <Label htmlFor="zipCode">Zip Code (Optional)</Label>
+                <Input
+                  id="zipCode"
+                  type="text"
+                  placeholder="Enter your zip code"
+                  value={zipCode}
+                  onChange={(e) => setZipCode(e.target.value)}
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  We use this to personalize your experience
+                </p>
               </div>
 
               <div className="flex gap-2">

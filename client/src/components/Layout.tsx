@@ -96,10 +96,6 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                     <ExternalLink className="mr-2 h-4 w-4" />
                     Visit the Store
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setLocation('/new-dashboard')}>
-                    <Menu className="mr-2 h-4 w-4" />
-                    New Dashboard
-                  </DropdownMenuItem>
                   {user ? (
                     <>
                       <DropdownMenuItem onClick={() => setLocation('/preferences')}>
