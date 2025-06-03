@@ -808,17 +808,18 @@ export default function CollectionConfirmationModal({
             </div>
           </div>
         </DialogPrimitive.Content>
-      </DialogPortal>
-    </Dialog>
+        </DialogPortal>
+      </Dialog>
 
-    {/* Manage Collectors Modal */}
-    {user && (
-      <ManageHunters
-        isOpen={showManageCollectors}
-        onClose={() => setShowManageCollectors(false)}
-        firebaseUid={user.uid}
-        currentProfileId={selectedProfileId}
-      />
-    )}
-  </>;
+      {/* Manage Collectors Modal */}
+      {user && (
+        <ManageHunters
+          isOpen={showManageCollectors}
+          onClose={() => setShowManageCollectors(false)}
+          firebaseUid={user.uid}
+          currentProfileId={selectedProfileId}
+        />
+      )}
+    </>
+  );
 }
