@@ -215,11 +215,7 @@ function Router() {
           <Onboarding />
         </ProtectedRoute>
       </Route>
-      <Route path="/dashboard">
-        <ProtectedRoute>
-          <Dashboard />
-        </ProtectedRoute>
-      </Route>
+      <Route path="/dashboard" component={Dashboard} />
       <Route path="/collect/:qrCode" component={Collection} />
       <Route path="/moderation">
         <ProtectedRoute>
@@ -293,13 +289,7 @@ function Router() {
       </Route>
       <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
-      <Route path="/">
-        {user ? (
-          showEmailVerification ? <Login /> : (needsOnboarding ? <Onboarding /> : <Dashboard />)
-        ) : (
-          <Login />
-        )}
-      </Route>
+      <Route path="/" component={Dashboard} />
       <Route component={NotFound} />
     </Switch>
     </>
