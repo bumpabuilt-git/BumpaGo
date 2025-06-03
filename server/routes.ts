@@ -530,6 +530,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ message: "Test route working", body: req.body });
   });
 
+  // Guest user creation and collection endpoint
+  app.post("/api/collections/guest", async (req, res) => {
+    try {
+      const { 
+        email, 
+        birthMonth, 
+        birthDay, 
+        birthYear, 
+        collectorFirstName, 
+        collectorLastInitial, 
+        itemId 
+      } = req.body;
+
+      console.log("Creating guest user and collection with data:", req.body);
+
+      // First, create the user record in Firestore
+      const { adminDb } = await import("./lib/firestore.js");
+      const usersRef = adminDb.collection('users');
+      
+      // Generate a unique user ID
+      const userId = Math.floor(Math.random() * 2147483647);
+      
+      const userData = {
+        id: userId,
+        email,
+        birthMonth: parseInt(birthMonth),
+        birthDay: parseInt(birthDay),
+        birthYear: parseInt(birthYear),
+        emailPreferences: {
+          marketing: true,
+          updates: true,
+          rewards: true
+        },
+        emailValidated: false,
+        firebaseUid: "",
+        firstName: "",
+        lastName: "",
+        requiresPasswordReset: false,
+        role: "participant",
+        status: "new",
+        zipCode: "",
+        createdAt: new Date()
+      };
+
+      // Create user document with specific document ID
+      await usersRef.doc(userId.toString()).set(userData);
+      console.log("User created with ID:", userId);
+
+      // Create profile for this user
+      const profileId = Math.floor(Math.random() * 2147483647);
+      const profilesRef = adminDb.collection('profiles');
+      
+      const profileData = {
+        id: profileId,
+        userId,
+        firstName: collectorFirstName,
+        lastName: collectorLastInitial,
+        birthMonth: parseInt(birthMonth),
+        birthDay: parseInt(birthDay),
+        isSelf: true,
+        createdAt: new Date()
+      };
+
+      await profilesRef.doc(profileId.toString()).set(profileData);
+      console.log("Profile created with ID:", profileId);
+
+      // Create collection record
+      const collectionId = Math.floor(Math.random() * 2147483647);
+      const collectionsRef = adminDb.collection('collections');
+      
+      const collectionData = {
+        id: collectionId,
+        profileId,
+        itemId: parseInt(itemId),
+        photoUrl: null,
+        photoStatus: "approved", // Auto-approve guest collections
+        photoSubmissionDate: null,
+        collectedAt: new Date(),
+        createdAt: new Date()
+      };
+
+      await collectionsRef.doc(collectionId.toString()).set(collectionData);
+      console.log("Collection created with ID:", collectionId);
+
+      res.json({ 
+        success: true, 
+        userId, 
+        profileId, 
+        collectionId,
+        message: "Guest user and collection created successfully" 
+      });
+    } catch (error) {
+      console.error("Error creating guest user and collection:", error);
+      res.status(500).json({ 
+        message: "Failed to create guest user and collection",
+        error: (error as any)?.message || "Unknown error"
+      });
+    }
+  });
+
   // Collection routes (specific routes before parameterized ones)
   app.post("/api/collections", async (req, res) => {
     console.log("=== COLLECTION POST ROUTE ENTERED ===");

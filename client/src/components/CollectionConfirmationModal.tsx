@@ -144,8 +144,8 @@ export default function CollectionConfirmationModal({
     setShowCollectorInfo(true);
   };
 
-  // Handle collector info validation and proceed with collection
-  const handleCollectorInfo = () => {
+  // Handle collector info validation and proceed with guest collection
+  const handleCollectorInfo = async () => {
     if (!collectorFirstName.trim()) {
       setCollectorError("Please enter a first name");
       return;
@@ -156,8 +156,53 @@ export default function CollectionConfirmationModal({
     }
     
     setCollectorError("");
-    console.log("Collector info validated, proceeding with collection");
-    onCollect(selectedProfileId, false);
+    console.log("Collector info validated, creating guest user and collection");
+    
+    try {
+      const guestCollectionData = {
+        email: guestEmail,
+        birthMonth,
+        birthDay,
+        birthYear,
+        collectorFirstName,
+        collectorLastInitial,
+        itemId: item?.id
+      };
+
+      console.log("Creating guest collection with data:", guestCollectionData);
+
+      const response = await fetch('/api/collections/guest', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(guestCollectionData),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to create collection');
+      }
+
+      const result = await response.json();
+      console.log("Guest collection created successfully:", result);
+      
+      // Invalidate collections cache to refresh the UI
+      queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      
+      // Show success message
+      toast({
+        title: "Item collected!",
+        description: `Successfully collected ${item?.name} for ${collectorFirstName} ${collectorLastInitial}.`,
+      });
+      
+      // Close the modal
+      onClose();
+      
+    } catch (error) {
+      console.error("Error creating guest collection:", error);
+      setCollectorError("Failed to collect item. Please try again.");
+    }
   };
 
   // Check if collection button should be enabled
