@@ -17,9 +17,10 @@ interface ManageCollectorsProps {
   onClose: () => void;
   firebaseUid: string;
   currentProfileId: number;
+  onProfileAdded?: () => void; // Optional callback for when a profile is successfully added
 }
 
-export default function ManageCollectors({ isOpen, onClose, firebaseUid, currentProfileId }: ManageCollectorsProps) {
+export default function ManageCollectors({ isOpen, onClose, firebaseUid, currentProfileId, onProfileAdded }: ManageCollectorsProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showAddForm, setShowAddForm] = useState(false);
@@ -77,6 +78,11 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
         title: "Success",
         description: "Hunter profile created successfully!",
       });
+      
+      // Call the custom success callback if provided
+      if (onProfileAdded) {
+        onProfileAdded();
+      }
     },
     onError: (error) => {
       console.error("Error creating profile:", error);

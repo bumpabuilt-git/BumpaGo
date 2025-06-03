@@ -818,6 +818,23 @@ export default function CollectionConfirmationModal({
           onClose={() => setShowManageCollectors(false)}
           firebaseUid={user.uid}
           currentProfileId={selectedProfileId}
+          onProfileAdded={() => {
+            // Close the manage collectors modal
+            setShowManageCollectors(false);
+            
+            // Get the current QR code from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const qrCode = urlParams.get('qr');
+            
+            if (qrCode) {
+              // Refresh the page with the QR code to reopen the collection modal
+              window.location.href = `/new-dashboard?qr=${qrCode}`;
+            } else {
+              // Fallback - just close this modal and refresh to show updated profiles
+              onClose();
+              window.location.reload();
+            }
+          }}
         />
       )}
     </>
