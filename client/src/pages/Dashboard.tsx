@@ -34,6 +34,7 @@ export default function Dashboard() {
   const { data: profilesData } = useProfiles(user?.uid);
   const allProfiles = profilesData || [];
   const profile = allProfiles[0]; // Get the first profile (main profile)
+  // For non-logged-in users, don't try to load collections (they'll see items only)
   const { data: collections } = useCollections(profile?.id);
   const { pendingModalData, setPendingModalData } = useQRCode();
 
@@ -54,10 +55,9 @@ export default function Dashboard() {
   }, [pendingModalData, setPendingModalData]);
   
   useEffect(() => {
-    // Only process QR codes if we have a profile and user is authenticated
-    if (!profile || !user) {
-      console.log("Dashboard QR: Waiting for profile and user...", { profile: !!profile, user: !!user });
-      return;
+    // For non-logged-in users, we can still show QR codes but won't save collections
+    if (!user) {
+      console.log("Dashboard QR: User not logged in, QR codes will show items but won't save collections");
     }
 
     console.log("=== DASHBOARD QR CHECK ===");
@@ -266,7 +266,7 @@ export default function Dashboard() {
     }
   }, [currentUser, hunts, selectedHuntId]);
 
-  // Get collections for the currently selected profile
+  // Get collections for the currently selected profile (only if logged in)
   const { data: currentCollections } = useCollections(currentProfile?.id);
 
   const handleLogout = async () => {
