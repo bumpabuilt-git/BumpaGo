@@ -313,7 +313,12 @@ export default function CollectionConfirmationModal({
       return;
     }
     
+    if (isSubmittingGuestCollection) {
+      return; // Prevent duplicate submissions
+    }
+    
     setCollectorError("");
+    setIsSubmittingGuestCollection(true);
     console.log("Collector info validated, creating guest user and collection");
     
     try {
@@ -383,6 +388,8 @@ export default function CollectionConfirmationModal({
       } else {
         setCollectorError("Failed to collect item. Please try again.");
       }
+    } finally {
+      setIsSubmittingGuestCollection(false);
     }
   };
 
@@ -946,6 +953,7 @@ export default function CollectionConfirmationModal({
                       isCheckingEmail || 
                       isCreatingAccount ||
                       isLoggingIn ||
+                      isSubmittingGuestCollection ||
                       (user && (!profiles || profiles.length === 0)) ||
                       (!user && !showPasswordCreation && !showPasswordLogin && !showAgeVerification && !showCollectorInfo && !isCollectionEnabled) ||
                       (!user && showPasswordCreation && (!password || !passwordConfirmation || password !== passwordConfirmation)) ||
@@ -959,6 +967,7 @@ export default function CollectionConfirmationModal({
                      isCheckingEmail ? "Checking..." :
                      isCreatingAccount ? "Creating Account..." :
                      isLoggingIn ? "Logging In..." :
+                     isSubmittingGuestCollection ? "Adding to Collection..." :
                      showPasswordCreation ? "Create Account" :
                      showPasswordLogin ? "Log In" :
                      showCollectorInfo ? "Add to Collection" :
