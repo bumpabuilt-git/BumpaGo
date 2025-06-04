@@ -45,7 +45,7 @@ export default function EmailTest() {
     if (!url) return;
 
     if (editor) {
-      const buttonHTML = `<div style="text-align: center; margin: 32px 0;"><a href="${url}" style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; font-size: 16px;">${text}</a></div>`;
+      const buttonHTML = `<div style="text-align: center; margin: 24px 0;"><a href="${url}" style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: 16px; border: none; cursor: pointer; transition: background-color 0.2s ease;">${text}</a></div>`;
       editor.chain().focus().insertContent(buttonHTML).run();
     }
   };
