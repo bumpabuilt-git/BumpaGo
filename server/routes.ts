@@ -1512,6 +1512,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete user endpoint - removes from both database and Firebase Auth
+  app.delete("/api/admin/users/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      console.log(`=== USER DELETION DEBUG ===`);
+      console.log(`Deleting user with ID: ${id}`);
+      
+      // Get user details before deletion to get Firebase UID
+      const user = await storage.getUser(id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      console.log(`Found user to delete:`, user.email, user.firebaseUid);
+      
+      // Delete from Firebase Auth if firebaseUid exists
+      if (user.firebaseUid) {
+        try {
+          const { getAuth } = await import('firebase-admin/auth');
+          const auth = getAuth();
+          await auth.deleteUser(user.firebaseUid);
+          console.log(`Successfully deleted user from Firebase Auth: ${user.firebaseUid}`);
+        } catch (firebaseError) {
+          console.warn(`Failed to delete user from Firebase Auth: ${firebaseError}`);
+          // Continue with database deletion even if Firebase deletion fails
+        }
+      }
+      
+      // Delete from database
+      await storage.deleteUser(id);
+      console.log(`Successfully deleted user from database: ${id}`);
+      
+      res.json({ message: "User deleted successfully" });
+    } catch (error: any) {
+      console.error("=== USER DELETION ERROR ===");
+      console.error("Error:", error);
+      res.status(500).json({ 
+        message: error?.message || "Failed to delete user"
+      });
+    }
+  });
+
   // Admin location management endpoints
   app.post("/api/admin/locations", async (req, res) => {
     try {

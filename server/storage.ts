@@ -17,6 +17,7 @@ export interface IStorage {
   updateUserCurrentHunt(userId: number, huntId: number): Promise<User>;
   generateEmailValidationCode(userId: number): Promise<string>;
   validateEmailCode(userId: number, code: string): Promise<boolean>;
+  deleteUser(id: number): Promise<void>;
 
   // Profile methods
   getProfile(id: number): Promise<Profile | undefined>;
@@ -231,6 +232,54 @@ export class MemStorage implements IStorage {
     const updatedUser = { ...user, ...updates };
     this.users.set(id, updatedUser);
     return updatedUser;
+  }
+
+  async getUserByValidationCode(code: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.emailValidationCode === code);
+  }
+
+  async updateUserCurrentHunt(userId: number, huntId: number): Promise<User> {
+    return this.updateUser(userId, { currentHunt: huntId });
+  }
+
+  async generateEmailValidationCode(userId: number): Promise<string> {
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    await this.updateUser(userId, { 
+      emailValidationCode: code,
+      emailValidationExpiry: new Date(Date.now() + 15 * 60 * 1000)
+    });
+    return code;
+  }
+
+  async validateEmailCode(userId: number, code: string): Promise<boolean> {
+    const user = this.users.get(userId);
+    if (!user || user.emailValidationCode !== code) return false;
+    
+    if (user.emailValidationExpiry && new Date() > user.emailValidationExpiry) {
+      return false;
+    }
+    
+    await this.updateUser(userId, {
+      emailValidated: true,
+      emailValidationCode: null,
+      emailValidationExpiry: null
+    });
+    return true;
+  }
+
+  async deleteUser(id: number): Promise<void> {
+    // Delete user's profiles first
+    const userProfiles = Array.from(this.profiles.values()).filter(profile => profile.userId === id);
+    userProfiles.forEach(profile => this.profiles.delete(profile.id));
+    
+    // Delete user's collections
+    const userCollections = Array.from(this.collections.values()).filter(collection => 
+      userProfiles.some(profile => profile.id === collection.profileId)
+    );
+    userCollections.forEach(collection => this.collections.delete(collection.id));
+    
+    // Delete the user
+    this.users.delete(id);
   }
 
   // Profile methods  

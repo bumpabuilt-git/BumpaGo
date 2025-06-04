@@ -361,6 +361,50 @@ export class FirestoreStorage implements IStorage {
     return false;
   }
 
+  async deleteUser(id: number): Promise<void> {
+    console.log("Firestore: Deleting user with ID:", id);
+    
+    const docRef = collections.users.doc(id.toString());
+    const doc = await docRef.get();
+    
+    if (!doc.exists) {
+      throw new Error('User not found');
+    }
+    
+    // Delete all associated profiles first
+    console.log("Firestore: Deleting associated profiles for user:", id);
+    const profilesSnapshot = await collections.profiles.where('userId', '==', id).get();
+    const batch = collections.profiles.firestore.batch();
+    
+    profilesSnapshot.docs.forEach(profileDoc => {
+      batch.delete(profileDoc.ref);
+    });
+    
+    if (!profilesSnapshot.empty) {
+      await batch.commit();
+      console.log(`Firestore: Deleted ${profilesSnapshot.size} profiles for user ${id}`);
+    }
+    
+    // Delete all associated collections
+    console.log("Firestore: Deleting associated collections for user profiles:", id);
+    const collectionsSnapshot = await collections.collections
+      .where('profileId', 'in', profilesSnapshot.docs.map(doc => parseInt(doc.id)))
+      .get();
+    
+    if (!collectionsSnapshot.empty) {
+      const collectionBatch = collections.collections.firestore.batch();
+      collectionsSnapshot.docs.forEach(collectionDoc => {
+        collectionBatch.delete(collectionDoc.ref);
+      });
+      await collectionBatch.commit();
+      console.log(`Firestore: Deleted ${collectionsSnapshot.size} collections for user ${id}`);
+    }
+    
+    // Finally delete the user document
+    await docRef.delete();
+    console.log("Firestore: Successfully deleted user document:", id);
+  }
+
   // Profile methods
   async getProfile(id: number): Promise<Profile | undefined> {
     const doc = await collections.profiles.doc(id.toString()).get();
