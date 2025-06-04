@@ -1163,13 +1163,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/admin/email/templates/:templateType', requireAdmin, async (req, res) => {
     try {
       const { templateType } = req.params;
-      const { content, title, preheader } = req.body;
+      const { content, title, preheader, templateName } = req.body;
       
       if (!content || !title) {
         return res.status(400).json({ error: 'Content and title are required' });
       }
 
-      // Map template keys to display names
+      // Map template keys to display names (fallback if templateName not provided)
       const templateDisplayNames: Record<string, string> = {
         welcome: 'Welcome Email',
         verification: 'Email Verification',
@@ -1179,7 +1179,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Store template with new schema using templateName field
       const templateData = {
-        templateName: templateDisplayNames[templateType] || templateType,
+        templateName: templateName || templateDisplayNames[templateType] || templateType,
         templateKey: templateType,
         emailTitle: title,
         emailPreheader: preheader || '',

@@ -17,6 +17,7 @@ export default function EmailTest() {
   const [editingContent, setEditingContent] = useState('');
   const [editingTitle, setEditingTitle] = useState('');
   const [editingPreheader, setEditingPreheader] = useState('');
+  const [editingTemplateName, setEditingTemplateName] = useState('');
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
@@ -33,21 +34,23 @@ export default function EmailTest() {
       setEditingContent(template?.content || '');
       setEditingTitle(template?.title || '');
       setEditingPreheader(template?.preheader || '');
+      setEditingTemplateName(template?.displayName || getTemplateDisplayName(selectedTemplate));
     }
   }, [selectedTemplate, templates]);
 
   // Save template mutation
   const saveTemplateMutation = useMutation({
-    mutationFn: ({ templateType, content, title, preheader }: { 
+    mutationFn: ({ templateType, content, title, preheader, templateName }: { 
       templateType: string; 
       content: string; 
       title: string; 
       preheader: string;
+      templateName: string;
     }) =>
       fetch(`/api/admin/email/templates/${templateType}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content, title, preheader }),
+        body: JSON.stringify({ content, title, preheader, templateName }),
       }).then(res => res.json()),
     onSuccess: () => {
       toast({
@@ -79,7 +82,8 @@ export default function EmailTest() {
       templateType: selectedTemplate,
       content: editingContent,
       title: editingTitle,
-      preheader: editingPreheader
+      preheader: editingPreheader,
+      templateName: editingTemplateName
     });
   };
 
@@ -472,6 +476,16 @@ export default function EmailTest() {
                     </TabsList>
                     
                     <TabsContent value="edit" className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="templateName">Template Name</Label>
+                        <Input
+                          id="templateName"
+                          value={editingTemplateName}
+                          onChange={(e) => setEditingTemplateName(e.target.value)}
+                          placeholder="Display name for this template"
+                        />
+                      </div>
+                      
                       <div className="space-y-2">
                         <Label htmlFor="emailTitle">Email Title</Label>
                         <Input
