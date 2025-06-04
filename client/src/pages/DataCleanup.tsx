@@ -21,10 +21,10 @@ interface CleanupInfo {
 }
 
 export default function DataCleanup() {
-  const [isCleaningCollections, setIsCleaningCollections] = useState(false);
-  const [isCleaningProfiles, setIsCleaningProfiles] = useState(false);
   const [isCheckingCollections, setIsCheckingCollections] = useState(false);
   const [isCheckingProfiles, setIsCheckingProfiles] = useState(false);
+  const [isCleaningCollections, setIsCleaningCollections] = useState(false);
+  const [isCleaningProfiles, setIsCleaningProfiles] = useState(false);
   const [collectionsResult, setCollectionsResult] = useState<CleanupResult | null>(null);
   const [profilesResult, setProfilesResult] = useState<CleanupResult | null>(null);
   const [confirmationModal, setConfirmationModal] = useState<CleanupInfo | null>(null);
@@ -109,16 +109,12 @@ export default function DataCleanup() {
       });
 
       const result = await response.json();
+      setCollectionsResult(result);
       
       if (result.success) {
-        setCollectionsResult({
-          success: true,
-          message: `Successfully removed ${result.deletedCount} orphaned collections`,
-          deletedCount: result.deletedCount
-        });
         toast({
-          title: "Cleanup Complete",
-          description: `Removed ${result.deletedCount} orphaned collections`,
+          title: "Collections Cleaned",
+          description: `Deleted ${result.deletedCount} orphaned collections`,
         });
       } else {
         throw new Error(result.message || 'Failed to cleanup collections');
@@ -127,7 +123,7 @@ export default function DataCleanup() {
       const errorMessage = error.message || 'Failed to cleanup orphaned collections';
       setCollectionsResult({
         success: false,
-        message: errorMessage
+        message: errorMessage,
       });
       toast({
         title: "Cleanup Failed",
@@ -152,16 +148,12 @@ export default function DataCleanup() {
       });
 
       const result = await response.json();
+      setProfilesResult(result);
       
       if (result.success) {
-        setProfilesResult({
-          success: true,
-          message: `Successfully removed ${result.deletedCount} orphaned profiles`,
-          deletedCount: result.deletedCount
-        });
         toast({
-          title: "Cleanup Complete",
-          description: `Removed ${result.deletedCount} orphaned profiles`,
+          title: "Profiles Cleaned",
+          description: `Deleted ${result.deletedCount} orphaned profiles`,
         });
       } else {
         throw new Error(result.message || 'Failed to cleanup profiles');
@@ -170,7 +162,7 @@ export default function DataCleanup() {
       const errorMessage = error.message || 'Failed to cleanup orphaned profiles';
       setProfilesResult({
         success: false,
-        message: errorMessage
+        message: errorMessage,
       });
       toast({
         title: "Cleanup Failed",
@@ -258,112 +250,148 @@ export default function DataCleanup() {
         </DialogContent>
       </Dialog>
 
-    <div className="container mx-auto p-6 max-w-4xl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-          <Database className="w-8 h-8" />
-          Data Cleanup Tools
-        </h1>
-        <p className="text-gray-600">
-          Clean up orphaned data and maintain database integrity. Use these tools carefully as deletions are permanent.
-        </p>
-      </div>
+      <div className="container mx-auto p-6 max-w-4xl">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2 flex items-center gap-2">
+            <Database className="w-8 h-8" />
+            Data Cleanup Tools
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400">
+            Remove orphaned data that no longer has valid references in the database.
+          </p>
+        </div>
 
-      <Alert className="mb-6 border-orange-200 bg-orange-50">
-        <AlertTriangle className="h-4 w-4 text-orange-600" />
-        <AlertDescription className="text-orange-800">
-          <strong>Warning:</strong> These operations permanently delete data and cannot be undone. 
-          Always ensure you have a backup before proceeding.
-        </AlertDescription>
-      </Alert>
-
-      <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
-        {/* Orphaned Collections Cleanup */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Trash2 className="w-5 h-5 text-red-600" />
-              Orphaned Collections
-            </CardTitle>
-            <CardDescription>
-              Remove collections where the profile ID no longer exists in the profiles collection.
-              This happens when profiles are deleted but their collections remain.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Button
-              onClick={cleanupOrphanedCollections}
-              disabled={isCleaningCollections}
-              variant="destructive"
-              className="w-full"
-            >
-              {isCleaningCollections ? "Cleaning up..." : "Remove Orphaned Collections"}
-            </Button>
-            
-            {collectionsResult && (
-              <Alert className={collectionsResult.success ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}>
-                {collectionsResult.success ? (
-                  <CheckCircle className="h-4 w-4 text-green-600" />
+        <div className="grid md:grid-cols-2 gap-6 mb-8">
+          {/* Orphaned Collections Cleanup */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Trash2 className="w-5 h-5" />
+                Orphaned Collections
+              </CardTitle>
+              <CardDescription>
+                Remove collections that reference non-existent profiles
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                This will identify and remove collections that belong to profiles that have been deleted.
+              </p>
+              
+              <Button
+                onClick={checkOrphanedCollections}
+                disabled={isCheckingCollections || isCleaningCollections}
+                variant="destructive"
+                className="w-full"
+              >
+                {isCheckingCollections ? (
+                  "Checking Collections..."
+                ) : isCleaningCollections ? (
+                  "Cleaning Collections..."
                 ) : (
-                  <AlertTriangle className="h-4 w-4 text-red-600" />
+                  <>
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Clean Orphaned Collections
+                  </>
                 )}
-                <AlertDescription className={collectionsResult.success ? "text-green-800" : "text-red-800"}>
-                  {collectionsResult.message}
-                </AlertDescription>
-              </Alert>
-            )}
+              </Button>
+
+              {collectionsResult && (
+                <Alert className={collectionsResult.success ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}>
+                  <CheckCircle className={`h-4 w-4 ${collectionsResult.success ? "text-green-600" : "text-red-600"}`} />
+                  <AlertDescription className={collectionsResult.success ? "text-green-800" : "text-red-800"}>
+                    {collectionsResult.message}
+                    {collectionsResult.success && collectionsResult.deletedCount !== undefined && (
+                      <span className="block mt-1 font-medium">
+                        Deleted {collectionsResult.deletedCount} orphaned collections
+                      </span>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Orphaned Profiles Cleanup */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Trash2 className="w-5 h-5" />
+                Orphaned Profiles
+              </CardTitle>
+              <CardDescription>
+                Remove profiles that reference non-existent users
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                This will identify and remove profiles that belong to users that have been deleted.
+              </p>
+              
+              <Button
+                onClick={checkOrphanedProfiles}
+                disabled={isCheckingProfiles || isCleaningProfiles}
+                variant="destructive"
+                className="w-full"
+              >
+                {isCheckingProfiles ? (
+                  "Checking Profiles..."
+                ) : isCleaningProfiles ? (
+                  "Cleaning Profiles..."
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Clean Orphaned Profiles
+                  </>
+                )}
+              </Button>
+
+              {profilesResult && (
+                <Alert className={profilesResult.success ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}>
+                  <CheckCircle className={`h-4 w-4 ${profilesResult.success ? "text-green-600" : "text-red-600"}`} />
+                  <AlertDescription className={profilesResult.success ? "text-green-800" : "text-red-800"}>
+                    {profilesResult.message}
+                    {profilesResult.success && profilesResult.deletedCount !== undefined && (
+                      <span className="block mt-1 font-medium">
+                        Deleted {profilesResult.deletedCount} orphaned profiles
+                      </span>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Safety Information */}
+        <Card className="border-yellow-200 bg-yellow-50 dark:bg-yellow-950 dark:border-yellow-800">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-yellow-800 dark:text-yellow-200">
+              <AlertTriangle className="w-5 h-5" />
+              Safety Information
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-yellow-800 dark:text-yellow-200">
+              <p className="font-medium mb-2">Important considerations before running cleanup operations:</p>
+              <ul className="list-disc list-inside mt-2 space-y-1">
+                <li>These operations are irreversible once confirmed</li>
+                <li>A confirmation dialog will show exactly what will be deleted</li>
+                <li>Cleanup operations may take time for large datasets</li>
+                <li>Database integrity will be maintained throughout the process</li>
+              </ul>
+              
+              <p className="font-medium mt-4 mb-2">Best practices:</p>
+              <ul className="list-disc list-inside mt-2 space-y-1">
+                <li>Run cleanup operations during low-traffic periods</li>
+                <li>Monitor the results and verify expected deletion counts</li>
+                <li>Keep regular database backups</li>
+                <li>Test cleanup operations in a staging environment first</li>
+              </ul>
+            </div>
           </CardContent>
         </Card>
-
-        {/* Orphaned Profiles Cleanup */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Trash2 className="w-5 h-5 text-red-600" />
-              Orphaned Profiles
-            </CardTitle>
-            <CardDescription>
-              Remove profiles where the user ID no longer exists in the users collection.
-              This happens when users are deleted but their profiles remain.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Button
-              onClick={cleanupOrphanedProfiles}
-              disabled={isCleaningProfiles}
-              variant="destructive"
-              className="w-full"
-            >
-              {isCleaningProfiles ? "Cleaning up..." : "Remove Orphaned Profiles"}
-            </Button>
-            
-            {profilesResult && (
-              <Alert className={profilesResult.success ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}>
-                {profilesResult.success ? (
-                  <CheckCircle className="h-4 w-4 text-green-600" />
-                ) : (
-                  <AlertTriangle className="h-4 w-4 text-red-600" />
-                )}
-                <AlertDescription className={profilesResult.success ? "text-green-800" : "text-red-800"}>
-                  {profilesResult.message}
-                </AlertDescription>
-              </Alert>
-            )}
-          </CardContent>
-        </Card>
       </div>
-
-      <div className="mt-8 text-sm text-gray-500">
-        <p>
-          <strong>Best Practices:</strong>
-        </p>
-        <ul className="list-disc list-inside mt-2 space-y-1">
-          <li>Run cleanup operations during low-traffic periods</li>
-          <li>Monitor the results and verify expected deletion counts</li>
-          <li>Keep regular database backups</li>
-          <li>Test cleanup operations in a staging environment first</li>
-        </ul>
-      </div>
-    </div>
+    </>
   );
 }
