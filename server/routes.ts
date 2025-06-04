@@ -531,6 +531,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await userDoc.ref.update(updateData);
       
       console.log("User activated successfully:", email);
+      console.log("Note: Welcome email already sent during guest creation, skipping duplicate");
       res.json({ success: true, message: "User activated successfully" });
     } catch (error) {
       console.error("Error activating user:", error);
@@ -678,6 +679,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const collection = await storage.createCollection(collectionData);
       console.log("Collection created with ID:", collection.id);
+
+      // Send welcome email to new guest users
+      try {
+        const welcomeEmailSent = await sendWelcomeEmail(user.email, collectorFirstName);
+        if (welcomeEmailSent) {
+          console.log('Welcome email sent successfully to guest user:', user.email);
+        } else {
+          console.error('Failed to send welcome email to guest user:', user.email);
+        }
+      } catch (emailError) {
+        console.error('Error sending welcome email to guest user:', emailError);
+        // Don't fail guest creation if email fails
+      }
 
       res.json({ 
         success: true, 
