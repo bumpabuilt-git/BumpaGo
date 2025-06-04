@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered } from 'lucide-react';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -17,6 +17,7 @@ import TextAlign from '@tiptap/extension-text-align';
 import { default as UnderlineExtension } from '@tiptap/extension-underline';
 import TextStyle from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
+import LinkExtension from '@tiptap/extension-link';
 import Layout from '@/components/Layout';
 export default function EmailTest() {
   const [testEmail, setTestEmail] = useState('');
@@ -28,6 +29,38 @@ export default function EmailTest() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
+  // Helper functions for editor actions
+  const addLink = () => {
+    const url = window.prompt('Enter the URL:');
+    if (url && editor) {
+      editor.chain().focus().setLink({ href: url }).run();
+    }
+  };
+
+  const addButton = () => {
+    const text = window.prompt('Enter button text:');
+    if (!text) return;
+    
+    const url = window.prompt('Enter button URL:');
+    if (!url) return;
+
+    if (editor) {
+      const buttonHTML = `<div style="text-align: center; margin: 32px 0;"><a href="${url}" style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600; font-size: 16px;">${text}</a></div>`;
+      editor.chain().focus().insertContent(buttonHTML).run();
+    }
+  };
+
+  // Brand colors used across website and emails
+  const brandColors = [
+    '#173075', // Navy blue
+    '#ffffff', // White
+    '#000000', // Black
+    '#333333', // Dark gray
+    '#6c757d', // Medium gray
+    '#f8f9fa', // Light gray
+    '#e9ecef', // Border gray
+  ];
+
   // Rich text editor for WYSIWYG editing
   const editor = useEditor({
     extensions: [
@@ -38,6 +71,9 @@ export default function EmailTest() {
       UnderlineExtension,
       TextStyle,
       Color,
+      LinkExtension.configure({
+        openOnClick: false,
+      }),
     ],
     content: editingContent,
     onUpdate: ({ editor }) => {
@@ -555,73 +591,156 @@ export default function EmailTest() {
                           <div className="border rounded-lg bg-white dark:bg-gray-800">
                             {/* Rich Text Editor Toolbar */}
                             {editor && (
-                              <div className="border-b p-2 flex flex-wrap gap-1">
-                                <Button
-                                  type="button"
-                                  variant={editor.isActive('bold') ? 'default' : 'outline'}
-                                  size="sm"
-                                  onClick={() => editor.chain().focus().toggleBold().run()}
-                                >
-                                  <Bold className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant={editor.isActive('italic') ? 'default' : 'outline'}
-                                  size="sm"
-                                  onClick={() => editor.chain().focus().toggleItalic().run()}
-                                >
-                                  <Italic className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant={editor.isActive('underline') ? 'default' : 'outline'}
-                                  size="sm"
-                                  onClick={() => editor.chain().focus().toggleUnderline().run()}
-                                >
-                                  <UnderlineIcon className="h-4 w-4" />
-                                </Button>
-                                <div className="w-px h-8 bg-gray-300 mx-2" />
-                                <Button
-                                  type="button"
-                                  variant={editor.isActive({ textAlign: 'left' }) ? 'default' : 'outline'}
-                                  size="sm"
-                                  onClick={() => editor.chain().focus().setTextAlign('left').run()}
-                                >
-                                  <AlignLeft className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant={editor.isActive({ textAlign: 'center' }) ? 'default' : 'outline'}
-                                  size="sm"
-                                  onClick={() => editor.chain().focus().setTextAlign('center').run()}
-                                >
-                                  <AlignCenter className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant={editor.isActive({ textAlign: 'right' }) ? 'default' : 'outline'}
-                                  size="sm"
-                                  onClick={() => editor.chain().focus().setTextAlign('right').run()}
-                                >
-                                  <AlignRight className="h-4 w-4" />
-                                </Button>
-                                <div className="w-px h-8 bg-gray-300 mx-2" />
-                                <Button
-                                  type="button"
-                                  variant={editor.isActive('bulletList') ? 'default' : 'outline'}
-                                  size="sm"
-                                  onClick={() => editor.chain().focus().toggleBulletList().run()}
-                                >
-                                  <List className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant={editor.isActive('orderedList') ? 'default' : 'outline'}
-                                  size="sm"
-                                  onClick={() => editor.chain().focus().toggleOrderedList().run()}
-                                >
-                                  <ListOrdered className="h-4 w-4" />
-                                </Button>
+                              <div className="border-b p-2 space-y-2">
+                                {/* First Row: Text Formatting */}
+                                <div className="flex flex-wrap gap-1">
+                                  {/* Font Type Dropdown */}
+                                  <Select
+                                    value={editor.isActive('heading', { level: 1 }) ? 'h1' : 
+                                           editor.isActive('heading', { level: 2 }) ? 'h2' : 
+                                           editor.isActive('heading', { level: 3 }) ? 'h3' : 'p'}
+                                    onValueChange={(value) => {
+                                      if (value === 'p') {
+                                        editor.chain().focus().setParagraph().run();
+                                      } else if (value === 'h1') {
+                                        editor.chain().focus().toggleHeading({ level: 1 }).run();
+                                      } else if (value === 'h2') {
+                                        editor.chain().focus().toggleHeading({ level: 2 }).run();
+                                      } else if (value === 'h3') {
+                                        editor.chain().focus().toggleHeading({ level: 3 }).run();
+                                      }
+                                    }}
+                                  >
+                                    <SelectTrigger className="h-8 w-24">
+                                      <Type className="h-3 w-3 mr-1" />
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="p">Paragraph</SelectItem>
+                                      <SelectItem value="h1">Heading 1</SelectItem>
+                                      <SelectItem value="h2">Heading 2</SelectItem>
+                                      <SelectItem value="h3">Heading 3</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+
+                                  <div className="w-px h-8 bg-gray-300 mx-1" />
+                                  
+                                  <Button
+                                    type="button"
+                                    variant={editor.isActive('bold') ? 'default' : 'outline'}
+                                    size="sm"
+                                    onClick={() => editor.chain().focus().toggleBold().run()}
+                                  >
+                                    <Bold className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant={editor.isActive('italic') ? 'default' : 'outline'}
+                                    size="sm"
+                                    onClick={() => editor.chain().focus().toggleItalic().run()}
+                                  >
+                                    <Italic className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant={editor.isActive('underline') ? 'default' : 'outline'}
+                                    size="sm"
+                                    onClick={() => editor.chain().focus().toggleUnderline().run()}
+                                  >
+                                    <UnderlineIcon className="h-4 w-4" />
+                                  </Button>
+
+                                  {/* Color Picker */}
+                                  <Select
+                                    onValueChange={(color) => {
+                                      editor.chain().focus().setColor(color).run();
+                                    }}
+                                  >
+                                    <SelectTrigger className="h-8 w-12">
+                                      <Palette className="h-3 w-3" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {brandColors.map((color) => (
+                                        <SelectItem key={color} value={color}>
+                                          <div className="flex items-center gap-2">
+                                            <div 
+                                              className="w-4 h-4 rounded border" 
+                                              style={{ backgroundColor: color }}
+                                            />
+                                            {color}
+                                          </div>
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+
+                                {/* Second Row: Alignment, Lists, Links */}
+                                <div className="flex flex-wrap gap-1">
+                                  <Button
+                                    type="button"
+                                    variant={editor.isActive({ textAlign: 'left' }) ? 'default' : 'outline'}
+                                    size="sm"
+                                    onClick={() => editor.chain().focus().setTextAlign('left').run()}
+                                  >
+                                    <AlignLeft className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant={editor.isActive({ textAlign: 'center' }) ? 'default' : 'outline'}
+                                    size="sm"
+                                    onClick={() => editor.chain().focus().setTextAlign('center').run()}
+                                  >
+                                    <AlignCenter className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant={editor.isActive({ textAlign: 'right' }) ? 'default' : 'outline'}
+                                    size="sm"
+                                    onClick={() => editor.chain().focus().setTextAlign('right').run()}
+                                  >
+                                    <AlignRight className="h-4 w-4" />
+                                  </Button>
+
+                                  <div className="w-px h-8 bg-gray-300 mx-1" />
+
+                                  <Button
+                                    type="button"
+                                    variant={editor.isActive('bulletList') ? 'default' : 'outline'}
+                                    size="sm"
+                                    onClick={() => editor.chain().focus().toggleBulletList().run()}
+                                  >
+                                    <List className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant={editor.isActive('orderedList') ? 'default' : 'outline'}
+                                    size="sm"
+                                    onClick={() => editor.chain().focus().toggleOrderedList().run()}
+                                  >
+                                    <ListOrdered className="h-4 w-4" />
+                                  </Button>
+
+                                  <div className="w-px h-8 bg-gray-300 mx-1" />
+
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={addLink}
+                                  >
+                                    <LinkIcon className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={addButton}
+                                  >
+                                    <Plus className="h-4 w-4" />
+                                    Button
+                                  </Button>
+                                </div>
                               </div>
                             )}
                             
