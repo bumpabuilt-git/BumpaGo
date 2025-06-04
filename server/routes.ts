@@ -1658,7 +1658,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Reports API Routes
-  app.get("/api/admin/reports/user-stats", requireAdmin, async (req, res) => {
+  app.get("/api/admin/user-stats", requireAdmin, async (req, res) => {
     try {
       const allUsers = await storage.getAllUsers();
       
@@ -1686,7 +1686,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/admin/reports/collection-stats", requireAdmin, async (req, res) => {
+  app.get("/api/admin/collection-stats", requireAdmin, async (req, res) => {
     try {
       const allCollections = await storage.getAllCollections();
       const allHunts = await storage.getAllHunts();
