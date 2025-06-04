@@ -1128,17 +1128,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         completion: buildCollectionCompletionEmail('{{firstName}}', '{{huntName}}')
       };
 
-      // Try to get custom templates from Firestore
+      // Try to get custom templates from Firestore using new schema
       const templatesSnapshot = await adminDb.collection('EmailTemplates').get();
       const customTemplates: any = {};
       
       templatesSnapshot.forEach(doc => {
         const data = doc.data();
-        customTemplates[doc.id] = {
-          content: data.content,
-          title: data.title,
-          preheader: data.preheader
-        };
+        const templateName = data.templateName;
+        if (templateName) {
+          customTemplates[templateName] = {
+            content: data.emailContent,
+            title: data.emailTitle,
+            preheader: data.emailPreheader
+          };
+        }
       });
 
       // Merge custom templates with defaults (custom overrides default)
@@ -1165,14 +1168,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Content and title are required' });
       }
 
-      // For now, we'll store template customizations in Firestore
-      // In a production system, you might want to modify the actual template files
-      await adminDb.collection('EmailTemplates').doc(templateType).set({
-        content,
-        title,
-        preheader: preheader || '',
+      // Store template with new schema using templateName field
+      await adminDb.collection('EmailTemplates').add({
+        templateName: templateType,
+        emailTitle: title,
+        emailPreheader: preheader || '',
+        emailContent: content,
         lastUpdated: new Date().toISOString()
-      }, { merge: true });
+      });
       
       res.json({ 
         success: true, 

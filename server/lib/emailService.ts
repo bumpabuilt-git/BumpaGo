@@ -30,14 +30,17 @@ const transporter = nodemailer.createTransport({
 // Helper function to get email template from Firestore or fallback to code
 async function getEmailTemplate(templateType: string, defaultBuilder: () => any): Promise<any> {
   try {
-    const templateDoc = await adminDb.collection('EmailTemplates').doc(templateType).get();
+    const templatesSnapshot = await adminDb.collection('EmailTemplates')
+      .where('templateName', '==', templateType)
+      .limit(1)
+      .get();
     
-    if (templateDoc.exists) {
-      const customTemplate = templateDoc.data();
+    if (!templatesSnapshot.empty) {
+      const customTemplate = templatesSnapshot.docs[0].data();
       return {
-        content: customTemplate?.content || defaultBuilder().content,
-        title: customTemplate?.title || defaultBuilder().title,
-        preheader: customTemplate?.preheader || defaultBuilder().preheader
+        content: customTemplate?.emailContent || defaultBuilder().content,
+        title: customTemplate?.emailTitle || defaultBuilder().title,
+        preheader: customTemplate?.emailPreheader || defaultBuilder().preheader
       };
     }
     
