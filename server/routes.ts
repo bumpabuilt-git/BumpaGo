@@ -1716,7 +1716,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/admin/reports/daily-collections", requireAdmin, async (req, res) => {
+  app.get("/api/admin/daily-collections", requireAdmin, async (req, res) => {
     try {
       const days = parseInt(req.query.days as string) || 30;
       const dailyData = await storage.getDailyCollections(days);
