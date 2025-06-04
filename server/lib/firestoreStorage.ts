@@ -1484,15 +1484,15 @@ export class FirestoreStorage implements IStorage {
   async deleteProfile(id: number): Promise<void> {
     try {
       console.log(`Firestore: Deleting profile ${id}`);
-      const snapshot = await collections.profiles.where('id', '==', id).get();
+      const docRef = collections.profiles.doc(id.toString());
+      const doc = await docRef.get();
       
-      if (snapshot.empty) {
+      if (!doc.exists) {
         console.log(`Firestore: Profile ${id} not found for deletion`);
         return;
       }
       
-      const doc = snapshot.docs[0];
-      await doc.ref.delete();
+      await docRef.delete();
       console.log(`Firestore: Profile ${id} deleted successfully`);
     } catch (error: any) {
       console.error(`Firestore: Error deleting profile ${id}:`, error.message);
