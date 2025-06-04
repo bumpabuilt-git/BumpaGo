@@ -1115,14 +1115,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { buildWelcomeEmail, buildEmailVerificationEmail, buildRewardEmail, buildCollectionCompletionEmail } = await import('./lib/emailTemplate');
       
-      const templates = {
+      // Get default templates from code
+      const defaultTemplates = {
         welcome: buildWelcomeEmail('{{firstName}}'),
         verification: buildEmailVerificationEmail('{{firstName}}', '{{verificationLink}}'),
         reward: buildRewardEmail('{{firstName}}', '{{rewardCode}}'),
         completion: buildCollectionCompletionEmail('{{firstName}}', '{{huntName}}')
       };
+
+      // Try to get custom templates from Firestore
+      const templatesSnapshot = await adminDb.collection('EmailTemplates').get();
+      const customTemplates: any = {};
       
-      res.json(templates);
+      templatesSnapshot.forEach(doc => {
+        const data = doc.data();
+        customTemplates[doc.id] = {
+          content: data.content,
+          title: data.title,
+          preheader: data.preheader
+        };
+      });
+
+      // Merge custom templates with defaults (custom overrides default)
+      const finalTemplates = { ...defaultTemplates };
+      Object.keys(customTemplates).forEach(key => {
+        if (finalTemplates[key]) {
+          finalTemplates[key] = { ...finalTemplates[key], ...customTemplates[key] };
+        }
+      });
+      
+      res.json(finalTemplates);
     } catch (error) {
       console.error('Error fetching email templates:', error);
       res.status(500).json({ error: 'Failed to fetch email templates' });

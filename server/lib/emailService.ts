@@ -7,6 +7,7 @@ import {
   buildRewardEmail,
   buildCollectionCompletionEmail 
 } from './emailTemplate';
+import { adminDb } from './firestore';
 
 // Create reusable transporter object using Microsoft 365 SMTP
 const transporter = nodemailer.createTransport({
@@ -25,6 +26,29 @@ const transporter = nodemailer.createTransport({
   logger: true,
   debug: true
 });
+
+// Helper function to get email template from Firestore or fallback to code
+async function getEmailTemplate(templateType: string, defaultBuilder: () => any): Promise<any> {
+  try {
+    const templateDoc = await adminDb.collection('EmailTemplates').doc(templateType).get();
+    
+    if (templateDoc.exists) {
+      const customTemplate = templateDoc.data();
+      return {
+        content: customTemplate?.content || defaultBuilder().content,
+        title: customTemplate?.title || defaultBuilder().title,
+        preheader: customTemplate?.preheader || defaultBuilder().preheader
+      };
+    }
+    
+    // Fallback to code template
+    return defaultBuilder();
+  } catch (error) {
+    console.error(`Error fetching ${templateType} template from Firestore:`, error);
+    // Fallback to code template on error
+    return defaultBuilder();
+  }
+}
 
 // Verify SMTP connection configuration
 export async function verifyEmailConnection(): Promise<boolean> {
@@ -150,9 +174,9 @@ export async function sendEmailValidationLink(userEmail: string, firstName: stri
 
 // Welcome email for new users
 export async function sendWelcomeEmail(userEmail: string, firstName: string): Promise<boolean> {
-  const subject = "Welcome to BumpaGo!";
+  const emailTemplate = await getEmailTemplate('welcome', () => buildWelcomeEmail(firstName));
+  const subject = emailTemplate.title || "Welcome to BumpaGo!";
   
-  const emailTemplate = buildWelcomeEmail(firstName);
   const formattedEmail = formatEmailContent(emailTemplate);
   
   return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
@@ -209,11 +233,13 @@ export async function sendCollectionCompletionEmail(profile: Profile, huntName: 
     const userEmail = (profile as any).email || `${profile.firstName.toLowerCase()}.${profile.lastName.toLowerCase()}@example.com`;
     
     const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
-    const emailTemplate = buildCollectionCompletionEmail(profile.firstName, huntName);
+    
+    // Get template from Firestore or fallback to code
+    const emailTemplate = await getEmailTemplate('completion', () => buildCollectionCompletionEmail(profile.firstName, huntName));
     emailTemplate.baseUrl = baseUrl;
     
     const formattedEmail = formatEmailContent(emailTemplate);
-    const subject = `Congratulations! ${profile.firstName} completed the ${huntName} collection!`;
+    const subject = emailTemplate.title || `Congratulations! ${profile.firstName} completed the ${huntName} collection!`;
     
     return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
   } catch (error) {
@@ -230,11 +256,13 @@ export async function sendCollectionCompletionEmailWithUserEmail(userEmail: stri
     console.log("Hunt name:", huntName);
     
     const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
-    const emailTemplate = buildCollectionCompletionEmail(firstName, huntName);
+    
+    // Get template from Firestore or fallback to code
+    const emailTemplate = await getEmailTemplate('completion', () => buildCollectionCompletionEmail(firstName, huntName));
     emailTemplate.baseUrl = baseUrl;
     
     const formattedEmail = formatEmailContent(emailTemplate);
-    const subject = `Congratulations! ${firstName} completed the ${huntName} collection!`;
+    const subject = emailTemplate.title || `Congratulations! ${firstName} completed the ${huntName} collection!`;
     
     console.log("Email subject:", subject);
     console.log("About to send email...");
