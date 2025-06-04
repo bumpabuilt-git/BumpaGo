@@ -27,8 +27,8 @@ const transporter = nodemailer.createTransport({
   debug: true
 });
 
-// Helper function to get email template from Firestore or fallback to code
-async function getEmailTemplate(templateType: string, defaultBuilder: () => any): Promise<any> {
+// Helper function to get email template from Firestore database
+async function getEmailTemplate(templateType: string): Promise<any> {
   try {
     const templatesSnapshot = await adminDb.collection('EmailTemplates')
       .where('templateKey', '==', templateType)
@@ -36,20 +36,18 @@ async function getEmailTemplate(templateType: string, defaultBuilder: () => any)
       .get();
     
     if (!templatesSnapshot.empty) {
-      const customTemplate = templatesSnapshot.docs[0].data();
+      const template = templatesSnapshot.docs[0].data();
       return {
-        content: customTemplate?.emailContent || defaultBuilder().content,
-        title: customTemplate?.emailTitle || defaultBuilder().title,
-        preheader: customTemplate?.emailPreheader || defaultBuilder().preheader
+        content: template?.emailContent || '',
+        title: template?.emailTitle || 'BumpaGo',
+        preheader: template?.emailPreheader || 'Explore – Discover – Collect'
       };
     }
     
-    // Fallback to code template
-    return defaultBuilder();
+    throw new Error(`No template found with templateKey: ${templateType}`);
   } catch (error) {
     console.error(`Error fetching ${templateType} template from Firestore:`, error);
-    // Fallback to code template on error
-    return defaultBuilder();
+    throw error;
   }
 }
 
@@ -78,11 +76,19 @@ export async function sendRewardEmail(profile: Profile, rewardCode: string): Pro
     // Use the actual email from the profile if available, otherwise construct one
     const emailAddress = (profile as any).email || `${profile.firstName.toLowerCase()}.${profile.lastName.toLowerCase()}@example.com`;
     
-    // Get template from Firestore or fallback to code
-    const emailTemplate = await getEmailTemplate('reward', () => buildRewardEmail(profile.firstName, rewardCode));
+    // Get template from Firestore database with templateKey "reward"
+    const emailTemplate = await getEmailTemplate('reward');
     const subject = emailTemplate.title || "🎉 Congratulations! You've earned a reward!";
     
-    const formattedEmail = formatEmailContent(emailTemplate);
+    // Replace placeholders in template content
+    const contentWithReplacements = emailTemplate.content
+      .replace(/\{\{firstName\}\}/g, profile.firstName)
+      .replace(/\{\{rewardCode\}\}/g, rewardCode);
+    
+    const formattedEmail = formatEmailContent({
+      ...emailTemplate,
+      content: contentWithReplacements
+    });
     
     await transporter.sendMail({
       from: `"${process.env.FROM_NAME}" <${process.env.FROM_EMAIL}>`,

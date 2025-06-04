@@ -215,6 +215,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else {
           console.log(`❌ Failed to send user creation verification email to ${user.email}`);
         }
+
+        // Send welcome email using database template with templateKey "welcome"
+        try {
+          const { sendWelcomeEmail } = await import('./lib/emailService');
+          const welcomeSuccess = await sendWelcomeEmail(user.email, user.firstName);
+          if (welcomeSuccess) {
+            console.log(`✅ Welcome email sent to ${user.email}`);
+          } else {
+            console.log(`❌ Failed to send welcome email to ${user.email}`);
+          }
+        } catch (welcomeError) {
+          console.error("Failed to send welcome email during user creation:", welcomeError);
+        }
       } catch (emailError) {
         console.error("Failed to send verification email during user creation:", emailError);
         // Don't fail the user creation if email fails
@@ -1118,42 +1131,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Email template management endpoints
   app.get('/api/admin/email/templates', requireAdmin, async (req, res) => {
     try {
-      const { buildWelcomeEmail, buildEmailVerificationEmail, buildRewardEmail, buildCollectionCompletionEmail } = await import('./lib/emailTemplate');
-      
-      // Get default templates from code
-      const defaultTemplates = {
-        welcome: buildWelcomeEmail('{{firstName}}'),
-        verification: buildEmailVerificationEmail('{{firstName}}', '{{verificationLink}}'),
-        reward: buildRewardEmail('{{firstName}}', '{{rewardCode}}'),
-        completion: buildCollectionCompletionEmail('{{firstName}}', '{{huntName}}')
-      };
-
-      // Try to get custom templates from Firestore using new schema
+      // Get templates from Firestore database only
       const templatesSnapshot = await adminDb.collection('EmailTemplates').get();
-      const customTemplates: any = {};
+      const templates: any = {};
       
       templatesSnapshot.forEach(doc => {
         const data = doc.data();
         const templateKey = data.templateKey;
         if (templateKey) {
-          customTemplates[templateKey] = {
+          templates[templateKey] = {
             content: data.emailContent,
             title: data.emailTitle,
             preheader: data.emailPreheader,
-            displayName: data.templateName // Include the display name from database
+            displayName: data.templateName
           };
         }
       });
-
-      // Merge custom templates with defaults (custom overrides default)
-      const finalTemplates = { ...defaultTemplates };
-      Object.keys(customTemplates).forEach(key => {
-        if (finalTemplates[key]) {
-          finalTemplates[key] = { ...finalTemplates[key], ...customTemplates[key] };
-        }
-      });
       
-      res.json(finalTemplates);
+      res.json(templates);
     } catch (error) {
       console.error('Error fetching email templates:', error);
       res.status(500).json({ error: 'Failed to fetch email templates' });
