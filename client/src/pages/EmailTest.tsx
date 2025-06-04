@@ -240,28 +240,7 @@ export default function EmailTest() {
     },
   });
 
-  const sendTestEmailMutation = useMutation({
-    mutationFn: (to: string) =>
-      fetch('/api/admin/email/send-test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ to }),
-      }).then(res => res.json()),
-    onSuccess: () => {
-      toast({
-        title: "Test Email Sent",
-        description: `Test email sent successfully to ${testEmail}`,
-      });
-      setTestEmail('');
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Email Failed",
-        description: error.message || "Failed to send test email",
-      });
-    },
-  });
+
 
   const sendRewardTestMutation = useMutation({
     mutationFn: (email: string) =>
@@ -372,18 +351,7 @@ export default function EmailTest() {
     sendTemplateTestMutation.mutate({ templateType: selectedTestTemplate, email: testEmail });
   };
 
-  const handleSendTestEmail = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!testEmail) {
-      toast({
-        variant: "destructive",
-        title: "Email Required",
-        description: "Please enter an email address",
-      });
-      return;
-    }
-    sendTestEmailMutation.mutate(testEmail);
-  };
+
 
   return (
     <Layout>
@@ -481,41 +449,7 @@ export default function EmailTest() {
             </CardContent>
           </Card>
 
-          {/* Basic Email Test */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Mail className="h-5 w-5" />
-                Send Basic Test Email
-              </CardTitle>
-              <CardDescription>
-                Send a simple test email to verify email server functionality
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSendTestEmail} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="basicTestEmail">Recipient Email</Label>
-                  <Input
-                    id="basicTestEmail"
-                    type="email"
-                    placeholder="test@example.com"
-                    value={testEmail}
-                    onChange={(e) => setTestEmail(e.target.value)}
-                    required
-                  />
-                </div>
-                
-                <Button 
-                  type="submit"
-                  disabled={sendTestEmailMutation.isPending}
-                  className="w-full sm:w-auto"
-                >
-                  {sendTestEmailMutation.isPending ? "Sending..." : "Send Basic Test Email"}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+
 
           {/* Email Template Editor */}
           <Card>
