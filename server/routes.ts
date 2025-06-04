@@ -1975,11 +1975,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send emails to all active users
       for (const user of activeUsers) {
         try {
-          const emailSent = await emailService.sendTestEmail(user.email, templateType, {
-            firstName: user.firstName,
-            lastName: user.lastName,
-            userEmail: user.email
-          });
+          const emailSent = await emailService.sendTestEmail(user.email, templateType);
           
           if (emailSent) {
             sentCount++;
