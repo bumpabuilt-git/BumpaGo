@@ -27,15 +27,15 @@ interface DailyCollection {
 
 export default function Reports() {
   const { data: userStats, isLoading } = useQuery<UserStats>({
-    queryKey: ['/api/admin/reports/user-stats'],
+    queryKey: ['/api/admin/user-stats'],
   });
 
   const { data: collectionStats, isLoading: collectionStatsLoading } = useQuery<CollectionStats>({
-    queryKey: ['/api/admin/reports/collection-stats'],
+    queryKey: ['/api/admin/collection-stats'],
   });
 
   const { data: dailyCollections } = useQuery<DailyCollection[]>({
-    queryKey: ['/api/admin/reports/daily-collections?days=30'],
+    queryKey: ['/api/admin/daily-collections?days=30'],
   });
 
   if (isLoading || collectionStatsLoading) {
