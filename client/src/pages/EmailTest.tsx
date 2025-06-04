@@ -116,17 +116,30 @@ export default function EmailTest() {
 
   // Update editing fields when template is selected
   useEffect(() => {
-    if (selectedTemplate && templates && typeof templates === 'object' && selectedTemplate in templates) {
-      const template = (templates as any)[selectedTemplate];
-      const content = template?.content || '';
-      setEditingContent(content);
-      setEditingTitle(template?.title || '');
-      setEditingPreheader(template?.preheader || '');
-      setEditingTemplateName(template?.displayName || getTemplateDisplayName(selectedTemplate));
-      
-      // Update the rich text editor content
-      if (editor && content !== editor.getHTML()) {
-        editor.commands.setContent(content);
+    if (selectedTemplate && templates) {
+      if (selectedTemplate === 'new') {
+        // Clear all fields for new template creation
+        setEditingContent('');
+        setEditingTitle('');
+        setEditingPreheader('');
+        setEditingTemplateName('');
+        
+        // Clear the rich text editor content
+        if (editor) {
+          editor.commands.setContent('');
+        }
+      } else if (typeof templates === 'object' && selectedTemplate in templates) {
+        const template = (templates as any)[selectedTemplate];
+        const content = template?.content || '';
+        setEditingContent(content);
+        setEditingTitle(template?.title || '');
+        setEditingPreheader(template?.preheader || '');
+        setEditingTemplateName(template?.displayName || getTemplateDisplayName(selectedTemplate));
+        
+        // Update the rich text editor content
+        if (editor && content !== editor.getHTML()) {
+          editor.commands.setContent(content);
+        }
       }
     }
   }, [selectedTemplate, templates, editor]);
@@ -173,13 +186,36 @@ export default function EmailTest() {
       return;
     }
 
-    saveTemplateMutation.mutate({
-      templateType: selectedTemplate,
-      content: editingContent,
-      title: editingTitle,
-      preheader: editingPreheader,
-      templateName: editingTemplateName
-    });
+    if (selectedTemplate === 'new') {
+      // For new templates, require all fields
+      if (!editingTemplateName || !editingTitle) {
+        toast({
+          variant: "destructive",
+          title: "Required Fields Missing",
+          description: "Please fill in template name and subject line for new templates",
+        });
+        return;
+      }
+      
+      // Generate a template key from the template name
+      const templateKey = editingTemplateName.toLowerCase().replace(/[^a-z0-9]/g, '_');
+      
+      saveTemplateMutation.mutate({
+        templateType: templateKey,
+        content: editingContent,
+        title: editingTitle,
+        preheader: editingPreheader,
+        templateName: editingTemplateName
+      });
+    } else {
+      saveTemplateMutation.mutate({
+        templateType: selectedTemplate,
+        content: editingContent,
+        title: editingTitle,
+        preheader: editingPreheader,
+        templateName: editingTemplateName
+      });
+    }
   };
 
   const getTemplateDisplayName = (key: string) => {
@@ -578,11 +614,16 @@ export default function EmailTest() {
                       {templatesLoading ? (
                         <SelectItem value="loading">Loading templates...</SelectItem>
                       ) : templates ? (
-                        Object.keys(templates).map((key) => (
-                          <SelectItem key={key} value={key}>
-                            {getTemplateDisplayName(key)}
+                        <>
+                          <SelectItem value="new" className="text-blue-600 font-medium">
+                            + Add New Template
                           </SelectItem>
-                        ))
+                          {Object.keys(templates).map((key) => (
+                            <SelectItem key={key} value={key}>
+                              {getTemplateDisplayName(key)}
+                            </SelectItem>
+                          ))}
+                        </>
                       ) : (
                         <SelectItem value="error">Failed to load templates</SelectItem>
                       )}

@@ -8,6 +8,7 @@ import {
   sendEmailValidationLink, 
   sendCollectionCompletionEmailWithUserEmail 
 } from "./lib/emailService";
+import * as emailService from "./lib/emailService";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb } from "./lib/firestore";
 import { requireAdmin } from "./adminAuth";
@@ -1974,7 +1975,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send emails to all active users
       for (const user of activeUsers) {
         try {
-          const emailSent = await emailService.sendTemplateEmail(user.email, templateType, {
+          const emailSent = await emailService.sendTestEmail(user.email, templateType, {
             firstName: user.firstName,
             lastName: user.lastName,
             userEmail: user.email
