@@ -184,6 +184,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.createUser(parsedUserData);
       console.log("Created user result:", JSON.stringify(user, null, 2));
       
+      // Send welcome email to new users
+      try {
+        const welcomeEmailSent = await sendWelcomeEmail(user.email, user.firstName);
+        if (welcomeEmailSent) {
+          console.log('Welcome email sent successfully to:', user.email);
+        } else {
+          console.error('Failed to send welcome email to:', user.email);
+        }
+      } catch (emailError) {
+        console.error('Error sending welcome email:', emailError);
+        // Don't fail user creation if email fails
+      }
+      
       // Email validation is disabled for new user registrations
       // Users can manually request validation emails through the login screen if needed
       console.log('User created successfully - no automatic validation email sent:', user.email);
@@ -1410,6 +1423,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Creating user in database:", userData);
       const user = await storage.createUser(userData);
       console.log("User created successfully:", user);
+      
+      // Send welcome email to new admin-created users
+      try {
+        const welcomeEmailSent = await sendWelcomeEmail(user.email, user.firstName);
+        if (welcomeEmailSent) {
+          console.log('Welcome email sent successfully to admin-created user:', user.email);
+        } else {
+          console.error('Failed to send welcome email to admin-created user:', user.email);
+        }
+      } catch (emailError) {
+        console.error('Error sending welcome email to admin-created user:', emailError);
+        // Don't fail user creation if email fails
+      }
       
       res.json(user);
     } catch (error) {
