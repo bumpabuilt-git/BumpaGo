@@ -28,11 +28,11 @@ export default function EmailTest() {
 
   // Update editing fields when template is selected
   useEffect(() => {
-    if (selectedTemplate && templates && templates[selectedTemplate]) {
-      const template = templates[selectedTemplate];
-      setEditingContent(template.content || '');
-      setEditingTitle(template.title || '');
-      setEditingPreheader(template.preheader || '');
+    if (selectedTemplate && templates && typeof templates === 'object' && selectedTemplate in templates) {
+      const template = (templates as any)[selectedTemplate];
+      setEditingContent(template?.content || '');
+      setEditingTitle(template?.title || '');
+      setEditingPreheader(template?.preheader || '');
     }
   }, [selectedTemplate, templates]);
 
