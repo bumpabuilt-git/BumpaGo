@@ -215,6 +215,29 @@ export async function sendWelcomeEmail(userEmail: string, firstName: string): Pr
   }
 }
 
+// Send template-based announcement email
+export async function sendAnnouncementEmail(userEmail: string, firstName: string, templateType: string): Promise<boolean> {
+  try {
+    // Get template from Firestore database with the specified templateKey
+    const emailTemplate = await getEmailTemplate(templateType);
+    const subject = emailTemplate.title || "Important Announcement - BumpaGo";
+    
+    // Replace placeholders in template content
+    const contentWithReplacements = emailTemplate.content
+      .replace(/\{\{firstName\}\}/g, firstName);
+    
+    const formattedEmail = formatEmailContent({
+      ...emailTemplate,
+      content: contentWithReplacements
+    });
+    
+    return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
+  } catch (error) {
+    console.error('Announcement email sending error:', error);
+    return false;
+  }
+}
+
 // Test email function for admin panel
 export async function sendTestEmail(adminEmail: string): Promise<boolean> {
   const testContent = `

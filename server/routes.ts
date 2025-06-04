@@ -2028,12 +2028,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Check if user has opted in to announcements
         const emailPrefs = user.emailPreferences;
         if (!emailPrefs || typeof emailPrefs !== 'object') {
-          // If no preferences set, default to opted in
-          return true;
+          // If no preferences set, exclude from announcements
+          return false;
         }
         
-        // Check announcements preference specifically
-        return emailPrefs.announcements !== false;
+        // Check announcements preference specifically - must be explicitly true
+        return (emailPrefs as any).announcements === true;
       });
       
       console.log(`Found ${activeUsers.length} active users who have opted in to announcements`);
@@ -2044,7 +2044,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send emails to all active users
       for (const user of activeUsers) {
         try {
-          const emailSent = await emailService.sendTestEmail(user.email, templateType);
+          const emailSent = await emailService.sendAnnouncementEmail(user.email, user.firstName, templateType);
           
           if (emailSent) {
             sentCount++;
