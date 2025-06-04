@@ -1308,7 +1308,7 @@ export class FirestoreStorage implements IStorage {
       const data = doc.data();
       const submittedAt = data.submittedAt?.toDate();
       if (submittedAt) {
-        allDates.push(submittedAt.toISOString().split('T')[0]);
+        allDates.push(submittedAt.toLocaleDateString('en-CA'));
       }
     });
     console.log(`Sample collection dates from all collections:`, allDates);
@@ -1319,7 +1319,7 @@ export class FirestoreStorage implements IStorage {
     for (let i = 0; i < days; i++) {
       const date = new Date(startDate);
       date.setDate(date.getDate() + i);
-      const dateStr = date.toISOString().split('T')[0];
+      const dateStr = date.toLocaleDateString('en-CA'); // YYYY-MM-DD format in local timezone
       dailyCounts.set(dateStr, 0);
     }
 
@@ -1343,7 +1343,7 @@ export class FirestoreStorage implements IStorage {
       const data = doc.data();
       const submittedAt = data.submittedAt?.toDate();
       if (submittedAt) {
-        const dateStr = submittedAt.toISOString().split('T')[0];
+        const dateStr = submittedAt.toLocaleDateString('en-CA'); // YYYY-MM-DD format in local timezone
         if (dailyCounts.has(dateStr)) {
           dailyCounts.set(dateStr, (dailyCounts.get(dateStr) || 0) + 1);
           processedCount++;
