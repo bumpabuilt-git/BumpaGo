@@ -69,6 +69,7 @@ export default function CollectionConfirmationModal({
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [zipCode, setZipCode] = useState("");
+  const [isSubmittingGuestCollection, setIsSubmittingGuestCollection] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -373,9 +374,15 @@ export default function CollectionConfirmationModal({
       // Close the modal
       window.location.href = "/";
       
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating guest collection:", error);
-      setCollectorError("Failed to collect item. Please try again.");
+      
+      // Handle rate limiting error specifically
+      if (error.message && error.message.includes("Please wait before submitting again")) {
+        setCollectorError("Please wait a moment before trying again. We're processing your previous submission.");
+      } else {
+        setCollectorError("Failed to collect item. Please try again.");
+      }
     }
   };
 

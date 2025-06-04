@@ -13,6 +13,32 @@ import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb } from "./lib/firestore";
 import { requireAdmin } from "./adminAuth";
 
+// Rate limiting for user creation (in-memory cache)
+const userCreationAttempts = new Map<string, number>();
+
+// Helper function to check and prevent duplicate user creation
+function checkRateLimit(email: string): boolean {
+  const now = Date.now();
+  const lastAttempt = userCreationAttempts.get(email);
+  
+  // If last attempt was within 1 minute (60000ms), reject
+  if (lastAttempt && (now - lastAttempt) < 60000) {
+    return false;
+  }
+  
+  // Update the last attempt time
+  userCreationAttempts.set(email, now);
+  
+  // Clean up old entries (older than 2 minutes)
+  for (const [key, timestamp] of userCreationAttempts.entries()) {
+    if (now - timestamp > 120000) {
+      userCreationAttempts.delete(key);
+    }
+  }
+  
+  return true;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   
   // Simple test route to verify API routing works
@@ -178,6 +204,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("QR code from signup request body:", qrCode);
       console.log("Full request body keys:", Object.keys(req.body));
       console.log("=== END QR CODE DEBUG ===");
+      
+      // Check rate limiting to prevent duplicate submissions
+      if (!checkRateLimit(userData.email)) {
+        console.log("Rate limit exceeded for email:", userData.email);
+        return res.status(429).json({ 
+          message: "Please wait before submitting again. Only one submission per minute is allowed." 
+        });
+      }
       
       const parsedUserData = insertUserSchema.parse(userData);
       console.log("Parsed user data:", JSON.stringify(parsedUserData, null, 2));
@@ -622,6 +656,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         collectorLastInitial, 
         itemId 
       } = req.body;
+
+      // Check rate limiting to prevent duplicate submissions
+      if (!checkRateLimit(email)) {
+        console.log("Rate limit exceeded for email:", email);
+        return res.status(429).json({ 
+          message: "Please wait before submitting again. Only one submission per minute is allowed." 
+        });
+      }
 
       console.log("Creating guest user and collection with data:", req.body);
 
