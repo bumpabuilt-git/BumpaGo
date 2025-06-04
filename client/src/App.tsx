@@ -283,6 +283,11 @@ function Router() {
           <Reports />
         </ProtectedRoute>
       </Route>
+      <Route path="/admin/data-cleanup">
+        <ProtectedRoute>
+          <DataCleanup />
+        </ProtectedRoute>
+      </Route>
       <Route path="/preferences">
         <ProtectedRoute>
           <Preferences />

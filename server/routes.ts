@@ -2111,7 +2111,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Data cleanup routes
-  app.post('/api/admin/cleanup/orphaned-collections', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
+  app.post('/api/admin/cleanup/orphaned-collections', requireAdmin, async (req: any, res: any) => {
     try {
       console.log("Starting orphaned collections cleanup...");
       
@@ -2161,7 +2161,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/admin/cleanup/orphaned-profiles', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
+  app.post('/api/admin/cleanup/orphaned-profiles', requireAdmin, async (req: any, res: any) => {
     try {
       console.log("Starting orphaned profiles cleanup...");
       
