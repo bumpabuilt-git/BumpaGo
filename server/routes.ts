@@ -2123,17 +2123,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const profiles = await storage.getAllProfiles();
       console.log(`Found ${profiles.length} total profiles`);
       
+      // Debug profile data structure
+      if (profiles.length > 0) {
+        console.log("Sample profile structure:", {
+          id: profiles[0].id,
+          idType: typeof profiles[0].id,
+          keys: Object.keys(profiles[0])
+        });
+      }
+      
+      // Debug collection data structure
+      if (collections.length > 0) {
+        console.log("Sample collection structure:", {
+          id: collections[0].id,
+          profileId: collections[0].profileId,
+          profileIdType: typeof collections[0].profileId,
+          keys: Object.keys(collections[0])
+        });
+      }
+      
       // Create a set of valid profile IDs (ensure consistent data types)
       const profileIds = new Set(profiles.map(p => Number(p.id)));
       console.log("Valid profile IDs:", Array.from(profileIds).slice(0, 10)); // Log first 10 for debugging
+      console.log("Profile IDs set size:", profileIds.size);
       
       // Find orphaned collections (collections with profile IDs that don't exist)
+      let orphanedCount = 0;
       const orphanedCollections = collections.filter(collection => {
         const collectionProfileId = Number(collection.profileId);
         const isOrphaned = !profileIds.has(collectionProfileId);
-        if (isOrphaned) {
-          console.log(`Collection ${collection.id} is orphaned - profile ID ${collectionProfileId} not found`);
+        
+        if (orphanedCount < 5) { // Only log first 5 for debugging
+          console.log(`Collection ${collection.id}: profileId=${collectionProfileId}, exists=${profileIds.has(collectionProfileId)}, orphaned=${isOrphaned}`);
+          orphanedCount++;
         }
+        
         return isOrphaned;
       });
       
