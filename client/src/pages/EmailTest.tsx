@@ -775,6 +775,24 @@ export default function EmailTest() {
                                 <div>Preview: {editingPreheader}</div>
                               </div>
                               <div className="border rounded p-4 min-h-[300px] prose prose-sm max-w-none">
+                                <style>
+                                  {`
+                                    .ProseMirror div[style*="text-align: center"] a[style*="background-color: #173075"] {
+                                      display: inline-block !important;
+                                      background-color: #173075 !important;
+                                      color: #ffffff !important;
+                                      text-decoration: none !important;
+                                      padding: 16px 32px !important;
+                                      border-radius: 6px !important;
+                                      font-weight: 600 !important;
+                                      font-size: 18px !important;
+                                    }
+                                    .ProseMirror div[style*="text-align: center"] {
+                                      text-align: center !important;
+                                      margin: 32px 0 !important;
+                                    }
+                                  `}
+                                </style>
                                 <EditorContent editor={editor} />
                               </div>
                             </div>
