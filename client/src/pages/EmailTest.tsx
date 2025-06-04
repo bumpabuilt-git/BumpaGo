@@ -114,6 +114,30 @@ export default function EmailTest() {
     },
   });
 
+  // Unified test email mutation that handles all template types
+  const sendTemplateTestMutation = useMutation({
+    mutationFn: ({ templateType, email }: { templateType: string; email: string }) =>
+      fetch('/api/admin/email/send-template-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templateType, email }),
+      }).then(res => res.json()),
+    onSuccess: (data, variables) => {
+      toast({
+        title: "Test Email Sent",
+        description: `${getTemplateDisplayName(variables.templateType)} sent successfully to ${variables.email}`,
+      });
+      setTestEmail('');
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Email Failed",
+        description: error.message || "Failed to send test email",
+      });
+    },
+  });
+
   const sendTestEmailMutation = useMutation({
     mutationFn: (to: string) =>
       fetch('/api/admin/email/send-test', {
@@ -224,6 +248,28 @@ export default function EmailTest() {
     testConnectionMutation.mutate();
   };
 
+  const [selectedTestTemplate, setSelectedTestTemplate] = useState('');
+
+  const handleSendTemplateTest = () => {
+    if (!testEmail) {
+      toast({
+        variant: "destructive",
+        title: "Email Required",
+        description: "Please enter an email address",
+      });
+      return;
+    }
+    if (!selectedTestTemplate) {
+      toast({
+        variant: "destructive",
+        title: "Template Required", 
+        description: "Please select a template to test",
+      });
+      return;
+    }
+    sendTemplateTestMutation.mutate({ templateType: selectedTestTemplate, email: testEmail });
+  };
+
   const handleSendTestEmail = (e: React.FormEvent) => {
     e.preventDefault();
     if (!testEmail) {
@@ -235,42 +281,6 @@ export default function EmailTest() {
       return;
     }
     sendTestEmailMutation.mutate(testEmail);
-  };
-
-  const handleSendRewardTest = () => {
-    if (!testEmail) {
-      toast({
-        variant: "destructive",
-        title: "Email Required",
-        description: "Please enter an email address",
-      });
-      return;
-    }
-    sendRewardTestMutation.mutate(testEmail);
-  };
-
-  const handleSendCompletionTest = () => {
-    if (!testEmail) {
-      toast({
-        variant: "destructive",
-        title: "Email Required",
-        description: "Please enter an email address",
-      });
-      return;
-    }
-    sendCompletionTestMutation.mutate(testEmail);
-  };
-
-  const handleSendVerificationTest = () => {
-    if (!testEmail) {
-      toast({
-        variant: "destructive",
-        title: "Email Required",
-        description: "Please enter an email address",
-      });
-      return;
-    }
-    sendVerificationTestMutation.mutate(testEmail);
   };
 
   return (
@@ -312,7 +322,7 @@ export default function EmailTest() {
             </CardContent>
           </Card>
 
-          {/* BumpaGo Template Test Email */}
+          {/* Consolidated Template Test Email */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -320,15 +330,72 @@ export default function EmailTest() {
                 Send Template Test Email
               </CardTitle>
               <CardDescription>
-                Send a test email using the BumpaGo template to verify email delivery and formatting
+                Select an email template and send a test to verify delivery and formatting
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="templateTestSelect">Email Template</Label>
+                  <Select value={selectedTestTemplate} onValueChange={setSelectedTestTemplate}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a template to test" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {templatesLoading ? (
+                        <SelectItem value="loading">Loading templates...</SelectItem>
+                      ) : templates ? (
+                        Object.keys(templates).map((key) => (
+                          <SelectItem key={key} value={key}>
+                            {getTemplateDisplayName(key)}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value="error">Failed to load templates</SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="testEmail">Recipient Email</Label>
+                  <Input
+                    id="testEmail"
+                    type="email"
+                    placeholder="test@example.com"
+                    value={testEmail}
+                    onChange={(e) => setTestEmail(e.target.value)}
+                  />
+                </div>
+                
+                <Button 
+                  onClick={handleSendTemplateTest}
+                  disabled={sendTemplateTestMutation.isPending || !selectedTestTemplate || !testEmail}
+                  className="w-full sm:w-auto"
+                >
+                  {sendTemplateTestMutation.isPending ? "Sending..." : "Send Test Email"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Basic Email Test */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Mail className="h-5 w-5" />
+                Send Basic Test Email
+              </CardTitle>
+              <CardDescription>
+                Send a simple test email to verify email server functionality
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSendTestEmail} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="testEmail">Recipient Email</Label>
+                  <Label htmlFor="basicTestEmail">Recipient Email</Label>
                   <Input
-                    id="testEmail"
+                    id="basicTestEmail"
                     type="email"
                     placeholder="test@example.com"
                     value={testEmail}
@@ -342,114 +409,9 @@ export default function EmailTest() {
                   disabled={sendTestEmailMutation.isPending}
                   className="w-full sm:w-auto"
                 >
-                  {sendTestEmailMutation.isPending ? "Sending..." : "Send Template Test Email"}
+                  {sendTestEmailMutation.isPending ? "Sending..." : "Send Basic Test Email"}
                 </Button>
               </form>
-            </CardContent>
-          </Card>
-
-          {/* Reward Email Test */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Mail className="h-5 w-5" />
-                Test Reward Email
-              </CardTitle>
-              <CardDescription>
-                Send a sample reward completion email with the actual template
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="rewardEmail">Recipient Email</Label>
-                  <Input
-                    id="rewardEmail"
-                    type="email"
-                    placeholder="test@example.com"
-                    value={testEmail}
-                    onChange={(e) => setTestEmail(e.target.value)}
-                  />
-                </div>
-                
-                <Button 
-                  onClick={handleSendRewardTest}
-                  disabled={sendRewardTestMutation.isPending}
-                  className="w-full sm:w-auto"
-                >
-                  {sendRewardTestMutation.isPending ? "Sending..." : "Send Test Reward Email"}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Email Verification Test */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Shield className="h-5 w-5" />
-                Test Email Verification
-              </CardTitle>
-              <CardDescription>
-                Send a sample email verification message with the actual verification link template
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="verificationEmail">Recipient Email</Label>
-                  <Input
-                    id="verificationEmail"
-                    type="email"
-                    placeholder="test@example.com"
-                    value={testEmail}
-                    onChange={(e) => setTestEmail(e.target.value)}
-                  />
-                </div>
-                
-                <Button 
-                  onClick={handleSendVerificationTest}
-                  disabled={sendVerificationTestMutation.isPending}
-                  className="w-full sm:w-auto"
-                >
-                  {sendVerificationTestMutation.isPending ? "Sending..." : "Send Test Verification Email"}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Collection Completion Email Test */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <CheckCircle className="h-5 w-5" />
-                Test Collection Completion Email
-              </CardTitle>
-              <CardDescription>
-                Send a sample collection completion email with congratulations and grand prize instructions
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="completionEmail">Recipient Email</Label>
-                  <Input
-                    id="completionEmail"
-                    type="email"
-                    placeholder="test@example.com"
-                    value={testEmail}
-                    onChange={(e) => setTestEmail(e.target.value)}
-                  />
-                </div>
-                
-                <Button 
-                  onClick={handleSendCompletionTest}
-                  disabled={sendCompletionTestMutation.isPending}
-                  className="w-full sm:w-auto"
-                >
-                  {sendCompletionTestMutation.isPending ? "Sending..." : "Send Test Collection Completion Email"}
-                </Button>
-              </div>
             </CardContent>
           </Card>
 

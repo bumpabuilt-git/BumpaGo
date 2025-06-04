@@ -1179,6 +1179,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Unified template test endpoint
+  app.post('/api/admin/email/send-template-test', requireAdmin, async (req, res) => {
+    try {
+      const { templateType, email } = req.body;
+      
+      if (!templateType || !email) {
+        return res.status(400).json({ error: 'Template type and email are required' });
+      }
+
+      // Valid template types
+      const validTypes = ['welcome', 'verification', 'reward', 'completion'];
+      if (!validTypes.includes(templateType)) {
+        return res.status(400).json({ error: 'Invalid template type' });
+      }
+
+      let result = false;
+      const testFirstName = "Test User";
+
+      switch (templateType) {
+        case 'welcome':
+          result = await sendWelcomeEmail(email, testFirstName);
+          break;
+        case 'verification':
+          const testCode = 'TEST123456';
+          const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
+          result = await sendEmailValidationLink(email, testFirstName, testCode, baseUrl);
+          break;
+        case 'reward':
+          const testProfile = { firstName: testFirstName, lastName: 'User' } as any;
+          const testRewardCode = 'TESTREWARD123';
+          result = await sendRewardEmail(testProfile, testRewardCode);
+          break;
+        case 'completion':
+          const testHuntName = 'Scoop and Seek';
+          result = await sendCollectionCompletionEmailWithUserEmail(email, testFirstName, testHuntName);
+          break;
+        default:
+          return res.status(400).json({ error: 'Unsupported template type' });
+      }
+
+      if (result) {
+        res.json({ success: true, message: `${templateType} template test email sent successfully` });
+      } else {
+        res.status(500).json({ error: `Failed to send ${templateType} template test email` });
+      }
+    } catch (error) {
+      console.error('Error sending template test email:', error);
+      res.status(500).json({ error: 'Failed to send template test email' });
+    }
+  });
+
   // Email validation routes - send proper verification link
   // Unified email validation route - handles all validation email sending
   app.post('/api/auth/send-validation-email', async (req, res) => {
