@@ -1952,6 +1952,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add announcements preference to existing users
+  app.post("/api/admin/migrate-announcements-preference", requireAdmin, async (req, res) => {
+    try {
+      console.log('🔍 Starting migration: Adding announcements preference to existing users...');
+      
+      // Get all users
+      const users = await storage.getAllUsers();
+      let updatedCount = 0;
+      let skippedCount = 0;
+      
+      for (const user of users) {
+        const emailPrefs = user.emailPreferences;
+        
+        // Check if user already has announcements preference
+        if (!emailPrefs || typeof emailPrefs !== 'object' || (emailPrefs as any).announcements === undefined) {
+          console.log(`📝 Updating user ${user.firstName} ${user.lastName} (${user.email})`);
+          
+          // Prepare updated email preferences
+          const updatedPrefs = {
+            ...emailPrefs,
+            announcements: true // Default to opted in for existing users
+          };
+          
+          // Update the user
+          await storage.updateUser(user.id, {
+            emailPreferences: updatedPrefs
+          });
+          
+          updatedCount++;
+        } else {
+          console.log(`✅ User ${user.firstName} ${user.lastName} already has announcements preference`);
+          skippedCount++;
+        }
+      }
+      
+      console.log('\n=== MIGRATION COMPLETE ===');
+      console.log(`✅ Updated: ${updatedCount} users`);
+      console.log(`⏭️  Skipped: ${skippedCount} users (already had preference)`);
+      console.log(`📊 Total users processed: ${updatedCount + skippedCount}`);
+      
+      res.json({
+        success: true,
+        message: "Migration completed successfully",
+        updated: updatedCount,
+        skipped: skippedCount,
+        total: updatedCount + skippedCount
+      });
+      
+    } catch (error) {
+      console.error('❌ Error during migration:', error);
+      res.status(500).json({ message: "Migration failed", error: error.message });
+    }
+  });
+
   // Bulk announcement email endpoint
   app.post("/api/admin/email/send-announcement", requireAdmin, async (req, res) => {
     try {
@@ -1963,11 +2017,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`Sending bulk announcement with template: ${templateType}`);
 
-      // Get all active users
+      // Get all active users who have opted in to announcements
       const users = await storage.getAllUsers();
-      const activeUsers = users.filter(user => user.status === 'active' && user.email);
+      const activeUsers = users.filter(user => {
+        // Filter for active users with email addresses
+        if (user.status !== 'active' || !user.email) {
+          return false;
+        }
+        
+        // Check if user has opted in to announcements
+        const emailPrefs = user.emailPreferences;
+        if (!emailPrefs || typeof emailPrefs !== 'object') {
+          // If no preferences set, default to opted in
+          return true;
+        }
+        
+        // Check announcements preference specifically
+        return emailPrefs.announcements !== false;
+      });
       
-      console.log(`Found ${activeUsers.length} active users to send announcement to`);
+      console.log(`Found ${activeUsers.length} active users who have opted in to announcements`);
 
       let sentCount = 0;
       let failedCount = 0;
