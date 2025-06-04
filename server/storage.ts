@@ -22,8 +22,10 @@ export interface IStorage {
   // Profile methods
   getProfile(id: number): Promise<Profile | undefined>;
   getProfilesByUser(userId: number): Promise<Profile[]>;
+  getAllProfiles(): Promise<Profile[]>;
   createProfile(profile: InsertProfile): Promise<Profile>;
   updateProfile(id: number, updates: Partial<Profile>): Promise<Profile>;
+  deleteProfile(id: number): Promise<void>;
 
   // Location methods
   getAllLocations(): Promise<Location[]>;
@@ -53,6 +55,7 @@ export interface IStorage {
   getAllCollections(): Promise<Collection[]>;
   getPendingCollections(): Promise<any[]>;
   moderateCollection(id: number, action: "approve" | "reject"): Promise<Collection>;
+  deleteCollection(id: number): Promise<void>;
 
   // Hunt completion methods
   createHuntCompletion(completion: InsertHuntCompletion): Promise<HuntCompletion>;

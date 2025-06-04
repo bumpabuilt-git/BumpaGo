@@ -1452,4 +1452,68 @@ export class FirestoreStorage implements IStorage {
       .map(([date, count]) => ({ date, count }))
       .sort((a, b) => a.date.localeCompare(b.date));
   }
+
+  async getAllProfiles(): Promise<Profile[]> {
+    try {
+      console.log('Firestore: Getting all profiles');
+      const snapshot = await collections.profiles.get();
+      console.log(`Firestore: Profiles query result - empty: ${snapshot.empty} size: ${snapshot.size}`);
+      
+      const profiles = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: data.id,
+          userId: data.userId,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          isSelf: data.isSelf,
+          createdAt: data.createdAt?.toDate() || new Date()
+        } as Profile;
+      });
+      
+      console.log(`Firestore: Found ${profiles.length} profiles`);
+      return profiles;
+    } catch (error: any) {
+      console.error('Firestore: Error getting all profiles:', error.message);
+      throw error;
+    }
+  }
+
+  async deleteProfile(id: number): Promise<void> {
+    try {
+      console.log(`Firestore: Deleting profile ${id}`);
+      const snapshot = await collections.profiles.where('id', '==', id).get();
+      
+      if (snapshot.empty) {
+        console.log(`Firestore: Profile ${id} not found for deletion`);
+        return;
+      }
+      
+      const doc = snapshot.docs[0];
+      await doc.ref.delete();
+      console.log(`Firestore: Profile ${id} deleted successfully`);
+    } catch (error: any) {
+      console.error(`Firestore: Error deleting profile ${id}:`, error.message);
+      throw error;
+    }
+  }
+
+  async deleteCollection(id: number): Promise<void> {
+    try {
+      console.log(`Firestore: Deleting collection ${id}`);
+      const snapshot = await collections.collections.where('id', '==', id).get();
+      
+      if (snapshot.empty) {
+        console.log(`Firestore: Collection ${id} not found for deletion`);
+        return;
+      }
+      
+      const doc = snapshot.docs[0];
+      await doc.ref.delete();
+      console.log(`Firestore: Collection ${id} deleted successfully`);
+    } catch (error: any) {
+      console.error(`Firestore: Error deleting collection ${id}:`, error.message);
+      throw error;
+    }
+  }
 }

@@ -24,6 +24,7 @@ import ContentEditor from "@/pages/ContentEditor";
 import EmailTest from "@/pages/EmailTest";
 import CollectionValidation from "@/pages/CollectionValidation";
 import Reports from "@/pages/Reports";
+import DataCleanup from "@/pages/DataCleanup";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import { Preferences } from "@/pages/Preferences";

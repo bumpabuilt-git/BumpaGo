@@ -2110,6 +2110,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Data cleanup routes
+  app.post('/api/admin/cleanup/orphaned-collections', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      console.log("Starting orphaned collections cleanup...");
+      
+      // Get all collections
+      const collections = await storage.getAllCollections();
+      console.log(`Found ${collections.length} total collections`);
+      
+      // Get all profiles to check against
+      const profiles = await storage.getAllProfiles();
+      const profileIds = new Set(profiles.map(p => p.id));
+      console.log(`Found ${profiles.length} total profiles`);
+      
+      // Find orphaned collections (collections with profile IDs that don't exist)
+      const orphanedCollections = collections.filter(collection => !profileIds.has(collection.profileId));
+      console.log(`Found ${orphanedCollections.length} orphaned collections`);
+      
+      let deletedCount = 0;
+      
+      // Delete orphaned collections
+      for (const collection of orphanedCollections) {
+        try {
+          await storage.deleteCollection(collection.id);
+          deletedCount++;
+          console.log(`Deleted orphaned collection ${collection.id} (profile ${collection.profileId} not found)`);
+        } catch (error: any) {
+          console.error(`Failed to delete collection ${collection.id}:`, error.message);
+        }
+      }
+      
+      console.log(`Cleanup completed. Deleted ${deletedCount} orphaned collections`);
+      
+      res.json({
+        success: true,
+        message: `Successfully removed ${deletedCount} orphaned collections`,
+        deletedCount,
+        totalCollections: collections.length,
+        orphanedFound: orphanedCollections.length
+      });
+      
+    } catch (error: any) {
+      console.error("Orphaned collections cleanup error:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to cleanup orphaned collections",
+        error: error.message 
+      });
+    }
+  });
+
+  app.post('/api/admin/cleanup/orphaned-profiles', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      console.log("Starting orphaned profiles cleanup...");
+      
+      // Get all profiles
+      const profiles = await storage.getAllProfiles();
+      console.log(`Found ${profiles.length} total profiles`);
+      
+      // Get all users to check against
+      const users = await storage.getAllUsers();
+      const userIds = new Set(users.map(u => u.id));
+      console.log(`Found ${users.length} total users`);
+      
+      // Find orphaned profiles (profiles with user IDs that don't exist)
+      const orphanedProfiles = profiles.filter(profile => !userIds.has(profile.userId));
+      console.log(`Found ${orphanedProfiles.length} orphaned profiles`);
+      
+      let deletedCount = 0;
+      
+      // Delete orphaned profiles
+      for (const profile of orphanedProfiles) {
+        try {
+          await storage.deleteProfile(profile.id);
+          deletedCount++;
+          console.log(`Deleted orphaned profile ${profile.id} (user ${profile.userId} not found)`);
+        } catch (error: any) {
+          console.error(`Failed to delete profile ${profile.id}:`, error.message);
+        }
+      }
+      
+      console.log(`Cleanup completed. Deleted ${deletedCount} orphaned profiles`);
+      
+      res.json({
+        success: true,
+        message: `Successfully removed ${deletedCount} orphaned profiles`,
+        deletedCount,
+        totalProfiles: profiles.length,
+        orphanedFound: orphanedProfiles.length
+      });
+      
+    } catch (error: any) {
+      console.error("Orphaned profiles cleanup error:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to cleanup orphaned profiles",
+        error: error.message 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
