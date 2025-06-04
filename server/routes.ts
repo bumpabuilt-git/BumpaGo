@@ -184,55 +184,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.createUser(parsedUserData);
       console.log("Created user result:", JSON.stringify(user, null, 2));
       
-      // Automatically send verification email for new users using unified function
-      try {
-        console.log('=== USER CREATION EMAIL VERIFICATION ===');
-        console.log('Sending verification email for new user:', user.email);
-        
-        const code = await storage.generateEmailValidationCode(user.id);
-        const { sendEmailValidationLink } = await import('./lib/emailService');
-        
-        // Build validation link with host info - use HTTPS for development to avoid email filtering
-        const baseUrl = process.env.NODE_ENV === 'production' 
-          ? 'https://bumpago.com' 
-          : `https://${req.get('host')}`;
-        
-        console.log('Environment:', process.env.NODE_ENV);
-        console.log('Request host:', req.get('host'));
-        console.log('Base URL:', baseUrl);
-        console.log('Validation code:', code);
-        console.log('QR code:', qrCode);
-        
-        // In development, also log the direct verification link for manual testing
-        if (process.env.NODE_ENV !== 'production') {
-          const directLink = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
-          console.log('🔗 DEVELOPMENT: Direct verification link:', directLink);
-          console.log('📧 If email not received, you can manually verify using the link above');
-        }
-        
-        const success = await sendEmailValidationLink(user.email, user.firstName, code, baseUrl, qrCode);
-        if (success) {
-          console.log(`✅ User creation verification email sent to ${user.email}`);
-        } else {
-          console.log(`❌ Failed to send user creation verification email to ${user.email}`);
-        }
-
-        // Send welcome email using database template with templateKey "welcome"
-        try {
-          const { sendWelcomeEmail } = await import('./lib/emailService');
-          const welcomeSuccess = await sendWelcomeEmail(user.email, user.firstName);
-          if (welcomeSuccess) {
-            console.log(`✅ Welcome email sent to ${user.email}`);
-          } else {
-            console.log(`❌ Failed to send welcome email to ${user.email}`);
-          }
-        } catch (welcomeError) {
-          console.error("Failed to send welcome email during user creation:", welcomeError);
-        }
-      } catch (emailError) {
-        console.error("Failed to send verification email during user creation:", emailError);
-        // Don't fail the user creation if email fails
-      }
+      // Email validation is disabled for new user registrations
+      // Users can manually request validation emails through the login screen if needed
+      console.log('User created successfully - no automatic validation email sent:', user.email);
       
       res.json(user);
     } catch (error) {
