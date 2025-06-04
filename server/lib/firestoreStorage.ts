@@ -1292,9 +1292,12 @@ export class FirestoreStorage implements IStorage {
     console.log(`=== DAILY COLLECTIONS DEBUG START ===`);
     console.log(`Requested days: ${days}`);
 
+    // Use UTC dates for consistency with Firestore timestamps
     const endDate = new Date();
+    endDate.setUTCHours(23, 59, 59, 999); // End of day in UTC
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
+    startDate.setUTCHours(0, 0, 0, 0); // Start of day in UTC
 
     console.log(`Date range - Start: ${startDate.toISOString()}, End: ${endDate.toISOString()}`);
 
@@ -1302,24 +1305,26 @@ export class FirestoreStorage implements IStorage {
     const allCollectionsSnapshot = await collections.collections.get();
     console.log(`Total collections in database: ${allCollectionsSnapshot.size}`);
 
-    // Show sample dates from all collections
+    // Show sample dates from all collections with both UTC and local formatting
     const allDates: string[] = [];
     allCollectionsSnapshot.docs.slice(0, 10).forEach(doc => {
       const data = doc.data();
       const submittedAt = data.submittedAt?.toDate();
       if (submittedAt) {
-        allDates.push(submittedAt.toLocaleDateString('en-CA'));
+        const utcDate = submittedAt.toISOString().split('T')[0];
+        const localDate = new Date(submittedAt.getTime() - (submittedAt.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
+        allDates.push(`${utcDate} (local: ${localDate})`);
       }
     });
     console.log(`Sample collection dates from all collections:`, allDates);
 
     const dailyCounts = new Map<string, number>();
     
-    // Initialize all days with 0
+    // Initialize all days with 0 using UTC dates
     for (let i = 0; i < days; i++) {
       const date = new Date(startDate);
       date.setDate(date.getDate() + i);
-      const dateStr = date.toLocaleDateString('en-CA'); // YYYY-MM-DD format in local timezone
+      const dateStr = date.toISOString().split('T')[0]; // UTC date string
       dailyCounts.set(dateStr, 0);
     }
 
@@ -1333,7 +1338,7 @@ export class FirestoreStorage implements IStorage {
 
     console.log(`Collections found in date range query: ${snapshot.size}`);
 
-    // Count collections by day
+    // Count collections by day using UTC dates
     let processedCount = 0;
     let skippedCount = 0;
     const sampleProcessedDates: string[] = [];
@@ -1343,7 +1348,7 @@ export class FirestoreStorage implements IStorage {
       const data = doc.data();
       const submittedAt = data.submittedAt?.toDate();
       if (submittedAt) {
-        const dateStr = submittedAt.toLocaleDateString('en-CA'); // YYYY-MM-DD format in local timezone
+        const dateStr = submittedAt.toISOString().split('T')[0]; // UTC date string
         if (dailyCounts.has(dateStr)) {
           dailyCounts.set(dateStr, (dailyCounts.get(dateStr) || 0) + 1);
           processedCount++;
