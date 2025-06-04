@@ -44,14 +44,20 @@ export default function EmailTest() {
     const url = window.prompt('Enter button URL:');
     if (!url) return;
 
-    if (editor) {
-      const buttonHTML = `<div style="text-align: center; margin: 32px 0;">
+    const buttonHTML = `<div style="text-align: center; margin: 32px 0;">
       <a href="${url}" 
          style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600; font-size: 18px;">
         ${text}
       </a>
     </div>`;
-      editor.chain().focus().insertContent(buttonHTML).run();
+    
+    // Add button HTML to the current content and update both editor and state
+    const currentContent = editingContent || '';
+    const newContent = currentContent + '\n\n' + buttonHTML;
+    
+    setEditingContent(newContent);
+    if (editor) {
+      editor.commands.setContent(newContent);
     }
   };
 
@@ -69,7 +75,14 @@ export default function EmailTest() {
   // Rich text editor for WYSIWYG editing
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({
+        // Allow HTML preservation
+        paragraph: {
+          HTMLAttributes: {
+            style: null,
+          },
+        },
+      }),
       TextAlign.configure({
         types: ['heading', 'paragraph'],
       }),
@@ -78,11 +91,17 @@ export default function EmailTest() {
       Color,
       LinkExtension.configure({
         openOnClick: false,
+        HTMLAttributes: {
+          style: null,
+        },
       }),
     ],
     content: editingContent,
     onUpdate: ({ editor }) => {
       setEditingContent(editor.getHTML());
+    },
+    parseOptions: {
+      preserveWhitespace: 'full',
     },
   });
 
