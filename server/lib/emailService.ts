@@ -1,12 +1,6 @@
 import nodemailer from 'nodemailer';
 import type { Profile } from '@shared/schema';
-import { 
-  formatEmailContent, 
-  buildWelcomeEmail, 
-  buildEmailVerificationEmail, 
-  buildRewardEmail,
-  buildCollectionCompletionEmail 
-} from './emailTemplate';
+import { formatEmailContent } from './emailTemplate';
 import { adminDb } from './firestore';
 
 // Create reusable transporter object using Microsoft 365 SMTP
@@ -162,37 +156,63 @@ export async function sendEmail(to: string, subject: string, html: string, text?
 
 // Email validation link sending function
 export async function sendEmailValidationLink(userEmail: string, firstName: string, code: string, baseUrl: string, qrCode?: string): Promise<boolean> {
-  // Build validation URL
-  let validationUrl = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
-  if (qrCode) {
-    validationUrl += `&qr=${qrCode}`;
+  try {
+    // Build validation URL
+    let validationUrl = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
+    if (qrCode) {
+      validationUrl += `&qr=${qrCode}`;
+    }
+    
+    console.log('=== EMAIL SERVICE DEBUG ===');
+    console.log('Email:', userEmail);
+    console.log('Base URL:', baseUrl);
+    console.log('Validation URL:', validationUrl);
+    console.log('Environment:', process.env.NODE_ENV);
+    
+    // Get template from Firestore database with templateKey "verification"
+    const emailTemplate = await getEmailTemplate('verification');
+    const subject = emailTemplate.title || "Verify Your Email - BumpaGo";
+    
+    // Replace placeholders in template content
+    const contentWithReplacements = emailTemplate.content
+      .replace(/\{\{firstName\}\}/g, firstName)
+      .replace(/\{\{verificationLink\}\}/g, validationUrl);
+    
+    const formattedEmail = formatEmailContent({
+      ...emailTemplate,
+      content: contentWithReplacements
+    });
+    
+    return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
+  } catch (error) {
+    console.error('Email validation link sending error:', error);
+    return false;
   }
-  
-  console.log('=== EMAIL SERVICE DEBUG ===');
-  console.log('Email:', userEmail);
-  console.log('Base URL:', baseUrl);
-  console.log('Validation URL:', validationUrl);
-  console.log('Environment:', process.env.NODE_ENV);
-  
-  // Get template from Firestore or fallback to code
-  const emailTemplate = await getEmailTemplate('verification', () => buildEmailVerificationEmail(firstName, validationUrl));
-  const subject = emailTemplate.title || "Verify Your Email - BumpaGo";
-  
-  const formattedEmail = formatEmailContent(emailTemplate);
-  
-  return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
 }
 
 
 
 // Welcome email for new users
 export async function sendWelcomeEmail(userEmail: string, firstName: string): Promise<boolean> {
-  const emailTemplate = await getEmailTemplate('welcome', () => buildWelcomeEmail(firstName));
-  const subject = emailTemplate.title || "Welcome to BumpaGo!";
-  
-  const formattedEmail = formatEmailContent(emailTemplate);
-  
-  return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
+  try {
+    // Get template from Firestore database with templateKey "welcome"
+    const emailTemplate = await getEmailTemplate('welcome');
+    const subject = emailTemplate.title || "Welcome to BumpaGo!";
+    
+    // Replace placeholders in template content
+    const contentWithReplacements = emailTemplate.content
+      .replace(/\{\{firstName\}\}/g, firstName);
+    
+    const formattedEmail = formatEmailContent({
+      ...emailTemplate,
+      content: contentWithReplacements
+    });
+    
+    return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
+  } catch (error) {
+    console.error('Welcome email sending error:', error);
+    return false;
+  }
 }
 
 // Test email function for admin panel
@@ -245,14 +265,19 @@ export async function sendCollectionCompletionEmail(profile: Profile, huntName: 
     // Use the actual email from the profile if available, otherwise construct one
     const userEmail = (profile as any).email || `${profile.firstName.toLowerCase()}.${profile.lastName.toLowerCase()}@example.com`;
     
-    const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
-    
-    // Get template from Firestore or fallback to code
-    const emailTemplate = await getEmailTemplate('completion', () => buildCollectionCompletionEmail(profile.firstName, huntName));
-    emailTemplate.baseUrl = baseUrl;
-    
-    const formattedEmail = formatEmailContent(emailTemplate);
+    // Get template from Firestore database with templateKey "completion"
+    const emailTemplate = await getEmailTemplate('completion');
     const subject = emailTemplate.title || `Congratulations! ${profile.firstName} completed the ${huntName} collection!`;
+    
+    // Replace placeholders in template content
+    const contentWithReplacements = emailTemplate.content
+      .replace(/\{\{firstName\}\}/g, profile.firstName)
+      .replace(/\{\{huntName\}\}/g, huntName);
+    
+    const formattedEmail = formatEmailContent({
+      ...emailTemplate,
+      content: contentWithReplacements
+    });
     
     return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
   } catch (error) {
@@ -270,9 +295,15 @@ export async function sendCollectionCompletionEmailWithUserEmail(userEmail: stri
     
     const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
     
-    // Get template from Firestore or fallback to code
-    const emailTemplate = await getEmailTemplate('completion', () => buildCollectionCompletionEmail(firstName, huntName));
-    emailTemplate.baseUrl = baseUrl;
+    // Get template from Firestore database with templateKey "completion"
+    const emailTemplate = await getEmailTemplate('completion');
+    
+    // Replace placeholders in template content
+    const contentWithReplacements = emailTemplate.content
+      .replace(/\{\{firstName\}\}/g, firstName)
+      .replace(/\{\{huntName\}\}/g, huntName);
+    
+    emailTemplate.content = contentWithReplacements;
     
     const formattedEmail = formatEmailContent(emailTemplate);
     const subject = emailTemplate.title || `Congratulations! ${firstName} completed the ${huntName} collection!`;
