@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { queryClient } from '@/lib/queryClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -57,6 +58,8 @@ export default function EmailTest() {
         title: "Template Updated",
         description: "Email template has been saved successfully!",
       });
+      // Refresh the templates dropdown to show updated names
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
     },
     onError: (error: any) => {
       toast({
