@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Plus, User, Edit, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, User, Edit, Trash2, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { generateRewardCode } from "@/lib/utils";
@@ -48,6 +48,7 @@ export default function ManageUsers() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [generatedPassword, setGeneratedPassword] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<UserFormData>({
     firstName: "",
     lastName: "",
@@ -317,6 +318,20 @@ export default function ManageUsers() {
     }
   };
 
+  // Filter users based on search term
+  const filteredUsers = users?.filter((user: User) => {
+    const term = searchTerm.toLowerCase();
+    
+    return (
+      user.firstName.toLowerCase().includes(term) ||
+      user.lastName.toLowerCase().includes(term) ||
+      user.email.toLowerCase().includes(term) ||
+      user.zipcode.toLowerCase().includes(term) ||
+      user.roles.some(role => role.toLowerCase().includes(term)) ||
+      user.status.toLowerCase().includes(term)
+    );
+  }) || [];
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
@@ -350,9 +365,22 @@ export default function ManageUsers() {
             </Button>
           </div>
 
+          {/* Search Bar */}
+          <div className="mb-6">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input
+                placeholder="Search users by name, email, ZIP code, role, or status..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+
         {/* Users Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {users?.map((user: User) => (
+          {filteredUsers.map((user: User) => (
             <Card key={user.id} className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <div className="flex items-start justify-between">
@@ -413,6 +441,27 @@ export default function ManageUsers() {
             </Card>
           ))}
         </div>
+
+        {filteredUsers.length === 0 && !isLoading && (
+          <div className="text-center py-12">
+            <User className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              {searchTerm ? "No users found" : "No users yet"}
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
+              {searchTerm 
+                ? "Try adjusting your search terms"
+                : "Create your first user to get started"
+              }
+            </p>
+            {!searchTerm && (
+              <Button onClick={openAddDialog}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add First User
+              </Button>
+            )}
+          </div>
+        )}
 
         {/* Edit User Dialog */}
         <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
