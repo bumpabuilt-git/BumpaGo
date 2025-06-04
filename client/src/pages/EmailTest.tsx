@@ -1,18 +1,97 @@
-import { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useState, useEffect } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Send, CheckCircle, ArrowLeft, Shield } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import Layout from '@/components/Layout';
 export default function EmailTest() {
   const [testEmail, setTestEmail] = useState('');
+  const [selectedTemplate, setSelectedTemplate] = useState('');
+  const [editingContent, setEditingContent] = useState('');
+  const [editingTitle, setEditingTitle] = useState('');
+  const [editingPreheader, setEditingPreheader] = useState('');
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+
+  // Fetch email templates
+  const { data: templates, isLoading: templatesLoading } = useQuery({
+    queryKey: ['/api/admin/email/templates'],
+    enabled: true
+  });
+
+  // Update editing fields when template is selected
+  useEffect(() => {
+    if (selectedTemplate && templates && templates[selectedTemplate]) {
+      const template = templates[selectedTemplate];
+      setEditingContent(template.content || '');
+      setEditingTitle(template.title || '');
+      setEditingPreheader(template.preheader || '');
+    }
+  }, [selectedTemplate, templates]);
+
+  // Save template mutation
+  const saveTemplateMutation = useMutation({
+    mutationFn: ({ templateType, content, title, preheader }: { 
+      templateType: string; 
+      content: string; 
+      title: string; 
+      preheader: string;
+    }) =>
+      fetch(`/api/admin/email/templates/${templateType}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content, title, preheader }),
+      }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "Template Updated",
+        description: "Email template has been saved successfully!",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: error.message || "Failed to save email template",
+      });
+    },
+  });
+
+  // Helper functions
+  const handleSaveTemplate = () => {
+    if (!selectedTemplate) {
+      toast({
+        variant: "destructive",
+        title: "No Template Selected",
+        description: "Please select a template to save",
+      });
+      return;
+    }
+
+    saveTemplateMutation.mutate({
+      templateType: selectedTemplate,
+      content: editingContent,
+      title: editingTitle,
+      preheader: editingPreheader
+    });
+  };
+
+  const getTemplateDisplayName = (key: string) => {
+    const names: Record<string, string> = {
+      welcome: 'Welcome Email',
+      verification: 'Email Verification',
+      reward: 'Reward Email', 
+      completion: 'Collection Completion'
+    };
+    return names[key] || key;
+  };
 
   const testConnectionMutation = useMutation({
     mutationFn: () => fetch('/api/admin/email/test-connection', {
@@ -370,6 +449,121 @@ export default function EmailTest() {
                 >
                   {sendCompletionTestMutation.isPending ? "Sending..." : "Send Test Collection Completion Email"}
                 </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Email Template Editor */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Edit3 className="h-5 w-5" />
+                Email Template Editor
+              </CardTitle>
+              <CardDescription>
+                Select and modify email templates used throughout the application
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                {/* Template Selection */}
+                <div className="space-y-2">
+                  <Label htmlFor="templateSelect">Select Template</Label>
+                  <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a template to edit" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {templatesLoading ? (
+                        <SelectItem value="loading">Loading templates...</SelectItem>
+                      ) : templates ? (
+                        Object.keys(templates).map((key) => (
+                          <SelectItem key={key} value={key}>
+                            {getTemplateDisplayName(key)}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value="error">Failed to load templates</SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Template Editor */}
+                {selectedTemplate && (
+                  <Tabs defaultValue="edit" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="edit" className="flex items-center gap-2">
+                        <Edit3 className="h-4 w-4" />
+                        Edit
+                      </TabsTrigger>
+                      <TabsTrigger value="preview" className="flex items-center gap-2">
+                        <Eye className="h-4 w-4" />
+                        Preview
+                      </TabsTrigger>
+                    </TabsList>
+                    
+                    <TabsContent value="edit" className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="emailTitle">Email Title</Label>
+                        <Input
+                          id="emailTitle"
+                          value={editingTitle}
+                          onChange={(e) => setEditingTitle(e.target.value)}
+                          placeholder="Email subject line"
+                        />
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="emailPreheader">Preheader Text</Label>
+                        <Input
+                          id="emailPreheader"
+                          value={editingPreheader}
+                          onChange={(e) => setEditingPreheader(e.target.value)}
+                          placeholder="Preview text that appears in email clients"
+                        />
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="emailContent">Email Content (HTML)</Label>
+                        <Textarea
+                          id="emailContent"
+                          value={editingContent}
+                          onChange={(e) => setEditingContent(e.target.value)}
+                          placeholder="Enter email HTML content..."
+                          className="min-h-[300px] font-mono text-sm"
+                        />
+                      </div>
+                      
+                      <div className="flex gap-2">
+                        <Button 
+                          onClick={handleSaveTemplate}
+                          disabled={saveTemplateMutation.isPending}
+                          className="flex items-center gap-2"
+                        >
+                          <Save className="h-4 w-4" />
+                          {saveTemplateMutation.isPending ? "Saving..." : "Save Template"}
+                        </Button>
+                      </div>
+                    </TabsContent>
+                    
+                    <TabsContent value="preview" className="space-y-4">
+                      <div className="border rounded-lg p-4 bg-gray-50 dark:bg-gray-900">
+                        <div className="space-y-2 mb-4">
+                          <div className="text-sm font-medium">Subject: {editingTitle}</div>
+                          <div className="text-xs text-gray-600 dark:text-gray-400">Preheader: {editingPreheader}</div>
+                        </div>
+                        <div 
+                          className="border rounded bg-white dark:bg-gray-800 p-4 max-h-[400px] overflow-y-auto"
+                          dangerouslySetInnerHTML={{ __html: editingContent }}
+                        />
+                      </div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                        Note: This is a basic preview. Actual email rendering may vary across email clients.
+                      </div>
+                    </TabsContent>
+                  </Tabs>
+                )}
               </div>
             </CardContent>
           </Card>

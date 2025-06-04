@@ -1110,6 +1110,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Email template management endpoints
+  app.get('/api/admin/email/templates', requireAdmin, async (req, res) => {
+    try {
+      const { buildWelcomeEmail, buildEmailVerificationEmail, buildRewardEmail, buildCollectionCompletionEmail } = await import('./lib/emailTemplate');
+      
+      const templates = {
+        welcome: buildWelcomeEmail('{{firstName}}'),
+        verification: buildEmailVerificationEmail('{{firstName}}', '{{verificationLink}}'),
+        reward: buildRewardEmail('{{firstName}}', '{{rewardCode}}'),
+        completion: buildCollectionCompletionEmail('{{firstName}}', '{{huntName}}')
+      };
+      
+      res.json(templates);
+    } catch (error) {
+      console.error('Error fetching email templates:', error);
+      res.status(500).json({ error: 'Failed to fetch email templates' });
+    }
+  });
+
+  app.post('/api/admin/email/templates/:templateType', requireAdmin, async (req, res) => {
+    try {
+      const { templateType } = req.params;
+      const { content, title, preheader } = req.body;
+      
+      if (!content || !title) {
+        return res.status(400).json({ error: 'Content and title are required' });
+      }
+
+      // For now, we'll store template customizations in Firestore
+      // In a production system, you might want to modify the actual template files
+      await adminDb.collection('EmailTemplates').doc(templateType).set({
+        content,
+        title,
+        preheader: preheader || '',
+        lastUpdated: new Date().toISOString()
+      }, { merge: true });
+      
+      res.json({ 
+        success: true, 
+        message: `${templateType} template updated successfully` 
+      });
+    } catch (error) {
+      console.error('Error updating email template:', error);
+      res.status(500).json({ error: 'Failed to update email template' });
+    }
+  });
+
   // Email validation routes - send proper verification link
   // Unified email validation route - handles all validation email sending
   app.post('/api/auth/send-validation-email', async (req, res) => {
