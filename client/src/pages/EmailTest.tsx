@@ -84,6 +84,12 @@ export default function EmailTest() {
   };
 
   const getTemplateDisplayName = (key: string) => {
+    if (templates && typeof templates === 'object' && key in templates) {
+      const template = (templates as any)[key];
+      return template?.displayName || key;
+    }
+    
+    // Fallback to hardcoded names if template not found in database
     const names: Record<string, string> = {
       welcome: 'Welcome Email',
       verification: 'Email Verification',

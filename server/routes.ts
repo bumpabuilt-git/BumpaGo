@@ -1139,7 +1139,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           customTemplates[templateKey] = {
             content: data.emailContent,
             title: data.emailTitle,
-            preheader: data.emailPreheader
+            preheader: data.emailPreheader,
+            displayName: data.templateName // Include the display name from database
           };
         }
       });
