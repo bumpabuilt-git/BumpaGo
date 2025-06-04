@@ -15,6 +15,7 @@ interface EmailPreferences {
   exclusiveItemReleases: boolean;
   newCollectionReleased: boolean;
   leaderboardUpdates: boolean;
+  announcements: boolean;
 }
 
 interface User {
@@ -85,6 +86,7 @@ export function Preferences() {
     exclusiveItemReleases: true,
     newCollectionReleased: true,
     leaderboardUpdates: true,
+    announcements: true,
   };
 
   return (
@@ -205,6 +207,26 @@ export function Preferences() {
                 id="leaderboardUpdates"
                 checked={preferences.leaderboardUpdates}
                 onCheckedChange={(checked) => handlePreferenceChange('leaderboardUpdates', checked)}
+                disabled={updatePreferencesMutation.isPending}
+              />
+            </div>
+
+            <Separator />
+
+            {/* Announcements */}
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="announcements" className="text-base font-medium">
+                  Announcements
+                </Label>
+                <p className="text-sm text-gray-600">
+                  Receive important announcements and updates from BumpaGo
+                </p>
+              </div>
+              <Switch
+                id="announcements"
+                checked={preferences.announcements}
+                onCheckedChange={(checked) => handlePreferenceChange('announcements', checked)}
                 disabled={updatePreferencesMutation.isPending}
               />
             </div>
