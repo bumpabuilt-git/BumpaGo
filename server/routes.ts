@@ -1169,13 +1169,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Store template with new schema using templateName field
-      await adminDb.collection('EmailTemplates').add({
+      const templateData = {
         templateName: templateType,
         emailTitle: title,
         emailPreheader: preheader || '',
         emailContent: content,
         lastUpdated: new Date().toISOString()
-      });
+      };
+      
+      console.log('Saving template with data:', templateData);
+      const docRef = await adminDb.collection('EmailTemplates').add(templateData);
+      console.log('Template saved with ID:', docRef.id);
       
       res.json({ 
         success: true, 
