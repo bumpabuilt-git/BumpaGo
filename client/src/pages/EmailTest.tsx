@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone } from 'lucide-react';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -325,6 +325,28 @@ export default function EmailTest() {
     },
   });
 
+  // Migration mutation for announcements preference
+  const migrationMutation = useMutation({
+    mutationFn: () =>
+      fetch('/api/admin/migrate-announcements-preference', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      }).then(res => res.json()),
+    onSuccess: (data) => {
+      toast({
+        title: "Migration Complete",
+        description: `Updated ${data.updated} users, skipped ${data.skipped} users`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Migration Failed",
+        description: error.message || "Failed to run migration",
+      });
+    },
+  });
+
   // Bulk announcement email mutation
   const sendAnnouncementMutation = useMutation({
     mutationFn: (templateType: string) =>
@@ -469,6 +491,40 @@ export default function EmailTest() {
               >
                 {testConnectionMutation.isPending ? "Testing..." : "Test Connection"}
               </Button>
+            </CardContent>
+          </Card>
+
+          {/* Migration Tool */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Settings className="h-5 w-5" />
+                User Migration
+              </CardTitle>
+              <CardDescription>
+                Add the "announcements" email preference to existing users who don't have it yet.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                  <p>This migration will:</p>
+                  <ul className="list-disc list-inside mt-2 space-y-1">
+                    <li>Add "announcements" preference to users missing it</li>
+                    <li>Default existing users to opted-in for announcements</li>
+                    <li>Skip users who already have the preference</li>
+                  </ul>
+                </div>
+                
+                <Button
+                  onClick={() => migrationMutation.mutate()}
+                  disabled={migrationMutation.isPending}
+                  className="w-full sm:w-auto"
+                  variant="outline"
+                >
+                  {migrationMutation.isPending ? "Running Migration..." : "Run Announcements Migration"}
+                </Button>
+              </div>
             </CardContent>
           </Card>
 
