@@ -1716,6 +1716,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/admin/reports/daily-collections", requireAdmin, async (req, res) => {
+    try {
+      const days = parseInt(req.query.days as string) || 30;
+      const dailyData = await storage.getDailyCollections(days);
+      res.json(dailyData);
+    } catch (error: any) {
+      console.error("Error fetching daily collections:", error);
+      res.status(500).json({ message: "Failed to fetch daily collections data" });
+    }
+  });
+
   // Collection Validation API Routes
   app.get("/api/admin/raffle-entries", requireAdmin, async (req, res) => {
     try {

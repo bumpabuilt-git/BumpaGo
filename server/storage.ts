@@ -65,6 +65,9 @@ export interface IStorage {
   // Leaderboard methods
   getLeaderboard(): Promise<any[]>;
 
+  // Analytics methods
+  getDailyCollections(days: number): Promise<any[]>;
+
   // Raffle methods
   getRaffleStats(): Promise<any>;
   getRaffleWinners(): Promise<RaffleResult[]>;
@@ -521,6 +524,36 @@ export class MemStorage implements IStorage {
     }
     
     this.locations.delete(id);
+  }
+
+  async getDailyCollections(days: number): Promise<any[]> {
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    const dailyCounts = new Map<string, number>();
+    
+    // Initialize all days with 0
+    for (let i = 0; i < days; i++) {
+      const date = new Date(startDate);
+      date.setDate(date.getDate() + i);
+      const dateStr = date.toISOString().split('T')[0];
+      dailyCounts.set(dateStr, 0);
+    }
+
+    // Count collections by day
+    for (const collection of this.collections.values()) {
+      const collectionDate = new Date(collection.createdAt);
+      if (collectionDate >= startDate && collectionDate <= endDate) {
+        const dateStr = collectionDate.toISOString().split('T')[0];
+        dailyCounts.set(dateStr, (dailyCounts.get(dateStr) || 0) + 1);
+      }
+    }
+
+    // Convert to array and sort by date
+    return Array.from(dailyCounts.entries())
+      .map(([date, count]) => ({ date, count }))
+      .sort((a, b) => a.date.localeCompare(b.date));
   }
 }
 

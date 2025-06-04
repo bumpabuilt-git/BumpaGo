@@ -1286,4 +1286,44 @@ export class FirestoreStorage implements IStorage {
       throw error;
     }
   }
+
+  // Analytics methods
+  async getDailyCollections(days: number): Promise<any[]> {
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    const dailyCounts = new Map<string, number>();
+    
+    // Initialize all days with 0
+    for (let i = 0; i < days; i++) {
+      const date = new Date(startDate);
+      date.setDate(date.getDate() + i);
+      const dateStr = date.toISOString().split('T')[0];
+      dailyCounts.set(dateStr, 0);
+    }
+
+    // Query collections from the past X days
+    const snapshot = await collections.collections
+      .where('submittedAt', '>=', startDate)
+      .where('submittedAt', '<=', endDate)
+      .get();
+
+    // Count collections by day
+    snapshot.docs.forEach(doc => {
+      const data = doc.data();
+      const submittedAt = data.submittedAt?.toDate();
+      if (submittedAt) {
+        const dateStr = submittedAt.toISOString().split('T')[0];
+        if (dailyCounts.has(dateStr)) {
+          dailyCounts.set(dateStr, (dailyCounts.get(dateStr) || 0) + 1);
+        }
+      }
+    });
+
+    // Convert to array and sort by date
+    return Array.from(dailyCounts.entries())
+      .map(([date, count]) => ({ date, count }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
 }
