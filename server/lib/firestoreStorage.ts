@@ -1293,6 +1293,8 @@ export class FirestoreStorage implements IStorage {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
 
+    console.log(`Daily collections query - Start: ${startDate.toISOString()}, End: ${endDate.toISOString()}, Days: ${days}`);
+
     const dailyCounts = new Map<string, number>();
     
     // Initialize all days with 0
@@ -1309,6 +1311,8 @@ export class FirestoreStorage implements IStorage {
       .where('submittedAt', '<=', endDate)
       .get();
 
+    console.log(`Daily collections found in date range: ${snapshot.size}`);
+
     // Count collections by day
     snapshot.docs.forEach(doc => {
       const data = doc.data();
@@ -1320,6 +1324,10 @@ export class FirestoreStorage implements IStorage {
         }
       }
     });
+
+    // Calculate total for verification
+    const totalFromDaily = Array.from(dailyCounts.values()).reduce((sum, count) => sum + count, 0);
+    console.log(`Total collections from daily aggregation: ${totalFromDaily}`);
 
     // Convert to array and sort by date
     return Array.from(dailyCounts.entries())
