@@ -75,13 +75,16 @@ export async function sendRewardEmail(profile: Profile, rewardCode: string): Pro
     // Use the actual email from the profile if available, otherwise construct one
     const emailAddress = (profile as any).email || `${profile.firstName.toLowerCase()}.${profile.lastName.toLowerCase()}@example.com`;
     
-    const emailTemplate = buildRewardEmail(profile.firstName, rewardCode);
+    // Get template from Firestore or fallback to code
+    const emailTemplate = await getEmailTemplate('reward', () => buildRewardEmail(profile.firstName, rewardCode));
+    const subject = emailTemplate.title || "🎉 Congratulations! You've earned a reward!";
+    
     const formattedEmail = formatEmailContent(emailTemplate);
     
     await transporter.sendMail({
       from: `"${process.env.FROM_NAME}" <${process.env.FROM_EMAIL}>`,
       to: emailAddress,
-      subject: "🎉 Congratulations! You've earned a reward!",
+      subject: subject,
       html: formattedEmail.html,
       text: formattedEmail.text,
     });
@@ -150,8 +153,6 @@ export async function sendEmail(to: string, subject: string, html: string, text?
 
 // Email validation link sending function
 export async function sendEmailValidationLink(userEmail: string, firstName: string, code: string, baseUrl: string, qrCode?: string): Promise<boolean> {
-  const subject = "Verify Your Email - BumpaGo";
-  
   // Build validation URL
   let validationUrl = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
   if (qrCode) {
@@ -164,7 +165,10 @@ export async function sendEmailValidationLink(userEmail: string, firstName: stri
   console.log('Validation URL:', validationUrl);
   console.log('Environment:', process.env.NODE_ENV);
   
-  const emailTemplate = buildEmailVerificationEmail(firstName, validationUrl);
+  // Get template from Firestore or fallback to code
+  const emailTemplate = await getEmailTemplate('verification', () => buildEmailVerificationEmail(firstName, validationUrl));
+  const subject = emailTemplate.title || "Verify Your Email - BumpaGo";
+  
   const formattedEmail = formatEmailContent(emailTemplate);
   
   return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
