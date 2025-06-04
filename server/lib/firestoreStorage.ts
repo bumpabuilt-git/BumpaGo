@@ -387,17 +387,24 @@ export class FirestoreStorage implements IStorage {
     
     // Delete all associated collections
     console.log("Firestore: Deleting associated collections for user profiles:", id);
-    const collectionsSnapshot = await collections.collections
-      .where('profileId', 'in', profilesSnapshot.docs.map(doc => parseInt(doc.id)))
-      .get();
+    const profileIds = profilesSnapshot.docs.map(doc => parseInt(doc.id));
     
-    if (!collectionsSnapshot.empty) {
-      const collectionBatch = collections.collections.firestore.batch();
-      collectionsSnapshot.docs.forEach(collectionDoc => {
-        collectionBatch.delete(collectionDoc.ref);
-      });
-      await collectionBatch.commit();
-      console.log(`Firestore: Deleted ${collectionsSnapshot.size} collections for user ${id}`);
+    // Only query collections if there are profiles to avoid empty IN array error
+    if (profileIds.length > 0) {
+      const collectionsSnapshot = await collections.collections
+        .where('profileId', 'in', profileIds)
+        .get();
+      
+      if (!collectionsSnapshot.empty) {
+        const collectionBatch = collections.collections.firestore.batch();
+        collectionsSnapshot.docs.forEach(collectionDoc => {
+          collectionBatch.delete(collectionDoc.ref);
+        });
+        await collectionBatch.commit();
+        console.log(`Firestore: Deleted ${collectionsSnapshot.size} collections for user ${id}`);
+      }
+    } else {
+      console.log("Firestore: No profiles found for user, skipping collection deletion");
     }
     
     // Finally delete the user document
