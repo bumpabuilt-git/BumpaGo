@@ -144,10 +144,15 @@ export default function Reports() {
             <div className="h-80">
               {dailyCollections && dailyCollections.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={dailyCollections.map(item => ({
-                    ...item,
-                    displayDate: new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-                  }))}>
+                  <BarChart data={dailyCollections.map(item => {
+                    // Parse the date string directly without timezone conversion
+                    const [year, month, day] = item.date.split('-').map(Number);
+                    const date = new Date(year, month - 1, day); // month is 0-indexed
+                    return {
+                      ...item,
+                      displayDate: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                    };
+                  })}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis 
                       dataKey="displayDate" 
