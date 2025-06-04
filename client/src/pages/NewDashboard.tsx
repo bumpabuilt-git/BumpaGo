@@ -23,6 +23,7 @@ export default function NewDashboard() {
   const [showQRCodeModal, setShowQRCodeModal] = useState(false);
   const [fromQRScan, setFromQRScan] = useState(false);
   const [showManageHuntersModal, setShowManageHuntersModal] = useState(false);
+  const [hasClosedManageHuntersModal, setHasClosedManageHuntersModal] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -130,11 +131,11 @@ export default function NewDashboard() {
 
   // Auto-open ManageHunters modal for authenticated users with no profiles
   useEffect(() => {
-    if (user && profiles && profiles.length === 0 && !showManageHuntersModal) {
+    if (user && profiles && profiles.length === 0 && !showManageHuntersModal && !hasClosedManageHuntersModal) {
       console.log("No profiles found - opening ManageHunters modal automatically");
       setShowManageHuntersModal(true);
     }
-  }, [user, profiles, showManageHuntersModal]);
+  }, [user, profiles, showManageHuntersModal, hasClosedManageHuntersModal]);
 
   // Check for QR code parameter in URL and auto-open collection modal
   useEffect(() => {
@@ -574,7 +575,10 @@ export default function NewDashboard() {
       {user && (
         <ManageHunters
           isOpen={showManageHuntersModal}
-          onClose={() => setShowManageHuntersModal(false)}
+          onClose={() => {
+            setShowManageHuntersModal(false);
+            setHasClosedManageHuntersModal(true);
+          }}
           firebaseUid={user.uid}
           currentProfileId={selectedProfileId}
           onProfileAdded={() => {
