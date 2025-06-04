@@ -633,7 +633,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           collectionCompletion: true,
           exclusiveItemReleases: true,
           newCollectionReleased: true,
-          leaderboardUpdates: true
+          leaderboardUpdates: true,
+          announcements: true
         }
       };
 

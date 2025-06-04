@@ -159,6 +159,16 @@ export class FirestoreStorage implements IStorage {
     const id = Math.floor(Math.random() * 2147483647);
     const docRef = collections.users.doc(id.toString());
     
+    // Set default email preferences with announcements enabled
+    const defaultEmailPreferences = {
+      itemCollectionConfirmation: true,
+      collectionCompletion: true,
+      exclusiveItemReleases: true,
+      newCollectionReleased: true,
+      leaderboardUpdates: true,
+      announcements: true // Default to opted in for new users
+    };
+
     const dataToStore = {
       ...userData,
       roles: userData.roles || ['participant'],
@@ -167,6 +177,7 @@ export class FirestoreStorage implements IStorage {
       emailValidated: false,
       emailValidationCode: null,
       emailValidationExpiry: null,
+      emailPreferences: userData.emailPreferences || defaultEmailPreferences,
       createdAt: new Date(),
     };
     
