@@ -1462,10 +1462,12 @@ export class FirestoreStorage implements IStorage {
       const profiles = snapshot.docs.map(doc => {
         const data = doc.data();
         return {
-          id: data.id,
+          id: parseInt(doc.id), // Use doc.id (document ID) instead of data.id
           userId: data.userId,
           firstName: data.firstName,
           lastName: data.lastName,
+          birthMonth: data.birthMonth,
+          birthDay: data.birthDay,
           isSelf: data.isSelf,
           createdAt: data.createdAt?.toDate() || new Date()
         } as Profile;
