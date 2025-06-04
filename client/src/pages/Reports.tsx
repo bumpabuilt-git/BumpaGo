@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, UserPlus, Package, Calendar } from "lucide-react";
+import { Users, UserPlus, Package, Calendar, BarChart3 } from "lucide-react";
 import Layout from "@/components/Layout";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 interface UserStats {
   newUsers: number;
@@ -19,6 +20,11 @@ interface CollectionStats {
   }[];
 }
 
+interface DailyCollection {
+  date: string;
+  count: number;
+}
+
 export default function Reports() {
   const { data: userStats, isLoading } = useQuery<UserStats>({
     queryKey: ['/api/admin/reports/user-stats'],
@@ -26,6 +32,10 @@ export default function Reports() {
 
   const { data: collectionStats, isLoading: collectionStatsLoading } = useQuery<CollectionStats>({
     queryKey: ['/api/admin/reports/collection-stats'],
+  });
+
+  const { data: dailyCollections } = useQuery<DailyCollection[]>({
+    queryKey: ['/api/admin/reports/daily-collections?days=30'],
   });
 
   if (isLoading || collectionStatsLoading) {
@@ -98,31 +108,76 @@ export default function Reports() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Collections by Hunt</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {collectionStats?.collectionsByHunt?.map((hunt) => (
-              <div key={hunt.huntId} className="flex justify-between items-center">
-                <span className="text-sm font-medium">{hunt.huntName}:</span>
-                <span className="text-sm">{hunt.collectionsCount}</span>
-              </div>
-            )) || (
-              <div className="text-sm text-muted-foreground">No collection data available</div>
-            )}
-            {collectionStats?.collectionsByHunt && collectionStats.collectionsByHunt.length > 0 && (
-              <div className="border-t pt-4">
-                <div className="flex justify-between items-center font-semibold">
-                  <span>Total:</span>
-                  <span>{collectionStats.totalCollections || 0}</span>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Collections by Hunt</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {collectionStats?.collectionsByHunt?.map((hunt) => (
+                <div key={hunt.huntId} className="flex justify-between items-center">
+                  <span className="text-sm font-medium">{hunt.huntName}:</span>
+                  <span className="text-sm">{hunt.collectionsCount}</span>
                 </div>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+              )) || (
+                <div className="text-sm text-muted-foreground">No collection data available</div>
+              )}
+              {collectionStats?.collectionsByHunt && collectionStats.collectionsByHunt.length > 0 && (
+                <div className="border-t pt-4">
+                  <div className="flex justify-between items-center font-semibold">
+                    <span>Total:</span>
+                    <span>{collectionStats.totalCollections || 0}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-base font-medium">Daily Collections (Past 30 Days)</CardTitle>
+            <BarChart3 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              {dailyCollections && dailyCollections.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={dailyCollections.map(item => ({
+                    ...item,
+                    displayDate: new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                  }))}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis 
+                      dataKey="displayDate" 
+                      tick={{ fontSize: 12 }}
+                      interval="preserveStartEnd"
+                    />
+                    <YAxis 
+                      tick={{ fontSize: 12 }}
+                      domain={[0, (dataMax: number) => Math.ceil(dataMax * 1.1)]}
+                    />
+                    <Tooltip 
+                      formatter={(value: number) => [`${value} items`, 'Collections']}
+                      labelFormatter={(label: string) => `Date: ${label}`}
+                    />
+                    <Bar 
+                      dataKey="count" 
+                      fill="#173075" 
+                      radius={[2, 2, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                  No collection data available for the past 30 days
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
       </div>
     </Layout>
   );
