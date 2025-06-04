@@ -14,10 +14,18 @@ interface CleanupResult {
   orphanedFound?: number;
 }
 
+interface OrphanedProfile {
+  id: number;
+  firstName: string;
+  lastName: string;
+  userId: number;
+}
+
 interface CleanupInfo {
   type: 'collections' | 'profiles';
   orphanedCount: number;
   totalCount: number;
+  orphanedProfiles?: OrphanedProfile[];
 }
 
 export default function DataCleanup() {
@@ -80,7 +88,8 @@ export default function DataCleanup() {
         setConfirmationModal({
           type: 'profiles',
           orphanedCount: result.orphanedFound || 0,
-          totalCount: result.totalProfiles || 0
+          totalCount: result.totalProfiles || 0,
+          orphanedProfiles: result.orphanedProfiles || []
         });
       } else {
         throw new Error(result.message || 'Failed to check profiles');
@@ -222,9 +231,33 @@ export default function DataCleanup() {
                   No orphaned {confirmationModal.type} found. Database is clean!
                 </p>
               ) : (
-                <p className="text-gray-600 dark:text-gray-400 mt-4 text-sm">
-                  These {confirmationModal.type} have references to {confirmationModal.type === 'collections' ? 'profiles' : 'users'} that no longer exist.
-                </p>
+                <>
+                  <p className="text-gray-600 dark:text-gray-400 mt-4 text-sm">
+                    These {confirmationModal.type} have references to {confirmationModal.type === 'collections' ? 'profiles' : 'users'} that no longer exist.
+                  </p>
+                  
+                  {confirmationModal.type === 'profiles' && confirmationModal.orphanedProfiles && confirmationModal.orphanedProfiles.length > 0 && (
+                    <div className="mt-4">
+                      <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Profiles to be deleted:
+                      </p>
+                      <div className="max-h-40 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-md bg-gray-50 dark:bg-gray-800">
+                        <div className="p-3 space-y-1">
+                          {confirmationModal.orphanedProfiles.map((profile) => (
+                            <div key={profile.id} className="text-sm text-gray-800 dark:text-gray-200 flex justify-between">
+                              <span>
+                                {profile.firstName || 'Unknown'} {profile.lastName || 'Unknown'}
+                              </span>
+                              <span className="text-gray-500 dark:text-gray-400 text-xs">
+                                ID: {profile.id}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           )}

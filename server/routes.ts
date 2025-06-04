@@ -2208,11 +2208,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`Found ${orphanedProfiles.length} orphaned profiles out of ${profiles.length} total`);
       
+      // Return detailed profile information for the confirmation modal
+      const orphanedProfileDetails = orphanedProfiles.map(profile => ({
+        id: profile.id,
+        firstName: profile.firstName || 'Unknown',
+        lastName: profile.lastName || 'Unknown',
+        userId: profile.userId
+      }));
+      
       res.json({
         success: true,
         message: `Found ${orphanedProfiles.length} orphaned profiles`,
         orphanedFound: orphanedProfiles.length,
-        totalProfiles: profiles.length
+        totalProfiles: profiles.length,
+        orphanedProfiles: orphanedProfileDetails
       });
       
     } catch (error: any) {
