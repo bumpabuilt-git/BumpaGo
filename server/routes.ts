@@ -2110,7 +2110,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Data cleanup routes
+  // Data cleanup routes - check only (dry run)
+  app.get('/api/admin/cleanup/check-orphaned-collections', requireAdmin, async (req: any, res: any) => {
+    try {
+      console.log("Checking orphaned collections...");
+      
+      // Get all collections
+      const collections = await storage.getAllCollections();
+      console.log(`Found ${collections.length} total collections`);
+      
+      // Get all profiles to check against
+      const profiles = await storage.getAllProfiles();
+      const profileIds = new Set(profiles.map(p => p.id));
+      console.log(`Found ${profiles.length} total profiles`);
+      
+      // Find orphaned collections (collections with profile IDs that don't exist)
+      const orphanedCollections = collections.filter(collection => !profileIds.has(collection.profileId));
+      console.log(`Found ${orphanedCollections.length} orphaned collections`);
+      
+      res.json({
+        success: true,
+        message: `Found ${orphanedCollections.length} orphaned collections`,
+        orphanedFound: orphanedCollections.length,
+        totalCollections: collections.length
+      });
+      
+    } catch (error: any) {
+      console.error("Check orphaned collections error:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to check orphaned collections",
+        error: error.message 
+      });
+    }
+  });
+
+  app.get('/api/admin/cleanup/check-orphaned-profiles', requireAdmin, async (req: any, res: any) => {
+    try {
+      console.log("Checking orphaned profiles...");
+      
+      // Get all profiles
+      const profiles = await storage.getAllProfiles();
+      console.log(`Found ${profiles.length} total profiles`);
+      
+      // Get all users to check against
+      const users = await storage.getAllUsers();
+      const userIds = new Set(users.map(u => u.id));
+      console.log(`Found ${users.length} total users`);
+      
+      // Find orphaned profiles (profiles with user IDs that don't exist)
+      const orphanedProfiles = profiles.filter(profile => !userIds.has(profile.userId));
+      console.log(`Found ${orphanedProfiles.length} orphaned profiles`);
+      
+      res.json({
+        success: true,
+        message: `Found ${orphanedProfiles.length} orphaned profiles`,
+        orphanedFound: orphanedProfiles.length,
+        totalProfiles: profiles.length
+      });
+      
+    } catch (error: any) {
+      console.error("Check orphaned profiles error:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to check orphaned profiles",
+        error: error.message 
+      });
+    }
+  });
+
+  // Data cleanup routes - actual deletion
   app.post('/api/admin/cleanup/orphaned-collections', requireAdmin, async (req: any, res: any) => {
     try {
       console.log("Starting orphaned collections cleanup...");
