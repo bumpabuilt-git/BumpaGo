@@ -463,88 +463,91 @@ export default function EmailTest() {
 
                 {/* Template Editor */}
                 {selectedTemplate && (
-                  <Tabs defaultValue="edit" className="w-full">
-                    <TabsList className="grid w-full grid-cols-2">
-                      <TabsTrigger value="edit" className="flex items-center gap-2">
-                        <Edit3 className="h-4 w-4" />
-                        Edit
-                      </TabsTrigger>
-                      <TabsTrigger value="preview" className="flex items-center gap-2">
-                        <Eye className="h-4 w-4" />
-                        Preview
-                      </TabsTrigger>
-                    </TabsList>
+                  <div className="w-full space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="templateName">Template Name</Label>
+                      <Input
+                        id="templateName"
+                        value={editingTemplateName}
+                        onChange={(e) => setEditingTemplateName(e.target.value)}
+                        placeholder="Display name for this template"
+                      />
+                    </div>
                     
-                    <TabsContent value="edit" className="space-y-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="templateName">Template Name</Label>
-                        <Input
-                          id="templateName"
-                          value={editingTemplateName}
-                          onChange={(e) => setEditingTemplateName(e.target.value)}
-                          placeholder="Display name for this template"
-                        />
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <Label htmlFor="emailTitle">Email Title</Label>
-                        <Input
-                          id="emailTitle"
-                          value={editingTitle}
-                          onChange={(e) => setEditingTitle(e.target.value)}
-                          placeholder="Email subject line"
-                        />
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <Label htmlFor="emailPreheader">Preheader Text</Label>
-                        <Input
-                          id="emailPreheader"
-                          value={editingPreheader}
-                          onChange={(e) => setEditingPreheader(e.target.value)}
-                          placeholder="Preview text that appears in email clients"
-                        />
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <Label htmlFor="emailContent">Email Content (HTML)</Label>
-                        <Textarea
-                          id="emailContent"
-                          value={editingContent}
-                          onChange={(e) => setEditingContent(e.target.value)}
-                          placeholder="Enter email HTML content..."
-                          className="min-h-[300px] font-mono text-sm"
-                        />
-                      </div>
-                      
-                      <div className="flex gap-2">
-                        <Button 
-                          onClick={handleSaveTemplate}
-                          disabled={saveTemplateMutation.isPending}
-                          className="flex items-center gap-2"
-                        >
-                          <Save className="h-4 w-4" />
-                          {saveTemplateMutation.isPending ? "Saving..." : "Save Template"}
-                        </Button>
-                      </div>
-                    </TabsContent>
+                    <div className="space-y-2">
+                      <Label htmlFor="emailTitle">Subject</Label>
+                      <Input
+                        id="emailTitle"
+                        value={editingTitle}
+                        onChange={(e) => setEditingTitle(e.target.value)}
+                        placeholder="Email subject line"
+                      />
+                    </div>
                     
-                    <TabsContent value="preview" className="space-y-4">
-                      <div className="border rounded-lg p-4 bg-gray-50 dark:bg-gray-900">
-                        <div className="space-y-2 mb-4">
-                          <div className="text-sm font-medium">Subject: {editingTitle}</div>
-                          <div className="text-xs text-gray-600 dark:text-gray-400">Preheader: {editingPreheader}</div>
-                        </div>
-                        <div 
-                          className="border rounded bg-white dark:bg-gray-800 p-4 max-h-[400px] overflow-y-auto"
-                          dangerouslySetInnerHTML={{ __html: editingContent }}
-                        />
-                      </div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
-                        Note: This is a basic preview. Actual email rendering may vary across email clients.
-                      </div>
-                    </TabsContent>
-                  </Tabs>
+                    <div className="space-y-2">
+                      <Label htmlFor="emailPreheader">Preview Text</Label>
+                      <Input
+                        id="emailPreheader"
+                        value={editingPreheader}
+                        onChange={(e) => setEditingPreheader(e.target.value)}
+                        placeholder="Preview text that appears in email clients"
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="emailContent">Email Content (HTML)</Label>
+                      
+                      <Tabs defaultValue="edit" className="w-full">
+                        <TabsList className="grid w-full grid-cols-2">
+                          <TabsTrigger value="edit" className="flex items-center gap-2">
+                            <Edit3 className="h-4 w-4" />
+                            Edit
+                          </TabsTrigger>
+                          <TabsTrigger value="preview" className="flex items-center gap-2">
+                            <Eye className="h-4 w-4" />
+                            Preview
+                          </TabsTrigger>
+                        </TabsList>
+                        
+                        <TabsContent value="edit" className="mt-2">
+                          <Textarea
+                            id="emailContent"
+                            value={editingContent}
+                            onChange={(e) => setEditingContent(e.target.value)}
+                            placeholder="Enter email HTML content..."
+                            className="min-h-[300px] font-mono text-sm"
+                          />
+                        </TabsContent>
+                        
+                        <TabsContent value="preview" className="mt-2">
+                          <div className="border rounded-lg p-4 bg-gray-50 dark:bg-gray-900 min-h-[300px]">
+                            <div className="space-y-2 mb-4">
+                              <div className="text-sm font-medium">Subject: {editingTitle}</div>
+                              <div className="text-xs text-gray-600 dark:text-gray-400">Preview: {editingPreheader}</div>
+                            </div>
+                            <div 
+                              className="border rounded bg-white dark:bg-gray-800 p-4 max-h-[400px] overflow-y-auto"
+                              dangerouslySetInnerHTML={{ __html: editingContent }}
+                            />
+                          </div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                            Note: This is a basic preview. Actual email rendering may vary across email clients.
+                          </div>
+                        </TabsContent>
+                      </Tabs>
+                    </div>
+                    
+                    <div className="flex gap-2">
+                      <Button 
+                        onClick={handleSaveTemplate}
+                        disabled={saveTemplateMutation.isPending}
+                        className="flex items-center gap-2"
+                      >
+                        <Save className="h-4 w-4" />
+                        {saveTemplateMutation.isPending ? "Saving..." : "Save Template"}
+                      </Button>
+                    </div>
+                  </div>
                 )}
               </div>
             </CardContent>
