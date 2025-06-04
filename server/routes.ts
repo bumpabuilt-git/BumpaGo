@@ -2121,12 +2121,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get all profiles to check against
       const profiles = await storage.getAllProfiles();
-      const profileIds = new Set(profiles.map(p => p.id));
       console.log(`Found ${profiles.length} total profiles`);
       
+      // Create a set of valid profile IDs (ensure consistent data types)
+      const profileIds = new Set(profiles.map(p => Number(p.id)));
+      console.log("Valid profile IDs:", Array.from(profileIds).slice(0, 10)); // Log first 10 for debugging
+      
       // Find orphaned collections (collections with profile IDs that don't exist)
-      const orphanedCollections = collections.filter(collection => !profileIds.has(collection.profileId));
-      console.log(`Found ${orphanedCollections.length} orphaned collections`);
+      const orphanedCollections = collections.filter(collection => {
+        const collectionProfileId = Number(collection.profileId);
+        const isOrphaned = !profileIds.has(collectionProfileId);
+        if (isOrphaned) {
+          console.log(`Collection ${collection.id} is orphaned - profile ID ${collectionProfileId} not found`);
+        }
+        return isOrphaned;
+      });
+      
+      console.log(`Found ${orphanedCollections.length} orphaned collections out of ${collections.length} total`);
       
       res.json({
         success: true,
@@ -2155,12 +2166,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get all users to check against
       const users = await storage.getAllUsers();
-      const userIds = new Set(users.map(u => u.id));
       console.log(`Found ${users.length} total users`);
       
+      // Create a set of valid user IDs (ensure consistent data types)
+      const userIds = new Set(users.map(u => Number(u.id)));
+      console.log("Valid user IDs:", Array.from(userIds).slice(0, 10)); // Log first 10 for debugging
+      
       // Find orphaned profiles (profiles with user IDs that don't exist)
-      const orphanedProfiles = profiles.filter(profile => !userIds.has(profile.userId));
-      console.log(`Found ${orphanedProfiles.length} orphaned profiles`);
+      const orphanedProfiles = profiles.filter(profile => {
+        const profileUserId = Number(profile.userId);
+        const isOrphaned = !userIds.has(profileUserId);
+        if (isOrphaned) {
+          console.log(`Profile ${profile.id} is orphaned - user ID ${profileUserId} not found`);
+        }
+        return isOrphaned;
+      });
+      
+      console.log(`Found ${orphanedProfiles.length} orphaned profiles out of ${profiles.length} total`);
       
       res.json({
         success: true,
@@ -2190,12 +2212,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get all profiles to check against
       const profiles = await storage.getAllProfiles();
-      const profileIds = new Set(profiles.map(p => p.id));
       console.log(`Found ${profiles.length} total profiles`);
       
+      // Create a set of valid profile IDs (ensure consistent data types)
+      const profileIds = new Set(profiles.map(p => Number(p.id)));
+      console.log("Valid profile IDs:", Array.from(profileIds).slice(0, 10)); // Log first 10 for debugging
+      
       // Find orphaned collections (collections with profile IDs that don't exist)
-      const orphanedCollections = collections.filter(collection => !profileIds.has(collection.profileId));
-      console.log(`Found ${orphanedCollections.length} orphaned collections`);
+      const orphanedCollections = collections.filter(collection => {
+        const collectionProfileId = Number(collection.profileId);
+        const isOrphaned = !profileIds.has(collectionProfileId);
+        if (isOrphaned) {
+          console.log(`Collection ${collection.id} is orphaned - profile ID ${collectionProfileId} not found`);
+        }
+        return isOrphaned;
+      });
+      
+      console.log(`Found ${orphanedCollections.length} orphaned collections out of ${collections.length} total`);
       
       let deletedCount = 0;
       
@@ -2204,7 +2237,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           await storage.deleteCollection(collection.id);
           deletedCount++;
-          console.log(`Deleted orphaned collection ${collection.id} (profile ${collection.profileId} not found)`);
+          console.log(`Deleted orphaned collection ${collection.id} (profile ${Number(collection.profileId)} not found)`);
         } catch (error: any) {
           console.error(`Failed to delete collection ${collection.id}:`, error.message);
         }
@@ -2240,12 +2273,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get all users to check against
       const users = await storage.getAllUsers();
-      const userIds = new Set(users.map(u => u.id));
       console.log(`Found ${users.length} total users`);
       
+      // Create a set of valid user IDs (ensure consistent data types)
+      const userIds = new Set(users.map(u => Number(u.id)));
+      console.log("Valid user IDs:", Array.from(userIds).slice(0, 10)); // Log first 10 for debugging
+      
       // Find orphaned profiles (profiles with user IDs that don't exist)
-      const orphanedProfiles = profiles.filter(profile => !userIds.has(profile.userId));
-      console.log(`Found ${orphanedProfiles.length} orphaned profiles`);
+      const orphanedProfiles = profiles.filter(profile => {
+        const profileUserId = Number(profile.userId);
+        const isOrphaned = !userIds.has(profileUserId);
+        if (isOrphaned) {
+          console.log(`Profile ${profile.id} is orphaned - user ID ${profileUserId} not found`);
+        }
+        return isOrphaned;
+      });
+      
+      console.log(`Found ${orphanedProfiles.length} orphaned profiles out of ${profiles.length} total`);
       
       let deletedCount = 0;
       
@@ -2254,7 +2298,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           await storage.deleteProfile(profile.id);
           deletedCount++;
-          console.log(`Deleted orphaned profile ${profile.id} (user ${profile.userId} not found)`);
+          console.log(`Deleted orphaned profile ${profile.id} (user ${Number(profile.userId)} not found)`);
         } catch (error: any) {
           console.error(`Failed to delete profile ${profile.id}:`, error.message);
         }
