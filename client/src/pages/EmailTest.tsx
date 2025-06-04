@@ -8,7 +8,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -26,6 +27,8 @@ export default function EmailTest() {
   const [editingTitle, setEditingTitle] = useState('');
   const [editingPreheader, setEditingPreheader] = useState('');
   const [editingTemplateName, setEditingTemplateName] = useState('');
+  const [selectedAnnouncementTemplate, setSelectedAnnouncementTemplate] = useState('');
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
@@ -286,6 +289,32 @@ export default function EmailTest() {
     },
   });
 
+  // Bulk announcement email mutation
+  const sendAnnouncementMutation = useMutation({
+    mutationFn: (templateType: string) =>
+      fetch('/api/admin/email/send-announcement', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templateType }),
+      }).then(res => res.json()),
+    onSuccess: (data) => {
+      toast({
+        title: "Announcement Sent",
+        description: `Email announcement sent successfully to ${data.sentCount || 'all'} users`,
+      });
+      setSelectedAnnouncementTemplate('');
+      setShowConfirmationModal(false);
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Announcement Failed",
+        description: error.message || "Failed to send announcement email",
+      });
+      setShowConfirmationModal(false);
+    },
+  });
+
   const sendVerificationTestMutation = useMutation({
     mutationFn: async (email: string) => {
       console.log('Sending verification test request to:', '/api/email-test/verification');
@@ -351,6 +380,21 @@ export default function EmailTest() {
     sendTemplateTestMutation.mutate({ templateType: selectedTestTemplate, email: testEmail });
   };
 
+  const handleAnnouncementSubmit = () => {
+    if (!selectedAnnouncementTemplate) {
+      toast({
+        variant: "destructive",
+        title: "Template Required",
+        description: "Please select a template for the announcement",
+      });
+      return;
+    }
+    setShowConfirmationModal(true);
+  };
+
+  const confirmAnnouncementSend = () => {
+    sendAnnouncementMutation.mutate(selectedAnnouncementTemplate);
+  };
 
 
   return (
@@ -449,7 +493,66 @@ export default function EmailTest() {
             </CardContent>
           </Card>
 
-
+          {/* Bulk Announcement Email */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Megaphone className="h-5 w-5" />
+                Send Announcement to All Users
+              </CardTitle>
+              <CardDescription>
+                Send a template-based email announcement to all active users in the system
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="announcementTemplateSelect">Email Template</Label>
+                  <Select value={selectedAnnouncementTemplate} onValueChange={setSelectedAnnouncementTemplate}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a template for announcement" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {templatesLoading ? (
+                        <SelectItem value="loading">Loading templates...</SelectItem>
+                      ) : templates ? (
+                        Object.keys(templates).map((key) => (
+                          <SelectItem key={key} value={key}>
+                            {getTemplateDisplayName(key)}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value="error">Failed to load templates</SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <div className="flex items-start gap-2">
+                    <Shield className="h-5 w-5 text-yellow-600 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-medium text-yellow-800">
+                        Mass Email Warning
+                      </p>
+                      <p className="text-sm text-yellow-700">
+                        This will send the selected email template to all active users in the system. 
+                        Please verify the template content before proceeding.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                
+                <Button 
+                  onClick={handleAnnouncementSubmit}
+                  disabled={sendAnnouncementMutation.isPending || !selectedAnnouncementTemplate}
+                  className="w-full sm:w-auto"
+                >
+                  {sendAnnouncementMutation.isPending ? "Sending..." : "Send Announcement to All Users"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Email Template Editor */}
           <Card>
@@ -755,6 +858,57 @@ export default function EmailTest() {
           </Card>
         </div>
       </div>
+
+      {/* Confirmation Modal */}
+      <Dialog open={showConfirmationModal} onOpenChange={setShowConfirmationModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="h-5 w-5 text-red-600" />
+              Confirm Mass Email Send
+            </DialogTitle>
+            <DialogDescription>
+              You are about to send the "{getTemplateDisplayName(selectedAnnouncementTemplate)}" email template to all active users in the system.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4 my-4">
+            <div className="flex items-start gap-2">
+              <Shield className="h-5 w-5 text-red-600 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-red-800">
+                  Warning: This action cannot be undone
+                </p>
+                <p className="text-sm text-red-700">
+                  This will send an email to every active user in the database. Please ensure:
+                </p>
+                <ul className="text-sm text-red-700 mt-2 list-disc list-inside">
+                  <li>The template content is correct and ready for production</li>
+                  <li>The subject line and preview text are appropriate</li>
+                  <li>You have approval for this mass communication</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowConfirmationModal(false)}
+              disabled={sendAnnouncementMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={confirmAnnouncementSend}
+              disabled={sendAnnouncementMutation.isPending}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {sendAnnouncementMutation.isPending ? "Sending..." : "Send to All Users"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Layout>
   );
 }
