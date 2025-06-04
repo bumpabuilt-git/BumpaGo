@@ -45,16 +45,12 @@ export default function EmailTest() {
     if (!url) return;
 
     if (editor) {
-      // Use table-based button approach which works better in emails
-      const buttonHTML = `
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 24px auto;">
-          <tr>
-            <td style="background-color: #173075; border-radius: 8px; padding: 0;">
-              <a href="${url}" style="display: inline-block; color: #ffffff; text-decoration: none; padding: 14px 28px; font-weight: 600; font-size: 16px; font-family: Arial, sans-serif; line-height: 1.2; border-radius: 8px;">${text}</a>
-            </td>
-          </tr>
-        </table>
-      `;
+      const buttonHTML = `<div style="text-align: center; margin: 32px 0;">
+      <a href="${url}" 
+         style="display: inline-block; background-color: #173075; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600; font-size: 18px;">
+        ${text}
+      </a>
+    </div>`;
       editor.chain().focus().insertContent(buttonHTML).run();
     }
   };
