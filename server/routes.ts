@@ -1666,13 +1666,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const activeUsers = allUsers.filter(user => user.status === 'active').length;
       const totalUsers = allUsers.length;
       
-      // Calculate users created today
-      const today = new Date();
-      today.setHours(0, 0, 0, 0); // Start of today
+      // Calculate users created today using Eastern Time
+      const nowEastern = new Date(new Date().toLocaleString("en-US", {timeZone: "America/New_York"}));
+      const todayEasternStr = nowEastern.toISOString().split('T')[0]; // YYYY-MM-DD format
+      
       const usersCreatedToday = allUsers.filter(user => {
         const userCreatedDate = new Date(user.createdAt);
-        return userCreatedDate >= today;
+        // Convert user creation date to Eastern Time
+        const userCreatedEasternDate = new Date(userCreatedDate.toLocaleString("en-US", {timeZone: "America/New_York"}));
+        const userCreatedEasternStr = userCreatedEasternDate.toISOString().split('T')[0];
+        
+        return userCreatedEasternStr === todayEasternStr;
       }).length;
+      
+      console.log(`User stats - Today's date (Eastern): ${todayEasternStr}, Users created today: ${usersCreatedToday}`);
       
       res.json({
         newUsers,
