@@ -1189,18 +1189,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('Saving template with data:', templateData);
       
-      // First, delete any existing template with the same templateKey
+      // Check if template already exists
       const existingTemplates = await adminDb.collection('EmailTemplates')
         .where('templateKey', '==', templateType)
         .get();
       
-      for (const doc of existingTemplates.docs) {
-        await doc.ref.delete();
-        console.log('Deleted existing template with ID:', doc.id);
+      if (!existingTemplates.empty) {
+        // Update existing template
+        const existingDoc = existingTemplates.docs[0];
+        await existingDoc.ref.update(templateData);
+        console.log('Updated existing template with ID:', existingDoc.id);
+      } else {
+        // Create new template
+        const docRef = await adminDb.collection('EmailTemplates').add(templateData);
+        console.log('Created new template with ID:', docRef.id);
       }
-      
-      const docRef = await adminDb.collection('EmailTemplates').add(templateData);
-      console.log('Template saved with ID:', docRef.id);
       
       res.json({ 
         success: true, 
