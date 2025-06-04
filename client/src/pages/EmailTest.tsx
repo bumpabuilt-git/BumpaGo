@@ -8,9 +8,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye } from 'lucide-react';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
+import { useEditor, EditorContent } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import TextAlign from '@tiptap/extension-text-align';
+import { default as UnderlineExtension } from '@tiptap/extension-underline';
+import TextStyle from '@tiptap/extension-text-style';
+import Color from '@tiptap/extension-color';
 import Layout from '@/components/Layout';
 export default function EmailTest() {
   const [testEmail, setTestEmail] = useState('');
@@ -22,6 +28,23 @@ export default function EmailTest() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
+  // Rich text editor for WYSIWYG editing
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      TextAlign.configure({
+        types: ['heading', 'paragraph'],
+      }),
+      UnderlineExtension,
+      TextStyle,
+      Color,
+    ],
+    content: editingContent,
+    onUpdate: ({ editor }) => {
+      setEditingContent(editor.getHTML());
+    },
+  });
+
   // Fetch email templates
   const { data: templates, isLoading: templatesLoading } = useQuery({
     queryKey: ['/api/admin/email/templates'],
@@ -32,12 +55,18 @@ export default function EmailTest() {
   useEffect(() => {
     if (selectedTemplate && templates && typeof templates === 'object' && selectedTemplate in templates) {
       const template = (templates as any)[selectedTemplate];
-      setEditingContent(template?.content || '');
+      const content = template?.content || '';
+      setEditingContent(content);
       setEditingTitle(template?.title || '');
       setEditingPreheader(template?.preheader || '');
       setEditingTemplateName(template?.displayName || getTemplateDisplayName(selectedTemplate));
+      
+      // Update the rich text editor content
+      if (editor && content !== editor.getHTML()) {
+        editor.commands.setContent(content);
+      }
     }
-  }, [selectedTemplate, templates]);
+  }, [selectedTemplate, templates, editor]);
 
   // Save template mutation
   const saveTemplateMutation = useMutation({
@@ -504,7 +533,7 @@ export default function EmailTest() {
                         <TabsList className="grid w-full grid-cols-2">
                           <TabsTrigger value="edit" className="flex items-center gap-2">
                             <Edit3 className="h-4 w-4" />
-                            Edit
+                            HTML
                           </TabsTrigger>
                           <TabsTrigger value="preview" className="flex items-center gap-2">
                             <Eye className="h-4 w-4" />
@@ -523,18 +552,92 @@ export default function EmailTest() {
                         </TabsContent>
                         
                         <TabsContent value="preview" className="mt-2">
-                          <div className="border rounded-lg p-4 bg-gray-50 dark:bg-gray-900 min-h-[300px]">
-                            <div className="space-y-2 mb-4">
-                              <div className="text-sm font-medium">Subject: {editingTitle}</div>
-                              <div className="text-xs text-gray-600 dark:text-gray-400">Preview: {editingPreheader}</div>
+                          <div className="border rounded-lg bg-white dark:bg-gray-800">
+                            {/* Rich Text Editor Toolbar */}
+                            {editor && (
+                              <div className="border-b p-2 flex flex-wrap gap-1">
+                                <Button
+                                  type="button"
+                                  variant={editor.isActive('bold') ? 'default' : 'outline'}
+                                  size="sm"
+                                  onClick={() => editor.chain().focus().toggleBold().run()}
+                                >
+                                  <Bold className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant={editor.isActive('italic') ? 'default' : 'outline'}
+                                  size="sm"
+                                  onClick={() => editor.chain().focus().toggleItalic().run()}
+                                >
+                                  <Italic className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant={editor.isActive('underline') ? 'default' : 'outline'}
+                                  size="sm"
+                                  onClick={() => editor.chain().focus().toggleUnderline().run()}
+                                >
+                                  <UnderlineIcon className="h-4 w-4" />
+                                </Button>
+                                <div className="w-px h-8 bg-gray-300 mx-2" />
+                                <Button
+                                  type="button"
+                                  variant={editor.isActive({ textAlign: 'left' }) ? 'default' : 'outline'}
+                                  size="sm"
+                                  onClick={() => editor.chain().focus().setTextAlign('left').run()}
+                                >
+                                  <AlignLeft className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant={editor.isActive({ textAlign: 'center' }) ? 'default' : 'outline'}
+                                  size="sm"
+                                  onClick={() => editor.chain().focus().setTextAlign('center').run()}
+                                >
+                                  <AlignCenter className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant={editor.isActive({ textAlign: 'right' }) ? 'default' : 'outline'}
+                                  size="sm"
+                                  onClick={() => editor.chain().focus().setTextAlign('right').run()}
+                                >
+                                  <AlignRight className="h-4 w-4" />
+                                </Button>
+                                <div className="w-px h-8 bg-gray-300 mx-2" />
+                                <Button
+                                  type="button"
+                                  variant={editor.isActive('bulletList') ? 'default' : 'outline'}
+                                  size="sm"
+                                  onClick={() => editor.chain().focus().toggleBulletList().run()}
+                                >
+                                  <List className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant={editor.isActive('orderedList') ? 'default' : 'outline'}
+                                  size="sm"
+                                  onClick={() => editor.chain().focus().toggleOrderedList().run()}
+                                >
+                                  <ListOrdered className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            )}
+                            
+                            {/* Rich Text Editor Content */}
+                            <div className="p-4">
+                              <div className="space-y-2 mb-4 text-sm text-gray-600 dark:text-gray-400">
+                                <div>Subject: {editingTitle}</div>
+                                <div>Preview: {editingPreheader}</div>
+                              </div>
+                              <div className="border rounded p-4 min-h-[300px] prose prose-sm max-w-none">
+                                <EditorContent editor={editor} />
+                              </div>
                             </div>
-                            <div 
-                              className="border rounded bg-white dark:bg-gray-800 p-4 max-h-[400px] overflow-y-auto"
-                              dangerouslySetInnerHTML={{ __html: editingContent }}
-                            />
                           </div>
                           <div className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                            Note: This is a basic preview. Actual email rendering may vary across email clients.
+                            Use the formatting toolbar above to edit your email like a word document. Changes sync automatically with the HTML code.
                           </div>
                         </TabsContent>
                       </Tabs>
