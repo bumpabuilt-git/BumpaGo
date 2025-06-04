@@ -1692,13 +1692,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allHunts = await storage.getAllHunts();
       const allItems = await storage.getAllItems();
       
-      console.log(`Collection stats - Total collections found: ${allCollections.length}`);
-      console.log(`Collection stats - Sample collection dates:`, allCollections.slice(0, 5).map(c => ({
-        id: c.id,
-        submittedAt: c.submittedAt,
-        itemId: c.itemId
-      })));
-      
       // Group collections by hunt (collections -> items -> hunts)
       const collectionsByHunt = allHunts.map(hunt => {
         const huntItems = allItems.filter(item => item.huntId === hunt.id);
@@ -1706,7 +1699,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const huntCollections = allCollections.filter(collection => 
           huntItemIds.includes(collection.itemId)
         );
-        console.log(`Hunt ${hunt.name} - Items: ${huntItems.length}, Collections: ${huntCollections.length}`);
         return {
           huntId: hunt.id,
           huntName: hunt.name,
