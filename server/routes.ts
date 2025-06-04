@@ -1134,9 +1134,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       templatesSnapshot.forEach(doc => {
         const data = doc.data();
-        const templateName = data.templateName;
-        if (templateName) {
-          customTemplates[templateName] = {
+        const templateKey = data.templateKey;
+        if (templateKey) {
+          customTemplates[templateKey] = {
             content: data.emailContent,
             title: data.emailTitle,
             preheader: data.emailPreheader
@@ -1168,9 +1168,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Content and title are required' });
       }
 
+      // Map template keys to display names
+      const templateDisplayNames: Record<string, string> = {
+        welcome: 'Welcome Email',
+        verification: 'Email Verification',
+        reward: 'Reward Email', 
+        completion: 'Collection Completion'
+      };
+
       // Store template with new schema using templateName field
       const templateData = {
-        templateName: templateType,
+        templateName: templateDisplayNames[templateType] || templateType,
+        templateKey: templateType,
         emailTitle: title,
         emailPreheader: preheader || '',
         emailContent: content,
@@ -1178,6 +1187,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       console.log('Saving template with data:', templateData);
+      
+      // First, delete any existing template with the same templateKey
+      const existingTemplates = await adminDb.collection('EmailTemplates')
+        .where('templateKey', '==', templateType)
+        .get();
+      
+      for (const doc of existingTemplates.docs) {
+        await doc.ref.delete();
+        console.log('Deleted existing template with ID:', doc.id);
+      }
+      
       const docRef = await adminDb.collection('EmailTemplates').add(templateData);
       console.log('Template saved with ID:', docRef.id);
       

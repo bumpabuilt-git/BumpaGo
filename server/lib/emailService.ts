@@ -31,7 +31,7 @@ const transporter = nodemailer.createTransport({
 async function getEmailTemplate(templateType: string, defaultBuilder: () => any): Promise<any> {
   try {
     const templatesSnapshot = await adminDb.collection('EmailTemplates')
-      .where('templateName', '==', templateType)
+      .where('templateKey', '==', templateType)
       .limit(1)
       .get();
     
