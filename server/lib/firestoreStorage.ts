@@ -1292,60 +1292,66 @@ export class FirestoreStorage implements IStorage {
     console.log(`=== DAILY COLLECTIONS DEBUG START ===`);
     console.log(`Requested days: ${days}`);
 
-    // Use UTC dates for consistency with Firestore timestamps
-    const endDate = new Date();
-    endDate.setUTCHours(23, 59, 59, 999); // End of day in UTC
-    const startDate = new Date();
+    // Helper function to convert UTC timestamp to Eastern Time date string
+    const toEasternDateString = (utcDate: Date): string => {
+      // Convert to Eastern Time (UTC-5 standard, UTC-4 daylight)
+      const easternDate = new Date(utcDate.toLocaleString("en-US", {timeZone: "America/New_York"}));
+      return easternDate.toISOString().split('T')[0];
+    };
+
+    // Use Eastern Time for date calculations
+    const nowEastern = new Date(new Date().toLocaleString("en-US", {timeZone: "America/New_York"}));
+    const endDate = new Date(nowEastern);
+    endDate.setHours(23, 59, 59, 999); // End of day in Eastern
+    const startDate = new Date(nowEastern);
     startDate.setDate(startDate.getDate() - days + 1); // +1 to include today
-    startDate.setUTCHours(0, 0, 0, 0); // Start of day in UTC
+    startDate.setHours(0, 0, 0, 0); // Start of day in Eastern
 
     console.log(`Date range - Start: ${startDate.toISOString()}, End: ${endDate.toISOString()}`);
+    console.log(`Current Eastern Time: ${nowEastern.toISOString()}`);
 
     // First, let's get ALL collections to compare
     const allCollectionsSnapshot = await collections.collections.get();
     console.log(`Total collections in database: ${allCollectionsSnapshot.size}`);
 
-    // Show sample dates from all collections with both UTC and local formatting
+    // Show sample dates from all collections with both UTC and Eastern formatting
     const allDates: string[] = [];
     allCollectionsSnapshot.docs.slice(0, 10).forEach(doc => {
       const data = doc.data();
       const submittedAt = data.submittedAt?.toDate();
       if (submittedAt) {
         const utcDate = submittedAt.toISOString().split('T')[0];
-        const localDate = new Date(submittedAt.getTime() - (submittedAt.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
-        allDates.push(`${utcDate} (local: ${localDate})`);
+        const easternDate = toEasternDateString(submittedAt);
+        allDates.push(`${utcDate} (Eastern: ${easternDate})`);
       }
     });
     console.log(`Sample collection dates from all collections:`, allDates);
 
     const dailyCounts = new Map<string, number>();
     
-    // Initialize all days with 0 using UTC dates, including today
-    const today = new Date();
-    const todayStr = today.toISOString().split('T')[0];
+    // Initialize all days with 0 using Eastern Time dates
     for (let i = 0; i < days; i++) {
       const date = new Date(startDate);
       date.setDate(date.getDate() + i);
-      const dateStr = date.toISOString().split('T')[0]; // UTC date string
+      const dateStr = date.toISOString().split('T')[0]; // Eastern date string
       dailyCounts.set(dateStr, 0);
-    }
-    // Ensure today is included in case it's not already
-    if (!dailyCounts.has(todayStr)) {
-      dailyCounts.set(todayStr, 0);
     }
 
     const allKeys = Array.from(dailyCounts.keys()).sort();
     console.log(`Initialized date range keys (${allKeys.length} total):`, allKeys);
 
-    // Query collections from the past X days
+    // Query collections from the past X days (using wider UTC range to ensure we catch all Eastern Time collections)
+    const utcStartDate = new Date(startDate.getTime() - (6 * 60 * 60 * 1000)); // Start 6 hours earlier in UTC
+    const utcEndDate = new Date(endDate.getTime() + (6 * 60 * 60 * 1000)); // End 6 hours later in UTC
+    
     const snapshot = await collections.collections
-      .where('submittedAt', '>=', startDate)
-      .where('submittedAt', '<=', endDate)
+      .where('submittedAt', '>=', utcStartDate)
+      .where('submittedAt', '<=', utcEndDate)
       .get();
 
-    console.log(`Collections found in date range query: ${snapshot.size}`);
+    console.log(`Collections found in wide UTC date range query: ${snapshot.size}`);
 
-    // Count collections by day using UTC dates
+    // Count collections by day using Eastern Time dates
     let processedCount = 0;
     let skippedCount = 0;
     const sampleProcessedDates: string[] = [];
@@ -1355,17 +1361,17 @@ export class FirestoreStorage implements IStorage {
       const data = doc.data();
       const submittedAt = data.submittedAt?.toDate();
       if (submittedAt) {
-        const dateStr = submittedAt.toISOString().split('T')[0]; // UTC date string
-        if (dailyCounts.has(dateStr)) {
-          dailyCounts.set(dateStr, (dailyCounts.get(dateStr) || 0) + 1);
+        const easternDateStr = toEasternDateString(submittedAt);
+        if (dailyCounts.has(easternDateStr)) {
+          dailyCounts.set(easternDateStr, (dailyCounts.get(easternDateStr) || 0) + 1);
           processedCount++;
           if (sampleProcessedDates.length < 5) {
-            sampleProcessedDates.push(dateStr);
+            sampleProcessedDates.push(easternDateStr);
           }
         } else {
           skippedCount++;
           if (sampleSkippedDates.length < 5) {
-            sampleSkippedDates.push(`${dateStr} (${submittedAt.toISOString()})`);
+            sampleSkippedDates.push(`${easternDateStr} (${submittedAt.toISOString()})`);
           }
         }
       }
