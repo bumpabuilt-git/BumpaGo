@@ -1296,7 +1296,7 @@ export class FirestoreStorage implements IStorage {
     const endDate = new Date();
     endDate.setUTCHours(23, 59, 59, 999); // End of day in UTC
     const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
+    startDate.setDate(startDate.getDate() - days + 1); // +1 to include today
     startDate.setUTCHours(0, 0, 0, 0); // Start of day in UTC
 
     console.log(`Date range - Start: ${startDate.toISOString()}, End: ${endDate.toISOString()}`);
@@ -1320,15 +1320,22 @@ export class FirestoreStorage implements IStorage {
 
     const dailyCounts = new Map<string, number>();
     
-    // Initialize all days with 0 using UTC dates
+    // Initialize all days with 0 using UTC dates, including today
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
     for (let i = 0; i < days; i++) {
       const date = new Date(startDate);
       date.setDate(date.getDate() + i);
       const dateStr = date.toISOString().split('T')[0]; // UTC date string
       dailyCounts.set(dateStr, 0);
     }
+    // Ensure today is included in case it's not already
+    if (!dailyCounts.has(todayStr)) {
+      dailyCounts.set(todayStr, 0);
+    }
 
-    console.log(`Initialized date range keys:`, Array.from(dailyCounts.keys()).slice(0, 5), '...', Array.from(dailyCounts.keys()).slice(-3));
+    const allKeys = Array.from(dailyCounts.keys()).sort();
+    console.log(`Initialized date range keys (${allKeys.length} total):`, allKeys);
 
     // Query collections from the past X days
     const snapshot = await collections.collections
