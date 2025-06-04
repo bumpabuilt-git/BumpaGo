@@ -1289,11 +1289,29 @@ export class FirestoreStorage implements IStorage {
 
   // Analytics methods
   async getDailyCollections(days: number): Promise<any[]> {
+    console.log(`=== DAILY COLLECTIONS DEBUG START ===`);
+    console.log(`Requested days: ${days}`);
+
     const endDate = new Date();
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
 
-    console.log(`Daily collections debug - Start: ${startDate.toISOString()}, End: ${endDate.toISOString()}`);
+    console.log(`Date range - Start: ${startDate.toISOString()}, End: ${endDate.toISOString()}`);
+
+    // First, let's get ALL collections to compare
+    const allCollectionsSnapshot = await collections.collections.get();
+    console.log(`Total collections in database: ${allCollectionsSnapshot.size}`);
+
+    // Show sample dates from all collections
+    const allDates: string[] = [];
+    allCollectionsSnapshot.docs.slice(0, 10).forEach(doc => {
+      const data = doc.data();
+      const submittedAt = data.submittedAt?.toDate();
+      if (submittedAt) {
+        allDates.push(submittedAt.toISOString().split('T')[0]);
+      }
+    });
+    console.log(`Sample collection dates from all collections:`, allDates);
 
     const dailyCounts = new Map<string, number>();
     
@@ -1305,17 +1323,22 @@ export class FirestoreStorage implements IStorage {
       dailyCounts.set(dateStr, 0);
     }
 
+    console.log(`Initialized date range keys:`, Array.from(dailyCounts.keys()).slice(0, 5), '...', Array.from(dailyCounts.keys()).slice(-3));
+
     // Query collections from the past X days
     const snapshot = await collections.collections
       .where('submittedAt', '>=', startDate)
       .where('submittedAt', '<=', endDate)
       .get();
 
-    console.log(`Daily collections found in query: ${snapshot.size}`);
+    console.log(`Collections found in date range query: ${snapshot.size}`);
 
     // Count collections by day
     let processedCount = 0;
     let skippedCount = 0;
+    const sampleProcessedDates: string[] = [];
+    const sampleSkippedDates: string[] = [];
+
     snapshot.docs.forEach(doc => {
       const data = doc.data();
       const submittedAt = data.submittedAt?.toDate();
@@ -1324,16 +1347,25 @@ export class FirestoreStorage implements IStorage {
         if (dailyCounts.has(dateStr)) {
           dailyCounts.set(dateStr, (dailyCounts.get(dateStr) || 0) + 1);
           processedCount++;
+          if (sampleProcessedDates.length < 5) {
+            sampleProcessedDates.push(dateStr);
+          }
         } else {
-          console.log(`Collection outside date range: ${dateStr} (submitted: ${submittedAt.toISOString()})`);
           skippedCount++;
+          if (sampleSkippedDates.length < 5) {
+            sampleSkippedDates.push(`${dateStr} (${submittedAt.toISOString()})`);
+          }
         }
       }
     });
 
     console.log(`Processed collections: ${processedCount}, Skipped: ${skippedCount}`);
+    console.log(`Sample processed dates:`, sampleProcessedDates);
+    console.log(`Sample skipped dates:`, sampleSkippedDates);
+
     const totalFromDaily = Array.from(dailyCounts.values()).reduce((sum, count) => sum + count, 0);
-    console.log(`Total collections in daily chart: ${totalFromDaily}`);
+    console.log(`Total collections in daily aggregation: ${totalFromDaily}`);
+    console.log(`=== DAILY COLLECTIONS DEBUG END ===`);
 
     // Convert to array and sort by date
     return Array.from(dailyCounts.entries())
