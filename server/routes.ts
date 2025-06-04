@@ -1951,6 +1951,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bulk announcement email endpoint
+  app.post("/api/admin/email/send-announcement", requireAdmin, async (req, res) => {
+    try {
+      const { templateType } = req.body;
+      
+      if (!templateType) {
+        return res.status(400).json({ message: "Template type is required" });
+      }
+
+      console.log(`Sending bulk announcement with template: ${templateType}`);
+
+      // Get all active users
+      const users = await storage.getAllUsers();
+      const activeUsers = users.filter(user => user.status === 'active' && user.email);
+      
+      console.log(`Found ${activeUsers.length} active users to send announcement to`);
+
+      let sentCount = 0;
+      let failedCount = 0;
+
+      // Send emails to all active users
+      for (const user of activeUsers) {
+        try {
+          const emailSent = await emailService.sendTemplateEmail(user.email, templateType, {
+            firstName: user.firstName,
+            lastName: user.lastName,
+            userEmail: user.email
+          });
+          
+          if (emailSent) {
+            sentCount++;
+            console.log(`✅ Announcement sent to ${user.email}`);
+          } else {
+            failedCount++;
+            console.log(`❌ Failed to send announcement to ${user.email}`);
+          }
+        } catch (emailError) {
+          failedCount++;
+          console.error(`Error sending announcement to ${user.email}:`, emailError);
+        }
+      }
+
+      console.log(`Bulk announcement complete - Sent: ${sentCount}, Failed: ${failedCount}`);
+
+      res.json({ 
+        message: `Announcement sent to ${sentCount} users`,
+        sentCount,
+        failedCount,
+        totalUsers: activeUsers.length
+      });
+    } catch (error: any) {
+      console.error("Bulk announcement error:", error);
+      res.status(500).json({ message: "Failed to send announcement emails" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
