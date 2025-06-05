@@ -60,7 +60,8 @@ export interface IStorage {
   getAllCollections(): Promise<Collection[]>;
   getPendingCollections(): Promise<any[]>;
   moderateCollection(id: number, action: "approve" | "reject"): Promise<Collection>;
-  deleteCollection(id: number): Promise<void>;
+  deleteCollection(id: string | number): Promise<void>;
+  getCollectionsWithDetails(): Promise<any[]>;
 
   // Hunt completion methods
   createHuntCompletion(completion: InsertHuntCompletion): Promise<HuntCompletion>;
@@ -419,6 +420,41 @@ export class MemStorage implements IStorage {
 
     this.collections.set(id, updated);
     return updated;
+  }
+
+  async deleteCollection(id: string | number): Promise<void> {
+    // For MemStorage, we only support numeric IDs since we use Map<number, Collection>
+    const numericId = typeof id === 'string' ? parseInt(id, 10) : id;
+    if (!this.collections.has(numericId)) {
+      throw new Error(`Collection with id ${id} not found`);
+    }
+    this.collections.delete(numericId);
+  }
+
+  async getCollectionsWithDetails(): Promise<any[]> {
+    const collectionsArray = Array.from(this.collections.values());
+    const profilesArray = Array.from(this.profiles.values());
+    const usersArray = Array.from(this.users.values());
+    const locationsArray = Array.from(this.locations.values());
+
+    return collectionsArray.map(collection => {
+      const profile = profilesArray.find(p => p.id === collection.profileId);
+      const user = profile ? usersArray.find(u => u.id === profile.userId) : undefined;
+      const location = locationsArray.find(l => l.id === collection.locationId);
+
+      return {
+        id: collection.id.toString(),
+        profileId: collection.profileId,
+        itemId: collection.itemId,
+        photoUrl: collection.photoUrl || null,
+        photoStatus: collection.photoStatus || 'pending',
+        submittedAt: collection.submittedAt || new Date().toISOString(),
+        profileName: profile ? `${profile.firstName || ''} ${profile.lastName || ''}`.trim() : 'Unknown Profile',
+        userEmail: user?.email || 'Unknown Email',
+        itemName: location?.itemName || 'Unknown Item',
+        locationName: location?.name || 'Unknown Location'
+      };
+    });
   }
 
   async createHuntCompletion(insertCompletion: InsertHuntCompletion): Promise<HuntCompletion> {

@@ -2412,8 +2412,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       console.log(`Deleting collection ${id}...`);
       
-      // Delete the collection
-      await storage.deleteCollection(Number(id));
+      // Delete the collection using string ID (Firestore document ID)
+      await storage.deleteCollection(id);
       
       res.json({ success: true, message: "Collection deleted successfully" });
     } catch (error: any) {

@@ -1570,19 +1570,35 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
-  async deleteCollection(id: number): Promise<void> {
+  async deleteCollection(id: string | number): Promise<void> {
     try {
       console.log(`Firestore: Deleting collection ${id}`);
-      const snapshot = await collections.collections.where('id', '==', id).get();
       
-      if (snapshot.empty) {
-        console.log(`Firestore: Collection ${id} not found for deletion`);
-        return;
+      // If id is a string (Firestore document ID), delete directly
+      if (typeof id === 'string') {
+        const docRef = adminDb.collection('collections').doc(id);
+        const doc = await docRef.get();
+        
+        if (!doc.exists) {
+          console.log(`Firestore: Collection document ${id} not found for deletion`);
+          return;
+        }
+        
+        await docRef.delete();
+        console.log(`Firestore: Collection ${id} deleted successfully`);
+      } else {
+        // Legacy support for numeric IDs (if needed)
+        const snapshot = await adminDb.collection('collections').where('id', '==', id).get();
+        
+        if (snapshot.empty) {
+          console.log(`Firestore: Collection ${id} not found for deletion`);
+          return;
+        }
+        
+        const doc = snapshot.docs[0];
+        await doc.ref.delete();
+        console.log(`Firestore: Collection ${id} deleted successfully`);
       }
-      
-      const doc = snapshot.docs[0];
-      await doc.ref.delete();
-      console.log(`Firestore: Collection ${id} deleted successfully`);
     } catch (error: any) {
       console.error(`Firestore: Error deleting collection ${id}:`, error.message);
       throw error;
