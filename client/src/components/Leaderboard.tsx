@@ -128,7 +128,8 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
           return b.totalCollected - a.totalCollected;
         }
         return a.mostRecentSubmission - b.mostRecentSubmission;
-      }); // Show all profiles
+      })
+      .slice(0, 10); // Top 10 collectors only
   }, [allProfiles, allCollections, items, huntId]);
 
   // Calculate item leaderboard data

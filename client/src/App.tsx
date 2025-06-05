@@ -25,6 +25,7 @@ import EmailTest from "@/pages/EmailTest";
 import CollectionValidation from "@/pages/CollectionValidation";
 import Reports from "@/pages/Reports";
 import DataCleanup from "@/pages/DataCleanup";
+import CollectionModeration from "@/pages/CollectionModeration";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import { Preferences } from "@/pages/Preferences";
@@ -290,6 +291,11 @@ function Router() {
       <Route path="/admin/data-cleanup">
         <ProtectedRoute>
           <DataCleanup />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/collection-moderation">
+        <ProtectedRoute>
+          <CollectionModeration />
         </ProtectedRoute>
       </Route>
       <Route path="/preferences">

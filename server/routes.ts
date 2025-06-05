@@ -2392,6 +2392,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Collection Moderation API Routes
+  app.get("/api/admin/collections/detailed", requireAdmin, async (req, res) => {
+    try {
+      console.log("Fetching detailed collections for moderation...");
+      
+      // Get all collections with user and location details
+      const collectionsWithDetails = await storage.getCollectionsWithDetails();
+      
+      res.json(collectionsWithDetails);
+    } catch (error: any) {
+      console.error("Error fetching detailed collections:", error);
+      res.status(500).json({ message: "Failed to fetch collections" });
+    }
+  });
+
+  app.delete("/api/admin/collections/:id", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      console.log(`Deleting collection ${id}...`);
+      
+      // Delete the collection
+      await storage.deleteCollection(Number(id));
+      
+      res.json({ success: true, message: "Collection deleted successfully" });
+    } catch (error: any) {
+      console.error("Error deleting collection:", error);
+      res.status(500).json({ message: "Failed to delete collection" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
