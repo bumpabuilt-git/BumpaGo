@@ -18,6 +18,11 @@ export interface IStorage {
   generateEmailValidationCode(userId: number): Promise<string>;
   validateEmailCode(userId: number, code: string): Promise<boolean>;
   deleteUser(id: number): Promise<void>;
+  
+  // User activity tracking
+  updateUserActivity(firebaseUid: string): Promise<void>;
+  getActiveUsers(timeWindowMinutes?: number): Promise<{firebaseUid: string, lastActivity: Date, firstName: string, lastName: string}[]>;
+  cleanupInactiveUsers(): Promise<void>;
 
   // Profile methods
   getProfile(id: number): Promise<Profile | undefined>;
@@ -606,6 +611,20 @@ export class MemStorage implements IStorage {
     return Array.from(dailyCounts.entries())
       .map(([date, count]) => ({ date, count }))
       .sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  // User activity tracking - stub implementations for MemStorage
+  async updateUserActivity(firebaseUid: string): Promise<void> {
+    // Stub implementation - not used since we use Firestore
+  }
+
+  async getActiveUsers(timeWindowMinutes?: number): Promise<{firebaseUid: string, lastActivity: Date, firstName: string, lastName: string}[]> {
+    // Stub implementation - not used since we use Firestore
+    return [];
+  }
+
+  async cleanupInactiveUsers(): Promise<void> {
+    // Stub implementation - not used since we use Firestore
   }
 }
 

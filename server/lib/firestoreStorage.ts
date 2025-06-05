@@ -1,4 +1,5 @@
-import { collections } from "./firestore";
+import { collections, adminDb } from "./firestore";
+import * as admin from "firebase-admin";
 import type { IStorage } from "../storage";
 import type { 
   User, InsertUser, Profile, InsertProfile, Location, InsertLocation,
@@ -1496,6 +1497,76 @@ export class FirestoreStorage implements IStorage {
       console.log(`Firestore: Profile ${id} deleted successfully`);
     } catch (error: any) {
       console.error(`Firestore: Error deleting profile ${id}:`, error.message);
+      throw error;
+    }
+  }
+
+  // User activity tracking methods
+  async updateUserActivity(firebaseUid: string): Promise<void> {
+    try {
+      const activityRef = adminDb.collection('userActivity').doc(firebaseUid);
+      await activityRef.set({
+        lastActivity: admin.firestore.FieldValue.serverTimestamp(),
+        firebaseUid
+      }, { merge: true });
+    } catch (error: any) {
+      console.error(`Error updating user activity for ${firebaseUid}:`, error.message);
+      throw error;
+    }
+  }
+
+  async getActiveUsers(timeWindowMinutes: number = 5): Promise<{firebaseUid: string, lastActivity: Date, firstName: string, lastName: string}[]> {
+    try {
+      const cutoffTime = new Date(Date.now() - timeWindowMinutes * 60 * 1000);
+      
+      // Get activity records from the last timeWindowMinutes
+      const activitySnapshot = await adminDb.collection('userActivity')
+        .where('lastActivity', '>=', cutoffTime)
+        .get();
+      
+      const activeUsers = [];
+      
+      for (const doc of activitySnapshot.docs) {
+        const activityData = doc.data();
+        const firebaseUid = doc.id;
+        
+        // Get user details
+        const user = await this.getUserByFirebaseUid(firebaseUid);
+        if (user) {
+          activeUsers.push({
+            firebaseUid,
+            lastActivity: activityData.lastActivity?.toDate() || new Date(),
+            firstName: user.firstName,
+            lastName: user.lastName
+          });
+        }
+      }
+      
+      return activeUsers.sort((a, b) => b.lastActivity.getTime() - a.lastActivity.getTime());
+    } catch (error: any) {
+      console.error('Error getting active users:', error.message);
+      throw error;
+    }
+  }
+
+  async cleanupInactiveUsers(): Promise<void> {
+    try {
+      // Remove activity records older than 1 hour
+      const cutoffTime = new Date(Date.now() - 60 * 60 * 1000);
+      
+      const oldActivitySnapshot = await adminDb.collection('userActivity')
+        .where('lastActivity', '<', cutoffTime)
+        .get();
+      
+      const batch = adminDb.batch();
+      oldActivitySnapshot.docs.forEach((doc: any) => {
+        batch.delete(doc.ref);
+      });
+      
+      await batch.commit();
+      console.log(`Cleaned up ${oldActivitySnapshot.size} inactive user activity records`);
+    } catch (error: any) {
+      console.error('Error cleaning up inactive users:', error.message);
       throw error;
     }
   }

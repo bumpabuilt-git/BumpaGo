@@ -1888,6 +1888,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User activity tracking
+  app.post("/api/heartbeat", async (req, res) => {
+    try {
+      const firebaseUid = req.body.firebaseUid;
+      if (!firebaseUid) {
+        return res.status(400).json({ message: "Firebase UID required" });
+      }
+      
+      await storage.updateUserActivity(firebaseUid);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error updating user activity:", error);
+      res.status(500).json({ message: "Failed to update user activity" });
+    }
+  });
+
   // Reports API Routes
   app.get("/api/admin/user-stats", requireAdmin, async (req, res) => {
     try {
@@ -1921,6 +1937,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error fetching user stats:", error);
       res.status(500).json({ message: "Failed to fetch user statistics" });
+    }
+  });
+
+  app.get("/api/admin/active-users", requireAdmin, async (req, res) => {
+    try {
+      const timeWindowMinutes = parseInt(req.query.timeWindow as string) || 5;
+      const activeUsers = await storage.getActiveUsers(timeWindowMinutes);
+      
+      // Clean up old activity records
+      await storage.cleanupInactiveUsers();
+      
+      res.json({
+        activeUsers,
+        count: activeUsers.length,
+        timeWindowMinutes
+      });
+    } catch (error: any) {
+      console.error("Error fetching active users:", error);
+      res.status(500).json({ message: "Failed to fetch active users" });
     }
   });
 
