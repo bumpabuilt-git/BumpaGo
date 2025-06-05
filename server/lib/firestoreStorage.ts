@@ -1609,62 +1609,61 @@ export class FirestoreStorage implements IStorage {
           
           console.log(`Processing collection: ${JSON.stringify(collectionData, null, 2)}`);
           
-          // First, let's check what profiles exist in the database
-          const allProfilesSnapshot = await adminDb.collection('profiles').limit(5).get();
-          console.log('Sample profiles in database:');
-          allProfilesSnapshot.docs.forEach(doc => {
-            console.log(`Profile doc ID: ${doc.id}, data: ${JSON.stringify(doc.data(), null, 2)}`);
-          });
+          // Get profile information using document ID
+          const profileDoc = await adminDb.collection('profiles').doc(collectionData.profileId.toString()).get();
           
-          // Get profile information
-          const profileSnapshot = await adminDb.collection('profiles')
-            .where('id', '==', collectionData.profileId)
-            .get();
-          
-          if (profileSnapshot.empty) {
+          if (!profileDoc.exists) {
             console.log(`Profile ${collectionData.profileId} not found for collection ${collectionData.id}`);
             continue;
           }
           
-          const profileData = profileSnapshot.docs[0].data();
+          const profileData = profileDoc.data();
+          if (!profileData) {
+            console.log(`Profile data is empty for profile ${collectionData.profileId}`);
+            continue;
+          }
           console.log(`Found profile: ${JSON.stringify(profileData, null, 2)}`);
           
-          // Get user information
-          const userSnapshot = await adminDb.collection('users')
-            .where('id', '==', profileData.userId)
-            .get();
+          // Get user information using document ID
+          const userDoc = await adminDb.collection('users').doc(profileData.userId.toString()).get();
           
-          if (userSnapshot.empty) {
-            console.log(`User ${profileData.userId} not found for profile ${profileData.id}`);
+          if (!userDoc.exists) {
+            console.log(`User ${profileData.userId} not found for profile ${collectionData.profileId}`);
             continue;
           }
           
-          const userData = userSnapshot.docs[0].data();
+          const userData = userDoc.data();
+          if (!userData) {
+            console.log(`User data is empty for user ${profileData.userId}`);
+            continue;
+          }
           console.log(`Found user: ${userData.email}`);
           
-          // Get item information
-          const itemSnapshot = await adminDb.collection('items')
-            .where('id', '==', collectionData.itemId)
-            .get();
+          // Get item information using document ID
+          const itemDoc = await adminDb.collection('items').doc(collectionData.itemId.toString()).get();
           
-          if (itemSnapshot.empty) {
+          if (!itemDoc.exists) {
             console.log(`Item ${collectionData.itemId} not found for collection ${collectionData.id}`);
             continue;
           }
           
-          const itemData = itemSnapshot.docs[0].data();
+          const itemData = itemDoc.data();
+          if (!itemData) {
+            console.log(`Item data is empty for item ${collectionData.itemId}`);
+            continue;
+          }
           console.log(`Found item: ${itemData.name}`);
           
-          // Get location information
-          const locationSnapshot = await adminDb.collection('locations')
-            .where('locationId', '==', itemData.locationId)
-            .get();
+          // Get location information using locationId
+          const locationDoc = await adminDb.collection('locations').doc(itemData.locationId.toString()).get();
           
           let locationName = 'Unknown Location';
-          if (!locationSnapshot.empty) {
-            const locationData = locationSnapshot.docs[0].data();
-            locationName = locationData.name || 'Unknown Location';
-            console.log(`Found location: ${locationName}`);
+          if (locationDoc.exists) {
+            const locationData = locationDoc.data();
+            if (locationData) {
+              locationName = locationData.name || 'Unknown Location';
+              console.log(`Found location: ${locationName}`);
+            }
           } else {
             console.log(`Location ${itemData.locationId} not found for item ${itemData.id}`);
           }
