@@ -1594,7 +1594,7 @@ export class FirestoreStorage implements IStorage {
       console.log('Firestore: Fetching collections with detailed information...');
       
       // Get all collections
-      const collectionsSnapshot = await collections.collections.get();
+      const collectionsSnapshot = await adminDb.collection('collections').get();
       console.log(`Found ${collectionsSnapshot.size} collections`);
       
       const detailedCollections = [];
@@ -1603,8 +1603,10 @@ export class FirestoreStorage implements IStorage {
         const collectionData = collectionDoc.data();
         
         try {
+          console.log(`Processing collection: ${JSON.stringify(collectionData, null, 2)}`);
+          
           // Get profile information
-          const profileSnapshot = await collections.profiles
+          const profileSnapshot = await adminDb.collection('profiles')
             .where('id', '==', collectionData.profileId)
             .get();
           
@@ -1614,9 +1616,10 @@ export class FirestoreStorage implements IStorage {
           }
           
           const profileData = profileSnapshot.docs[0].data();
+          console.log(`Found profile: ${JSON.stringify(profileData, null, 2)}`);
           
           // Get user information
-          const userSnapshot = await collections.users
+          const userSnapshot = await adminDb.collection('users')
             .where('id', '==', profileData.userId)
             .get();
           
@@ -1626,9 +1629,10 @@ export class FirestoreStorage implements IStorage {
           }
           
           const userData = userSnapshot.docs[0].data();
+          console.log(`Found user: ${userData.email}`);
           
           // Get item information
-          const itemSnapshot = await collections.items
+          const itemSnapshot = await adminDb.collection('items')
             .where('id', '==', collectionData.itemId)
             .get();
           
@@ -1638,9 +1642,10 @@ export class FirestoreStorage implements IStorage {
           }
           
           const itemData = itemSnapshot.docs[0].data();
+          console.log(`Found item: ${itemData.name}`);
           
           // Get location information
-          const locationSnapshot = await collections.locations
+          const locationSnapshot = await adminDb.collection('locations')
             .where('locationId', '==', itemData.locationId)
             .get();
           
@@ -1648,10 +1653,13 @@ export class FirestoreStorage implements IStorage {
           if (!locationSnapshot.empty) {
             const locationData = locationSnapshot.docs[0].data();
             locationName = locationData.name || 'Unknown Location';
+            console.log(`Found location: ${locationName}`);
+          } else {
+            console.log(`Location ${itemData.locationId} not found for item ${itemData.id}`);
           }
           
           // Combine all the information
-          detailedCollections.push({
+          const detailedCollection = {
             id: collectionData.id,
             profileId: collectionData.profileId,
             itemId: collectionData.itemId,
@@ -1662,7 +1670,10 @@ export class FirestoreStorage implements IStorage {
             userEmail: userData.email || 'Unknown Email',
             itemName: itemData.name || 'Unknown Item',
             locationName: locationName
-          });
+          };
+          
+          console.log(`Successfully processed collection: ${JSON.stringify(detailedCollection, null, 2)}`);
+          detailedCollections.push(detailedCollection);
           
         } catch (error: any) {
           console.error(`Error processing collection ${collectionData.id}:`, error.message);
