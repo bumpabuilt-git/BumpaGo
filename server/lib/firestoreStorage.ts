@@ -1588,4 +1588,95 @@ export class FirestoreStorage implements IStorage {
       throw error;
     }
   }
+
+  async getCollectionsWithDetails(): Promise<any[]> {
+    try {
+      console.log('Firestore: Fetching collections with detailed information...');
+      
+      // Get all collections
+      const collectionsSnapshot = await collections.collections.get();
+      console.log(`Found ${collectionsSnapshot.size} collections`);
+      
+      const detailedCollections = [];
+      
+      for (const collectionDoc of collectionsSnapshot.docs) {
+        const collectionData = collectionDoc.data();
+        
+        try {
+          // Get profile information
+          const profileSnapshot = await collections.profiles
+            .where('id', '==', collectionData.profileId)
+            .get();
+          
+          if (profileSnapshot.empty) {
+            console.log(`Profile ${collectionData.profileId} not found for collection ${collectionData.id}`);
+            continue;
+          }
+          
+          const profileData = profileSnapshot.docs[0].data();
+          
+          // Get user information
+          const userSnapshot = await collections.users
+            .where('id', '==', profileData.userId)
+            .get();
+          
+          if (userSnapshot.empty) {
+            console.log(`User ${profileData.userId} not found for profile ${profileData.id}`);
+            continue;
+          }
+          
+          const userData = userSnapshot.docs[0].data();
+          
+          // Get item information
+          const itemSnapshot = await collections.items
+            .where('id', '==', collectionData.itemId)
+            .get();
+          
+          if (itemSnapshot.empty) {
+            console.log(`Item ${collectionData.itemId} not found for collection ${collectionData.id}`);
+            continue;
+          }
+          
+          const itemData = itemSnapshot.docs[0].data();
+          
+          // Get location information
+          const locationSnapshot = await collections.locations
+            .where('locationId', '==', itemData.locationId)
+            .get();
+          
+          let locationName = 'Unknown Location';
+          if (!locationSnapshot.empty) {
+            const locationData = locationSnapshot.docs[0].data();
+            locationName = locationData.name || 'Unknown Location';
+          }
+          
+          // Combine all the information
+          detailedCollections.push({
+            id: collectionData.id,
+            profileId: collectionData.profileId,
+            itemId: collectionData.itemId,
+            photoUrl: collectionData.photoUrl || null,
+            photoStatus: collectionData.photoStatus || 'pending',
+            submittedAt: collectionData.submittedAt?.toDate()?.toISOString() || new Date().toISOString(),
+            profileName: `${profileData.firstName || ''} ${profileData.lastName || ''}`.trim(),
+            userEmail: userData.email || 'Unknown Email',
+            itemName: itemData.name || 'Unknown Item',
+            locationName: locationName
+          });
+          
+        } catch (error: any) {
+          console.error(`Error processing collection ${collectionData.id}:`, error.message);
+          // Continue with next collection instead of failing completely
+          continue;
+        }
+      }
+      
+      console.log(`Firestore: Returning ${detailedCollections.length} detailed collections`);
+      return detailedCollections;
+      
+    } catch (error: any) {
+      console.error('Firestore: Error fetching collections with details:', error.message);
+      throw error;
+    }
+  }
 }
