@@ -1603,7 +1603,18 @@ export class FirestoreStorage implements IStorage {
         const collectionData = collectionDoc.data();
         
         try {
+          // Add the document ID to the collection data
+          const collectionId = collectionDoc.id;
+          collectionData.id = collectionId;
+          
           console.log(`Processing collection: ${JSON.stringify(collectionData, null, 2)}`);
+          
+          // First, let's check what profiles exist in the database
+          const allProfilesSnapshot = await adminDb.collection('profiles').limit(5).get();
+          console.log('Sample profiles in database:');
+          allProfilesSnapshot.docs.forEach(doc => {
+            console.log(`Profile doc ID: ${doc.id}, data: ${JSON.stringify(doc.data(), null, 2)}`);
+          });
           
           // Get profile information
           const profileSnapshot = await adminDb.collection('profiles')
