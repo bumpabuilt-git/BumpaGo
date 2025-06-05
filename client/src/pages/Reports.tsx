@@ -128,6 +128,61 @@ export default function Reports() {
         </Card>
       </div>
 
+      {/* Active Users Section */}
+      <Card className="mb-8">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Activity className="h-5 w-5 text-green-500" />
+              Active Users
+            </CardTitle>
+            <p className="text-sm text-muted-foreground mt-1">
+              Users who have been active in the last {timeWindow} minutes
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refetchActiveUsers()}
+              disabled={activeUsersLoading}
+            >
+              <RefreshCw className={`h-4 w-4 ${activeUsersLoading ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between mb-4">
+            <div className="text-2xl font-bold text-green-600">
+              {activeUsersData?.count || 0} active
+            </div>
+            <div className="text-sm text-muted-foreground">
+              Auto-refreshes every 30 seconds
+            </div>
+          </div>
+          
+          {activeUsersData?.activeUsers && activeUsersData.activeUsers.length > 0 ? (
+            <div className="space-y-2 max-h-60 overflow-y-auto">
+              {activeUsersData.activeUsers.map((user) => (
+                <div key={user.firebaseUid} className="flex justify-between items-center p-2 bg-muted rounded-md">
+                  <span className="font-medium">
+                    {user.firstName} {user.lastName}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {new Date(user.lastActivity).toLocaleTimeString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center text-muted-foreground py-4">
+              No active users in the last {timeWindow} minutes
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <Card>
           <CardHeader>
