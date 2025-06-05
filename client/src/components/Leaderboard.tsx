@@ -128,8 +128,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
           return b.totalCollected - a.totalCollected;
         }
         return a.mostRecentSubmission - b.mostRecentSubmission;
-      })
-      .slice(0, 10); // Top 10 only
+      }); // Show all profiles
   }, [allProfiles, allCollections, items, huntId]);
 
   // Calculate item leaderboard data
@@ -194,8 +193,7 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
           return b.lastCollected._seconds - a.lastCollected._seconds;
         }
         return a.lastCollected ? -1 : 1;
-      })
-      .slice(0, 10); // Top 10 only
+      }); // Show all items
   }, [allCollections, items, locations, huntId]);
 
 
