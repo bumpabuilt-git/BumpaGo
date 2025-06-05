@@ -33,6 +33,7 @@ interface ActiveUsersResponse {
     lastActivity: Date;
     firstName: string;
     lastName: string;
+    email: string;
   }[];
   count: number;
   timeWindowMinutes: number;
@@ -167,7 +168,7 @@ export default function Reports() {
               {activeUsersData.activeUsers.map((user) => (
                 <div key={user.firebaseUid} className="flex justify-between items-center p-2 bg-muted rounded-md">
                   <span className="font-medium">
-                    {user.firstName} {user.lastName}
+                    {user.email}
                   </span>
                   <span className="text-sm text-muted-foreground">
                     {new Date(user.lastActivity).toLocaleTimeString()}

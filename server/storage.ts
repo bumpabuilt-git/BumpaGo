@@ -21,7 +21,7 @@ export interface IStorage {
   
   // User activity tracking
   updateUserActivity(firebaseUid: string): Promise<void>;
-  getActiveUsers(timeWindowMinutes?: number): Promise<{firebaseUid: string, lastActivity: Date, firstName: string, lastName: string}[]>;
+  getActiveUsers(timeWindowMinutes?: number): Promise<{firebaseUid: string, lastActivity: Date, firstName: string, lastName: string, email: string}[]>;
   cleanupInactiveUsers(): Promise<void>;
 
   // Profile methods

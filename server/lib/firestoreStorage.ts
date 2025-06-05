@@ -1536,7 +1536,8 @@ export class FirestoreStorage implements IStorage {
             firebaseUid,
             lastActivity: activityData.lastActivity?.toDate() || new Date(),
             firstName: user.firstName,
-            lastName: user.lastName
+            lastName: user.lastName,
+            email: user.email
           });
         }
       }
