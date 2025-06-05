@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, UserPlus, Package, Calendar, BarChart3 } from "lucide-react";
+import { Users, UserPlus, Package, Calendar, BarChart3, Activity, RefreshCw } from "lucide-react";
 import Layout from "@/components/Layout";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
 interface UserStats {
   newUsers: number;
@@ -25,7 +27,20 @@ interface DailyCollection {
   count: number;
 }
 
+interface ActiveUsersResponse {
+  activeUsers: {
+    firebaseUid: string;
+    lastActivity: Date;
+    firstName: string;
+    lastName: string;
+  }[];
+  count: number;
+  timeWindowMinutes: number;
+}
+
 export default function Reports() {
+  const [timeWindow, setTimeWindow] = useState(5);
+  
   const { data: userStats, isLoading } = useQuery<UserStats>({
     queryKey: ['/api/admin/user-stats'],
   });
@@ -36,6 +51,11 @@ export default function Reports() {
 
   const { data: dailyCollections } = useQuery<DailyCollection[]>({
     queryKey: ['/api/admin/daily-collections?days=30'],
+  });
+
+  const { data: activeUsersData, isLoading: activeUsersLoading, refetch: refetchActiveUsers } = useQuery<ActiveUsersResponse>({
+    queryKey: ['/api/admin/active-users', timeWindow],
+    refetchInterval: 30000, // Refresh every 30 seconds
   });
 
   if (isLoading || collectionStatsLoading) {

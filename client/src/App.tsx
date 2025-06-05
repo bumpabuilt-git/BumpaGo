@@ -37,6 +37,7 @@ import MetaTags from "@/components/MetaTags";
 import { usePasswordReset } from "@/hooks/usePasswordReset";
 import { useEmailVerification } from "@/hooks/useEmailVerification";
 import { useProfileCheck } from "@/hooks/useProfileCheck";
+import { useHeartbeat } from "@/hooks/useHeartbeat";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 
@@ -70,6 +71,9 @@ function Router() {
   const { showEmailVerification, handleEmailVerificationComplete } = useEmailVerification();
   const { needsOnboarding, checkingProfiles } = useProfileCheck();
   const { setPendingQRCode, setPendingItem, pendingItem } = useQRCode();
+  
+  // Initialize heartbeat system for logged-in users
+  useHeartbeat();
 
   // Check for QR code, email verification, and redirect in URL when app loads
   useEffect(() => {
