@@ -1,5 +1,5 @@
 import { initializeApp, getApps, cert } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
 // Initialize Firebase Admin if not already initialized
 if (!getApps().length) {
@@ -59,3 +59,6 @@ export const collections = {
   raffleEntries: adminDb.collection('raffle_entries'),
   raffleResults: adminDb.collection('raffle_results'),
 };
+
+// Export FieldValue for use in other files
+export { FieldValue };

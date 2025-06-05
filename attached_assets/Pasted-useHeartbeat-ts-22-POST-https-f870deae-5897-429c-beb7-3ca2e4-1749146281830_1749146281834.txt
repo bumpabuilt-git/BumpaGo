@@ -1,0 +1,124 @@
+useHeartbeat.ts:22 
+            
+            
+           POST https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/api/heartbeat 500 (Internal Server Error)
+window.fetch @ Network.js:219
+sendHeartbeat @ useHeartbeat.ts:22
+setInterval
+(anonymous) @ useHeartbeat.ts:40
+commitHookEffectListMount @ chunk-WERSD76P.js?v=89652f98:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=89652f98:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=89652f98:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=89652f98:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=89652f98:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=89652f98:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=89652f98:19447
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=89652f98:18868
+flushSyncCallbacks @ chunk-WERSD76P.js?v=89652f98:9119
+commitRootImpl @ chunk-WERSD76P.js?v=89652f98:19432
+commitRoot @ chunk-WERSD76P.js?v=89652f98:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=89652f98:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=89652f98:18718
+workLoop @ chunk-WERSD76P.js?v=89652f98:197
+flushWork @ chunk-WERSD76P.js?v=89652f98:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=89652f98:384Understand this error
+useHeartbeat.ts:22 
+            
+            
+           POST https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/api/heartbeat 500 (Internal Server Error)
+window.fetch @ Network.js:219
+sendHeartbeat @ useHeartbeat.ts:22
+setInterval
+(anonymous) @ useHeartbeat.ts:40
+commitHookEffectListMount @ chunk-WERSD76P.js?v=89652f98:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=89652f98:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=89652f98:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=89652f98:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=89652f98:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=89652f98:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=89652f98:19447
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=89652f98:18868
+flushSyncCallbacks @ chunk-WERSD76P.js?v=89652f98:9119
+commitRootImpl @ chunk-WERSD76P.js?v=89652f98:19432
+commitRoot @ chunk-WERSD76P.js?v=89652f98:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=89652f98:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=89652f98:18718
+workLoop @ chunk-WERSD76P.js?v=89652f98:197
+flushWork @ chunk-WERSD76P.js?v=89652f98:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=89652f98:384Understand this error
+useHeartbeat.ts:22 
+            
+            
+           POST https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/api/heartbeat 500 (Internal Server Error)
+window.fetch @ Network.js:219
+sendHeartbeat @ useHeartbeat.ts:22
+setInterval
+(anonymous) @ useHeartbeat.ts:40
+commitHookEffectListMount @ chunk-WERSD76P.js?v=89652f98:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=89652f98:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=89652f98:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=89652f98:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=89652f98:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=89652f98:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=89652f98:19447
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=89652f98:18868
+flushSyncCallbacks @ chunk-WERSD76P.js?v=89652f98:9119
+commitRootImpl @ chunk-WERSD76P.js?v=89652f98:19432
+commitRoot @ chunk-WERSD76P.js?v=89652f98:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=89652f98:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=89652f98:18718
+workLoop @ chunk-WERSD76P.js?v=89652f98:197
+flushWork @ chunk-WERSD76P.js?v=89652f98:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=89652f98:384Understand this error
+useHeartbeat.ts:22 
+            
+            
+           POST https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/api/heartbeat 500 (Internal Server Error)
+window.fetch @ Network.js:219
+sendHeartbeat @ useHeartbeat.ts:22
+setInterval
+(anonymous) @ useHeartbeat.ts:40
+commitHookEffectListMount @ chunk-WERSD76P.js?v=89652f98:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=89652f98:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=89652f98:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=89652f98:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=89652f98:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=89652f98:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=89652f98:19447
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=89652f98:18868
+flushSyncCallbacks @ chunk-WERSD76P.js?v=89652f98:9119
+commitRootImpl @ chunk-WERSD76P.js?v=89652f98:19432
+commitRoot @ chunk-WERSD76P.js?v=89652f98:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=89652f98:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=89652f98:18718
+workLoop @ chunk-WERSD76P.js?v=89652f98:197
+flushWork @ chunk-WERSD76P.js?v=89652f98:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=89652f98:384Understand this error
+useHeartbeat.ts:22 
+            
+            
+           POST https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/api/heartbeat 500 (Internal Server Error)
+window.fetch @ Network.js:219
+sendHeartbeat @ useHeartbeat.ts:22
+setInterval
+(anonymous) @ useHeartbeat.ts:40
+commitHookEffectListMount @ chunk-WERSD76P.js?v=89652f98:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=89652f98:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=89652f98:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=89652f98:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=89652f98:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=89652f98:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=89652f98:19447
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=89652f98:18868
+flushSyncCallbacks @ chunk-WERSD76P.js?v=89652f98:9119
+commitRootImpl @ chunk-WERSD76P.js?v=89652f98:19432
+commitRoot @ chunk-WERSD76P.js?v=89652f98:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=89652f98:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=89652f98:18718
+workLoop @ chunk-WERSD76P.js?v=89652f98:197
+flushWork @ chunk-WERSD76P.js?v=89652f98:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=89652f98:384Understand this error
+useHeartbeat.ts:22 
+            
+            
+           POST https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/api/heartbeat 500 (Internal Server Error)

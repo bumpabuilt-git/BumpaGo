@@ -1,5 +1,4 @@
-import { collections, adminDb } from "./firestore";
-import * as admin from "firebase-admin";
+import { collections, adminDb, FieldValue } from "./firestore";
 import type { IStorage } from "../storage";
 import type { 
   User, InsertUser, Profile, InsertProfile, Location, InsertLocation,
@@ -1506,7 +1505,7 @@ export class FirestoreStorage implements IStorage {
     try {
       const activityRef = adminDb.collection('userActivity').doc(firebaseUid);
       await activityRef.set({
-        lastActivity: admin.firestore.FieldValue.serverTimestamp(),
+        lastActivity: FieldValue.serverTimestamp(),
         firebaseUid
       }, { merge: true });
     } catch (error: any) {
