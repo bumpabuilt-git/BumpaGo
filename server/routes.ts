@@ -13,6 +13,7 @@ import * as emailService from "./lib/emailService";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb } from "./lib/firestore";
 import { requireAdmin } from "./adminAuth";
+import * as emailJobService from "./lib/emailJobService";
 
 // Rate limiting for user creation (in-memory cache)
 const userCreationAttempts = new Map<string, number>();
@@ -2093,129 +2094,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Track ongoing announcements to prevent duplicates
-  const ongoingAnnouncements = new Set();
-
-  // Bulk announcement email endpoint - uses unified template system
-  app.post("/api/admin/email/send-announcement", requireAdmin, async (req, res) => {
-    const announcementId = Math.random().toString(36).substring(7);
-    const { templateKey } = req.body;
-    
+  // New job queue email announcement endpoint
+  app.post("/api/admin/email/schedule-announcement", requireAdmin, async (req, res) => {
     try {
+      const { templateKey, templateName, scheduledAt } = req.body;
       
       if (!templateKey) {
         return res.status(400).json({ message: "Template key is required" });
       }
-
-      // Check if this template announcement is already in progress
-      if (ongoingAnnouncements.has(templateKey)) {
-        console.log(`[${announcementId}] ⚠️ DUPLICATE REQUEST BLOCKED - Announcement for template '${templateKey}' already in progress`);
-        return res.status(409).json({ 
-          message: "Announcement for this template is already in progress",
-          templateKey,
-          announcementId
-        });
+      
+      if (!templateName) {
+        return res.status(400).json({ message: "Template name is required" });
       }
 
-      // Mark this announcement as in progress
-      ongoingAnnouncements.add(templateKey);
-
-      console.log(`[${announcementId}] STARTING bulk announcement with template: ${templateKey}`);
-
-      const { sendTemplateEmail } = await import('./lib/emailService');
-
-      // Get all active users who have opted in to announcements
-      console.log(`[${announcementId}] Fetching all users from storage...`);
-      const users = await storage.getAllUsers();
-      console.log(`[${announcementId}] Retrieved ${users.length} total users from storage`);
+      let scheduleDate = new Date();
       
-      const activeUsers = users.filter(user => {
-        // Filter for active users with email addresses
-        if (user.status !== 'active' || !user.email) {
-          return false;
-        }
+      // If scheduledAt is provided, use it; otherwise schedule immediately
+      if (scheduledAt) {
+        scheduleDate = new Date(scheduledAt);
         
-        // Check if user has opted in to announcements
-        const emailPrefs = user.emailPreferences;
-        if (!emailPrefs || typeof emailPrefs !== 'object') {
-          // If no preferences set, exclude from announcements
-          return false;
-        }
-        
-        // Check announcements preference specifically - must be explicitly true
-        return (emailPrefs as any).announcements === true;
-      });
-      
-      console.log(`[${announcementId}] Found ${activeUsers.length} active users who have opted in to announcements`);
-
-      let sentCount = 0;
-      let failedCount = 0;
-      const totalUsers = activeUsers.length;
-
-      // Broadcast initial progress
-      broadcastProgress(0, totalUsers, true);
-
-      // Send emails to all active users using unified template system
-      const userEmails = new Set(); // Track emails to prevent duplicates
-      
-      console.log(`[${announcementId}] BEGINNING email send loop...`);
-      for (const user of activeUsers) {
-        // Check if we've already processed this email
-        if (userEmails.has(user.email)) {
-          console.log(`[${announcementId}] ⚠️ Skipping duplicate email: ${user.email}`);
-          continue;
-        }
-        userEmails.add(user.email);
-        
-        try {
-          console.log(`[${announcementId}] 📧 Processing announcement for: ${user.email} (${user.firstName})`);
-          const emailSent = await sendTemplateEmail(user.email, user.firstName, templateKey);
-          
-          if (emailSent) {
-            sentCount++;
-            console.log(`[${announcementId}] ✅ Announcement sent to ${user.email}`);
-          } else {
-            failedCount++;
-            console.log(`[${announcementId}] ❌ Failed to send announcement to ${user.email}`);
-          }
-          
-          // Broadcast progress update after each email
-          broadcastProgress(sentCount + failedCount, totalUsers, true);
-          
-        } catch (emailError) {
-          failedCount++;
-          console.error(`[${announcementId}] Error sending announcement to ${user.email}:`, emailError);
-          
-          // Broadcast progress update on error too
-          broadcastProgress(sentCount + failedCount, totalUsers, true);
+        // Validate that the scheduled time is in the future
+        if (scheduleDate <= new Date()) {
+          return res.status(400).json({ message: "Scheduled time must be in the future" });
         }
       }
 
-      console.log(`[${announcementId}] COMPLETED bulk announcement - Sent: ${sentCount}, Failed: ${failedCount}`);
+      const jobId = await emailJobService.createEmailJob(
+        templateKey,
+        templateName,
+        scheduleDate
+      );
 
-      // Broadcast final progress (completed)
-      broadcastProgress(sentCount + failedCount, totalUsers, false);
-
-      // Remove from ongoing announcements
-      ongoingAnnouncements.delete(templateKey);
+      console.log(`Created email job ${jobId} for template ${templateKey} scheduled at ${scheduleDate}`);
 
       res.json({ 
-        message: `Announcement sent to ${sentCount} users`,
-        sentCount,
-        failedCount,
-        totalUsers: activeUsers.length
+        message: "Email announcement scheduled successfully",
+        jobId,
+        scheduledAt: scheduleDate
       });
     } catch (error: any) {
-      console.error(`[${announcementId}] Bulk announcement error:`, error);
+      console.error("Error scheduling email announcement:", error);
+      res.status(500).json({ message: "Failed to schedule email announcement" });
+    }
+  });
+
+  // Get all email jobs
+  app.get("/api/admin/email/jobs", requireAdmin, async (req, res) => {
+    try {
+      const jobs = await emailJobService.getEmailJobs();
+      res.json(jobs);
+    } catch (error: any) {
+      console.error("Error fetching email jobs:", error);
+      res.status(500).json({ message: "Failed to fetch email jobs" });
+    }
+  });
+
+  // Update email job (for editing scheduled jobs)
+  app.put("/api/admin/email/jobs/:jobId", requireAdmin, async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const { templateKey, templateName, scheduledAt } = req.body;
       
-      // Broadcast progress completion on error
-      broadcastProgress(0, 0, false);
+      const updates: any = {};
       
-      // Remove from ongoing announcements on error
-      if (templateKey) {
-        ongoingAnnouncements.delete(templateKey);
+      if (templateKey) updates.templateKey = templateKey;
+      if (templateName) updates.templateName = templateName;
+      if (scheduledAt) {
+        const scheduleDate = new Date(scheduledAt);
+        if (scheduleDate <= new Date()) {
+          return res.status(400).json({ message: "Scheduled time must be in the future" });
+        }
+        updates.scheduledAt = scheduleDate;
       }
-      res.status(500).json({ message: "Failed to send announcement emails" });
+
+      await emailJobService.updateEmailJob(jobId, updates);
+      
+      res.json({ message: "Email job updated successfully" });
+    } catch (error: any) {
+      console.error("Error updating email job:", error);
+      res.status(500).json({ message: "Failed to update email job" });
+    }
+  });
+
+  // Delete/cancel email job
+  app.delete("/api/admin/email/jobs/:jobId", requireAdmin, async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      
+      await emailJobService.deleteEmailJob(jobId);
+      
+      res.json({ message: "Email job cancelled successfully" });
+    } catch (error: any) {
+      console.error("Error cancelling email job:", error);
+      res.status(500).json({ message: "Failed to cancel email job" });
     }
   });
 
@@ -2505,6 +2476,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log('WebSocket client connected');
     wsClients.add(ws);
     
+    // Share WebSocket clients with email job service
+    emailJobService.setWebSocketClients(wsClients);
+    
     ws.on('close', () => {
       console.log('WebSocket client disconnected');
       wsClients.delete(ws);
@@ -2515,6 +2489,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       wsClients.delete(ws);
     });
   });
+  
+  // Start the email job scheduler
+  emailJobService.startJobScheduler();
   
   return httpServer;
 }

@@ -198,7 +198,32 @@ export type HuntCompletion = typeof huntCompletions.$inferSelect;
 export type InsertHuntCompletion = z.infer<typeof insertHuntCompletionSchema>;
 
 export type RaffleEntry = typeof raffleEntries.$inferSelect;
+
+// Email Jobs table for scheduling and tracking email campaigns
+export const emailJobs = pgTable("email_jobs", {
+  id: text("id").primaryKey(), // UUID
+  templateKey: text("template_key").notNull(),
+  templateName: text("template_name").notNull(),
+  status: text("status").notNull().default("scheduled"), // scheduled, running, completed, failed, retrying
+  scheduledAt: timestamp("scheduled_at").notNull(),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  totalUsers: integer("total_users").default(0),
+  sentCount: integer("sent_count").default(0),
+  failedCount: integer("failed_count").default(0),
+  failedEmails: text("failed_emails").array().default([]), // Track which emails failed for retry
+  retryOfJobId: text("retry_of_job_id"), // Links retry jobs to original job
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
 export type InsertRaffleEntry = z.infer<typeof insertRaffleEntrySchema>;
 
 export type RaffleResult = typeof raffleResults.$inferSelect;
 export type InsertRaffleResult = z.infer<typeof insertRaffleResultSchema>;
+
+export const insertEmailJobSchema = createInsertSchema(emailJobs).omit({
+  createdAt: true,
+});
+
+export type EmailJob = typeof emailJobs.$inferSelect;
+export type InsertEmailJob = z.infer<typeof insertEmailJobSchema>;
