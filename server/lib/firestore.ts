@@ -51,21 +51,13 @@ const getProjectConfig = () => {
   
   let config;
   
-  if (isDev) {
-    console.log('🔧 Server using DEVELOPMENT Firebase project (bumpago-dev)');
-    config = {
-      projectId: process.env.VITE_FIREBASE_DEV_PROJECT_ID,
-      clientEmail: process.env.FIREBASE_DEV_CLIENT_EMAIL,
-      privateKey: process.env.FIREBASE_DEV_PRIVATE_KEY
-    };
-  } else {
-    console.log('🚀 Server using PRODUCTION Firebase project (bumpa-scavenger-hunt)');
-    config = {
-      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
-      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-      privateKey: process.env.FIREBASE_PRIVATE_KEY
-    };
-  }
+  // TEMPORARY FIX: Force development database for all environments until production is fixed
+  console.log('⚠️ TEMPORARY: Using DEVELOPMENT Firebase project for all environments');
+  config = {
+    projectId: process.env.VITE_FIREBASE_DEV_PROJECT_ID,
+    clientEmail: process.env.FIREBASE_DEV_CLIENT_EMAIL,
+    privateKey: process.env.FIREBASE_DEV_PRIVATE_KEY
+  };
   
   // Validate configuration
   const missing = [];
