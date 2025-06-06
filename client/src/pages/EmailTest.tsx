@@ -392,12 +392,12 @@ export default function EmailTest() {
       console.log('Template data:', template);
       if (template) {
         setEditingTemplateName(selectedTemplate);
-        // Try different possible field names since the structure might vary
-        setEditingTitle(template.contentTitle || template.emailTitle || template.subject || '');
-        setEditingPreheader(template.contentPreheader || template.emailPreheader || template.preheader || '');
-        setEditingContent(template.contentBody || template.emailContent || template.content || template.body || '');
+        // Use the correct field names from the template data structure
+        setEditingTitle(template.title || template.contentTitle || template.emailTitle || template.subject || '');
+        setEditingPreheader(template.preheader || template.contentPreheader || template.emailPreheader || '');
+        setEditingContent(template.content || template.contentBody || template.emailContent || template.body || '');
         if (editor) {
-          editor.commands.setContent(template.contentBody || template.emailContent || template.content || template.body || '');
+          editor.commands.setContent(template.content || template.contentBody || template.emailContent || template.body || '');
         }
       }
     } else if (selectedTemplate === 'new') {
