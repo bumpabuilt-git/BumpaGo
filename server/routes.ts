@@ -2675,6 +2675,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/admin/email-jobs/:id", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { templateKey, templateName, scheduledAt } = req.body;
+      const emailJobsCollection = collections.emailJobs;
+      
+      if (!templateKey || !templateName || !scheduledAt) {
+        return res.status(400).json({ message: "templateKey, templateName, and scheduledAt are required" });
+      }
+
+      const scheduledDate = new Date(scheduledAt);
+      if (isNaN(scheduledDate.getTime())) {
+        return res.status(400).json({ message: "Invalid scheduledAt date" });
+      }
+
+      // Only allow editing of scheduled jobs
+      const jobDoc = await emailJobsCollection.doc(id).get();
+      if (!jobDoc.exists) {
+        return res.status(404).json({ message: "Email job not found" });
+      }
+      
+      const jobData = jobDoc.data();
+      if (jobData?.status !== 'scheduled') {
+        return res.status(400).json({ message: "Can only edit scheduled jobs" });
+      }
+
+      // Update the job
+      const updatedJobData = {
+        ...jobData,
+        templateKey,
+        templateName,
+        scheduledAt: scheduledDate,
+        updatedAt: new Date()
+      };
+
+      await emailJobsCollection.doc(id).update(updatedJobData);
+      
+      // Broadcast update to WebSocket clients
+      broadcastEmailJobUpdate({ id, ...updatedJobData });
+      
+      res.json({ success: true, message: "Email job updated successfully", job: updatedJobData });
+    } catch (error: any) {
+      console.error("Error updating email job:", error);
+      res.status(500).json({ message: "Failed to update email job" });
+    }
+  });
+
   app.delete("/api/admin/email-jobs/:id", requireAdmin, async (req, res) => {
     try {
       const { id } = req.params;

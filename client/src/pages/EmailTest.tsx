@@ -40,6 +40,10 @@ export default function EmailTest() {
   const [scheduledDateTime, setScheduledDateTime] = useState('');
   const [showDeleteJobModal, setShowDeleteJobModal] = useState(false);
   const [jobToDelete, setJobToDelete] = useState<any>(null);
+  const [showEditJobModal, setShowEditJobModal] = useState(false);
+  const [jobToEdit, setJobToEdit] = useState<any>(null);
+  const [editJobTemplate, setEditJobTemplate] = useState('');
+  const [editJobDateTime, setEditJobDateTime] = useState('');
   const websocketRef = useRef<WebSocket | null>(null);
   
   const { toast } = useToast();
@@ -156,6 +160,33 @@ export default function EmailTest() {
         variant: "destructive",
         title: "Deletion Failed",
         description: error.message || "Failed to delete email job",
+      });
+    },
+  });
+
+  // Edit email job mutation
+  const editEmailJobMutation = useMutation({
+    mutationFn: ({ jobId, templateKey, templateName, scheduledAt }: any) =>
+      fetch(`/api/admin/email-jobs/${jobId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templateKey, templateName, scheduledAt }),
+      }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "Job Updated",
+        description: "Email job has been updated successfully",
+      });
+      setShowEditJobModal(false);
+      setJobToEdit(null);
+      setEditJobTemplate('');
+      setEditJobDateTime('');
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: error.message || "Failed to update email job",
       });
     },
   });
@@ -551,6 +582,74 @@ export default function EmailTest() {
     }
   };
 
+  const handleEditJob = (job: any) => {
+    setJobToEdit(job);
+    setEditJobTemplate(job.templateKey);
+    
+    // Convert the scheduled time back to datetime-local format
+    try {
+      let scheduleDate;
+      if (job.scheduledAt && typeof job.scheduledAt.toDate === 'function') {
+        scheduleDate = job.scheduledAt.toDate();
+      } else if (job.scheduledAt && typeof job.scheduledAt._seconds === 'number') {
+        scheduleDate = new Date(job.scheduledAt._seconds * 1000);
+      } else {
+        scheduleDate = new Date(job.scheduledAt);
+      }
+      
+      const year = scheduleDate.getFullYear();
+      const month = String(scheduleDate.getMonth() + 1).padStart(2, '0');
+      const day = String(scheduleDate.getDate()).padStart(2, '0');
+      const hours = String(scheduleDate.getHours()).padStart(2, '0');
+      const minutes = String(scheduleDate.getMinutes()).padStart(2, '0');
+      
+      setEditJobDateTime(`${year}-${month}-${day}T${hours}:${minutes}`);
+    } catch (error) {
+      console.error('Error parsing schedule date:', error);
+      setEditJobDateTime('');
+    }
+    
+    setShowEditJobModal(true);
+  };
+
+  const handleEditJobSave = () => {
+    if (!editJobTemplate || !editJobDateTime) {
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please select a template and schedule time",
+      });
+      return;
+    }
+
+    // Convert the edited datetime back to UTC using the same logic as scheduling
+    const [datePart, timePart] = editJobDateTime.split('T');
+    const [year, month, day] = datePart.split('-').map(Number);
+    const [hour, minute] = timePart.split(':').map(Number);
+    
+    const easternDate = new Date();
+    easternDate.setFullYear(year, month - 1, day);
+    easternDate.setHours(hour, minute, 0, 0);
+    
+    const now = new Date();
+    const januaryOffset = new Date(now.getFullYear(), 0, 1).getTimezoneOffset();
+    const julyOffset = new Date(now.getFullYear(), 6, 1).getTimezoneOffset();
+    const isDST = Math.max(januaryOffset, julyOffset) !== now.getTimezoneOffset();
+    const easternOffsetHours = isDST ? -4 : -5;
+    
+    const utcDate = new Date(easternDate.getTime() - (easternOffsetHours * 60 * 60 * 1000));
+    
+    const template = templates && (templates as any)[editJobTemplate];
+    const templateName = template?.contentTitle || getTemplateDisplayName(editJobTemplate);
+
+    editEmailJobMutation.mutate({
+      jobId: jobToEdit.id,
+      templateKey: editJobTemplate,
+      templateName,
+      scheduledAt: utcDate.toISOString()
+    });
+  };
+
   return (
     <Layout>
       <div className="p-6">
@@ -906,14 +1005,26 @@ export default function EmailTest() {
                               {/* Action Buttons */}
                               <div className="flex gap-2">
                                 {job.status === 'scheduled' && (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => handleDeleteJob(job)}
-                                    disabled={deleteEmailJobMutation.isPending}
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
+                                  <>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleEditJob(job)}
+                                      disabled={editEmailJobMutation.isPending}
+                                      className="text-blue-600 hover:text-blue-700"
+                                    >
+                                      <Edit3 className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleDeleteJob(job)}
+                                      disabled={deleteEmailJobMutation.isPending}
+                                      className="text-red-600 hover:text-red-700"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </>
                                 )}
                               </div>
                             </div>
@@ -1036,6 +1147,91 @@ export default function EmailTest() {
                 className="bg-red-600 hover:bg-red-700"
               >
                 {deleteEmailJobMutation.isPending ? "Deleting..." : "Delete Campaign"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Email Job Modal */}
+        <Dialog open={showEditJobModal} onOpenChange={setShowEditJobModal}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Edit3 className="h-5 w-5 text-blue-600" />
+                Edit Scheduled Email Campaign
+              </DialogTitle>
+              <DialogDescription>
+                Modify the template or schedule time for this email campaign
+              </DialogDescription>
+            </DialogHeader>
+            
+            {jobToEdit && (
+              <div className="space-y-4">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-blue-800">
+                      Current Campaign: {jobToEdit.templateName}
+                    </p>
+                    <p className="text-sm text-blue-600">
+                      Recipients: {jobToEdit.totalUsers} users
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="editJobTemplate">Email Template</Label>
+                    <Select value={editJobTemplate} onValueChange={setEditJobTemplate}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose a template" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {templatesLoading ? (
+                          <SelectItem value="loading">Loading templates...</SelectItem>
+                        ) : templates ? (
+                          Object.keys(templates).map((key) => (
+                            <SelectItem key={key} value={key}>
+                              {getTemplateDisplayName(key)}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value="error">Failed to load templates</SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="editJobDateTime">Schedule Time (Eastern Time)</Label>
+                    <Input
+                      id="editJobDateTime"
+                      type="datetime-local"
+                      value={editJobDateTime}
+                      onChange={(e) => setEditJobDateTime(e.target.value)}
+                      min={getCurrentEasternTime()}
+                    />
+                    <p className="text-xs text-gray-500">
+                      Times are in Eastern Time (New York). Must be in the future.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setShowEditJobModal(false)}
+                disabled={editEmailJobMutation.isPending}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleEditJobSave}
+                disabled={editEmailJobMutation.isPending || !editJobTemplate || !editJobDateTime}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                {editEmailJobMutation.isPending ? "Updating..." : "Update Campaign"}
               </Button>
             </DialogFooter>
           </DialogContent>
