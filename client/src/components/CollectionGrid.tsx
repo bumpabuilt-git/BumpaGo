@@ -34,10 +34,10 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
     queryKey: ["/api/admin/hunts"],
   });
 
-  // Filter items by hunt if huntId is provided
+  // Filter items by hunt if huntId is provided, and only show active items
   const filteredItems = huntId 
-    ? items?.filter((item: any) => item.huntId === huntId) 
-    : items;
+    ? items?.filter((item: any) => item.huntId === huntId && item.isActive === true) 
+    : items?.filter((item: any) => item.isActive === true);
 
   // Debug logging
   console.log("CollectionGrid - profileId:", profileId);

@@ -62,9 +62,9 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
 
   const activeHunt = getActiveHunt();
   
-  // Filter items by active hunt
+  // Filter items by active hunt and only show active items
   const filteredItems = activeHunt && items 
-    ? items.filter((item: any) => item.huntId === activeHunt.id) 
+    ? items.filter((item: any) => item.huntId === activeHunt.id && item.isActive === true) 
     : [];
 
   // Get global collection count for an item (deduplicated by profile)
