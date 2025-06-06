@@ -285,6 +285,12 @@ export default function EmailTest() {
     refetchInterval: 30000, // Refetch every 30 seconds
   });
 
+  // Fetch user count for announcement confirmation
+  const { data: userCount, isLoading: userCountLoading } = useQuery({
+    queryKey: ['/api/admin/users/count'],
+    enabled: showScheduleModal, // Only fetch when modal is open
+  });
+
   const testConnectionMutation = useMutation({
     mutationFn: () => fetch('/api/admin/email/test-connection', {
       method: 'POST',
@@ -1133,6 +1139,13 @@ export default function EmailTest() {
             </DialogTitle>
             <DialogDescription>
               Schedule "{getTemplateDisplayName(selectedAnnouncementTemplate)}" to be sent to all active users.
+              {userCountLoading ? (
+                <span className="block mt-2 text-sm text-gray-600">Loading user count...</span>
+              ) : userCount ? (
+                <span className="block mt-2 text-sm font-medium text-blue-600">
+                  This email will be sent to {userCount.activeUsers} active user{userCount.activeUsers !== 1 ? 's' : ''}.
+                </span>
+              ) : null}
             </DialogDescription>
           </DialogHeader>
           

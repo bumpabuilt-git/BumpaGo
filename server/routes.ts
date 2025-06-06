@@ -1468,6 +1468,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/admin/users/count", requireAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      const activeUsers = users.filter(user => user.status === 'active');
+      res.json({ 
+        totalUsers: users.length,
+        activeUsers: activeUsers.length 
+      });
+    } catch (error) {
+      console.error("Get user count error:", error);
+      res.status(500).json({ message: "Failed to get user count" });
+    }
+  });
+
   app.post("/api/admin/users", async (req, res) => {
     try {
       console.log("=== USER CREATION DEBUG ===");
