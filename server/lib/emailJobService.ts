@@ -240,6 +240,7 @@ export async function processEmailJob(jobId: string): Promise<void> {
 
 export async function checkScheduledJobs(): Promise<void> {
   const now = new Date();
+  console.log(`[SCHEDULER] Checking for scheduled jobs at ${now.toISOString()}`);
   
   // Get jobs that are scheduled and due to run
   const snapshot = await adminDb.collection('EmailJobs')
@@ -247,15 +248,23 @@ export async function checkScheduledJobs(): Promise<void> {
     .where('scheduledAt', '<=', now)
     .get();
 
+  console.log(`[SCHEDULER] Found ${snapshot.size} scheduled jobs due for processing`);
+
   for (const doc of snapshot.docs) {
     const jobId = doc.id;
-    console.log(`Found scheduled job ${jobId} ready to process`);
+    const jobData = doc.data();
+    console.log(`[SCHEDULER] Processing job ${jobId} (template: ${jobData.templateKey}, scheduled: ${jobData.scheduledAt?.toDate()?.toISOString()})`);
     
-    // Process job in background (don't await)
-    processEmailJob(jobId).catch(error => {
-      console.error(`Error processing job ${jobId}:`, error);
-    });
+    // Process job immediately and await completion
+    try {
+      await processEmailJob(jobId);
+      console.log(`[SCHEDULER] Successfully processed job ${jobId}`);
+    } catch (error) {
+      console.error(`[SCHEDULER] Error processing job ${jobId}:`, error);
+    }
   }
+  
+  console.log(`[SCHEDULER] Scheduler check completed`);
 }
 
 // Start the job scheduler (check every 30 minutes)
