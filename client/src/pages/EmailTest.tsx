@@ -1201,7 +1201,11 @@ export default function EmailTest() {
                     type="date"
                     value={scheduledDate}
                     onChange={(e) => setScheduledDate(e.target.value)}
-                    min={new Date().toISOString().split('T')[0]}
+                    min={(() => {
+                      const now = new Date();
+                      const easternTime = new Date(now.toLocaleString("en-US", {timeZone: "America/New_York"}));
+                      return easternTime.toISOString().split('T')[0];
+                    })()}
                   />
                 </div>
                 
