@@ -388,13 +388,16 @@ export default function EmailTest() {
   useEffect(() => {
     if (selectedTemplate && selectedTemplate !== 'new' && templates) {
       const template = templates[selectedTemplate as keyof typeof templates] as any;
+      console.log('Template selected:', selectedTemplate);
+      console.log('Template data:', template);
       if (template) {
         setEditingTemplateName(selectedTemplate);
-        setEditingTitle(template.contentTitle || '');
-        setEditingPreheader(template.contentPreheader || '');
-        setEditingContent(template.contentBody || '');
+        // Try different possible field names since the structure might vary
+        setEditingTitle(template.contentTitle || template.emailTitle || template.subject || '');
+        setEditingPreheader(template.contentPreheader || template.emailPreheader || template.preheader || '');
+        setEditingContent(template.contentBody || template.emailContent || template.content || template.body || '');
         if (editor) {
-          editor.commands.setContent(template.contentBody || '');
+          editor.commands.setContent(template.contentBody || template.emailContent || template.content || template.body || '');
         }
       }
     } else if (selectedTemplate === 'new') {
