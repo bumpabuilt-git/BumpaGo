@@ -3,14 +3,36 @@ import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
 // Environment detection for server-side
 const isProduction = () => {
-  // Check if we're running on the production domain
+  // Check multiple environment indicators
+  const nodeEnv = process.env.NODE_ENV || '';
   const replUrl = process.env.REPL_URL || '';
-  return !replUrl.includes('.replit.dev');
+  const replId = process.env.REPL_ID || '';
+  
+  // If NODE_ENV is production, we're in production
+  if (nodeEnv === 'production') {
+    return true;
+  }
+  
+  // If we have Replit environment variables, we're in development
+  if (replId || replUrl.includes('.replit.dev')) {
+    return false;
+  }
+  
+  // Default to development for safety
+  return false;
 };
 
 // Get project configuration based on environment
 const getProjectConfig = () => {
   const isDev = !isProduction();
+  
+  // Debug logging
+  console.log('🔍 Environment Detection Debug:');
+  console.log('NODE_ENV:', process.env.NODE_ENV);
+  console.log('REPL_URL:', process.env.REPL_URL);
+  console.log('REPL_ID:', process.env.REPL_ID);
+  console.log('isProduction():', isProduction());
+  console.log('isDev:', isDev);
   
   if (isDev) {
     console.log('🔧 Server using DEVELOPMENT Firebase project (bumpago-dev)');
