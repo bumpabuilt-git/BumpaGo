@@ -1498,6 +1498,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update existing email template by template name
+  app.put('/api/admin/email/templates/:templateName', requireAdmin, async (req, res) => {
+    try {
+      const templateName = decodeURIComponent(req.params.templateName);
+      const { contentTitle, contentPreheader, contentBody } = req.body;
+      
+      console.log('PUT template update request for:', templateName);
+      console.log('Request body:', { contentTitle, contentPreheader, contentBody });
+      
+      if (!contentTitle || !contentBody) {
+        return res.status(400).json({ error: 'Title and content are required' });
+      }
+
+      // Find existing template by templateKey (which matches the templateName from the frontend)
+      const existingTemplates = await adminDb.collection('EmailTemplates')
+        .where('templateKey', '==', templateName)
+        .get();
+      
+      if (existingTemplates.empty) {
+        return res.status(404).json({ error: 'Template not found' });
+      }
+
+      // Update the template with the correct field names
+      const templateData = {
+        emailTitle: contentTitle,
+        emailPreheader: contentPreheader || '',
+        emailContent: contentBody,
+        lastUpdated: new Date().toISOString()
+      };
+      
+      console.log('Updating template with data:', templateData);
+      
+      const existingDoc = existingTemplates.docs[0];
+      await existingDoc.ref.update(templateData);
+      console.log('Updated template with ID:', existingDoc.id);
+      
+      res.json({ 
+        success: true, 
+        message: 'Template updated successfully' 
+      });
+    } catch (error) {
+      console.error('Error updating email template:', error);
+      res.status(500).json({ error: 'Failed to update email template' });
+    }
+  });
+
   // Unified template test endpoint
   app.post('/api/admin/email/send-template-test', requireAdmin, async (req, res) => {
     try {
