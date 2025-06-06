@@ -38,6 +38,8 @@ export default function EmailTest() {
   const [emailJobs, setEmailJobs] = useState<any[]>([]);
   const [scheduledTemplate, setScheduledTemplate] = useState('');
   const [scheduledDateTime, setScheduledDateTime] = useState('');
+  const [showDeleteJobModal, setShowDeleteJobModal] = useState(false);
+  const [jobToDelete, setJobToDelete] = useState<any>(null);
   const websocketRef = useRef<WebSocket | null>(null);
   
   const { toast } = useToast();
@@ -536,6 +538,19 @@ export default function EmailTest() {
     sendAnnouncementMutation.mutate(selectedAnnouncementTemplate);
   };
 
+  const handleDeleteJob = (job: any) => {
+    setJobToDelete(job);
+    setShowDeleteJobModal(true);
+  };
+
+  const confirmDeleteJob = () => {
+    if (jobToDelete) {
+      deleteEmailJobMutation.mutate(jobToDelete.id);
+      setShowDeleteJobModal(false);
+      setJobToDelete(null);
+    }
+  };
+
   return (
     <Layout>
       <div className="p-6">
@@ -894,7 +909,7 @@ export default function EmailTest() {
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    onClick={() => deleteEmailJobMutation.mutate(job.id)}
+                                    onClick={() => handleDeleteJob(job)}
                                     disabled={deleteEmailJobMutation.isPending}
                                   >
                                     <Trash2 className="h-4 w-4" />
@@ -959,6 +974,68 @@ export default function EmailTest() {
                 className="bg-red-600 hover:bg-red-700"
               >
                 {sendAnnouncementMutation.isPending ? "Sending..." : "Send to All Users"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Email Job Confirmation Modal */}
+        <Dialog open={showDeleteJobModal} onOpenChange={setShowDeleteJobModal}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Trash2 className="h-5 w-5 text-red-600" />
+                Delete Scheduled Email Job
+              </DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete this scheduled email campaign?
+              </DialogDescription>
+            </DialogHeader>
+            
+            {jobToDelete && (
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 my-4">
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-gray-800">
+                    Campaign: {jobToDelete.templateName}
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    Scheduled for: {formatEasternTime(jobToDelete.scheduledAt)} (Eastern Time)
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    Recipients: {jobToDelete.totalUsers} users
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 my-4">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
+                <div>
+                  <p className="text-sm font-medium text-yellow-800">
+                    This action cannot be undone
+                  </p>
+                  <p className="text-sm text-yellow-700">
+                    The scheduled email campaign will be permanently removed and will not be sent to users.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setShowDeleteJobModal(false)}
+                disabled={deleteEmailJobMutation.isPending}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={confirmDeleteJob}
+                disabled={deleteEmailJobMutation.isPending}
+                className="bg-red-600 hover:bg-red-700"
+              >
+                {deleteEmailJobMutation.isPending ? "Deleting..." : "Delete Campaign"}
               </Button>
             </DialogFooter>
           </DialogContent>
