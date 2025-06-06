@@ -636,22 +636,42 @@ export default function EmailTest() {
       return;
     }
 
-    // Convert the edited datetime back to UTC using the same logic as scheduling
+    // Use the exact same timezone conversion logic as the initial scheduling
     const [datePart, timePart] = editJobDateTime.split('T');
     const [year, month, day] = datePart.split('-').map(Number);
     const [hour, minute] = timePart.split(':').map(Number);
     
+    // Create Eastern Time date
     const easternDate = new Date();
     easternDate.setFullYear(year, month - 1, day);
     easternDate.setHours(hour, minute, 0, 0);
     
+    // Determine if we're in DST
     const now = new Date();
     const januaryOffset = new Date(now.getFullYear(), 0, 1).getTimezoneOffset();
     const julyOffset = new Date(now.getFullYear(), 6, 1).getTimezoneOffset();
     const isDST = Math.max(januaryOffset, julyOffset) !== now.getTimezoneOffset();
     const easternOffsetHours = isDST ? -4 : -5;
     
+    // Convert to UTC by adding the Eastern offset
     const utcDate = new Date(easternDate.getTime() - (easternOffsetHours * 60 * 60 * 1000));
+    
+    console.log('Edit job save timezone conversion:', {
+      inputDateTime: editJobDateTime,
+      easternDate: easternDate.toISOString(),
+      utcDate: utcDate.toISOString(),
+      easternOffsetHours,
+      isDST,
+      easternTimeDisplay: new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      }).format(utcDate)
+    });
     
     const template = templates && (templates as any)[editJobTemplate];
     const templateName = template?.contentTitle || getTemplateDisplayName(editJobTemplate);
