@@ -225,15 +225,18 @@ export default function EmailTest() {
         return 'Invalid Date';
       }
       
-      return new Intl.DateTimeFormat('en-US', {
+      // Convert UTC time to Eastern Time for display
+      const easternTime = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/New_York',
         year: 'numeric',
-        month: 'short',
-        day: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit'
+        hour12: true
       }).format(dateObj);
+      
+      return easternTime + ' ET';
     } catch (error) {
       console.error('Error formatting date:', error, date);
       return 'Invalid Date';
@@ -586,7 +589,7 @@ export default function EmailTest() {
     setJobToEdit(job);
     setEditJobTemplate(job.templateKey);
     
-    // Convert the scheduled time back to datetime-local format
+    // Convert the scheduled time back to datetime-local format in Eastern Time
     try {
       let scheduleDate;
       if (job.scheduledAt && typeof job.scheduledAt.toDate === 'function') {
@@ -597,13 +600,24 @@ export default function EmailTest() {
         scheduleDate = new Date(job.scheduledAt);
       }
       
-      const year = scheduleDate.getFullYear();
-      const month = String(scheduleDate.getMonth() + 1).padStart(2, '0');
-      const day = String(scheduleDate.getDate()).padStart(2, '0');
-      const hours = String(scheduleDate.getHours()).padStart(2, '0');
-      const minutes = String(scheduleDate.getMinutes()).padStart(2, '0');
+      // Convert UTC time to Eastern Time for editing
+      const easternDateTime = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(scheduleDate);
       
-      setEditJobDateTime(`${year}-${month}-${day}T${hours}:${minutes}`);
+      const year = easternDateTime.find(part => part.type === 'year')?.value;
+      const month = easternDateTime.find(part => part.type === 'month')?.value;
+      const day = easternDateTime.find(part => part.type === 'day')?.value;
+      const hour = easternDateTime.find(part => part.type === 'hour')?.value;
+      const minute = easternDateTime.find(part => part.type === 'minute')?.value;
+      
+      setEditJobDateTime(`${year}-${month}-${day}T${hour}:${minute}`);
     } catch (error) {
       console.error('Error parsing schedule date:', error);
       setEditJobDateTime('');
