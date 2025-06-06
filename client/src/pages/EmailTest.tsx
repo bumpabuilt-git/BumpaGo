@@ -1176,35 +1176,7 @@ export default function EmailTest() {
                 </div>
               </div>
 
-              <div className="border-t pt-3">
-                <div className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
-                    id="testMode"
-                    checked={testMode}
-                    onChange={(e) => setTestMode(e.target.checked)}
-                    className="h-4 w-4"
-                  />
-                  <Label htmlFor="testMode" className="text-sm font-medium">
-                    Test Mode (simulate emails without sending)
-                  </Label>
-                </div>
-                
-                {testMode && (
-                  <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                    <div className="flex items-start gap-2">
-                      <Shield className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                      <div className="text-sm">
-                        <p className="font-medium text-blue-800 mb-1">Test Mode Enabled</p>
-                        <p className="text-blue-700">
-                          This will simulate the email sending process without actually delivering emails to users. 
-                          Perfect for testing the job queue system safely in production.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
+
             </div>
 
             {!sendImmediately && (
@@ -1221,7 +1193,7 @@ export default function EmailTest() {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="scheduledTime">Time (30-minute intervals)</Label>
+                  <Label htmlFor="scheduledTime">Time (1-minute intervals)</Label>
                   <Select value={scheduledTime} onValueChange={setScheduledTime}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select time" />
