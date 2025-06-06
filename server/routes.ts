@@ -2489,9 +2489,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (prodApp) return prodDb;
     
     try {
-      const { initializeApp, cert } = require("firebase-admin/app");
-      const { getFirestore } = require("firebase-admin/firestore");
-      
       prodApp = initializeApp({
         credential: cert({
           projectId: process.env.VITE_FIREBASE_PROJECT_ID,
@@ -2535,7 +2532,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Route to get items from production database
   app.get('/api/test/production-items', async (req: any, res: any) => {
     try {
-      const db = initProductionConnection();
+      const db = await initProductionConnection();
       const snapshot = await db.collection('Items').get();
       
       const items = snapshot.docs.map((doc: any) => ({

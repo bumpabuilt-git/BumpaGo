@@ -5,6 +5,27 @@ import { AlertTriangle, Database } from 'lucide-react';
 
 type FirebaseEnvironment = 'development' | 'production';
 
+// Override fetch for production mode
+const createProductionFetch = (env: FirebaseEnvironment) => {
+  if (env === 'production') {
+    // Override global fetch for production endpoints
+    const originalFetch = window.fetch;
+    window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input.toString();
+      
+      // Redirect standard API calls to production test endpoints
+      if (url.includes('/api/hunts') && !url.includes('/test/')) {
+        return originalFetch('/api/test/production-hunts', init);
+      }
+      if (url.includes('/api/items') && !url.includes('/test/')) {
+        return originalFetch('/api/test/production-items', init);
+      }
+      
+      return originalFetch(input, init);
+    };
+  }
+};
+
 export function DevModeToggle() {
   const [currentEnv, setCurrentEnv] = useState<FirebaseEnvironment>('development');
   const [isVisible, setIsVisible] = useState(false);
