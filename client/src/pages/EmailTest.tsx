@@ -1136,6 +1136,93 @@ export default function EmailTest() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Email Jobs Log */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Mail className="h-5 w-5" />
+                Email Announcement Log
+              </CardTitle>
+              <CardDescription>
+                View scheduled, running, and completed email announcements
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {jobsLoading ? (
+                <div className="text-center py-4 text-muted-foreground">Loading email jobs...</div>
+              ) : !emailJobs || (Array.isArray(emailJobs) && emailJobs.length === 0) ? (
+                <div className="text-center py-4 text-muted-foreground">No email jobs found</div>
+              ) : (
+                <div className="space-y-3">
+                  {(Array.isArray(emailJobs) ? emailJobs : []).map((job: any) => {
+                    const progress = jobProgress[job.id];
+                    return (
+                      <div key={job.id} className="border rounded-lg p-4 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <p className="font-medium">{job.templateName}</p>
+                                {job.testMode && (
+                                  <Badge variant="secondary" className="text-xs">
+                                    TEST MODE
+                                  </Badge>
+                                )}
+                              </div>
+                              <p className="text-sm text-muted-foreground">
+                                {formatDateTime(job.scheduledAt)}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {formatJobStatus(job.status)}
+                            {job.status === 'scheduled' && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => deleteJobMutation.mutate(job.id)}
+                                disabled={deleteJobMutation.isPending}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                        
+                        {job.status === 'running' && progress && (
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between text-sm">
+                              <span>Sending emails...</span>
+                              <span className="text-muted-foreground">
+                                {progress.sent} of {progress.total}
+                              </span>
+                            </div>
+                            <Progress 
+                              value={progress.total > 0 ? (progress.sent / progress.total) * 100 : 0} 
+                              className="h-2"
+                            />
+                          </div>
+                        )}
+                        
+                        {(job.status === 'completed' || job.status === 'failed') && (
+                          <div className="text-sm text-muted-foreground">
+                            Sent: {job.sentCount || 0} | Failed: {job.failedCount || 0} | Total: {job.totalUsers || 0}
+                          </div>
+                        )}
+                        
+                        {job.retryOfJobId && (
+                          <div className="text-sm text-amber-600">
+                            Retry of previous failed job
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
 
@@ -1292,92 +1379,7 @@ export default function EmailTest() {
         </DialogContent>
       </Dialog>
 
-      {/* Email Jobs Log */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5" />
-            Email Announcement Log
-          </CardTitle>
-          <CardDescription>
-            View scheduled, running, and completed email announcements
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {jobsLoading ? (
-            <div className="text-center py-4 text-muted-foreground">Loading email jobs...</div>
-          ) : !emailJobs || (Array.isArray(emailJobs) && emailJobs.length === 0) ? (
-            <div className="text-center py-4 text-muted-foreground">No email jobs found</div>
-          ) : (
-            <div className="space-y-3">
-              {(Array.isArray(emailJobs) ? emailJobs : []).map((job: any) => {
-                const progress = jobProgress[job.id];
-                return (
-                  <div key={job.id} className="border rounded-lg p-4 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <p className="font-medium">{job.templateName}</p>
-                            {job.testMode && (
-                              <Badge variant="secondary" className="text-xs">
-                                TEST MODE
-                              </Badge>
-                            )}
-                          </div>
-                          <p className="text-sm text-muted-foreground">
-                            {formatDateTime(job.scheduledAt)}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {formatJobStatus(job.status)}
-                        {job.status === 'scheduled' && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => deleteJobMutation.mutate(job.id)}
-                            disabled={deleteJobMutation.isPending}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                    
-                    {job.status === 'running' && progress && (
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-sm">
-                          <span>Sending emails...</span>
-                          <span className="text-muted-foreground">
-                            {progress.sent} of {progress.total}
-                          </span>
-                        </div>
-                        <Progress 
-                          value={progress.total > 0 ? (progress.sent / progress.total) * 100 : 0} 
-                          className="h-2"
-                        />
-                      </div>
-                    )}
-                    
-                    {(job.status === 'completed' || job.status === 'failed') && (
-                      <div className="text-sm text-muted-foreground">
-                        Sent: {job.sentCount || 0} | Failed: {job.failedCount || 0} | Total: {job.totalUsers || 0}
-                      </div>
-                    )}
-                    
-                    {job.retryOfJobId && (
-                      <div className="text-sm text-amber-600">
-                        Retry of previous failed job
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+
     </Layout>
   );
 }
