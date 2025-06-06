@@ -32,7 +32,9 @@ export default function EmailTest() {
   const [selectedAnnouncementTemplate, setSelectedAnnouncementTemplate] = useState('');
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [scheduledDate, setScheduledDate] = useState('');
-  const [scheduledTime, setScheduledTime] = useState('');
+  const [scheduledHour, setScheduledHour] = useState('12');
+  const [scheduledMinute, setScheduledMinute] = useState('00');
+  const [scheduledPeriod, setScheduledPeriod] = useState('PM');
   const [sendImmediately, setSendImmediately] = useState(true);
   const [testMode, setTestMode] = useState(false);
   const [editingJob, setEditingJob] = useState<string | null>(null);
@@ -426,7 +428,9 @@ export default function EmailTest() {
       setShowScheduleModal(false);
       setSendImmediately(true);
       setScheduledDate('');
-      setScheduledTime('');
+      setScheduledHour('12');
+      setScheduledMinute('00');
+      setScheduledPeriod('PM');
       // Refresh jobs list
       queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
     },
@@ -571,8 +575,17 @@ export default function EmailTest() {
     const templateName = getTemplateDisplayName(selectedAnnouncementTemplate);
     let scheduledAt: string | undefined;
     
-    if (!sendImmediately && scheduledDate && scheduledTime) {
-      const dateTime = `${scheduledDate}T${scheduledTime}:00`;
+    if (!sendImmediately && scheduledDate && scheduledHour && scheduledMinute && scheduledPeriod) {
+      // Convert 12-hour format to 24-hour format
+      let hour24 = parseInt(scheduledHour);
+      if (scheduledPeriod === 'AM' && hour24 === 12) {
+        hour24 = 0;
+      } else if (scheduledPeriod === 'PM' && hour24 !== 12) {
+        hour24 += 12;
+      }
+      
+      const timeString = `${hour24.toString().padStart(2, '0')}:${scheduledMinute}`;
+      const dateTime = `${scheduledDate}T${timeString}:00`;
       const utcDate = new Date(dateTime);
       scheduledAt = utcDate.toISOString();
     }
@@ -1193,19 +1206,51 @@ export default function EmailTest() {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="scheduledTime">Time (1-minute intervals)</Label>
-                  <Select value={scheduledTime} onValueChange={setScheduledTime}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select time" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {generateTimeSlots().map((slot) => (
-                        <SelectItem key={slot.value} value={slot.value}>
-                          {slot.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Label>Time (Eastern)</Label>
+                  <div className="flex gap-2">
+                    <div className="flex-1">
+                      <Label htmlFor="scheduledHour" className="text-xs text-gray-600">Hour</Label>
+                      <Select value={scheduledHour} onValueChange={setScheduledHour}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Hour" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.from({ length: 12 }, (_, i) => i + 1).map((hour) => (
+                            <SelectItem key={hour} value={hour.toString().padStart(2, '0')}>
+                              {hour}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex-1">
+                      <Label htmlFor="scheduledMinute" className="text-xs text-gray-600">Minute</Label>
+                      <Select value={scheduledMinute} onValueChange={setScheduledMinute}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Min" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.from({ length: 60 }, (_, i) => i).map((minute) => (
+                            <SelectItem key={minute} value={minute.toString().padStart(2, '0')}>
+                              {minute.toString().padStart(2, '0')}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex-1">
+                      <Label htmlFor="scheduledPeriod" className="text-xs text-gray-600">Period</Label>
+                      <Select value={scheduledPeriod} onValueChange={setScheduledPeriod}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="AM/PM" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="AM">AM</SelectItem>
+                          <SelectItem value="PM">PM</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
@@ -1235,7 +1280,7 @@ export default function EmailTest() {
             </Button>
             <Button
               onClick={confirmScheduleAnnouncement}
-              disabled={scheduleAnnouncementMutation.isPending || (!sendImmediately && (!scheduledDate || !scheduledTime))}
+              disabled={scheduleAnnouncementMutation.isPending || (!sendImmediately && (!scheduledDate || !scheduledHour || !scheduledMinute || !scheduledPeriod))}
             >
               {scheduleAnnouncementMutation.isPending ? "Scheduling..." : sendImmediately ? "Send Now" : "Schedule"}
             </Button>
