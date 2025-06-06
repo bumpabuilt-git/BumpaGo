@@ -291,9 +291,13 @@ export default function EmailTest() {
     const [year, month, day] = datePart.split('-').map(Number);
     const [hour, minute] = timePart.split(':').map(Number);
     
-    // Create the date in Eastern Time by using a specific timezone approach
-    // Build ISO string for Eastern Time and then convert to UTC
-    const easternTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00-05:00`;
+    // Determine if we're in DST for the scheduled date
+    const scheduledDate = new Date(year, month - 1, day);
+    const isDST = isDaylightSavingTime(scheduledDate);
+    const offset = isDST ? '-04:00' : '-05:00'; // EDT or EST
+    
+    // Create the date in Eastern Time by using the correct timezone offset
+    const easternTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00${offset}`;
     const utcDate = new Date(easternTimeString);
     
     console.log('Scheduling job:', {
@@ -630,8 +634,13 @@ export default function EmailTest() {
     const [year, month, day] = datePart.split('-').map(Number);
     const [hour, minute] = timePart.split(':').map(Number);
     
-    // Create the date in Eastern Time by using a specific timezone approach
-    const easternTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00-05:00`;
+    // Determine if we're in DST for the scheduled date
+    const scheduledDate = new Date(year, month - 1, day);
+    const isDST = isDaylightSavingTime(scheduledDate);
+    const offset = isDST ? '-04:00' : '-05:00'; // EDT or EST
+    
+    // Create the date in Eastern Time by using the correct timezone offset
+    const easternTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00${offset}`;
     const utcDate = new Date(easternTimeString);
     
     console.log('Edit job save timezone conversion:', {
