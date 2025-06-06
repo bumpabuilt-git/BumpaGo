@@ -429,6 +429,24 @@ export default function EmailTest() {
     },
   });
 
+  // Update guest user preferences mutation
+  const updateGuestPreferencesMutation = useMutation({
+    mutationFn: () => fetch('/api/admin/update-guest-preferences', { method: 'POST' }).then(res => res.json()),
+    onSuccess: (data) => {
+      toast({
+        title: "Update Complete",
+        description: `Updated ${data.updatedCount} guest users with announcements preference`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: error.message || "Could not update guest user preferences",
+      });
+    },
+  });
+
 
 
   // Update template mutation
@@ -531,6 +549,10 @@ export default function EmailTest() {
 
   const handleTestConnection = () => {
     testConnectionMutation.mutate();
+  };
+
+  const handleUpdateGuestPreferences = () => {
+    updateGuestPreferencesMutation.mutate();
   };
 
   const handleDeleteJob = (job: any) => {
@@ -683,6 +705,34 @@ export default function EmailTest() {
                   >
                     {testConnectionMutation.isPending ? "Testing..." : "Test Connection"}
                   </Button>
+                </CardContent>
+              </Card>
+
+              {/* Guest User Email Preferences Update */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Settings className="h-5 w-5" />
+                    Update Guest User Email Preferences
+                  </CardTitle>
+                  <CardDescription>
+                    Add "announcements" email preference to existing guest users who don't have it
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <p className="text-sm text-gray-600">
+                      This tool will find all guest users (status "new") who don't have the "announcements" 
+                      email preference and add it with a default value of true.
+                    </p>
+                    <Button 
+                      onClick={handleUpdateGuestPreferences}
+                      disabled={updateGuestPreferencesMutation.isPending}
+                      className="w-full sm:w-auto"
+                    >
+                      {updateGuestPreferencesMutation.isPending ? "Updating..." : "Update Guest User Preferences"}
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
 

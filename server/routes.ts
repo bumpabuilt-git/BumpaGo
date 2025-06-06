@@ -1264,6 +1264,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/admin/update-guest-preferences', requireAdmin, async (req, res) => {
+    try {
+      console.log("Updating guest user email preferences...");
+      
+      const allUsers = await storage.getAllUsers();
+      const guestUsers = allUsers.filter(user => user.status === "new");
+      
+      console.log(`Found ${guestUsers.length} guest users to check`);
+      
+      let updatedCount = 0;
+      
+      for (const user of guestUsers) {
+        if (!user.emailPreferences || !user.emailPreferences.hasOwnProperty('announcements')) {
+          const updatedPreferences = {
+            ...user.emailPreferences,
+            announcements: true
+          };
+          
+          await storage.updateUser(user.id, { emailPreferences: updatedPreferences });
+          updatedCount++;
+          console.log(`Updated user ${user.email} with announcements preference`);
+        }
+      }
+      
+      console.log(`Updated ${updatedCount} guest users with announcements preference`);
+      
+      res.json({ 
+        success: true, 
+        message: `Updated ${updatedCount} guest users with announcements preference`,
+        updatedCount
+      });
+      
+    } catch (error: any) {
+      console.error("Error updating guest user preferences:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: error.message || "Failed to update guest user preferences",
+        error: error.message
+      });
+    }
+  });
+
   app.post('/api/admin/email/send-test', requireAdmin, async (req, res) => {
     try {
       const { to } = req.body;
@@ -2427,11 +2469,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`Sending bulk announcement with template: ${templateType}`);
 
-      // Get all active users who have opted in to announcements
+      // Get all active and new users who have opted in to announcements
       const users = await storage.getAllUsers();
-      const activeUsers = users.filter(user => {
-        // Filter for active users with email addresses
-        if (user.status !== 'active' || !user.email) {
+      const eligibleUsers = users.filter(user => {
+        // Filter for active and new users with email addresses
+        if ((user.status !== 'active' && user.status !== 'new') || !user.email) {
           return false;
         }
         
@@ -2446,13 +2488,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return (emailPrefs as any).announcements === true;
       });
       
-      console.log(`Found ${activeUsers.length} active users who have opted in to announcements`);
+      console.log(`Found ${eligibleUsers.length} users (active and new) who have opted in to announcements`);
 
       let sentCount = 0;
       let failedCount = 0;
 
-      // Send emails to all active users
-      for (const user of activeUsers) {
+      // Send emails to all eligible users
+      for (const user of eligibleUsers) {
         try {
           const emailSent = await emailService.sendAnnouncementEmail(user.email, user.firstName, templateType);
           
@@ -2475,7 +2517,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: `Announcement sent to ${sentCount} users`,
         sentCount,
         failedCount,
-        totalUsers: activeUsers.length
+        totalUsers: eligibleUsers.length
       });
     } catch (error: any) {
       console.error("Bulk announcement error:", error);
