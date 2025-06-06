@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
-import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Calendar, Clock, X, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -29,8 +30,12 @@ export default function EmailTest() {
   const [editingPreheader, setEditingPreheader] = useState('');
   const [editingTemplateName, setEditingTemplateName] = useState('');
   const [selectedAnnouncementTemplate, setSelectedAnnouncementTemplate] = useState('');
-  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
-  const [announcementProgress, setAnnouncementProgress] = useState({ sent: 0, total: 0, isActive: false });
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [scheduledDate, setScheduledDate] = useState('');
+  const [scheduledTime, setScheduledTime] = useState('');
+  const [sendImmediately, setSendImmediately] = useState(true);
+  const [editingJob, setEditingJob] = useState<string | null>(null);
+  const [jobProgress, setJobProgress] = useState<{[jobId: string]: {sent: number, total: number, status: string}}>({});
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
@@ -43,12 +48,15 @@ export default function EmailTest() {
     socket.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        if (data.type === 'announcement-progress') {
-          setAnnouncementProgress({
-            sent: data.sent,
-            total: data.total,
-            isActive: data.isActive || false
-          });
+        if (data.type === 'job-progress') {
+          setJobProgress(prev => ({
+            ...prev,
+            [data.jobId]: {
+              sent: data.sent,
+              total: data.total,
+              status: data.status
+            }
+          }));
         }
       } catch (error) {
         console.error('WebSocket message parsing error:', error);
@@ -270,6 +278,12 @@ export default function EmailTest() {
     return names[key] || key;
   };
 
+  // Fetch email jobs
+  const { data: emailJobs, isLoading: jobsLoading } = useQuery({
+    queryKey: ['/api/admin/email/jobs'],
+    refetchInterval: 30000, // Refetch every 30 seconds
+  });
+
   const testConnectionMutation = useMutation({
     mutationFn: () => fetch('/api/admin/email/test-connection', {
       method: 'POST',
@@ -383,39 +397,87 @@ export default function EmailTest() {
     },
   });
 
-  // Bulk announcement email mutation - uses unified template system
-  const sendAnnouncementMutation = useMutation({
-    mutationFn: (templateKey: string) => {
-      // Reset progress when starting new announcement
-      setAnnouncementProgress({ sent: 0, total: 0, isActive: true });
-      
-      return fetch('/api/admin/email/send-announcement', {
+  // Schedule announcement email mutation - uses job queue system
+  const scheduleAnnouncementMutation = useMutation({
+    mutationFn: ({ templateKey, templateName, scheduledAt }: { 
+      templateKey: string; 
+      templateName: string; 
+      scheduledAt?: string;
+    }) => {
+      return fetch('/api/admin/email/schedule-announcement', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateKey }),
+        body: JSON.stringify({ templateKey, templateName, scheduledAt }),
       }).then(res => res.json());
     },
     onSuccess: (data) => {
-      // Mark progress as complete
-      setAnnouncementProgress(prev => ({ ...prev, isActive: false }));
-      
       toast({
-        title: "Announcement Sent",
-        description: `Email announcement sent successfully to ${data.sentCount || 'all'} users`,
+        title: "Announcement Scheduled",
+        description: `Email announcement scheduled successfully`,
       });
       setSelectedAnnouncementTemplate('');
-      setShowConfirmationModal(false);
+      setShowScheduleModal(false);
+      setSendImmediately(true);
+      setScheduledDate('');
+      setScheduledTime('');
+      // Refresh jobs list
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
     },
     onError: (error: any) => {
-      // Mark progress as complete on error
-      setAnnouncementProgress(prev => ({ ...prev, isActive: false }));
-      
       toast({
         variant: "destructive",
-        title: "Announcement Failed",
-        description: error.message || "Failed to send announcement email",
+        title: "Scheduling Failed",
+        description: error.message || "Failed to schedule announcement email",
       });
-      setShowConfirmationModal(false);
+    },
+  });
+
+  // Update email job mutation
+  const updateJobMutation = useMutation({
+    mutationFn: ({ jobId, updates }: { jobId: string; updates: any }) => {
+      return fetch(`/api/admin/email/jobs/${jobId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates),
+      }).then(res => res.json());
+    },
+    onSuccess: () => {
+      toast({
+        title: "Job Updated",
+        description: "Email job updated successfully",
+      });
+      setEditingJob(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: error.message || "Failed to update email job",
+      });
+    },
+  });
+
+  // Delete email job mutation
+  const deleteJobMutation = useMutation({
+    mutationFn: (jobId: string) => {
+      return fetch(`/api/admin/email/jobs/${jobId}`, {
+        method: 'DELETE',
+      }).then(res => res.json());
+    },
+    onSuccess: () => {
+      toast({
+        title: "Job Cancelled",
+        description: "Email job cancelled successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Cancellation Failed",
+        description: error.message || "Failed to cancel email job",
+      });
     },
   });
 
