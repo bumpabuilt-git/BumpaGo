@@ -43,6 +43,7 @@ export default function EmailTest() {
   const [editingJobHour, setEditingJobHour] = useState('12');
   const [editingJobMinute, setEditingJobMinute] = useState('00');
   const [editingJobPeriod, setEditingJobPeriod] = useState('PM');
+  const [jobToDelete, setJobToDelete] = useState<string | null>(null);
   const [jobProgress, setJobProgress] = useState<{[jobId: string]: {sent: number, total: number, status: string}}>({});
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -665,6 +666,22 @@ export default function EmailTest() {
     setEditingJobHour('12');
     setEditingJobMinute('00');
     setEditingJobPeriod('PM');
+  };
+
+  // Confirmation functions for job deletion
+  const confirmDeleteJob = (jobId: string) => {
+    setJobToDelete(jobId);
+  };
+
+  const handleDeleteJob = () => {
+    if (jobToDelete) {
+      deleteJobMutation.mutate(jobToDelete);
+      setJobToDelete(null);
+    }
+  };
+
+  const cancelDeleteJob = () => {
+    setJobToDelete(null);
   };
 
   const generateTimeSlots = () => {
@@ -1362,7 +1379,7 @@ export default function EmailTest() {
                                   <Button
                                     size="sm"
                                     variant="ghost"
-                                    onClick={() => deleteJobMutation.mutate(job.id)}
+                                    onClick={() => confirmDeleteJob(job.id)}
                                     disabled={deleteJobMutation.isPending}
                                   >
                                     <Trash2 className="h-4 w-4" />
@@ -1562,6 +1579,39 @@ export default function EmailTest() {
         </DialogContent>
       </Dialog>
 
+      {/* Delete Job Confirmation Modal */}
+      <Dialog open={!!jobToDelete} onOpenChange={() => setJobToDelete(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Trash2 className="h-5 w-5 text-destructive" />
+              Cancel Scheduled Email
+            </DialogTitle>
+            <DialogDescription>
+              Are you sure you want to cancel this scheduled email? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={cancelDeleteJob}
+              disabled={deleteJobMutation.isPending}
+            >
+              Keep Email
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteJob}
+              disabled={deleteJobMutation.isPending}
+              className="flex items-center gap-2"
+            >
+              <Trash2 className="h-4 w-4" />
+              {deleteJobMutation.isPending ? "Cancelling..." : "Cancel Email"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
     </Layout>
   );
