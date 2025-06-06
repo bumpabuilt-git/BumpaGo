@@ -555,11 +555,66 @@ export default function EmailTest() {
       });
       return;
     }
-    setShowConfirmationModal(true);
+    setShowScheduleModal(true);
   };
 
-  const confirmAnnouncementSend = () => {
-    sendAnnouncementMutation.mutate(selectedAnnouncementTemplate);
+  const confirmScheduleAnnouncement = () => {
+    if (!selectedAnnouncementTemplate) return;
+    
+    const templateName = getTemplateDisplayName(selectedAnnouncementTemplate);
+    let scheduledAt: string | undefined;
+    
+    if (!sendImmediately && scheduledDate && scheduledTime) {
+      const dateTime = `${scheduledDate}T${scheduledTime}:00`;
+      const utcDate = new Date(dateTime);
+      scheduledAt = utcDate.toISOString();
+    }
+    
+    scheduleAnnouncementMutation.mutate({
+      templateKey: selectedAnnouncementTemplate,
+      templateName,
+      scheduledAt
+    });
+  };
+
+  const generateTimeSlots = () => {
+    const slots = [];
+    for (let hour = 0; hour < 24; hour++) {
+      for (let minute = 0; minute < 60; minute += 30) {
+        const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        const displayTime = new Date(`2000-01-01T${time}`).toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        });
+        slots.push({ value: time, label: displayTime });
+      }
+    }
+    return slots;
+  };
+
+  const formatJobStatus = (status: string) => {
+    switch (status) {
+      case 'scheduled': return <Badge variant="outline">Scheduled</Badge>;
+      case 'running': return <Badge variant="secondary">Running</Badge>;
+      case 'completed': return <Badge variant="default">Completed</Badge>;
+      case 'failed': return <Badge variant="destructive">Failed</Badge>;
+      case 'retrying': return <Badge variant="secondary">Retrying</Badge>;
+      default: return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
+  const formatDateTime = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleString('en-US', {
+      timeZone: 'America/New_York',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    });
   };
 
 
@@ -745,10 +800,10 @@ export default function EmailTest() {
                 
                 <Button 
                   onClick={handleAnnouncementSubmit}
-                  disabled={sendAnnouncementMutation.isPending || !selectedAnnouncementTemplate}
+                  disabled={scheduleAnnouncementMutation.isPending || !selectedAnnouncementTemplate}
                   className="w-full sm:w-auto"
                 >
-                  {sendAnnouncementMutation.isPending ? "Sending..." : "Send Announcement to All Users"}
+                  {scheduleAnnouncementMutation.isPending ? "Scheduling..." : "Schedule Announcement"}
                 </Button>
               </div>
             </CardContent>
@@ -1064,72 +1119,191 @@ export default function EmailTest() {
         </div>
       </div>
 
-      {/* Confirmation Modal */}
-      <Dialog open={showConfirmationModal} onOpenChange={setShowConfirmationModal}>
-        <DialogContent>
+      {/* Schedule Announcement Modal */}
+      <Dialog open={showScheduleModal} onOpenChange={setShowScheduleModal}>
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Shield className="h-5 w-5 text-red-600" />
-              Confirm Mass Email Send
+              <Calendar className="h-5 w-5" />
+              Schedule Email Announcement
             </DialogTitle>
             <DialogDescription>
-              You are about to send the "{getTemplateDisplayName(selectedAnnouncementTemplate)}" email template to all active users in the system.
+              Schedule "{getTemplateDisplayName(selectedAnnouncementTemplate)}" to be sent to all active users.
             </DialogDescription>
           </DialogHeader>
           
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 my-4">
-            <div className="flex items-start gap-2">
-              <Shield className="h-5 w-5 text-red-600 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-red-800">
-                  Warning: This action cannot be undone
-                </p>
-                <p className="text-sm text-red-700">
-                  This will send an email to every active user in the database. Please ensure:
-                </p>
-                <ul className="text-sm text-red-700 mt-2 list-disc list-inside">
-                  <li>The template content is correct and ready for production</li>
-                  <li>The subject line and preview text are appropriate</li>
-                  <li>You have approval for this mass communication</li>
-                </ul>
+          <div className="space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  id="sendNow"
+                  checked={sendImmediately}
+                  onChange={(e) => setSendImmediately(e.target.checked)}
+                  className="h-4 w-4"
+                />
+                <Label htmlFor="sendNow" className="text-sm font-medium">
+                  Send immediately
+                </Label>
+              </div>
+              
+              <div className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  id="scheduleFor"
+                  checked={!sendImmediately}
+                  onChange={(e) => setSendImmediately(!e.target.checked)}
+                  className="h-4 w-4"
+                />
+                <Label htmlFor="scheduleFor" className="text-sm font-medium">
+                  Schedule for later
+                </Label>
+              </div>
+            </div>
+
+            {!sendImmediately && (
+              <div className="space-y-3 pl-6">
+                <div className="space-y-2">
+                  <Label htmlFor="scheduledDate">Date (Eastern Time)</Label>
+                  <Input
+                    id="scheduledDate"
+                    type="date"
+                    value={scheduledDate}
+                    onChange={(e) => setScheduledDate(e.target.value)}
+                    min={new Date().toISOString().split('T')[0]}
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="scheduledTime">Time (30-minute intervals)</Label>
+                  <Select value={scheduledTime} onValueChange={setScheduledTime}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select time" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {generateTimeSlots().map((slot) => (
+                        <SelectItem key={slot.value} value={slot.value}>
+                          {slot.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
+            
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-start gap-2">
+                <Clock className="h-5 w-5 text-blue-600 mt-0.5" />
+                <div>
+                  <p className="text-sm font-medium text-blue-800">
+                    Job Queue System
+                  </p>
+                  <p className="text-sm text-blue-700">
+                    Emails are processed in the background. You can navigate away and track progress in the Email Logs below.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Progress Bar - Show when announcement is being sent */}
-          {announcementProgress.isActive && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-medium">Sending emails...</span>
-                <span className="text-muted-foreground">
-                  {announcementProgress.sent} of {announcementProgress.total}
-                </span>
-              </div>
-              <Progress 
-                value={announcementProgress.total > 0 ? (announcementProgress.sent / announcementProgress.total) * 100 : 0} 
-                className="h-2"
-              />
-            </div>
-          )}
-
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => setShowConfirmationModal(false)}
-              disabled={sendAnnouncementMutation.isPending}
+              onClick={() => setShowScheduleModal(false)}
+              disabled={scheduleAnnouncementMutation.isPending}
             >
               Cancel
             </Button>
             <Button
-              onClick={confirmAnnouncementSend}
-              disabled={sendAnnouncementMutation.isPending}
-              className="bg-red-600 hover:bg-red-700"
+              onClick={confirmScheduleAnnouncement}
+              disabled={scheduleAnnouncementMutation.isPending || (!sendImmediately && (!scheduledDate || !scheduledTime))}
             >
-              {sendAnnouncementMutation.isPending ? "Sending..." : "Send to All Users"}
+              {scheduleAnnouncementMutation.isPending ? "Scheduling..." : sendImmediately ? "Send Now" : "Schedule"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Email Jobs Log */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Mail className="h-5 w-5" />
+            Email Announcement Log
+          </CardTitle>
+          <CardDescription>
+            View scheduled, running, and completed email announcements
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {jobsLoading ? (
+            <div className="text-center py-4 text-muted-foreground">Loading email jobs...</div>
+          ) : !emailJobs || (Array.isArray(emailJobs) && emailJobs.length === 0) ? (
+            <div className="text-center py-4 text-muted-foreground">No email jobs found</div>
+          ) : (
+            <div className="space-y-3">
+              {(Array.isArray(emailJobs) ? emailJobs : []).map((job: any) => {
+                const progress = jobProgress[job.id];
+                return (
+                  <div key={job.id} className="border rounded-lg p-4 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div>
+                          <p className="font-medium">{job.templateName}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {formatDateTime(job.scheduledAt)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {formatJobStatus(job.status)}
+                        {job.status === 'scheduled' && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => deleteJobMutation.mutate(job.id)}
+                            disabled={deleteJobMutation.isPending}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    
+                    {job.status === 'running' && progress && (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between text-sm">
+                          <span>Sending emails...</span>
+                          <span className="text-muted-foreground">
+                            {progress.sent} of {progress.total}
+                          </span>
+                        </div>
+                        <Progress 
+                          value={progress.total > 0 ? (progress.sent / progress.total) * 100 : 0} 
+                          className="h-2"
+                        />
+                      </div>
+                    )}
+                    
+                    {(job.status === 'completed' || job.status === 'failed') && (
+                      <div className="text-sm text-muted-foreground">
+                        Sent: {job.sentCount || 0} | Failed: {job.failedCount || 0} | Total: {job.totalUsers || 0}
+                      </div>
+                    )}
+                    
+                    {job.retryOfJobId && (
+                      <div className="text-sm text-amber-600">
+                        Retry of previous failed job
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </Layout>
   );
 }
