@@ -406,16 +406,15 @@ export default function EmailTest() {
 
   // Schedule announcement email mutation - uses job queue system
   const scheduleAnnouncementMutation = useMutation({
-    mutationFn: ({ templateKey, templateName, scheduledAt, testMode }: { 
+    mutationFn: ({ templateKey, templateName, scheduledAt }: { 
       templateKey: string; 
       templateName: string; 
       scheduledAt?: string;
-      testMode?: boolean;
     }) => {
       return fetch('/api/admin/email/schedule-announcement', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateKey, templateName, scheduledAt, testMode }),
+        body: JSON.stringify({ templateKey, templateName, scheduledAt }),
       }).then(res => res.json());
     },
     onSuccess: (data) => {
@@ -428,7 +427,6 @@ export default function EmailTest() {
       setSendImmediately(true);
       setScheduledDate('');
       setScheduledTime('');
-      setTestMode(false);
       // Refresh jobs list
       queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
     },
@@ -582,8 +580,7 @@ export default function EmailTest() {
     scheduleAnnouncementMutation.mutate({
       templateKey: selectedAnnouncementTemplate,
       templateName,
-      scheduledAt,
-      testMode
+      scheduledAt
     });
   };
 

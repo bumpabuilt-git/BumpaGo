@@ -48,13 +48,9 @@ export async function createEmailJob(
   templateKey: string,
   templateName: string,
   scheduledAt: Date,
-  testMode: boolean = false,
   retryOfJobId?: string
 ): Promise<string> {
-  const jobId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-  
   const job = {
-    id: jobId,
     templateKey,
     templateName,
     status: 'scheduled',
@@ -64,14 +60,13 @@ export async function createEmailJob(
     failedCount: 0,
     failedEmails: [],
     retryOfJobId: retryOfJobId || null,
-    testMode: testMode,
     createdAt: new Date()
   };
 
-  await adminDb.collection('EmailJobs').doc(jobId).set(job);
-  console.log(`Created email job ${jobId} for template ${templateKey} scheduled at ${scheduledAt}`);
+  const docRef = await adminDb.collection('EmailJobs').add(job);
+  console.log(`Created email job ${docRef.id} for template ${templateKey} scheduled at ${scheduledAt}`);
   
-  return jobId;
+  return docRef.id;
 }
 
 export async function getEmailJobs(): Promise<any[]> {
@@ -174,37 +169,16 @@ export async function processEmailJob(jobId: string): Promise<void> {
       userEmails.add(user.email);
 
       try {
-        if (job.testMode) {
-          // Test mode: simulate email sending without actually sending
-          console.log(`[${jobId}] TEST MODE - Simulating send to: ${user.email} (${user.firstName})`);
-          
-          // Simulate some processing time
-          await new Promise(resolve => setTimeout(resolve, 100));
-          
-          // Simulate 95% success rate in test mode
-          const shouldSucceed = Math.random() > 0.05;
-          
-          if (shouldSucceed) {
-            sentCount++;
-            console.log(`[${jobId}] ✅ TEST - Simulated success for ${user.email}`);
-          } else {
-            failedCount++;
-            failedEmails.push(user.email);
-            console.log(`[${jobId}] ❌ TEST - Simulated failure for ${user.email}`);
-          }
+        console.log(`[${jobId}] Sending to: ${user.email} (${user.firstName})`);
+        const emailSent = await sendTemplateEmail(user.email, user.firstName, job.templateKey);
+        
+        if (emailSent) {
+          sentCount++;
+          console.log(`[${jobId}] ✅ Sent to ${user.email}`);
         } else {
-          // Production mode: actually send emails
-          console.log(`[${jobId}] PRODUCTION - Sending to: ${user.email} (${user.firstName})`);
-          const emailSent = await sendTemplateEmail(user.email, user.firstName, job.templateKey);
-          
-          if (emailSent) {
-            sentCount++;
-            console.log(`[${jobId}] ✅ Sent to ${user.email}`);
-          } else {
-            failedCount++;
-            failedEmails.push(user.email);
-            console.log(`[${jobId}] ❌ Failed to send to ${user.email}`);
-          }
+          failedCount++;
+          failedEmails.push(user.email);
+          console.log(`[${jobId}] ❌ Failed to send to ${user.email}`);
         }
       } catch (emailError) {
         failedCount++;
@@ -245,7 +219,6 @@ export async function processEmailJob(jobId: string): Promise<void> {
         job.templateKey,
         `${job.templateName} (Retry)`,
         retryDate,
-        job.testMode,
         jobId
       );
       

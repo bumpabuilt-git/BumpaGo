@@ -2136,8 +2136,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const jobId = await emailJobService.createEmailJob(
         templateKey,
         templateName,
-        scheduleDate,
-        testMode
+        scheduleDate
       );
 
       console.log(`Created email job ${jobId} for template ${templateKey} scheduled at ${scheduleDate}`);
