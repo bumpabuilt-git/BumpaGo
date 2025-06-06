@@ -400,15 +400,16 @@ export default function EmailTest() {
 
   // Schedule announcement email mutation - uses job queue system
   const scheduleAnnouncementMutation = useMutation({
-    mutationFn: ({ templateKey, templateName, scheduledAt }: { 
+    mutationFn: ({ templateKey, templateName, scheduledAt, testMode }: { 
       templateKey: string; 
       templateName: string; 
       scheduledAt?: string;
+      testMode?: boolean;
     }) => {
       return fetch('/api/admin/email/schedule-announcement', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateKey, templateName, scheduledAt }),
+        body: JSON.stringify({ templateKey, templateName, scheduledAt, testMode }),
       }).then(res => res.json());
     },
     onSuccess: (data) => {
@@ -421,6 +422,7 @@ export default function EmailTest() {
       setSendImmediately(true);
       setScheduledDate('');
       setScheduledTime('');
+      setTestMode(false);
       // Refresh jobs list
       queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
     },
@@ -574,7 +576,8 @@ export default function EmailTest() {
     scheduleAnnouncementMutation.mutate({
       templateKey: selectedAnnouncementTemplate,
       templateName,
-      scheduledAt
+      scheduledAt,
+      testMode
     });
   };
 
@@ -1134,31 +1137,63 @@ export default function EmailTest() {
           </DialogHeader>
           
           <div className="space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  id="sendNow"
-                  checked={sendImmediately}
-                  onChange={(e) => setSendImmediately(e.target.checked)}
-                  className="h-4 w-4"
-                />
-                <Label htmlFor="sendNow" className="text-sm font-medium">
-                  Send immediately
-                </Label>
+            <div className="space-y-4">
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="radio"
+                    id="sendNow"
+                    checked={sendImmediately}
+                    onChange={(e) => setSendImmediately(e.target.checked)}
+                    className="h-4 w-4"
+                  />
+                  <Label htmlFor="sendNow" className="text-sm font-medium">
+                    Send immediately
+                  </Label>
+                </div>
+                
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="radio"
+                    id="scheduleFor"
+                    checked={!sendImmediately}
+                    onChange={(e) => setSendImmediately(!e.target.checked)}
+                    className="h-4 w-4"
+                  />
+                  <Label htmlFor="scheduleFor" className="text-sm font-medium">
+                    Schedule for later
+                  </Label>
+                </div>
               </div>
-              
-              <div className="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  id="scheduleFor"
-                  checked={!sendImmediately}
-                  onChange={(e) => setSendImmediately(!e.target.checked)}
-                  className="h-4 w-4"
-                />
-                <Label htmlFor="scheduleFor" className="text-sm font-medium">
-                  Schedule for later
-                </Label>
+
+              <div className="border-t pt-3">
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="testMode"
+                    checked={testMode}
+                    onChange={(e) => setTestMode(e.target.checked)}
+                    className="h-4 w-4"
+                  />
+                  <Label htmlFor="testMode" className="text-sm font-medium">
+                    Test Mode (simulate emails without sending)
+                  </Label>
+                </div>
+                
+                {testMode && (
+                  <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-start gap-2">
+                      <Shield className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                      <div className="text-sm">
+                        <p className="font-medium text-blue-800 mb-1">Test Mode Enabled</p>
+                        <p className="text-blue-700">
+                          This will simulate the email sending process without actually delivering emails to users. 
+                          Perfect for testing the job queue system safely in production.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1251,7 +1286,14 @@ export default function EmailTest() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div>
-                          <p className="font-medium">{job.templateName}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium">{job.templateName}</p>
+                            {job.testMode && (
+                              <Badge variant="secondary" className="text-xs">
+                                TEST MODE
+                              </Badge>
+                            )}
+                          </div>
                           <p className="text-sm text-muted-foreground">
                             {formatDateTime(job.scheduledAt)}
                           </p>
