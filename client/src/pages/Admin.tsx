@@ -117,7 +117,7 @@ export default function Admin() {
             >
               <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
                 <Mail className="h-6 w-6 text-blue-600 mr-3" />
-                <CardTitle className="text-lg">Email Testing</CardTitle>
+                <CardTitle className="text-lg">Email</CardTitle>
               </CardHeader>
             </Card>
           )}
