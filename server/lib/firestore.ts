@@ -1,16 +1,26 @@
 import { initializeApp, getApps, cert } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
+// Environment detection for server-side
+const isDevelopment = process.env.NODE_ENV === 'development';
+
 // Initialize Firebase Admin if not already initialized
 if (!getApps().length) {
   try {
     console.log('Initializing Firebase Admin...');
-    console.log('Project ID:', process.env.FIREBASE_PROJECT_ID);
-    console.log('Client Email:', process.env.FIREBASE_CLIENT_EMAIL);
-    console.log('Private Key available:', !!process.env.FIREBASE_PRIVATE_KEY);
+    console.log(`🔧 Using ${isDevelopment ? 'DEVELOPMENT' : 'PRODUCTION'} Firebase project`);
+    
+    // Select appropriate environment variables
+    const projectId = isDevelopment ? process.env.FIREBASE_PROJECT_ID_DEV : process.env.FIREBASE_PROJECT_ID;
+    const clientEmail = isDevelopment ? process.env.FIREBASE_CLIENT_EMAIL_DEV : process.env.FIREBASE_CLIENT_EMAIL;
+    const privateKeyEnv = isDevelopment ? process.env.FIREBASE_PRIVATE_KEY_DEV : process.env.FIREBASE_PRIVATE_KEY;
+    
+    console.log('Project ID:', projectId);
+    console.log('Client Email:', clientEmail);
+    console.log('Private Key available:', !!privateKeyEnv);
     
     // Handle different private key formats
-    let privateKey = process.env.FIREBASE_PRIVATE_KEY;
+    let privateKey = privateKeyEnv;
     if (privateKey) {
       // Replace literal \n with actual newlines
       privateKey = privateKey.replace(/\\n/g, '\n');
@@ -22,14 +32,14 @@ if (!getApps().length) {
     }
     
     const credential = cert({
-      projectId: process.env.FIREBASE_PROJECT_ID,
-      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      projectId: projectId,
+      clientEmail: clientEmail,
       privateKey: privateKey,
     });
     
     initializeApp({
       credential: credential,
-      projectId: process.env.FIREBASE_PROJECT_ID,
+      projectId: projectId,
     });
     
     console.log('Firebase Admin initialized successfully');

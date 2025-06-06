@@ -1,4 +1,4 @@
-import { initializeApp } from "firebase/app";
+import { initializeApp, getApps, getApp } from "firebase/app";
 import { 
   getAuth, 
   createUserWithEmailAndPassword,
@@ -11,15 +11,30 @@ import {
 import { getFirestore, Firestore } from "firebase/firestore";
 import { getStorage, FirebaseStorage } from "firebase/storage";
 
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "demo-api-key",
-  authDomain: `${import.meta.env.VITE_FIREBASE_PROJECT_ID || "demo-project"}.firebaseapp.com`,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "demo-project",
-  storageBucket: `${import.meta.env.VITE_FIREBASE_PROJECT_ID || "demo-project"}.firebasestorage.app`,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "demo-app-id",
+// Environment detection
+const isDevelopment = window.location.hostname.includes('replit.dev') || 
+                     window.location.hostname.includes('replit.co') ||
+                     window.location.hostname.includes('localhost');
+
+console.log(`🔧 Using ${isDevelopment ? 'DEVELOPMENT' : 'PRODUCTION'} Firebase project (${isDevelopment ? import.meta.env.VITE_FIREBASE_PROJECT_ID_DEV : import.meta.env.VITE_FIREBASE_PROJECT_ID})`);
+
+// Select appropriate Firebase config based on environment
+const firebaseConfig = isDevelopment ? {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY_DEV,
+  authDomain: `${import.meta.env.VITE_FIREBASE_PROJECT_ID_DEV}.firebaseapp.com`,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID_DEV,
+  storageBucket: `${import.meta.env.VITE_FIREBASE_PROJECT_ID_DEV}.firebasestorage.app`,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID_DEV,
+} : {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebaseapp.com`,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebasestorage.app`,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-const app = initializeApp(firebaseConfig);
+// Initialize app only if it doesn't exist
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
 export const auth: Auth = getAuth(app);
 
