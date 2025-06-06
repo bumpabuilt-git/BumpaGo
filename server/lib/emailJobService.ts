@@ -243,10 +243,11 @@ export async function checkScheduledJobs(): Promise<void> {
   const now = new Date();
   console.log(`[SCHEDULER] Checking for scheduled jobs at ${now.toISOString()}`);
   
-  // Get jobs that are scheduled and due to run
+  // Get jobs that are scheduled and due to run (with 5 second buffer for precise timing)
+  const bufferTime = new Date(now.getTime() + 5000); // 5 seconds ahead
   const snapshot = await adminDb.collection('EmailJobs')
     .where('status', '==', 'scheduled')
-    .where('scheduledAt', '<=', now)
+    .where('scheduledAt', '<=', bufferTime)
     .get();
 
   console.log(`[SCHEDULER] Found ${snapshot.size} scheduled jobs due for processing`);
@@ -254,14 +255,30 @@ export async function checkScheduledJobs(): Promise<void> {
   for (const doc of snapshot.docs) {
     const jobId = doc.id;
     const jobData = doc.data();
-    console.log(`[SCHEDULER] Processing job ${jobId} (template: ${jobData.templateKey}, scheduled: ${jobData.scheduledAt?.toDate()?.toISOString()})`);
+    const scheduledTime = jobData.scheduledAt?.toDate();
+    const delayMs = scheduledTime ? Math.max(0, scheduledTime.getTime() - now.getTime()) : 0;
     
-    // Process job immediately and await completion
-    try {
-      await processEmailJob(jobId);
-      console.log(`[SCHEDULER] Successfully processed job ${jobId}`);
-    } catch (error) {
-      console.error(`[SCHEDULER] Error processing job ${jobId}:`, error);
+    console.log(`[SCHEDULER] Job ${jobId} (template: ${jobData.templateKey}, scheduled: ${scheduledTime?.toISOString()}) - delay: ${delayMs}ms`);
+    
+    // If job is due now or overdue, process immediately
+    if (delayMs <= 5000) { // Process if within 5 seconds
+      try {
+        await processEmailJob(jobId);
+        console.log(`[SCHEDULER] Successfully processed job ${jobId}`);
+      } catch (error) {
+        console.error(`[SCHEDULER] Error processing job ${jobId}:`, error);
+      }
+    } else {
+      // Schedule the job to run at the exact time
+      setTimeout(async () => {
+        try {
+          await processEmailJob(jobId);
+          console.log(`[SCHEDULER] Successfully processed delayed job ${jobId}`);
+        } catch (error) {
+          console.error(`[SCHEDULER] Error processing delayed job ${jobId}:`, error);
+        }
+      }, delayMs);
+      console.log(`[SCHEDULER] Scheduled job ${jobId} to run in ${delayMs}ms`);
     }
   }
   
@@ -279,12 +296,12 @@ export function startJobScheduler(): void {
   // Check immediately on start
   checkScheduledJobs().catch(console.error);
   
-  // Then check every minute for testing
+  // Check every 10 seconds for more precise timing
   schedulerInterval = setInterval(() => {
     checkScheduledJobs().catch(console.error);
-  }, 60 * 1000); // 1 minute in milliseconds
+  }, 10 * 1000); // 10 seconds in milliseconds
   
-  console.log('Email job scheduler started - checking every minute');
+  console.log('Email job scheduler started - checking every 10 seconds for precise timing');
 }
 
 export function stopJobScheduler(): void {
