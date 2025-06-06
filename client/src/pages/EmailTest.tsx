@@ -803,109 +803,237 @@ export default function EmailTest() {
                           {editorMode === 'visual' && (
                             <>
                               {/* Editor Toolbar */}
-                              <div className="border-b border-gray-200 p-2 flex flex-wrap gap-1">
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => editor?.chain().focus().toggleBold().run()}
-                                  className={editor?.isActive('bold') ? 'bg-gray-200' : ''}
-                                >
-                                  <Bold className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => editor?.chain().focus().toggleItalic().run()}
-                                  className={editor?.isActive('italic') ? 'bg-gray-200' : ''}
-                                >
-                                  <Italic className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => editor?.chain().focus().toggleUnderline().run()}
-                                  className={editor?.isActive('underline') ? 'bg-gray-200' : ''}
-                                >
-                                  <UnderlineIcon className="h-4 w-4" />
-                                </Button>
-                                <div className="w-px h-6 bg-gray-300 mx-1" />
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => editor?.chain().focus().setTextAlign('left').run()}
-                                  className={editor?.isActive({ textAlign: 'left' }) ? 'bg-gray-200' : ''}
-                                >
-                                  <AlignLeft className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => editor?.chain().focus().setTextAlign('center').run()}
-                                  className={editor?.isActive({ textAlign: 'center' }) ? 'bg-gray-200' : ''}
-                                >
-                                  <AlignCenter className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => editor?.chain().focus().setTextAlign('right').run()}
-                                  className={editor?.isActive({ textAlign: 'right' }) ? 'bg-gray-200' : ''}
-                                >
-                                  <AlignRight className="h-4 w-4" />
-                                </Button>
-                                <div className="w-px h-6 bg-gray-300 mx-1" />
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => editor?.chain().focus().toggleBulletList().run()}
-                                  className={editor?.isActive('bulletList') ? 'bg-gray-200' : ''}
-                                >
-                                  <List className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-                                  className={editor?.isActive('orderedList') ? 'bg-gray-200' : ''}
-                                >
-                                  <ListOrdered className="h-4 w-4" />
-                                </Button>
-                                <div className="w-px h-6 bg-gray-300 mx-1" />
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => {
-                                    const url = window.prompt('Enter URL:');
-                                    if (url) {
-                                      editor?.chain().focus().setLink({ href: url }).run();
+                              <div className="border-b border-gray-200 p-2 space-y-2">
+                                {/* First row - Text formatting and styles */}
+                                <div className="flex flex-wrap gap-1 items-center">
+                                  {/* Header Style Dropdown */}
+                                  <select
+                                    value={
+                                      editor?.isActive('heading', { level: 1 }) ? 'h1' :
+                                      editor?.isActive('heading', { level: 2 }) ? 'h2' :
+                                      editor?.isActive('heading', { level: 3 }) ? 'h3' :
+                                      'p'
                                     }
-                                  }}
-                                  className={editor?.isActive('link') ? 'bg-gray-200' : ''}
-                                >
-                                  <LinkIcon className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => {
-                                    const color = window.prompt('Enter color (hex):');
-                                    if (color) {
-                                      editor?.chain().focus().setColor(color).run();
-                                    }
-                                  }}
-                                >
-                                  <Palette className="h-4 w-4" />
-                                </Button>
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      if (value === 'p') {
+                                        editor?.chain().focus().setParagraph().run();
+                                      } else {
+                                        const level = parseInt(value.replace('h', ''));
+                                        editor?.chain().focus().toggleHeading({ level }).run();
+                                      }
+                                    }}
+                                    className="px-2 py-1 text-sm border border-gray-300 rounded"
+                                  >
+                                    <option value="p">Paragraph</option>
+                                    <option value="h1">Heading 1</option>
+                                    <option value="h2">Heading 2</option>
+                                    <option value="h3">Heading 3</option>
+                                  </select>
+
+                                  <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                                  {/* Text formatting buttons */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().toggleBold().run()}
+                                    className={editor?.isActive('bold') ? 'bg-gray-200' : ''}
+                                  >
+                                    <Bold className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().toggleItalic().run()}
+                                    className={editor?.isActive('italic') ? 'bg-gray-200' : ''}
+                                  >
+                                    <Italic className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().toggleUnderline().run()}
+                                    className={editor?.isActive('underline') ? 'bg-gray-200' : ''}
+                                  >
+                                    <UnderlineIcon className="h-4 w-4" />
+                                  </Button>
+
+                                  <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                                  {/* Text alignment */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().setTextAlign('left').run()}
+                                    className={editor?.isActive({ textAlign: 'left' }) ? 'bg-gray-200' : ''}
+                                  >
+                                    <AlignLeft className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().setTextAlign('center').run()}
+                                    className={editor?.isActive({ textAlign: 'center' }) ? 'bg-gray-200' : ''}
+                                  >
+                                    <AlignCenter className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().setTextAlign('right').run()}
+                                    className={editor?.isActive({ textAlign: 'right' }) ? 'bg-gray-200' : ''}
+                                  >
+                                    <AlignRight className="h-4 w-4" />
+                                  </Button>
+
+                                  <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                                  {/* Lists */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().toggleBulletList().run()}
+                                    className={editor?.isActive('bulletList') ? 'bg-gray-200' : ''}
+                                  >
+                                    <List className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+                                    className={editor?.isActive('orderedList') ? 'bg-gray-200' : ''}
+                                  >
+                                    <ListOrdered className="h-4 w-4" />
+                                  </Button>
+
+                                  <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                                  {/* Link */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                      const url = window.prompt('Enter URL:');
+                                      if (url) {
+                                        editor?.chain().focus().setLink({ href: url }).run();
+                                      }
+                                    }}
+                                    className={editor?.isActive('link') ? 'bg-gray-200' : ''}
+                                  >
+                                    <LinkIcon className="h-4 w-4" />
+                                  </Button>
+                                </div>
+
+                                {/* Second row - Color picker with brand colors */}
+                                <div className="flex flex-wrap gap-2 items-center">
+                                  <span className="text-sm font-medium text-gray-700">Colors:</span>
+                                  
+                                  {/* Brand color swatches */}
+                                  <div className="flex gap-1">
+                                    {/* Navy Blue - Primary brand color */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#173075').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#173075' }}
+                                      title="Navy Blue (Brand)"
+                                    />
+                                    
+                                    {/* Light Blue */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#3B82F6').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#3B82F6' }}
+                                      title="Light Blue"
+                                    />
+                                    
+                                    {/* Orange/Gold accent */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#F59E0B').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#F59E0B' }}
+                                      title="Orange"
+                                    />
+                                    
+                                    {/* Green */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#10B981').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#10B981' }}
+                                      title="Green"
+                                    />
+                                    
+                                    {/* Red */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#EF4444').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#EF4444' }}
+                                      title="Red"
+                                    />
+                                    
+                                    {/* Dark Gray */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#374151').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#374151' }}
+                                      title="Dark Gray"
+                                    />
+                                    
+                                    {/* Black */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#000000').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#000000' }}
+                                      title="Black"
+                                    />
+                                  </div>
+
+                                  <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                                  {/* Custom color picker */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                      const color = window.prompt('Enter color (hex or name):');
+                                      if (color) {
+                                        editor?.chain().focus().setColor(color).run();
+                                      }
+                                    }}
+                                    title="Custom Color"
+                                  >
+                                    <Palette className="h-4 w-4" />
+                                  </Button>
+
+                                  {/* Remove color */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().unsetColor().run()}
+                                    className="text-xs"
+                                    title="Remove Color"
+                                  >
+                                    Reset
+                                  </Button>
+                                </div>
                               </div>
                               
                               {/* Side-by-Side Editor and Preview */}
