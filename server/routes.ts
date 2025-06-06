@@ -2111,8 +2111,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let failedCount = 0;
 
       // Send emails to all active users using unified template system
+      const userEmails = new Set(); // Track emails to prevent duplicates
+      
       for (const user of activeUsers) {
+        // Check if we've already processed this email
+        if (userEmails.has(user.email)) {
+          console.log(`⚠️ Skipping duplicate email: ${user.email}`);
+          continue;
+        }
+        userEmails.add(user.email);
+        
         try {
+          console.log(`📧 Processing announcement for: ${user.email} (${user.firstName})`);
           const emailSent = await sendTemplateEmail(user.email, user.firstName, templateKey);
           
           if (emailSent) {

@@ -52,12 +52,15 @@ export async function sendTemplateEmail(
   templateKey: string, 
   replacements: Record<string, string> = {}
 ): Promise<boolean> {
+  const requestId = Math.random().toString(36).substring(7);
   try {
-    console.log(`Sending template email: ${templateKey} to: ${email}`);
+    console.log(`[${requestId}] Starting template email send: ${templateKey} to: ${email}`);
     
     // Get template from Firestore database
     const emailTemplate = await getEmailTemplate(templateKey);
     const subject = emailTemplate.title || "BumpaGo";
+    
+    console.log(`[${requestId}] Template retrieved, preparing content for: ${email}`);
     
     // Start with base replacements
     let contentWithReplacements = emailTemplate.content
@@ -75,6 +78,8 @@ export async function sendTemplateEmail(
       content: contentWithReplacements
     });
     
+    console.log(`[${requestId}] Sending email to SMTP server: ${email}`);
+    
     await transporter.sendMail({
       from: `"${process.env.FROM_NAME}" <${process.env.FROM_EMAIL}>`,
       to: email,
@@ -83,10 +88,10 @@ export async function sendTemplateEmail(
       text: formattedEmail.text,
     });
     
-    console.log(`✅ Template email '${templateKey}' sent to ${email}`);
+    console.log(`[${requestId}] ✅ Template email '${templateKey}' sent to ${email}`);
     return true;
   } catch (error) {
-    console.error(`❌ Failed to send template email '${templateKey}':`, error);
+    console.error(`[${requestId}] ❌ Failed to send template email '${templateKey}':`, error);
     return false;
   }
 }
