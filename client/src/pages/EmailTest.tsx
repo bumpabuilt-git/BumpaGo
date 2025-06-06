@@ -32,8 +32,197 @@ export default function EmailTest() {
   const [editingTemplateName, setEditingTemplateName] = useState('');
   const [selectedAnnouncementTemplate, setSelectedAnnouncementTemplate] = useState('');
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  
+  // Email job queue state
+  const [emailJobs, setEmailJobs] = useState<any[]>([]);
+  const [scheduledTemplate, setScheduledTemplate] = useState('');
+  const [scheduledDateTime, setScheduledDateTime] = useState('');
+  const websocketRef = useRef<WebSocket | null>(null);
+  
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+
+  // WebSocket connection for real-time email job updates
+  useEffect(() => {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${protocol}//${window.location.host}/ws/email-jobs`;
+    
+    const ws = new WebSocket(wsUrl);
+    websocketRef.current = ws;
+
+    ws.onopen = () => {
+      console.log('Connected to email jobs WebSocket');
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const message = JSON.parse(event.data);
+        
+        if (message.type === 'initialJobs') {
+          setEmailJobs(message.data || []);
+        } else if (message.type === 'emailJobUpdate') {
+          const jobData = message.data;
+          
+          if (jobData.deleted) {
+            setEmailJobs(prev => prev.filter(job => job.id !== jobData.id));
+          } else {
+            setEmailJobs(prev => {
+              const existingIndex = prev.findIndex(job => job.id === jobData.id);
+              if (existingIndex >= 0) {
+                const updated = [...prev];
+                updated[existingIndex] = jobData;
+                return updated;
+              } else {
+                return [jobData, ...prev];
+              }
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error parsing WebSocket message:', error);
+      }
+    };
+
+    ws.onclose = () => {
+      console.log('Disconnected from email jobs WebSocket');
+    };
+
+    ws.onerror = (error) => {
+      console.error('WebSocket error:', error);
+    };
+
+    return () => {
+      if (websocketRef.current) {
+        websocketRef.current.close();
+      }
+    };
+  }, []);
+
+  // Fetch initial email jobs
+  const { data: initialJobs } = useQuery({
+    queryKey: ['/api/admin/email-jobs'],
+    queryFn: () => fetch('/api/admin/email-jobs').then(res => res.json())
+  });
+
+  // Update email jobs when data is fetched
+  useEffect(() => {
+    if (initialJobs) {
+      setEmailJobs(initialJobs);
+    }
+  }, [initialJobs]);
+
+  // Create scheduled email job mutation
+  const createEmailJobMutation = useMutation({
+    mutationFn: ({ templateKey, templateName, scheduledAt }: any) =>
+      fetch('/api/admin/email-jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templateKey, templateName, scheduledAt }),
+      }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "Email Job Scheduled",
+        description: "Your email campaign has been scheduled successfully!",
+      });
+      setScheduledTemplate('');
+      setScheduledDateTime('');
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Scheduling Failed",
+        description: error.message || "Failed to schedule email job",
+      });
+    },
+  });
+
+  // Delete email job mutation
+  const deleteEmailJobMutation = useMutation({
+    mutationFn: (jobId: string) =>
+      fetch(`/api/admin/email-jobs/${jobId}`, {
+        method: 'DELETE',
+      }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "Job Deleted",
+        description: "Email job has been deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Deletion Failed",
+        description: error.message || "Failed to delete email job",
+      });
+    },
+  });
+
+  // Format date for Eastern Time display
+  const formatEasternTime = (date: any) => {
+    if (!date) return 'N/A';
+    
+    const dateObj = date.toDate ? date.toDate() : new Date(date);
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    }).format(dateObj);
+  };
+
+  // Get current Eastern Time for datetime-local input
+  const getCurrentEasternTime = () => {
+    const now = new Date();
+    const easternTime = new Date(now.toLocaleString("en-US", {timeZone: "America/New_York"}));
+    easternTime.setMinutes(easternTime.getMinutes() + 5); // Default to 5 minutes from now
+    
+    const year = easternTime.getFullYear();
+    const month = String(easternTime.getMonth() + 1).padStart(2, '0');
+    const day = String(easternTime.getDate()).padStart(2, '0');
+    const hours = String(easternTime.getHours()).padStart(2, '0');
+    const minutes = String(easternTime.getMinutes()).padStart(2, '0');
+    
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  };
+
+  // Handle scheduling email job
+  const handleScheduleEmailJob = () => {
+    if (!scheduledTemplate || !scheduledDateTime) {
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please select a template and schedule time",
+      });
+      return;
+    }
+
+    // Convert local datetime to UTC for API
+    const localDate = new Date(scheduledDateTime);
+    const utcDate = new Date(localDate.getTime() - (localDate.getTimezoneOffset() * 60000));
+    
+    const template = templates && (templates as any)[scheduledTemplate];
+    const templateName = template?.contentTitle || getTemplateDisplayName(scheduledTemplate);
+
+    createEmailJobMutation.mutate({
+      templateKey: scheduledTemplate,
+      templateName,
+      scheduledAt: utcDate.toISOString()
+    });
+  };
+
+  // Get status badge variant
+  const getStatusBadgeVariant = (status: string) => {
+    switch (status) {
+      case 'scheduled': return 'secondary';
+      case 'running': return 'default';
+      case 'completed': return 'secondary';
+      case 'failed': return 'destructive';
+      default: return 'secondary';
+    }
+  };
 
   // Helper functions for editor actions
   const addLink = () => {
@@ -1009,6 +1198,218 @@ export default function EmailTest() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Email Job Queue Management */}
+      <Tabs defaultValue="testing" className="w-full mt-8">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="testing">Email Testing</TabsTrigger>
+          <TabsTrigger value="queue">Email Job Queue</TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="queue" className="space-y-6 mt-6">
+          {/* Schedule New Email Job */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="h-5 w-5" />
+                Schedule Email Campaign
+              </CardTitle>
+              <CardDescription>
+                Schedule an email template to be sent to all users with announcements enabled
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="scheduledTemplate">Email Template</Label>
+                    <Select value={scheduledTemplate} onValueChange={setScheduledTemplate}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose a template" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {templatesLoading ? (
+                          <SelectItem value="loading">Loading templates...</SelectItem>
+                        ) : templates ? (
+                          Object.keys(templates).map((key) => (
+                            <SelectItem key={key} value={key}>
+                              {getTemplateDisplayName(key)}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value="error">Failed to load templates</SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="scheduledDateTime">Schedule Time (Eastern Time)</Label>
+                    <Input
+                      id="scheduledDateTime"
+                      type="datetime-local"
+                      value={scheduledDateTime}
+                      onChange={(e) => setScheduledDateTime(e.target.value)}
+                      min={getCurrentEasternTime()}
+                    />
+                    <p className="text-xs text-gray-500">
+                      Times are in Eastern Time (New York). Minimum 5 minutes from now.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="flex items-start gap-2">
+                    <Users className="h-5 w-5 text-blue-600 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-medium text-blue-800">
+                        Scheduled Email Information
+                      </p>
+                      <p className="text-sm text-blue-700">
+                        This will send the selected template to all active users who have announcements enabled in their email preferences.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <Button 
+                  onClick={handleScheduleEmailJob}
+                  disabled={createEmailJobMutation.isPending || !scheduledTemplate || !scheduledDateTime}
+                  className="w-full sm:w-auto"
+                >
+                  {createEmailJobMutation.isPending ? "Scheduling..." : "Schedule Email Campaign"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Email Jobs List */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="h-5 w-5" />
+                Email Job History & Status
+              </CardTitle>
+              <CardDescription>
+                Track all past, current, and scheduled email campaigns with real-time progress
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ScrollArea className="h-96">
+                {emailJobs.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    <Clock className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <p>No email jobs found</p>
+                    <p className="text-sm">Schedule your first email campaign above</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {emailJobs.map((job) => (
+                      <Card key={job.id} className="border">
+                        <CardContent className="p-4">
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                <h4 className="font-medium">{job.templateName}</h4>
+                                <Badge variant={getStatusBadgeVariant(job.status)}>
+                                  {job.status === 'scheduled' && <Clock className="h-3 w-3 mr-1" />}
+                                  {job.status === 'running' && <Play className="h-3 w-3 mr-1" />}
+                                  {job.status === 'completed' && <CheckCircle2 className="h-3 w-3 mr-1" />}
+                                  {job.status === 'failed' && <AlertCircle className="h-3 w-3 mr-1" />}
+                                  {job.status.charAt(0).toUpperCase() + job.status.slice(1)}
+                                </Badge>
+                                {job.retryOfJobId && (
+                                  <Badge variant="outline" className="text-xs">
+                                    Retry
+                                  </Badge>
+                                )}
+                              </div>
+                              
+                              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm text-gray-600">
+                                <div>
+                                  <p className="font-medium">Created:</p>
+                                  <p>{formatEasternTime(job.createdAt)}</p>
+                                </div>
+                                <div>
+                                  <p className="font-medium">Scheduled:</p>
+                                  <p>{formatEasternTime(job.scheduledAt)}</p>
+                                </div>
+                                <div>
+                                  <p className="font-medium">Recipients:</p>
+                                  <p>{job.totalUsers} users</p>
+                                </div>
+                                <div>
+                                  <p className="font-medium">Progress:</p>
+                                  <p>{job.sentCount || 0} sent, {job.failedCount || 0} failed</p>
+                                </div>
+                              </div>
+
+                              {/* Real-time Progress Bar for Running Jobs */}
+                              {job.status === 'running' && job.totalUsers > 0 && (
+                                <div className="mt-3">
+                                  <div className="flex justify-between text-sm mb-1">
+                                    <span>Sending Progress</span>
+                                    <span>{Math.round(((job.sentCount + job.failedCount) / job.totalUsers) * 100)}%</span>
+                                  </div>
+                                  <Progress 
+                                    value={((job.sentCount + job.failedCount) / job.totalUsers) * 100} 
+                                    className="h-2"
+                                  />
+                                  <p className="text-xs text-gray-500 mt-1">
+                                    {job.sentCount + job.failedCount} of {job.totalUsers} emails processed
+                                  </p>
+                                </div>
+                              )}
+
+                              {/* Completion Summary */}
+                              {job.status === 'completed' && (
+                                <div className="mt-3 p-2 bg-green-50 border border-green-200 rounded text-sm">
+                                  <p className="text-green-800">
+                                    ✓ Campaign completed: {job.sentCount} emails sent successfully
+                                    {job.failedCount > 0 && `, ${job.failedCount} failed`}
+                                  </p>
+                                  {job.completedAt && (
+                                    <p className="text-green-600 text-xs">
+                                      Finished: {formatEasternTime(job.completedAt)}
+                                    </p>
+                                  )}
+                                </div>
+                              )}
+
+                              {/* Failure Summary */}
+                              {job.status === 'failed' && (
+                                <div className="mt-3 p-2 bg-red-50 border border-red-200 rounded text-sm">
+                                  <p className="text-red-800">
+                                    ✗ Campaign failed: {job.failedCount || 0} emails failed to send
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="flex gap-2">
+                              {job.status === 'scheduled' && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => deleteEmailJobMutation.mutate(job.id)}
+                                  disabled={deleteEmailJobMutation.isPending}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </ScrollArea>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </Layout>
   );
 }
