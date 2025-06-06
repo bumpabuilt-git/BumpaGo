@@ -11,11 +11,26 @@ import {
 import { getFirestore, Firestore } from "firebase/firestore";
 import { getStorage, FirebaseStorage } from "firebase/storage";
 
-// Environment detection
+// Environment detection - must match server-side logic
 const isProduction = () => {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined') {
+    // Server-side or build time - check environment variables
+    const nodeEnv = import.meta.env.NODE_ENV || '';
+    return nodeEnv === 'production';
+  }
+  
   const hostname = window.location.hostname;
-  return hostname === 'bumpago.com' || hostname === 'www.bumpago.com';
+  
+  // Production indicators
+  if (hostname.includes('.replit.app')) return true;
+  if (hostname === 'bumpago.com' || hostname === 'www.bumpago.com') return true;
+  
+  // Development indicators
+  if (hostname.includes('.replit.dev')) return false;
+  if (hostname === 'localhost') return false;
+  
+  // Default to production for deployed environments
+  return true;
 };
 
 // Get Firebase config based on environment

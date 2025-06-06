@@ -13,13 +13,28 @@ const isProduction = () => {
     return true;
   }
   
-  // If we have Replit environment variables, we're in development
-  if (replId || replUrl.includes('.replit.dev')) {
+  // If we have REPL_URL but no REPL_ID, we're in production deployment
+  if (replUrl && !replId) {
+    return true;
+  }
+  
+  // If URL contains .replit.app (production domain), we're in production
+  if (replUrl && replUrl.includes('.replit.app')) {
+    return true;
+  }
+  
+  // If we have REPL_ID, we're in development
+  if (replId) {
     return false;
   }
   
-  // Default to development for safety
-  return false;
+  // If no REPL environment variables, assume production
+  if (!replUrl && !replId) {
+    return true;
+  }
+  
+  // Default fallback
+  return !replUrl.includes('.replit.dev');
 };
 
 // Get project configuration based on environment
@@ -34,21 +49,52 @@ const getProjectConfig = () => {
   console.log('isProduction():', isProduction());
   console.log('isDev:', isDev);
   
+  let config;
+  
   if (isDev) {
     console.log('🔧 Server using DEVELOPMENT Firebase project (bumpago-dev)');
-    return {
+    config = {
       projectId: process.env.VITE_FIREBASE_DEV_PROJECT_ID,
       clientEmail: process.env.FIREBASE_DEV_CLIENT_EMAIL,
       privateKey: process.env.FIREBASE_DEV_PRIVATE_KEY
     };
   } else {
     console.log('🚀 Server using PRODUCTION Firebase project (bumpa-scavenger-hunt)');
-    return {
+    config = {
       projectId: process.env.VITE_FIREBASE_PROJECT_ID,
       clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
       privateKey: process.env.FIREBASE_PRIVATE_KEY
     };
   }
+  
+  // Validate configuration
+  const missing = [];
+  if (!config.projectId) missing.push('projectId');
+  if (!config.clientEmail) missing.push('clientEmail');
+  if (!config.privateKey) missing.push('privateKey');
+  
+  if (missing.length > 0) {
+    console.error(`❌ Missing Firebase configuration: ${missing.join(', ')}`);
+    console.error('Available environment variables:');
+    console.error('VITE_FIREBASE_PROJECT_ID:', !!process.env.VITE_FIREBASE_PROJECT_ID);
+    console.error('VITE_FIREBASE_DEV_PROJECT_ID:', !!process.env.VITE_FIREBASE_DEV_PROJECT_ID);
+    console.error('FIREBASE_CLIENT_EMAIL:', !!process.env.FIREBASE_CLIENT_EMAIL);
+    console.error('FIREBASE_DEV_CLIENT_EMAIL:', !!process.env.FIREBASE_DEV_CLIENT_EMAIL);
+    console.error('FIREBASE_PRIVATE_KEY:', !!process.env.FIREBASE_PRIVATE_KEY);
+    console.error('FIREBASE_DEV_PRIVATE_KEY:', !!process.env.FIREBASE_DEV_PRIVATE_KEY);
+    
+    // Try fallback to development if production is missing
+    if (!isDev && missing.length > 0) {
+      console.log('⚠️ Production config missing, falling back to development');
+      return {
+        projectId: process.env.VITE_FIREBASE_DEV_PROJECT_ID,
+        clientEmail: process.env.FIREBASE_DEV_CLIENT_EMAIL,
+        privateKey: process.env.FIREBASE_DEV_PRIVATE_KEY
+      };
+    }
+  }
+  
+  return config;
 };
 
 // Initialize Firebase Admin if not already initialized
