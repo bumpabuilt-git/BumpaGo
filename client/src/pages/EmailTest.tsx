@@ -44,6 +44,14 @@ export default function EmailTest() {
   const [jobToEdit, setJobToEdit] = useState<any>(null);
   const [editJobTemplate, setEditJobTemplate] = useState('');
   const [editJobDateTime, setEditJobDateTime] = useState('');
+
+  // Helper function to determine if a date is in daylight saving time
+  const isDaylightSavingTime = (date: Date) => {
+    const january = new Date(date.getFullYear(), 0, 1);
+    const july = new Date(date.getFullYear(), 6, 1);
+    const std = Math.max(january.getTimezoneOffset(), july.getTimezoneOffset());
+    return date.getTimezoneOffset() < std;
+  };
   const websocketRef = useRef<WebSocket | null>(null);
   
   const { toast } = useToast();
@@ -278,39 +286,20 @@ export default function EmailTest() {
       return;
     }
 
-    // Parse the datetime-local input as if it's in Eastern Time
-    // Format: "2025-06-06T02:52" -> we want this to be 2:52 AM Eastern
+    // Parse datetime input and treat it as Eastern Time
     const [datePart, timePart] = scheduledDateTime.split('T');
     const [year, month, day] = datePart.split('-').map(Number);
     const [hour, minute] = timePart.split(':').map(Number);
     
-    // Create date in Eastern timezone using a more reliable method
-    // First create the date components
-    const easternDate = new Date();
-    easternDate.setFullYear(year, month - 1, day); // month is 0-based
-    easternDate.setHours(hour, minute, 0, 0);
-    
-    // Get the timezone offset for Eastern Time
-    const easternOffset = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
-    const utcOffset = new Date().toLocaleString("en-US", {timeZone: "UTC"});
-    
-    // Calculate Eastern Time offset (EST is UTC-5, EDT is UTC-4)
-    const now = new Date();
-    const januaryOffset = new Date(now.getFullYear(), 0, 1).getTimezoneOffset();
-    const julyOffset = new Date(now.getFullYear(), 6, 1).getTimezoneOffset();
-    const isDST = Math.max(januaryOffset, julyOffset) !== now.getTimezoneOffset();
-    const easternOffsetHours = isDST ? -4 : -5; // EDT or EST
-    
-    // Convert Eastern Time to UTC: subtract the negative offset (which adds hours)
-    const utcDate = new Date(easternDate.getTime() - (easternOffsetHours * 60 * 60 * 1000));
+    // Create the date in Eastern Time by using a specific timezone approach
+    // Build ISO string for Eastern Time and then convert to UTC
+    const easternTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00-05:00`;
+    const utcDate = new Date(easternTimeString);
     
     console.log('Scheduling job:', {
       inputDateTime: scheduledDateTime,
-      easternDate: easternDate.toISOString(),
+      easternTimeString,
       utcDate: utcDate.toISOString(),
-      easternOffsetHours,
-      isDST,
-      currentTime: now.toISOString(),
       easternTimeDisplay: new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/New_York',
         year: 'numeric',
@@ -636,32 +625,19 @@ export default function EmailTest() {
       return;
     }
 
-    // Use the exact same timezone conversion logic as the initial scheduling
+    // Use the same simplified timezone approach as scheduling
     const [datePart, timePart] = editJobDateTime.split('T');
     const [year, month, day] = datePart.split('-').map(Number);
     const [hour, minute] = timePart.split(':').map(Number);
     
-    // Create Eastern Time date
-    const easternDate = new Date();
-    easternDate.setFullYear(year, month - 1, day);
-    easternDate.setHours(hour, minute, 0, 0);
-    
-    // Determine if we're in DST
-    const now = new Date();
-    const januaryOffset = new Date(now.getFullYear(), 0, 1).getTimezoneOffset();
-    const julyOffset = new Date(now.getFullYear(), 6, 1).getTimezoneOffset();
-    const isDST = Math.max(januaryOffset, julyOffset) !== now.getTimezoneOffset();
-    const easternOffsetHours = isDST ? -4 : -5;
-    
-    // Convert Eastern Time to UTC: subtract the negative offset (which adds hours)
-    const utcDate = new Date(easternDate.getTime() - (easternOffsetHours * 60 * 60 * 1000));
+    // Create the date in Eastern Time by using a specific timezone approach
+    const easternTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00-05:00`;
+    const utcDate = new Date(easternTimeString);
     
     console.log('Edit job save timezone conversion:', {
       inputDateTime: editJobDateTime,
-      easternDate: easternDate.toISOString(),
+      easternTimeString,
       utcDate: utcDate.toISOString(),
-      easternOffsetHours,
-      isDST,
       easternTimeDisplay: new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/New_York',
         year: 'numeric',
