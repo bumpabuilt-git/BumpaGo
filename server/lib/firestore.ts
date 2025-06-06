@@ -1,16 +1,46 @@
 import { initializeApp, getApps, cert } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
+// Environment detection for server-side
+const isProduction = () => {
+  // Check if we're running on the production domain
+  const replUrl = process.env.REPL_URL || '';
+  return !replUrl.includes('.replit.dev');
+};
+
+// Get project configuration based on environment
+const getProjectConfig = () => {
+  const isDev = !isProduction();
+  
+  if (isDev) {
+    console.log('🔧 Server using DEVELOPMENT Firebase project (bumpago-dev)');
+    return {
+      projectId: process.env.VITE_FIREBASE_DEV_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_DEV_CLIENT_EMAIL,
+      privateKey: process.env.FIREBASE_DEV_PRIVATE_KEY
+    };
+  } else {
+    console.log('🚀 Server using PRODUCTION Firebase project (bumpa-scavenger-hunt)');
+    return {
+      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: process.env.FIREBASE_PRIVATE_KEY
+    };
+  }
+};
+
 // Initialize Firebase Admin if not already initialized
 if (!getApps().length) {
   try {
+    const config = getProjectConfig();
+    
     console.log('Initializing Firebase Admin...');
-    console.log('Project ID:', process.env.VITE_FIREBASE_PROJECT_ID);
-    console.log('Client Email:', process.env.FIREBASE_CLIENT_EMAIL);
-    console.log('Private Key available:', !!process.env.FIREBASE_PRIVATE_KEY);
+    console.log('Project ID:', config.projectId);
+    console.log('Client Email:', config.clientEmail);
+    console.log('Private Key available:', !!config.privateKey);
     
     // Handle different private key formats
-    let privateKey = process.env.FIREBASE_PRIVATE_KEY;
+    let privateKey = config.privateKey;
     if (privateKey) {
       // Replace literal \n with actual newlines
       privateKey = privateKey.replace(/\\n/g, '\n');
@@ -22,14 +52,14 @@ if (!getApps().length) {
     }
     
     const credential = cert({
-      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
-      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      projectId: config.projectId,
+      clientEmail: config.clientEmail,
       privateKey: privateKey,
     });
     
     initializeApp({
       credential: credential,
-      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+      projectId: config.projectId,
     });
     
     console.log('Firebase Admin initialized successfully');
