@@ -14,6 +14,7 @@ import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb } from "./lib/firestore";
 import { requireAdmin } from "./adminAuth";
 import * as emailJobService from "./lib/emailJobService";
+import { getFirestoreForRequest } from "./lib/dynamicFirestore";
 
 // Rate limiting for user creation (in-memory cache)
 const userCreationAttempts = new Map<string, number>();
@@ -2481,69 +2482,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Production testing routes for environment switching
-  let prodApp: any = null;
-  let prodDb: any = null;
-
-  const initProductionConnection = () => {
-    if (prodApp) return prodDb;
-    
+  // Database environment switcher status endpoint
+  app.get('/api/test/database-status', async (req: any, res: any) => {
     try {
-      prodApp = initializeApp({
-        credential: cert({
-          projectId: process.env.VITE_FIREBASE_PROJECT_ID,
-          clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-          privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n')
-        }),
-        projectId: process.env.VITE_FIREBASE_PROJECT_ID
-      }, 'production-test-app');
+      const isDev = process.env.REPL_ID ? true : false;
+      const currentProject = isDev ? 'bumpago-dev (Development)' : 'bumpa-scavenger-hunt (Production)';
       
-      prodDb = getFirestore(prodApp);
-      console.log('✅ Production Firebase connection established for testing');
-      return prodDb;
-    } catch (error) {
-      console.error('❌ Failed to connect to production Firebase:', error);
-      throw error;
-    }
-  };
-
-  // Route to get hunts from production database
-  app.get('/api/test/production-hunts', async (req: any, res: any) => {
-    try {
-      const db = initProductionConnection();
-      const snapshot = await db.collection('Hunts').get();
-      
-      const hunts = snapshot.docs.map((doc: any) => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      
-      console.log(`Production hunts fetched: ${hunts.length} found`);
-      res.json(hunts);
-    } catch (error: any) {
-      console.error('Production hunts fetch error:', error);
-      res.status(500).json({
-        success: false,
-        error: error.message
+      res.json({
+        success: true,
+        environment: isDev ? 'development' : 'production',
+        projectId: isDev ? process.env.VITE_FIREBASE_DEV_PROJECT_ID : process.env.VITE_FIREBASE_PROJECT_ID,
+        currentProject,
+        switcherAvailable: isDev,
+        message: isDev ? 'Environment switcher available in development mode' : 'Running in production mode'
       });
-    }
-  });
-
-  // Route to get items from production database
-  app.get('/api/test/production-items', async (req: any, res: any) => {
-    try {
-      const db = await initProductionConnection();
-      const snapshot = await db.collection('Items').get();
-      
-      const items = snapshot.docs.map((doc: any) => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      
-      console.log(`Production items fetched: ${items.length} found`);
-      res.json(items);
     } catch (error: any) {
-      console.error('Production items fetch error:', error);
       res.status(500).json({
         success: false,
         error: error.message

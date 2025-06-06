@@ -7,6 +7,12 @@ const initializedApps = new Map<string, App>();
 
 // Environment detection with request-based override support
 const isProductionMode = (req?: Request): boolean => {
+  // Check for production test endpoint override first
+  if (req && (req as any).forceProduction) {
+    console.log('🔀 Environment Override: Using production mode for testing');
+    return true;
+  }
+  
   // Check for frontend override via cookie first
   if (req && req.cookies && req.cookies['force-production-mode'] === 'true') {
     console.log('🔀 Environment Override: Using production mode via cookie');
