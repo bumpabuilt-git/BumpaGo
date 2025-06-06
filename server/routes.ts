@@ -20,6 +20,22 @@ const userCreationAttempts = new Map<string, number>();
 // WebSocket clients for real-time updates
 let wsClients: Set<WebSocket> = new Set();
 
+// Helper function to broadcast progress updates to all WebSocket clients
+function broadcastProgress(sent: number, total: number, isActive: boolean) {
+  const message = JSON.stringify({
+    type: 'announcement-progress',
+    sent,
+    total,
+    isActive
+  });
+  
+  wsClients.forEach(client => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(message);
+    }
+  });
+}
+
 // Helper function to check and prevent duplicate user creation
 function checkRateLimit(email: string): boolean {
   const now = Date.now();
@@ -2083,8 +2099,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Bulk announcement email endpoint - uses unified template system
   app.post("/api/admin/email/send-announcement", requireAdmin, async (req, res) => {
     const announcementId = Math.random().toString(36).substring(7);
+    const { templateKey } = req.body;
+    
     try {
-      const { templateKey } = req.body;
       
       if (!templateKey) {
         return res.status(400).json({ message: "Template key is required" });
@@ -2133,6 +2150,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let sentCount = 0;
       let failedCount = 0;
+      const totalUsers = activeUsers.length;
+
+      // Broadcast initial progress
+      broadcastProgress(0, totalUsers, true);
 
       // Send emails to all active users using unified template system
       const userEmails = new Set(); // Track emails to prevent duplicates
@@ -2157,13 +2178,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
             failedCount++;
             console.log(`[${announcementId}] ❌ Failed to send announcement to ${user.email}`);
           }
+          
+          // Broadcast progress update after each email
+          broadcastProgress(sentCount + failedCount, totalUsers, true);
+          
         } catch (emailError) {
           failedCount++;
           console.error(`[${announcementId}] Error sending announcement to ${user.email}:`, emailError);
+          
+          // Broadcast progress update on error too
+          broadcastProgress(sentCount + failedCount, totalUsers, true);
         }
       }
 
       console.log(`[${announcementId}] COMPLETED bulk announcement - Sent: ${sentCount}, Failed: ${failedCount}`);
+
+      // Broadcast final progress (completed)
+      broadcastProgress(sentCount + failedCount, totalUsers, false);
 
       // Remove from ongoing announcements
       ongoingAnnouncements.delete(templateKey);
@@ -2176,8 +2207,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error: any) {
       console.error(`[${announcementId}] Bulk announcement error:`, error);
+      
+      // Broadcast progress completion on error
+      broadcastProgress(0, 0, false);
+      
       // Remove from ongoing announcements on error
-      ongoingAnnouncements.delete(templateKey);
+      if (templateKey) {
+        ongoingAnnouncements.delete(templateKey);
+      }
       res.status(500).json({ message: "Failed to send announcement emails" });
     }
   });
@@ -2460,5 +2497,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  
+  // Set up WebSocket server
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  wss.on('connection', (ws) => {
+    console.log('WebSocket client connected');
+    wsClients.add(ws);
+    
+    ws.on('close', () => {
+      console.log('WebSocket client disconnected');
+      wsClients.delete(ws);
+    });
+    
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+      wsClients.delete(ws);
+    });
+  });
+  
   return httpServer;
 }
