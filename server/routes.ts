@@ -2073,16 +2073,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Bulk announcement email endpoint
+  // Bulk announcement email endpoint - uses unified template system
   app.post("/api/admin/email/send-announcement", requireAdmin, async (req, res) => {
     try {
-      const { templateType } = req.body;
+      const { templateKey } = req.body;
       
-      if (!templateType) {
-        return res.status(400).json({ message: "Template type is required" });
+      if (!templateKey) {
+        return res.status(400).json({ message: "Template key is required" });
       }
 
-      console.log(`Sending bulk announcement with template: ${templateType}`);
+      console.log(`Sending bulk announcement with template: ${templateKey}`);
+
+      const { sendTemplateEmail } = await import('./lib/emailService');
 
       // Get all active users who have opted in to announcements
       const users = await storage.getAllUsers();
@@ -2108,10 +2110,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let sentCount = 0;
       let failedCount = 0;
 
-      // Send emails to all active users
+      // Send emails to all active users using unified template system
       for (const user of activeUsers) {
         try {
-          const emailSent = await emailService.sendAnnouncementEmail(user.email, user.firstName, templateType);
+          const emailSent = await sendTemplateEmail(user.email, user.firstName, templateKey);
           
           if (emailSent) {
             sentCount++;

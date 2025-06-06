@@ -347,13 +347,13 @@ export default function EmailTest() {
     },
   });
 
-  // Bulk announcement email mutation
+  // Bulk announcement email mutation - uses unified template system
   const sendAnnouncementMutation = useMutation({
-    mutationFn: (templateType: string) =>
+    mutationFn: (templateKey: string) =>
       fetch('/api/admin/email/send-announcement', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateType }),
+        body: JSON.stringify({ templateKey }),
       }).then(res => res.json()),
     onSuccess: (data) => {
       toast({
