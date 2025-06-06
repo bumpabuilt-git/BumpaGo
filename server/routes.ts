@@ -1286,6 +1286,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Custom template test endpoint - handles any template key from Firestore
+  app.post('/api/admin/email/send-custom-template-test', requireAdmin, async (req, res) => {
+    try {
+      const { templateKey, email } = req.body;
+      
+      if (!templateKey || !email) {
+        return res.status(400).json({ error: 'Template key and email are required' });
+      }
+
+      console.log(`Attempting to send test email for custom template: ${templateKey} to: ${email}`);
+
+      const { sendAnnouncementEmail } = await import('./lib/emailService');
+      const testFirstName = "Test User";
+      
+      const result = await sendAnnouncementEmail(email, testFirstName, templateKey);
+
+      if (result) {
+        res.json({ 
+          success: true, 
+          message: `Custom template '${templateKey}' test email sent successfully`,
+          templateKey: templateKey,
+          sentTo: email
+        });
+      } else {
+        res.status(500).json({ 
+          error: `Failed to send custom template '${templateKey}' test email`,
+          templateKey: templateKey
+        });
+      }
+    } catch (error) {
+      console.error('Error sending custom template test email:', error);
+      res.status(500).json({ 
+        error: 'Failed to send custom template test email',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Email validation routes - send proper verification link
   // Unified email validation route - handles all validation email sending
   app.post('/api/auth/send-validation-email', async (req, res) => {

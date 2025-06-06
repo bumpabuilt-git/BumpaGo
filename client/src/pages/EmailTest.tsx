@@ -279,6 +279,30 @@ export default function EmailTest() {
     },
   });
 
+  // Custom template test mutation for Firestore templates
+  const sendCustomTemplateTestMutation = useMutation({
+    mutationFn: ({ templateKey, email }: { templateKey: string; email: string }) =>
+      fetch('/api/admin/email/send-custom-template-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templateKey, email }),
+      }).then(res => res.json()),
+    onSuccess: (data, variables) => {
+      toast({
+        title: "Custom Template Test Sent",
+        description: `Template '${variables.templateKey}' sent successfully to ${variables.email}`,
+      });
+      setTestEmail('');
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Custom Template Failed",
+        description: error.message || "Failed to send custom template test email",
+      });
+    },
+  });
+
 
 
   const sendRewardTestMutation = useMutation({
