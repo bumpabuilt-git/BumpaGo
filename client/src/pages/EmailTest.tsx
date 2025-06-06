@@ -242,9 +242,49 @@ export default function EmailTest() {
       return;
     }
 
-    // Convert local datetime to UTC for API
-    const localDate = new Date(scheduledDateTime);
-    const utcDate = new Date(localDate.getTime() - (localDate.getTimezoneOffset() * 60000));
+    // Parse the datetime-local input as if it's in Eastern Time
+    // Format: "2025-06-06T02:52" -> we want this to be 2:52 AM Eastern
+    const [datePart, timePart] = scheduledDateTime.split('T');
+    const [year, month, day] = datePart.split('-').map(Number);
+    const [hour, minute] = timePart.split(':').map(Number);
+    
+    // Create date in Eastern timezone using a more reliable method
+    // First create the date components
+    const easternDate = new Date();
+    easternDate.setFullYear(year, month - 1, day); // month is 0-based
+    easternDate.setHours(hour, minute, 0, 0);
+    
+    // Get the timezone offset for Eastern Time
+    const easternOffset = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
+    const utcOffset = new Date().toLocaleString("en-US", {timeZone: "UTC"});
+    
+    // Calculate Eastern Time offset (EST is UTC-5, EDT is UTC-4)
+    const now = new Date();
+    const januaryOffset = new Date(now.getFullYear(), 0, 1).getTimezoneOffset();
+    const julyOffset = new Date(now.getFullYear(), 6, 1).getTimezoneOffset();
+    const isDST = Math.max(januaryOffset, julyOffset) !== now.getTimezoneOffset();
+    const easternOffsetHours = isDST ? -4 : -5; // EDT or EST
+    
+    // Convert to UTC by adding the Eastern offset
+    const utcDate = new Date(easternDate.getTime() - (easternOffsetHours * 60 * 60 * 1000));
+    
+    console.log('Scheduling job:', {
+      inputDateTime: scheduledDateTime,
+      easternDate: easternDate.toISOString(),
+      utcDate: utcDate.toISOString(),
+      easternOffsetHours,
+      isDST,
+      currentTime: now.toISOString(),
+      easternTimeDisplay: new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }).format(utcDate)
+    });
     
     const template = templates && (templates as any)[scheduledTemplate];
     const templateName = template?.contentTitle || getTemplateDisplayName(scheduledTemplate);
