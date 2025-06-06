@@ -278,12 +278,12 @@ export function startJobScheduler(): void {
   // Check immediately on start
   checkScheduledJobs().catch(console.error);
   
-  // Then check every 30 minutes
+  // Then check every minute for testing
   schedulerInterval = setInterval(() => {
     checkScheduledJobs().catch(console.error);
-  }, 30 * 60 * 1000); // 30 minutes in milliseconds
+  }, 60 * 1000); // 1 minute in milliseconds
   
-  console.log('Email job scheduler started - checking every 30 minutes');
+  console.log('Email job scheduler started - checking every minute');
 }
 
 export function stopJobScheduler(): void {
