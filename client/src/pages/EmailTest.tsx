@@ -163,7 +163,35 @@ export default function EmailTest() {
     if (!date) return 'N/A';
     
     try {
-      const dateObj = date.toDate ? date.toDate() : new Date(date);
+      let dateObj;
+      
+      // Handle Firestore Timestamp objects
+      if (date && typeof date.toDate === 'function') {
+        dateObj = date.toDate();
+      }
+      // Handle Firestore Timestamp-like objects with _seconds
+      else if (date && typeof date._seconds === 'number') {
+        dateObj = new Date(date._seconds * 1000 + (date._nanoseconds || 0) / 1000000);
+      }
+      // Handle ISO string or timestamp
+      else if (typeof date === 'string' || typeof date === 'number') {
+        dateObj = new Date(date);
+      }
+      // Handle Date objects
+      else if (date instanceof Date) {
+        dateObj = date;
+      }
+      else {
+        console.error('Unknown date format:', date);
+        return 'Invalid Date';
+      }
+      
+      // Validate the date
+      if (isNaN(dateObj.getTime())) {
+        console.error('Invalid date value:', date);
+        return 'Invalid Date';
+      }
+      
       return new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/New_York',
         year: 'numeric',
@@ -174,7 +202,7 @@ export default function EmailTest() {
         second: '2-digit'
       }).format(dateObj);
     } catch (error) {
-      console.error('Error formatting date:', error);
+      console.error('Error formatting date:', error, date);
       return 'Invalid Date';
     }
   };
