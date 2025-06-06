@@ -1177,6 +1177,38 @@ export class FirestoreStorage implements IStorage {
     return item;
   }
 
+  async getItem(id: number): Promise<Item | undefined> {
+    try {
+      console.log("Firestore: Getting item by ID:", id);
+      const doc = await collections.items.doc(id.toString()).get();
+      if (!doc.exists) return undefined;
+      
+      const data = doc.data();
+      if (!data) return undefined;
+      
+      const item = {
+        id: data.id || parseInt(doc.id),
+        huntId: data.huntId || 0,
+        locationId: data.locationId || 0,
+        name: data.name || "Unnamed Item",
+        description: data.description || "No description provided",
+        qrCode: data.qrCode || "",
+        isActive: data.isActive !== false,
+        createdAt: data.createdAt || new Date(),
+        imageUrl: data.imageUrl || null,
+        imagePath: data.imagePath || null,
+        isExclusive: data.isExclusive || false,
+        quantityAvailable: data.quantityAvailable || null,
+      } as Item;
+      
+      console.log("Firestore: Found item:", JSON.stringify(item, null, 2));
+      return item;
+    } catch (error) {
+      console.error("Firestore: Error getting item by ID:", error);
+      throw error;
+    }
+  }
+
   async createItem(itemData: InsertItem): Promise<Item> {
     const id = Date.now();
     const item: Item = {

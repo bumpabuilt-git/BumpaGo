@@ -67,7 +67,14 @@ export default function NewDashboard() {
           photoStatus: withPhoto ? 'pending' : 'approved'
         })
       });
-      if (!response.ok) throw new Error('Failed to create collection');
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        if (errorData.error === 'ITEM_UNAVAILABLE') {
+          throw new Error(errorData.message || 'This exclusive item has already been claimed by all available collectors');
+        }
+        throw new Error('Failed to create collection');
+      }
       return response.json();
     },
     onSuccess: (data, variables) => {

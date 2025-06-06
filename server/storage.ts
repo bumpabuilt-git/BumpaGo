@@ -48,6 +48,7 @@ export interface IStorage {
 
   // Item methods
   getAllItems(): Promise<Item[]>;
+  getItem(id: number): Promise<Item | undefined>;
   getItemsByHunt(huntId: number): Promise<Item[]>;
   getItemByQRCode(qrCode: string): Promise<Item | undefined>;
   createItem(item: InsertItem): Promise<Item>;

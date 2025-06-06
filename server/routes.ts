@@ -995,6 +995,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Missing required fields: profileId and itemId" });
       }
       
+      // Check if item is exclusive and if it's still available
+      console.log("Checking item availability...");
+      const item = await storage.getItem(itemId);
+      if (!item) {
+        console.error("Item not found:", itemId);
+        return res.status(404).json({ message: "Item not found" });
+      }
+      
+      console.log("Item details:", { id: item.id, name: item.name, isExclusive: item.isExclusive, quantityAvailable: item.quantityAvailable });
+      
+      if (item.isExclusive && item.quantityAvailable !== null) {
+        // Get all existing collections for this item
+        const allCollections = await storage.getAllCollections();
+        const itemCollections = allCollections.filter(c => c.itemId === itemId);
+        const totalCollected = itemCollections.length;
+        
+        console.log(`Exclusive item availability check - Item: ${item.name}, Available: ${item.quantityAvailable}, Already collected: ${totalCollected}`);
+        
+        if (totalCollected >= item.quantityAvailable) {
+          console.log("Exclusive item no longer available");
+          return res.status(409).json({ 
+            message: "This exclusive item has already been claimed by all available collectors",
+            error: "ITEM_UNAVAILABLE"
+          });
+        }
+        
+        console.log(`Exclusive item still available - ${item.quantityAvailable - totalCollected} remaining`);
+      }
+      
       // Try creating the collection directly
       console.log("Attempting collection creation...");
       const collection = await storage.createCollection(req.body);
