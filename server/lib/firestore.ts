@@ -51,13 +51,21 @@ const getProjectConfig = () => {
   
   let config;
   
-  // TEMPORARY FIX: Force development database for all environments until production is fixed
-  console.log('⚠️ TEMPORARY: Using DEVELOPMENT Firebase project for all environments');
-  config = {
-    projectId: process.env.VITE_FIREBASE_DEV_PROJECT_ID,
-    clientEmail: process.env.FIREBASE_DEV_CLIENT_EMAIL,
-    privateKey: process.env.FIREBASE_DEV_PRIVATE_KEY
-  };
+  if (isDev) {
+    console.log('🔧 Server using DEVELOPMENT Firebase project (bumpago-dev)');
+    config = {
+      projectId: process.env.VITE_FIREBASE_DEV_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_DEV_CLIENT_EMAIL,
+      privateKey: process.env.FIREBASE_DEV_PRIVATE_KEY
+    };
+  } else {
+    console.log('🚀 Server using PRODUCTION Firebase project (bumpa-scavenger-hunt)');
+    config = {
+      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: process.env.FIREBASE_PRIVATE_KEY
+    };
+  }
   
   // Validate configuration
   const missing = [];
@@ -99,16 +107,11 @@ if (!getApps().length) {
     console.log('Client Email:', config.clientEmail);
     console.log('Private Key available:', !!config.privateKey);
     
-    // Handle different private key formats
+    // Handle different private key formats - use format that works for production
     let privateKey = config.privateKey;
     if (privateKey) {
-      // Replace literal \n with actual newlines
-      privateKey = privateKey.replace(/\\n/g, '\n');
-      
-      // Add PEM headers if missing
-      if (!privateKey.startsWith('-----BEGIN PRIVATE KEY-----')) {
-        privateKey = `-----BEGIN PRIVATE KEY-----\n${privateKey}\n-----END PRIVATE KEY-----`;
-      }
+      // Remove quotes if present and replace literal \n with actual newlines
+      privateKey = privateKey.replace(/^"|"$/g, '').replace(/\\n/g, '\n');
     }
     
     const credential = cert({

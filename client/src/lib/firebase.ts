@@ -35,15 +35,29 @@ const isProduction = () => {
 
 // Get Firebase config based on environment
 const getFirebaseConfig = () => {
-  // TEMPORARY FIX: Force development database for all environments
-  console.log('⚠️ TEMPORARY: Using DEVELOPMENT Firebase project for all environments');
-  return {
-    apiKey: import.meta.env.VITE_FIREBASE_DEV_API_KEY,
-    authDomain: `${import.meta.env.VITE_FIREBASE_DEV_PROJECT_ID}.firebaseapp.com`,
-    projectId: import.meta.env.VITE_FIREBASE_DEV_PROJECT_ID,
-    storageBucket: `${import.meta.env.VITE_FIREBASE_DEV_PROJECT_ID}.firebasestorage.app`,
-    appId: import.meta.env.VITE_FIREBASE_DEV_APP_ID,
-  };
+  const isDev = !isProduction();
+  
+  if (isDev) {
+    // Development environment - use bumpago-dev
+    console.log('🔧 Using DEVELOPMENT Firebase project (bumpago-dev)');
+    return {
+      apiKey: import.meta.env.VITE_FIREBASE_DEV_API_KEY,
+      authDomain: `${import.meta.env.VITE_FIREBASE_DEV_PROJECT_ID}.firebaseapp.com`,
+      projectId: import.meta.env.VITE_FIREBASE_DEV_PROJECT_ID,
+      storageBucket: `${import.meta.env.VITE_FIREBASE_DEV_PROJECT_ID}.firebasestorage.app`,
+      appId: import.meta.env.VITE_FIREBASE_DEV_APP_ID,
+    };
+  } else {
+    // Production environment - use bumpa-scavenger-hunt
+    console.log('🚀 Using PRODUCTION Firebase project (bumpa-scavenger-hunt)');
+    return {
+      apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+      authDomain: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebaseapp.com`,
+      projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+      storageBucket: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebasestorage.app`,
+      appId: import.meta.env.VITE_FIREBASE_APP_ID,
+    };
+  }
 };
 
 const firebaseConfig = getFirebaseConfig();
