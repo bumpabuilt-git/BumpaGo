@@ -1401,6 +1401,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create new email template
+  app.post('/api/admin/email/templates', requireAdmin, async (req, res) => {
+    try {
+      const { templateKey, contentTitle, contentPreheader, contentBody } = req.body;
+      
+      if (!templateKey || !contentTitle || !contentBody) {
+        return res.status(400).json({ error: 'Template key, title, and content are required' });
+      }
+
+      // Check if template already exists
+      const existingTemplates = await adminDb.collection('EmailTemplates')
+        .where('templateKey', '==', templateKey)
+        .get();
+      
+      if (!existingTemplates.empty) {
+        return res.status(400).json({ error: 'Template with this key already exists' });
+      }
+
+      // Create new template document
+      const templateData = {
+        templateKey: templateKey,
+        contentTitle: contentTitle,
+        contentPreheader: contentPreheader || '',
+        contentBody: contentBody,
+        createdAt: new Date().toISOString(),
+        lastUpdated: new Date().toISOString()
+      };
+      
+      const docRef = await adminDb.collection('EmailTemplates').add(templateData);
+      console.log('Created new email template with ID:', docRef.id);
+      
+      res.json({ 
+        success: true, 
+        message: 'Email template created successfully',
+        templateId: docRef.id
+      });
+    } catch (error) {
+      console.error('Error creating email template:', error);
+      res.status(500).json({ error: 'Failed to create email template' });
+    }
+  });
+
   app.post('/api/admin/email/templates/:templateType', requireAdmin, async (req, res) => {
     try {
       const { templateType } = req.params;

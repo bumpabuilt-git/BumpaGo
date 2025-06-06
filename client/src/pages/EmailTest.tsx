@@ -725,8 +725,8 @@ export default function EmailTest() {
                             variant="outline"
                             size="sm"
                             onClick={() => {
-                              if (templates && templates[selectedTemplate]) {
-                                const template = templates[selectedTemplate];
+                              if (templates && templates[selectedTemplate as keyof typeof templates]) {
+                                const template = templates[selectedTemplate as keyof typeof templates] as any;
                                 setEditingContent(template.contentBody || '');
                                 setEditingTitle(template.contentTitle || '');
                                 setEditingPreheader(template.contentPreheader || '');
