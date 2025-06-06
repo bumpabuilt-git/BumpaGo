@@ -1,94 +1,73 @@
-const admin = require('firebase-admin');
+// Test production database connectivity and email system
+const { initializeApp, cert } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 
-// Helper function to format private key
-function formatPrivateKey(key) {
-  if (!key) return null;
-  let formattedKey = key.replace(/\\n/g, '\n');
-  if (!formattedKey.startsWith('-----BEGIN PRIVATE KEY-----')) {
-    formattedKey = `-----BEGIN PRIVATE KEY-----\n${formattedKey}\n-----END PRIVATE KEY-----`;
-  }
-  return formattedKey;
-}
-
-// Initialize Firebase Admin for PRODUCTION
-const prodServiceAccount = {
-  projectId: process.env.VITE_FIREBASE_PROJECT_ID,
-  clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-  privateKey: formatPrivateKey(process.env.FIREBASE_PRIVATE_KEY)
-};
-
-const prodApp = admin.initializeApp({
-  credential: admin.credential.cert(prodServiceAccount),
-  projectId: process.env.VITE_FIREBASE_PROJECT_ID
-}, 'production');
-
-const prodDb = admin.firestore(prodApp);
-
-async function testProductionEmailJobIndex() {
-  console.log('🔍 TESTING PRODUCTION EMAIL JOB INDEX');
-  console.log('====================================\n');
-
-  try {
-    console.log('📋 Testing composite query on production...');
-    
-    // This query requires the composite index (status + scheduledAt)
-    const query = prodDb.collection('EmailJobs')
-      .where('status', '==', 'scheduled')
-      .orderBy('scheduledAt', 'asc')
-      .limit(10);
-    
-    const snapshot = await query.get();
-    
-    console.log(`✅ Production query successful! Found ${snapshot.size} scheduled jobs`);
-    console.log('✅ Production composite index exists and is working properly');
-    
-  } catch (error) {
-    console.log('❌ Production query failed - index required!');
-    console.log('Error:', error.message);
-    
-    if (error.message.includes('index')) {
-      console.log('\n📝 PRODUCTION INDEX CREATION REQUIRED');
-      console.log('====================================');
-      console.log('Project: bumpa-scavenger-hunt');
-      console.log('Collection: EmailJobs');
-      console.log('Fields needed:');
-      console.log('  - status (Ascending)');
-      console.log('  - scheduledAt (Ascending)');
-      console.log('\nPlease create this index in the Firebase Console:');
-      console.log('1. Go to Firebase Console → bumpa-scavenger-hunt');
-      console.log('2. Navigate to Firestore Database → Indexes');
-      console.log('3. Click "Create Index"');
-      console.log('4. Collection ID: EmailJobs');
-      console.log('5. Add fields: status (asc), scheduledAt (asc)');
-      
-      // Extract the index creation URL if available
-      if (error.message.includes('https://')) {
-        const urlMatch = error.message.match(/https:\/\/[^\s]+/);
-        if (urlMatch) {
-          console.log('\nDirect link for production:');
-          console.log(urlMatch[0]);
-        }
-      }
+async function testProductionEnvironment() {
+  console.log('🚀 Testing Production Environment Connectivity\n');
+  
+  // Check production secrets
+  const requiredSecrets = [
+    'VITE_FIREBASE_PROJECT_ID',
+    'FIREBASE_CLIENT_EMAIL', 
+    'FIREBASE_PRIVATE_KEY',
+    'SENDGRID_API_KEY'
+  ];
+  
+  const missingSecrets = [];
+  requiredSecrets.forEach(secret => {
+    if (!process.env[secret]) {
+      missingSecrets.push(secret);
     }
+  });
+  
+  if (missingSecrets.length > 0) {
+    console.log('❌ Missing Production Secrets:');
+    missingSecrets.forEach(secret => console.log(`   - ${secret}`));
+    console.log('\n⚠️  Cannot test production without these secrets');
+    return false;
   }
   
-  // Also check if EmailJobs collection exists in production
-  try {
-    console.log('\n📊 Checking EmailJobs collection in production...');
-    const allJobs = await prodDb.collection('EmailJobs').limit(5).get();
-    console.log(`📧 Found ${allJobs.size} email jobs in production`);
-    
-    if (allJobs.size > 0) {
-      allJobs.forEach(doc => {
-        const data = doc.data();
-        console.log(`   - Job ${data.id}: ${data.templateName || 'Unknown'} (${data.status})`);
-      });
-    }
-  } catch (error) {
-    console.log('⚠️  Error checking EmailJobs collection:', error.message);
-  }
+  console.log('✅ All production secrets present\n');
   
-  console.log('\n✅ PRODUCTION INDEX TEST COMPLETE');
+  try {
+    // Initialize production Firebase
+    const app = initializeApp({
+      credential: cert({
+        projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n')
+      }),
+      projectId: process.env.VITE_FIREBASE_PROJECT_ID
+    }, 'production-test');
+    
+    const db = getFirestore(app);
+    console.log('✅ Production Firebase initialized successfully');
+    
+    // Test database read access
+    const usersSnapshot = await db.collection('Users').limit(1).get();
+    console.log(`✅ Production database accessible - ${usersSnapshot.size} users found`);
+    
+    // Check for email templates
+    const templatesSnapshot = await db.collection('EmailTemplates').get();
+    console.log(`✅ Email templates collection - ${templatesSnapshot.size} templates found`);
+    
+    if (templatesSnapshot.size === 0) {
+      console.log('⚠️  No email templates found in production - may need migration');
+    }
+    
+    // Check for existing email jobs
+    const jobsSnapshot = await db.collection('EmailJobs').limit(5).get();
+    console.log(`✅ Email jobs collection accessible - ${jobsSnapshot.size} jobs found`);
+    
+    return true;
+    
+  } catch (error) {
+    console.log('❌ Production connectivity test failed:');
+    console.log(`   Error: ${error.message}`);
+    return false;
+  }
 }
 
-testProductionEmailJobIndex().catch(console.error);
+// Set NODE_ENV to production to simulate deployment
+process.env.NODE_ENV = 'production';
+testProductionEnvironment();
