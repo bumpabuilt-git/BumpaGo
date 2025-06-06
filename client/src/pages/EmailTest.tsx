@@ -41,6 +41,7 @@ export default function EmailTest() {
   const [jobToEdit, setJobToEdit] = useState<any>(null);
   const [editJobTemplate, setEditJobTemplate] = useState('');
   const [editJobDateTime, setEditJobDateTime] = useState('');
+  const [editorMode, setEditorMode] = useState<'visual' | 'html' | 'preview'>('visual');
 
   // Initialize WYSIWYG editor
   const editor = useEditor({
@@ -61,6 +62,8 @@ export default function EmailTest() {
       setEditingContent(editor.getHTML());
     },
   });
+
+
 
   // Helper function to determine if a date is in daylight saving time
   const isDaylightSavingTime = (date: Date) => {
@@ -381,6 +384,30 @@ export default function EmailTest() {
     queryKey: ['/api/admin/email/templates'],
   });
 
+  // Auto-populate template when selected
+  useEffect(() => {
+    if (selectedTemplate && selectedTemplate !== 'new' && templates) {
+      const template = templates[selectedTemplate as keyof typeof templates] as any;
+      if (template) {
+        setEditingTemplateName(selectedTemplate);
+        setEditingTitle(template.contentTitle || '');
+        setEditingPreheader(template.contentPreheader || '');
+        setEditingContent(template.contentBody || '');
+        if (editor) {
+          editor.commands.setContent(template.contentBody || '');
+        }
+      }
+    } else if (selectedTemplate === 'new') {
+      setEditingTemplateName('');
+      setEditingTitle('');
+      setEditingPreheader('');
+      setEditingContent('');
+      if (editor) {
+        editor.commands.setContent('');
+      }
+    }
+  }, [selectedTemplate, templates, editor]);
+
   // Email connection test mutation
   const testConnectionMutation = useMutation({
     mutationFn: () => fetch('/api/admin/email/test-connection', { method: 'POST' }).then(res => res.json()),
@@ -697,49 +724,7 @@ export default function EmailTest() {
                       </Select>
                     </div>
 
-                    {selectedTemplate && selectedTemplate !== 'new' && (
-                      <div className="space-y-2">
-                        <Label htmlFor="templatePreview">Template Actions</Label>
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              if (templates && templates[selectedTemplate as keyof typeof templates]) {
-                                const template = templates[selectedTemplate as keyof typeof templates] as any;
-                                setEditingTemplateName(selectedTemplate);
-                                setEditingTitle(template.contentTitle || '');
-                                setEditingPreheader(template.contentPreheader || '');
-                                setEditingContent(template.contentBody || '');
-                                if (editor) {
-                                  editor.commands.setContent(template.contentBody || '');
-                                }
-                              }
-                            }}
-                            className="flex items-center gap-1"
-                          >
-                            <Edit3 className="h-4 w-4" />
-                            Edit Template
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              if (templates && templates[selectedTemplate as keyof typeof templates]) {
-                                const template = templates[selectedTemplate as keyof typeof templates] as any;
-                                setEditingContent(template.contentBody || '');
-                                setEditingTitle(template.contentTitle || '');
-                                setEditingPreheader(template.contentPreheader || '');
-                              }
-                            }}
-                            className="flex items-center gap-1"
-                          >
-                            <Eye className="h-4 w-4" />
-                            Preview
-                          </Button>
-                        </div>
-                      </div>
-                    )}
+
                   </div>
 
                   {selectedTemplate === 'new' && (
@@ -779,126 +764,203 @@ export default function EmailTest() {
                         />
                       </div>
 
-                      {/* WYSIWYG Editor */}
+                      {/* Tabbed Editor with Visual, HTML, and Preview modes */}
                       <div className="space-y-2">
                         <Label>Email Content</Label>
                         <div className="border border-gray-300 rounded-lg">
-                          {/* Editor Toolbar */}
-                          <div className="border-b border-gray-200 p-2 flex flex-wrap gap-1">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => editor?.chain().focus().toggleBold().run()}
-                              className={editor?.isActive('bold') ? 'bg-gray-200' : ''}
-                            >
-                              <Bold className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => editor?.chain().focus().toggleItalic().run()}
-                              className={editor?.isActive('italic') ? 'bg-gray-200' : ''}
-                            >
-                              <Italic className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => editor?.chain().focus().toggleUnderline().run()}
-                              className={editor?.isActive('underline') ? 'bg-gray-200' : ''}
-                            >
-                              <UnderlineIcon className="h-4 w-4" />
-                            </Button>
-                            <div className="w-px h-6 bg-gray-300 mx-1" />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => editor?.chain().focus().setTextAlign('left').run()}
-                              className={editor?.isActive({ textAlign: 'left' }) ? 'bg-gray-200' : ''}
-                            >
-                              <AlignLeft className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => editor?.chain().focus().setTextAlign('center').run()}
-                              className={editor?.isActive({ textAlign: 'center' }) ? 'bg-gray-200' : ''}
-                            >
-                              <AlignCenter className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => editor?.chain().focus().setTextAlign('right').run()}
-                              className={editor?.isActive({ textAlign: 'right' }) ? 'bg-gray-200' : ''}
-                            >
-                              <AlignRight className="h-4 w-4" />
-                            </Button>
-                            <div className="w-px h-6 bg-gray-300 mx-1" />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => editor?.chain().focus().toggleBulletList().run()}
-                              className={editor?.isActive('bulletList') ? 'bg-gray-200' : ''}
-                            >
-                              <List className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-                              className={editor?.isActive('orderedList') ? 'bg-gray-200' : ''}
-                            >
-                              <ListOrdered className="h-4 w-4" />
-                            </Button>
-                            <div className="w-px h-6 bg-gray-300 mx-1" />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                const url = window.prompt('Enter URL:');
-                                if (url) {
-                                  editor?.chain().focus().setLink({ href: url }).run();
-                                }
-                              }}
-                              className={editor?.isActive('link') ? 'bg-gray-200' : ''}
-                            >
-                              <LinkIcon className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                const color = window.prompt('Enter color (hex):');
-                                if (color) {
-                                  editor?.chain().focus().setColor(color).run();
-                                }
-                              }}
-                            >
-                              <Palette className="h-4 w-4" />
-                            </Button>
+                          {/* Editor Mode Tabs */}
+                          <div className="border-b border-gray-200 bg-gray-50">
+                            <div className="flex">
+                              <button
+                                type="button"
+                                onClick={() => setEditorMode('visual')}
+                                className={`px-4 py-2 text-sm font-medium border-r border-gray-200 ${
+                                  editorMode === 'visual' 
+                                    ? 'bg-white text-blue-600 border-b-2 border-blue-600' 
+                                    : 'text-gray-600 hover:text-gray-800'
+                                }`}
+                              >
+                                Visual
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditorMode('html')}
+                                className={`px-4 py-2 text-sm font-medium border-r border-gray-200 ${
+                                  editorMode === 'html' 
+                                    ? 'bg-white text-blue-600 border-b-2 border-blue-600' 
+                                    : 'text-gray-600 hover:text-gray-800'
+                                }`}
+                              >
+                                HTML
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditorMode('preview')}
+                                className={`px-4 py-2 text-sm font-medium ${
+                                  editorMode === 'preview' 
+                                    ? 'bg-white text-blue-600 border-b-2 border-blue-600' 
+                                    : 'text-gray-600 hover:text-gray-800'
+                                }`}
+                              >
+                                Preview
+                              </button>
+                            </div>
                           </div>
-                          
-                          {/* Editor Content */}
-                          <div className="min-h-[300px] p-4">
-                            <EditorContent 
-                              editor={editor} 
-                              className="prose prose-sm max-w-none focus:outline-none"
-                            />
-                          </div>
+
+                          {/* Visual Editor Mode */}
+                          {editorMode === 'visual' && (
+                            <>
+                              {/* Editor Toolbar */}
+                              <div className="border-b border-gray-200 p-2 flex flex-wrap gap-1">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => editor?.chain().focus().toggleBold().run()}
+                                  className={editor?.isActive('bold') ? 'bg-gray-200' : ''}
+                                >
+                                  <Bold className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => editor?.chain().focus().toggleItalic().run()}
+                                  className={editor?.isActive('italic') ? 'bg-gray-200' : ''}
+                                >
+                                  <Italic className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => editor?.chain().focus().toggleUnderline().run()}
+                                  className={editor?.isActive('underline') ? 'bg-gray-200' : ''}
+                                >
+                                  <UnderlineIcon className="h-4 w-4" />
+                                </Button>
+                                <div className="w-px h-6 bg-gray-300 mx-1" />
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => editor?.chain().focus().setTextAlign('left').run()}
+                                  className={editor?.isActive({ textAlign: 'left' }) ? 'bg-gray-200' : ''}
+                                >
+                                  <AlignLeft className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => editor?.chain().focus().setTextAlign('center').run()}
+                                  className={editor?.isActive({ textAlign: 'center' }) ? 'bg-gray-200' : ''}
+                                >
+                                  <AlignCenter className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => editor?.chain().focus().setTextAlign('right').run()}
+                                  className={editor?.isActive({ textAlign: 'right' }) ? 'bg-gray-200' : ''}
+                                >
+                                  <AlignRight className="h-4 w-4" />
+                                </Button>
+                                <div className="w-px h-6 bg-gray-300 mx-1" />
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => editor?.chain().focus().toggleBulletList().run()}
+                                  className={editor?.isActive('bulletList') ? 'bg-gray-200' : ''}
+                                >
+                                  <List className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+                                  className={editor?.isActive('orderedList') ? 'bg-gray-200' : ''}
+                                >
+                                  <ListOrdered className="h-4 w-4" />
+                                </Button>
+                                <div className="w-px h-6 bg-gray-300 mx-1" />
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    const url = window.prompt('Enter URL:');
+                                    if (url) {
+                                      editor?.chain().focus().setLink({ href: url }).run();
+                                    }
+                                  }}
+                                  className={editor?.isActive('link') ? 'bg-gray-200' : ''}
+                                >
+                                  <LinkIcon className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    const color = window.prompt('Enter color (hex):');
+                                    if (color) {
+                                      editor?.chain().focus().setColor(color).run();
+                                    }
+                                  }}
+                                >
+                                  <Palette className="h-4 w-4" />
+                                </Button>
+                              </div>
+                              
+                              {/* Visual Editor Content */}
+                              <div className="min-h-[300px] p-4">
+                                <EditorContent 
+                                  editor={editor} 
+                                  className="prose prose-sm max-w-none focus:outline-none"
+                                />
+                              </div>
+                            </>
+                          )}
+
+                          {/* HTML Editor Mode */}
+                          {editorMode === 'html' && (
+                            <div className="min-h-[300px] p-4">
+                              <Textarea
+                                value={editingContent}
+                                onChange={(e) => {
+                                  setEditingContent(e.target.value);
+                                  if (editor) {
+                                    editor.commands.setContent(e.target.value);
+                                  }
+                                }}
+                                className="min-h-[280px] font-mono text-sm"
+                                placeholder="Enter HTML content here..."
+                              />
+                            </div>
+                          )}
+
+                          {/* Preview Mode */}
+                          {editorMode === 'preview' && (
+                            <div className="min-h-[300px] p-4 bg-gray-50">
+                              <div className="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-sm">
+                                <div className="border-b pb-4 mb-4">
+                                  <div className="text-sm text-gray-600 mb-1">Subject: {editingTitle || 'No subject'}</div>
+                                  <div className="text-xs text-gray-500">Preheader: {editingPreheader || 'No preheader'}</div>
+                                </div>
+                                <div 
+                                  className="prose prose-sm max-w-none"
+                                  dangerouslySetInnerHTML={{ __html: editingContent || '<p>No content to preview</p>' }}
+                                />
+                              </div>
+                            </div>
+                          )}
                         </div>
                         <p className="text-xs text-gray-500">
-                          Use the toolbar above to format your email content. You can add links, lists, and styling.
+                          Use Visual mode for WYSIWYG editing, HTML mode for direct code editing, or Preview mode to see the final result.
                         </p>
                       </div>
 
