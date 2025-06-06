@@ -22,10 +22,10 @@ const transporter = nodemailer.createTransport({
 });
 
 // Helper function to get email template from Firestore database
-async function getEmailTemplate(templateType: string): Promise<any> {
+async function getEmailTemplate(templateKey: string): Promise<any> {
   try {
     const templatesSnapshot = await adminDb.collection('EmailTemplates')
-      .where('templateKey', '==', templateType)
+      .where('templateKey', '==', templateKey)
       .limit(1)
       .get();
     
@@ -38,10 +38,56 @@ async function getEmailTemplate(templateType: string): Promise<any> {
       };
     }
     
-    throw new Error(`No template found with templateKey: ${templateType}`);
+    throw new Error(`No template found with templateKey: ${templateKey}`);
   } catch (error) {
-    console.error(`Error fetching ${templateType} template from Firestore:`, error);
+    console.error(`Error fetching ${templateKey} template from Firestore:`, error);
     throw error;
+  }
+}
+
+// Universal email sending function that works with any template from EmailTemplates collection
+export async function sendTemplateEmail(
+  email: string, 
+  firstName: string, 
+  templateKey: string, 
+  replacements: Record<string, string> = {}
+): Promise<boolean> {
+  try {
+    console.log(`Sending template email: ${templateKey} to: ${email}`);
+    
+    // Get template from Firestore database
+    const emailTemplate = await getEmailTemplate(templateKey);
+    const subject = emailTemplate.title || "BumpaGo";
+    
+    // Start with base replacements
+    let contentWithReplacements = emailTemplate.content
+      .replace(/\{\{firstName\}\}/g, firstName)
+      .replace(/\{\{email\}\}/g, email);
+    
+    // Apply additional replacements
+    for (const [key, value] of Object.entries(replacements)) {
+      const placeholder = new RegExp(`\\{\\{${key}\\}\\}`, 'g');
+      contentWithReplacements = contentWithReplacements.replace(placeholder, value);
+    }
+    
+    const formattedEmail = formatEmailContent({
+      ...emailTemplate,
+      content: contentWithReplacements
+    });
+    
+    await transporter.sendMail({
+      from: `"${process.env.FROM_NAME}" <${process.env.FROM_EMAIL}>`,
+      to: email,
+      subject: subject,
+      html: formattedEmail.html,
+      text: formattedEmail.text,
+    });
+    
+    console.log(`✅ Template email '${templateKey}' sent to ${email}`);
+    return true;
+  } catch (error) {
+    console.error(`❌ Failed to send template email '${templateKey}':`, error);
+    return false;
   }
 }
 
@@ -66,38 +112,8 @@ export async function verifyEmailConnection(): Promise<boolean> {
 }
 
 export async function sendRewardEmail(profile: Profile, rewardCode: string): Promise<boolean> {
-  try {
-    // Use the actual email from the profile if available, otherwise construct one
-    const emailAddress = (profile as any).email || `${profile.firstName.toLowerCase()}.${profile.lastName.toLowerCase()}@example.com`;
-    
-    // Get template from Firestore database with templateKey "reward"
-    const emailTemplate = await getEmailTemplate('reward');
-    const subject = emailTemplate.title || "🎉 Congratulations! You've earned a reward!";
-    
-    // Replace placeholders in template content
-    const contentWithReplacements = emailTemplate.content
-      .replace(/\{\{firstName\}\}/g, profile.firstName)
-      .replace(/\{\{rewardCode\}\}/g, rewardCode);
-    
-    const formattedEmail = formatEmailContent({
-      ...emailTemplate,
-      content: contentWithReplacements
-    });
-    
-    await transporter.sendMail({
-      from: `"${process.env.FROM_NAME}" <${process.env.FROM_EMAIL}>`,
-      to: emailAddress,
-      subject: subject,
-      html: formattedEmail.html,
-      text: formattedEmail.text,
-    });
-    
-    console.log(`✅ Reward email sent to ${emailAddress}`);
-    return true;
-  } catch (error) {
-    console.error('Email sending error:', error);
-    return false;
-  }
+  const emailAddress = (profile as any).email || `${profile.firstName.toLowerCase()}.${profile.lastName.toLowerCase()}@example.com`;
+  return sendTemplateEmail(emailAddress, profile.firstName, 'reward', { rewardCode });
 }
 
 // Generic email sending function for other email types
@@ -156,86 +172,31 @@ export async function sendEmail(to: string, subject: string, html: string, text?
 
 // Email validation link sending function
 export async function sendEmailValidationLink(userEmail: string, firstName: string, code: string, baseUrl: string, qrCode?: string): Promise<boolean> {
-  try {
-    // Build validation URL
-    let validationUrl = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
-    if (qrCode) {
-      validationUrl += `&qr=${qrCode}`;
-    }
-    
-    console.log('=== EMAIL SERVICE DEBUG ===');
-    console.log('Email:', userEmail);
-    console.log('Base URL:', baseUrl);
-    console.log('Validation URL:', validationUrl);
-    console.log('Environment:', process.env.NODE_ENV);
-    
-    // Get template from Firestore database with templateKey "verification"
-    const emailTemplate = await getEmailTemplate('verification');
-    const subject = emailTemplate.title || "Verify Your Email - BumpaGo";
-    
-    // Replace placeholders in template content
-    const contentWithReplacements = emailTemplate.content
-      .replace(/\{\{firstName\}\}/g, firstName)
-      .replace(/\{\{verificationLink\}\}/g, validationUrl);
-    
-    const formattedEmail = formatEmailContent({
-      ...emailTemplate,
-      content: contentWithReplacements
-    });
-    
-    return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
-  } catch (error) {
-    console.error('Email validation link sending error:', error);
-    return false;
+  // Build validation URL
+  let validationUrl = `${baseUrl}/api/auth/verify-email-link?code=${code}`;
+  if (qrCode) {
+    validationUrl += `&qr=${qrCode}`;
   }
+  
+  console.log('=== EMAIL SERVICE DEBUG ===');
+  console.log('Email:', userEmail);
+  console.log('Base URL:', baseUrl);
+  console.log('Validation URL:', validationUrl);
+  console.log('Environment:', process.env.NODE_ENV);
+  
+  return sendTemplateEmail(userEmail, firstName, 'verification', { verificationLink: validationUrl });
 }
 
 
 
 // Welcome email for new users
 export async function sendWelcomeEmail(userEmail: string, firstName: string): Promise<boolean> {
-  try {
-    // Get template from Firestore database with templateKey "welcome"
-    const emailTemplate = await getEmailTemplate('welcome');
-    const subject = emailTemplate.title || "Welcome to BumpaGo!";
-    
-    // Replace placeholders in template content
-    const contentWithReplacements = emailTemplate.content
-      .replace(/\{\{firstName\}\}/g, firstName);
-    
-    const formattedEmail = formatEmailContent({
-      ...emailTemplate,
-      content: contentWithReplacements
-    });
-    
-    return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
-  } catch (error) {
-    console.error('Welcome email sending error:', error);
-    return false;
-  }
+  return sendTemplateEmail(userEmail, firstName, 'welcome');
 }
 
-// Send template-based announcement email
-export async function sendAnnouncementEmail(userEmail: string, firstName: string, templateType: string): Promise<boolean> {
-  try {
-    // Get template from Firestore database with the specified templateKey
-    const emailTemplate = await getEmailTemplate(templateType);
-    const subject = emailTemplate.title || "Important Announcement - BumpaGo";
-    
-    // Replace placeholders in template content
-    const contentWithReplacements = emailTemplate.content
-      .replace(/\{\{firstName\}\}/g, firstName);
-    
-    const formattedEmail = formatEmailContent({
-      ...emailTemplate,
-      content: contentWithReplacements
-    });
-    
-    return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
-  } catch (error) {
-    console.error('Announcement email sending error:', error);
-    return false;
-  }
+// Send template-based announcement email - now uses unified function
+export async function sendAnnouncementEmail(userEmail: string, firstName: string, templateKey: string): Promise<boolean> {
+  return sendTemplateEmail(userEmail, firstName, templateKey);
 }
 
 // Test email function for admin panel

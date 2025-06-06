@@ -255,18 +255,18 @@ export default function EmailTest() {
     },
   });
 
-  // Unified test email mutation that handles all template types
+  // Unified test email mutation that handles all template types from EmailTemplates collection
   const sendTemplateTestMutation = useMutation({
-    mutationFn: ({ templateType, email }: { templateType: string; email: string }) =>
+    mutationFn: ({ templateKey, email }: { templateKey: string; email: string }) =>
       fetch('/api/admin/email/send-template-test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateType, email }),
+        body: JSON.stringify({ templateKey, email }),
       }).then(res => res.json()),
     onSuccess: (data, variables) => {
       toast({
         title: "Test Email Sent",
-        description: `${getTemplateDisplayName(variables.templateType)} sent successfully to ${variables.email}`,
+        description: `Template '${variables.templateKey}' sent successfully to ${variables.email}`,
       });
       setTestEmail('');
     },
@@ -275,30 +275,6 @@ export default function EmailTest() {
         variant: "destructive",
         title: "Email Failed",
         description: error.message || "Failed to send test email",
-      });
-    },
-  });
-
-  // Custom template test mutation for Firestore templates
-  const sendCustomTemplateTestMutation = useMutation({
-    mutationFn: ({ templateKey, email }: { templateKey: string; email: string }) =>
-      fetch('/api/admin/email/send-custom-template-test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateKey, email }),
-      }).then(res => res.json()),
-    onSuccess: (data, variables) => {
-      toast({
-        title: "Custom Template Test Sent",
-        description: `Template '${variables.templateKey}' sent successfully to ${variables.email}`,
-      });
-      setTestEmail('');
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Custom Template Failed",
-        description: error.message || "Failed to send custom template test email",
       });
     },
   });
@@ -459,7 +435,7 @@ export default function EmailTest() {
       });
       return;
     }
-    sendTemplateTestMutation.mutate({ templateType: selectedTestTemplate, email: testEmail });
+    sendTemplateTestMutation.mutate({ templateKey: selectedTestTemplate, email: testEmail });
   };
 
   const handleAnnouncementSubmit = () => {

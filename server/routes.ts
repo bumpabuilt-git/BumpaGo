@@ -1235,90 +1235,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Unified template test endpoint
+  // Unified template test endpoint - handles any template from EmailTemplates collection
   app.post('/api/admin/email/send-template-test', requireAdmin, async (req, res) => {
     try {
-      const { templateType, email } = req.body;
-      
-      if (!templateType || !email) {
-        return res.status(400).json({ error: 'Template type and email are required' });
-      }
-
-      // Valid template types
-      const validTypes = ['welcome', 'verification', 'reward', 'completion'];
-      if (!validTypes.includes(templateType)) {
-        return res.status(400).json({ error: 'Invalid template type' });
-      }
-
-      let result = false;
-      const testFirstName = "Test User";
-
-      switch (templateType) {
-        case 'welcome':
-          result = await sendWelcomeEmail(email, testFirstName);
-          break;
-        case 'verification':
-          const testCode = 'TEST123456';
-          const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
-          result = await sendEmailValidationLink(email, testFirstName, testCode, baseUrl);
-          break;
-        case 'reward':
-          const testProfile = { firstName: testFirstName, lastName: 'User' } as any;
-          const testRewardCode = 'TESTREWARD123';
-          result = await sendRewardEmail(testProfile, testRewardCode);
-          break;
-        case 'completion':
-          const testHuntName = 'Scoop and Seek';
-          result = await sendCollectionCompletionEmailWithUserEmail(email, testFirstName, testHuntName);
-          break;
-        default:
-          return res.status(400).json({ error: 'Unsupported template type' });
-      }
-
-      if (result) {
-        res.json({ success: true, message: `${templateType} template test email sent successfully` });
-      } else {
-        res.status(500).json({ error: `Failed to send ${templateType} template test email` });
-      }
-    } catch (error) {
-      console.error('Error sending template test email:', error);
-      res.status(500).json({ error: 'Failed to send template test email' });
-    }
-  });
-
-  // Custom template test endpoint - handles any template key from Firestore
-  app.post('/api/admin/email/send-custom-template-test', requireAdmin, async (req, res) => {
-    try {
-      const { templateKey, email } = req.body;
+      const { templateKey, email, replacements = {} } = req.body;
       
       if (!templateKey || !email) {
         return res.status(400).json({ error: 'Template key and email are required' });
       }
 
-      console.log(`Attempting to send test email for custom template: ${templateKey} to: ${email}`);
+      console.log(`Sending test email for template: ${templateKey} to: ${email}`);
 
-      const { sendAnnouncementEmail } = await import('./lib/emailService');
+      const { sendTemplateEmail } = await import('./lib/emailService');
       const testFirstName = "Test User";
       
-      const result = await sendAnnouncementEmail(email, testFirstName, templateKey);
+      // Add test data for specific template types that need extra replacements
+      const testReplacements = {
+        ...replacements,
+        rewardCode: 'TESTREWARD123',
+        verificationLink: `${process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000')}/api/auth/verify-email-link?code=TEST123456`,
+        huntName: 'Scoop and Seek'
+      };
+      
+      const result = await sendTemplateEmail(email, testFirstName, templateKey, testReplacements);
 
       if (result) {
         res.json({ 
           success: true, 
-          message: `Custom template '${templateKey}' test email sent successfully`,
+          message: `Template '${templateKey}' test email sent successfully`,
           templateKey: templateKey,
           sentTo: email
         });
       } else {
         res.status(500).json({ 
-          error: `Failed to send custom template '${templateKey}' test email`,
+          error: `Failed to send template '${templateKey}' test email`,
           templateKey: templateKey
         });
       }
     } catch (error) {
-      console.error('Error sending custom template test email:', error);
+      console.error('Error sending template test email:', error);
       res.status(500).json({ 
-        error: 'Failed to send custom template test email',
+        error: 'Failed to send template test email',
         details: error instanceof Error ? error.message : 'Unknown error'
       });
     }
