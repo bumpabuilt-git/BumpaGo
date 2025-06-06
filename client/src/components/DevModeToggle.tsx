@@ -62,15 +62,19 @@ export function DevModeToggle() {
     setCurrentEnv(env);
     localStorage.setItem('firebase-test-environment', env);
     
-    // Set a cookie that the backend can read
+    // Set a cookie that the backend can read with proper formatting
     if (env === 'production') {
-      document.cookie = 'force-production-mode=true; path=/';
+      document.cookie = 'force-production-mode=true; path=/; SameSite=Lax';
+      console.log('🚀 Switched to production database mode');
     } else {
-      document.cookie = 'force-production-mode=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+      document.cookie = 'force-production-mode=false; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+      console.log('🔧 Switched to development database mode');
     }
     
-    // Reload the page to apply the new environment
-    window.location.reload();
+    // Add a small delay to ensure cookie is set before reload
+    setTimeout(() => {
+      window.location.reload();
+    }, 100);
   };
 
   const refreshData = () => {
