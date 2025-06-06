@@ -5,7 +5,7 @@ import { getFirestore, FieldValue } from "firebase-admin/firestore";
 if (!getApps().length) {
   try {
     console.log('Initializing Firebase Admin...');
-    console.log('Project ID:', process.env.VITE_FIREBASE_PROJECT_ID);
+    console.log('Project ID:', process.env.FIREBASE_PROJECT_ID);
     console.log('Client Email:', process.env.FIREBASE_CLIENT_EMAIL);
     console.log('Private Key available:', !!process.env.FIREBASE_PRIVATE_KEY);
     
@@ -22,14 +22,14 @@ if (!getApps().length) {
     }
     
     const credential = cert({
-      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+      projectId: process.env.FIREBASE_PROJECT_ID,
       clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
       privateKey: privateKey,
     });
     
     initializeApp({
       credential: credential,
-      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+      projectId: process.env.FIREBASE_PROJECT_ID,
     });
     
     console.log('Firebase Admin initialized successfully');
