@@ -825,56 +825,7 @@ export default function EmailTest() {
           </TabsContent>
         </Tabs>
 
-        {/* Confirmation Modal */}
-        <Dialog open={showConfirmationModal} onOpenChange={setShowConfirmationModal}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Shield className="h-5 w-5 text-red-600" />
-                Confirm Mass Email Send
-              </DialogTitle>
-              <DialogDescription>
-                You are about to send the "{getTemplateDisplayName(selectedAnnouncementTemplate)}" email template to all active users in the system.
-              </DialogDescription>
-            </DialogHeader>
-            
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4 my-4">
-              <div className="flex items-start gap-2">
-                <Shield className="h-5 w-5 text-red-600 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-red-800">
-                    Warning: This action cannot be undone
-                  </p>
-                  <p className="text-sm text-red-700">
-                    This will send an email to every active user in the database. Please ensure:
-                  </p>
-                  <ul className="text-sm text-red-700 mt-2 list-disc list-inside">
-                    <li>The template content is correct and ready for production</li>
-                    <li>The subject line and preview text are appropriate</li>
-                    <li>You have approval for this mass communication</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
 
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => setShowConfirmationModal(false)}
-                disabled={sendAnnouncementMutation.isPending}
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={confirmAnnouncementSend}
-                disabled={sendAnnouncementMutation.isPending}
-                className="bg-red-600 hover:bg-red-700"
-              >
-                {sendAnnouncementMutation.isPending ? "Sending..." : "Send to All Users"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
 
         {/* Delete Email Job Confirmation Modal */}
         <Dialog open={showDeleteJobModal} onOpenChange={setShowDeleteJobModal}>
