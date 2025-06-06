@@ -1241,7 +1241,7 @@ export default function EmailTest() {
                           Scheduled Email Information
                         </p>
                         <p className="text-sm text-blue-700">
-                          This will send the selected template to all active users who have announcements enabled in their email preferences.
+                          This will send the selected template to all users (active and guest users) who have announcements enabled in their email preferences.
                         </p>
                       </div>
                     </div>

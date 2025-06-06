@@ -27,10 +27,10 @@ let emailJobScheduler: NodeJS.Timeout | null = null;
 async function createEmailJob(templateKey: string, templateName: string, scheduledAt: Date) {
   const jobId = `job_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   
-  // Get users who have opted in to announcements
+  // Get users who have opted in to announcements (active and new status)
   const users = await storage.getAllUsers();
   const eligibleUsers = users.filter(user => 
-    user.status === 'active' && 
+    (user.status === 'active' || user.status === 'new') && 
     user.email && 
     user.emailPreferences?.announcements === true
   );
@@ -84,10 +84,10 @@ async function processEmailJob(jobId: string) {
   await emailJobsCollection.doc(jobId).update(updatedJobData);
   broadcastEmailJobUpdate(updatedJobData);
 
-  // Get users who have opted in to announcements
+  // Get users who have opted in to announcements (active and new status)
   const users = await storage.getAllUsers();
   const eligibleUsers = users.filter(user => 
-    user.status === 'active' && 
+    (user.status === 'active' || user.status === 'new') && 
     user.email && 
     user.emailPreferences?.announcements === true
   );
