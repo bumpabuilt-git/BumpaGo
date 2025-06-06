@@ -2,7 +2,6 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { initializeFirestoreData } from "./lib/initializeFirestore";
-import { startJobScheduler } from "./lib/emailJobService";
 
 const app = express();
 app.use(express.json());
@@ -41,9 +40,6 @@ app.use((req, res, next) => {
 (async () => {
   // Initialize Firestore data on startup
   await initializeFirestoreData();
-  
-  // Start email job scheduler
-  startJobScheduler();
   
   // Register API routes FIRST with explicit middleware to ensure they're handled before static files
   app.use('/api', (req, res, next) => {

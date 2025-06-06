@@ -1,6 +1,5 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema } from "@shared/schema";
 import { 
@@ -13,29 +12,9 @@ import * as emailService from "./lib/emailService";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb } from "./lib/firestore";
 import { requireAdmin } from "./adminAuth";
-import * as emailJobService from "./lib/emailJobService";
 
 // Rate limiting for user creation (in-memory cache)
 const userCreationAttempts = new Map<string, number>();
-
-// WebSocket clients for real-time updates
-let wsClients: Set<WebSocket> = new Set();
-
-// Helper function to broadcast progress updates to all WebSocket clients
-function broadcastProgress(sent: number, total: number, isActive: boolean) {
-  const message = JSON.stringify({
-    type: 'announcement-progress',
-    sent,
-    total,
-    isActive
-  });
-  
-  wsClients.forEach(client => {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(message);
-    }
-  });
-}
 
 // Helper function to check and prevent duplicate user creation
 function checkRateLimit(email: string): boolean {
@@ -1256,49 +1235,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Unified template test endpoint - handles any template from EmailTemplates collection
+  // Unified template test endpoint
   app.post('/api/admin/email/send-template-test', requireAdmin, async (req, res) => {
     try {
-      const { templateKey, email, replacements = {} } = req.body;
+      const { templateType, email } = req.body;
       
-      if (!templateKey || !email) {
-        return res.status(400).json({ error: 'Template key and email are required' });
+      if (!templateType || !email) {
+        return res.status(400).json({ error: 'Template type and email are required' });
       }
 
-      console.log(`Sending test email for template: ${templateKey} to: ${email}`);
+      // Valid template types
+      const validTypes = ['welcome', 'verification', 'reward', 'completion'];
+      if (!validTypes.includes(templateType)) {
+        return res.status(400).json({ error: 'Invalid template type' });
+      }
 
-      const { sendTemplateEmail } = await import('./lib/emailService');
+      let result = false;
       const testFirstName = "Test User";
-      
-      // Add test data for specific template types that need extra replacements
-      const testReplacements = {
-        ...replacements,
-        rewardCode: 'TESTREWARD123',
-        verificationLink: `${process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000')}/api/auth/verify-email-link?code=TEST123456`,
-        huntName: 'Scoop and Seek'
-      };
-      
-      const result = await sendTemplateEmail(email, testFirstName, templateKey, testReplacements);
+
+      switch (templateType) {
+        case 'welcome':
+          result = await sendWelcomeEmail(email, testFirstName);
+          break;
+        case 'verification':
+          const testCode = 'TEST123456';
+          const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
+          result = await sendEmailValidationLink(email, testFirstName, testCode, baseUrl);
+          break;
+        case 'reward':
+          const testProfile = { firstName: testFirstName, lastName: 'User' } as any;
+          const testRewardCode = 'TESTREWARD123';
+          result = await sendRewardEmail(testProfile, testRewardCode);
+          break;
+        case 'completion':
+          const testHuntName = 'Scoop and Seek';
+          result = await sendCollectionCompletionEmailWithUserEmail(email, testFirstName, testHuntName);
+          break;
+        default:
+          return res.status(400).json({ error: 'Unsupported template type' });
+      }
 
       if (result) {
-        res.json({ 
-          success: true, 
-          message: `Template '${templateKey}' test email sent successfully`,
-          templateKey: templateKey,
-          sentTo: email
-        });
+        res.json({ success: true, message: `${templateType} template test email sent successfully` });
       } else {
-        res.status(500).json({ 
-          error: `Failed to send template '${templateKey}' test email`,
-          templateKey: templateKey
-        });
+        res.status(500).json({ error: `Failed to send ${templateType} template test email` });
       }
     } catch (error) {
       console.error('Error sending template test email:', error);
-      res.status(500).json({ 
-        error: 'Failed to send template test email',
-        details: error instanceof Error ? error.message : 'Unknown error'
-      });
+      res.status(500).json({ error: 'Failed to send template test email' });
     }
   });
 
@@ -1465,20 +1449,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Get all users error:", error);
       res.status(500).json({ message: "Failed to get users" });
-    }
-  });
-
-  app.get("/api/admin/users/count", requireAdmin, async (req, res) => {
-    try {
-      const users = await storage.getAllUsers();
-      const activeUsers = users.filter(user => user.status === 'active');
-      res.json({ 
-        totalUsers: users.length,
-        activeUsers: activeUsers.length 
-      });
-    } catch (error) {
-      console.error("Get user count error:", error);
-      res.status(500).json({ message: "Failed to get user count" });
     }
   });
 
@@ -2108,99 +2078,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // New job queue email announcement endpoint
-  app.post("/api/admin/email/schedule-announcement", requireAdmin, async (req, res) => {
+  // Bulk announcement email endpoint
+  app.post("/api/admin/email/send-announcement", requireAdmin, async (req, res) => {
     try {
-      const { templateKey, templateName, scheduledAt, testMode = false } = req.body;
+      const { templateType } = req.body;
       
-      if (!templateKey) {
-        return res.status(400).json({ message: "Template key is required" });
-      }
-      
-      if (!templateName) {
-        return res.status(400).json({ message: "Template name is required" });
+      if (!templateType) {
+        return res.status(400).json({ message: "Template type is required" });
       }
 
-      let scheduleDate = new Date();
-      
-      // If scheduledAt is provided, use it; otherwise schedule immediately
-      if (scheduledAt) {
-        scheduleDate = new Date(scheduledAt);
+      console.log(`Sending bulk announcement with template: ${templateType}`);
+
+      // Get all active users who have opted in to announcements
+      const users = await storage.getAllUsers();
+      const activeUsers = users.filter(user => {
+        // Filter for active users with email addresses
+        if (user.status !== 'active' || !user.email) {
+          return false;
+        }
         
-        // Validate that the scheduled time is in the future
-        if (scheduleDate <= new Date()) {
-          return res.status(400).json({ message: "Scheduled time must be in the future" });
+        // Check if user has opted in to announcements
+        const emailPrefs = user.emailPreferences;
+        if (!emailPrefs || typeof emailPrefs !== 'object') {
+          // If no preferences set, exclude from announcements
+          return false;
+        }
+        
+        // Check announcements preference specifically - must be explicitly true
+        return (emailPrefs as any).announcements === true;
+      });
+      
+      console.log(`Found ${activeUsers.length} active users who have opted in to announcements`);
+
+      let sentCount = 0;
+      let failedCount = 0;
+
+      // Send emails to all active users
+      for (const user of activeUsers) {
+        try {
+          const emailSent = await emailService.sendAnnouncementEmail(user.email, user.firstName, templateType);
+          
+          if (emailSent) {
+            sentCount++;
+            console.log(`✅ Announcement sent to ${user.email}`);
+          } else {
+            failedCount++;
+            console.log(`❌ Failed to send announcement to ${user.email}`);
+          }
+        } catch (emailError) {
+          failedCount++;
+          console.error(`Error sending announcement to ${user.email}:`, emailError);
         }
       }
 
-      const jobId = await emailJobService.createEmailJob(
-        templateKey,
-        templateName,
-        scheduleDate
-      );
-
-      console.log(`Created email job ${jobId} for template ${templateKey} scheduled at ${scheduleDate}`);
+      console.log(`Bulk announcement complete - Sent: ${sentCount}, Failed: ${failedCount}`);
 
       res.json({ 
-        message: "Email announcement scheduled successfully",
-        jobId,
-        scheduledAt: scheduleDate
+        message: `Announcement sent to ${sentCount} users`,
+        sentCount,
+        failedCount,
+        totalUsers: activeUsers.length
       });
     } catch (error: any) {
-      console.error("Error scheduling email announcement:", error);
-      res.status(500).json({ message: "Failed to schedule email announcement" });
-    }
-  });
-
-  // Get all email jobs
-  app.get("/api/admin/email/jobs", requireAdmin, async (req, res) => {
-    try {
-      const jobs = await emailJobService.getEmailJobs();
-      res.json(jobs);
-    } catch (error: any) {
-      console.error("Error fetching email jobs:", error);
-      res.status(500).json({ message: "Failed to fetch email jobs" });
-    }
-  });
-
-  // Update email job (for editing scheduled jobs)
-  app.put("/api/admin/email/jobs/:jobId", requireAdmin, async (req, res) => {
-    try {
-      const { jobId } = req.params;
-      const { templateKey, templateName, scheduledAt } = req.body;
-      
-      const updates: any = {};
-      
-      if (templateKey) updates.templateKey = templateKey;
-      if (templateName) updates.templateName = templateName;
-      if (scheduledAt) {
-        const scheduleDate = new Date(scheduledAt);
-        if (scheduleDate <= new Date()) {
-          return res.status(400).json({ message: "Scheduled time must be in the future" });
-        }
-        updates.scheduledAt = scheduleDate;
-      }
-
-      await emailJobService.updateEmailJob(jobId, updates);
-      
-      res.json({ message: "Email job updated successfully" });
-    } catch (error: any) {
-      console.error("Error updating email job:", error);
-      res.status(500).json({ message: "Failed to update email job" });
-    }
-  });
-
-  // Delete/cancel email job
-  app.delete("/api/admin/email/jobs/:jobId", requireAdmin, async (req, res) => {
-    try {
-      const { jobId } = req.params;
-      
-      await emailJobService.deleteEmailJob(jobId);
-      
-      res.json({ message: "Email job cancelled successfully" });
-    } catch (error: any) {
-      console.error("Error cancelling email job:", error);
-      res.status(500).json({ message: "Failed to cancel email job" });
+      console.error("Bulk announcement error:", error);
+      res.status(500).json({ message: "Failed to send announcement emails" });
     }
   });
 
@@ -2482,27 +2423,5 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
-  
-  // Set up WebSocket server
-  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
-  
-  wss.on('connection', (ws) => {
-    console.log('WebSocket client connected');
-    wsClients.add(ws);
-    
-    // Share WebSocket clients with email job service
-    emailJobService.setWebSocketClients(wsClients);
-    
-    ws.on('close', () => {
-      console.log('WebSocket client disconnected');
-      wsClients.delete(ws);
-    });
-    
-    ws.on('error', (error) => {
-      console.error('WebSocket error:', error);
-      wsClients.delete(ws);
-    });
-  });
-  
   return httpServer;
 }

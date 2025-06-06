@@ -9,9 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Progress } from '@/components/ui/progress';
-import { Badge } from '@/components/ui/badge';
-import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Calendar, Clock, X, Trash2, Edit } from 'lucide-react';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -30,60 +28,9 @@ export default function EmailTest() {
   const [editingPreheader, setEditingPreheader] = useState('');
   const [editingTemplateName, setEditingTemplateName] = useState('');
   const [selectedAnnouncementTemplate, setSelectedAnnouncementTemplate] = useState('');
-  const [showScheduleModal, setShowScheduleModal] = useState(false);
-  const [scheduledDate, setScheduledDate] = useState('');
-  const [scheduledHour, setScheduledHour] = useState('12');
-  const [scheduledMinute, setScheduledMinute] = useState('00');
-  const [scheduledPeriod, setScheduledPeriod] = useState('PM');
-  const [sendImmediately, setSendImmediately] = useState(true);
-  const [testMode, setTestMode] = useState(false);
-  const [editingJob, setEditingJob] = useState<string | null>(null);
-  const [editingJobTemplate, setEditingJobTemplate] = useState('');
-  const [editingJobDate, setEditingJobDate] = useState('');
-  const [editingJobHour, setEditingJobHour] = useState('12');
-  const [editingJobMinute, setEditingJobMinute] = useState('00');
-  const [editingJobPeriod, setEditingJobPeriod] = useState('PM');
-  const [jobToDelete, setJobToDelete] = useState<string | null>(null);
-  const [jobProgress, setJobProgress] = useState<{[jobId: string]: {sent: number, total: number, status: string}}>({});
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-
-  // WebSocket connection for real-time progress updates
-  useEffect(() => {
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${protocol}//${window.location.host}/ws`;
-    const socket = new WebSocket(wsUrl);
-
-    socket.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        if (data.type === 'job-progress') {
-          setJobProgress(prev => ({
-            ...prev,
-            [data.jobId]: {
-              sent: data.sent,
-              total: data.total,
-              status: data.status
-            }
-          }));
-        }
-      } catch (error) {
-        console.error('WebSocket message parsing error:', error);
-      }
-    };
-
-    socket.onclose = () => {
-      console.log('WebSocket connection closed');
-    };
-
-    socket.onerror = (error) => {
-      console.error('WebSocket error:', error);
-    };
-
-    return () => {
-      socket.close();
-    };
-  }, []);
 
   // Helper functions for editor actions
   const addLink = () => {
@@ -287,18 +234,6 @@ export default function EmailTest() {
     return names[key] || key;
   };
 
-  // Fetch email jobs
-  const { data: emailJobs, isLoading: jobsLoading } = useQuery({
-    queryKey: ['/api/admin/email/jobs'],
-    refetchInterval: 30000, // Refetch every 30 seconds
-  });
-
-  // Fetch user count for announcement confirmation
-  const { data: userCount, isLoading: userCountLoading } = useQuery({
-    queryKey: ['/api/admin/users/count'],
-    enabled: showScheduleModal, // Only fetch when modal is open
-  });
-
   const testConnectionMutation = useMutation({
     mutationFn: () => fetch('/api/admin/email/test-connection', {
       method: 'POST',
@@ -320,18 +255,18 @@ export default function EmailTest() {
     },
   });
 
-  // Unified test email mutation that handles all template types from EmailTemplates collection
+  // Unified test email mutation that handles all template types
   const sendTemplateTestMutation = useMutation({
-    mutationFn: ({ templateKey, email }: { templateKey: string; email: string }) =>
+    mutationFn: ({ templateType, email }: { templateType: string; email: string }) =>
       fetch('/api/admin/email/send-template-test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateKey, email }),
+        body: JSON.stringify({ templateType, email }),
       }).then(res => res.json()),
     onSuccess: (data, variables) => {
       toast({
         title: "Test Email Sent",
-        description: `Template '${variables.templateKey}' sent successfully to ${variables.email}`,
+        description: `${getTemplateDisplayName(variables.templateType)} sent successfully to ${variables.email}`,
       });
       setTestEmail('');
     },
@@ -412,89 +347,29 @@ export default function EmailTest() {
     },
   });
 
-  // Schedule announcement email mutation - uses job queue system
-  const scheduleAnnouncementMutation = useMutation({
-    mutationFn: ({ templateKey, templateName, scheduledAt }: { 
-      templateKey: string; 
-      templateName: string; 
-      scheduledAt?: string;
-    }) => {
-      return fetch('/api/admin/email/schedule-announcement', {
+  // Bulk announcement email mutation
+  const sendAnnouncementMutation = useMutation({
+    mutationFn: (templateType: string) =>
+      fetch('/api/admin/email/send-announcement', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateKey, templateName, scheduledAt }),
-      }).then(res => res.json());
-    },
+        body: JSON.stringify({ templateType }),
+      }).then(res => res.json()),
     onSuccess: (data) => {
       toast({
-        title: "Announcement Scheduled",
-        description: `Email announcement scheduled successfully`,
+        title: "Announcement Sent",
+        description: `Email announcement sent successfully to ${data.sentCount || 'all'} users`,
       });
       setSelectedAnnouncementTemplate('');
-      setShowScheduleModal(false);
-      setSendImmediately(true);
-      setScheduledDate('');
-      setScheduledHour('12');
-      setScheduledMinute('00');
-      setScheduledPeriod('PM');
-      // Refresh jobs list
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
+      setShowConfirmationModal(false);
     },
     onError: (error: any) => {
       toast({
         variant: "destructive",
-        title: "Scheduling Failed",
-        description: error.message || "Failed to schedule announcement email",
+        title: "Announcement Failed",
+        description: error.message || "Failed to send announcement email",
       });
-    },
-  });
-
-  // Update email job mutation
-  const updateJobMutation = useMutation({
-    mutationFn: ({ jobId, updates }: { jobId: string; updates: any }) => {
-      return fetch(`/api/admin/email/jobs/${jobId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updates),
-      }).then(res => res.json());
-    },
-    onSuccess: () => {
-      toast({
-        title: "Job Updated",
-        description: "Email job updated successfully",
-      });
-      setEditingJob(null);
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Update Failed",
-        description: error.message || "Failed to update email job",
-      });
-    },
-  });
-
-  // Delete email job mutation
-  const deleteJobMutation = useMutation({
-    mutationFn: (jobId: string) => {
-      return fetch(`/api/admin/email/jobs/${jobId}`, {
-        method: 'DELETE',
-      }).then(res => res.json());
-    },
-    onSuccess: () => {
-      toast({
-        title: "Job Cancelled",
-        description: "Email job cancelled successfully",
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Cancellation Failed",
-        description: error.message || "Failed to cancel email job",
-      });
+      setShowConfirmationModal(false);
     },
   });
 
@@ -560,7 +435,7 @@ export default function EmailTest() {
       });
       return;
     }
-    sendTemplateTestMutation.mutate({ templateKey: selectedTestTemplate, email: testEmail });
+    sendTemplateTestMutation.mutate({ templateType: selectedTestTemplate, email: testEmail });
   };
 
   const handleAnnouncementSubmit = () => {
@@ -572,156 +447,11 @@ export default function EmailTest() {
       });
       return;
     }
-    setShowScheduleModal(true);
+    setShowConfirmationModal(true);
   };
 
-  const confirmScheduleAnnouncement = () => {
-    if (!selectedAnnouncementTemplate) return;
-    
-    const templateName = getTemplateDisplayName(selectedAnnouncementTemplate);
-    let scheduledAt: string | undefined;
-    
-    if (!sendImmediately && scheduledDate && scheduledHour && scheduledMinute && scheduledPeriod) {
-      // Convert 12-hour format to 24-hour format
-      let hour24 = parseInt(scheduledHour);
-      if (scheduledPeriod === 'AM' && hour24 === 12) {
-        hour24 = 0;
-      } else if (scheduledPeriod === 'PM' && hour24 !== 12) {
-        hour24 += 12;
-      }
-      
-      const timeString = `${hour24.toString().padStart(2, '0')}:${scheduledMinute}`;
-      const dateTime = `${scheduledDate}T${timeString}:00`;
-      const utcDate = new Date(dateTime);
-      scheduledAt = utcDate.toISOString();
-    }
-    
-    scheduleAnnouncementMutation.mutate({
-      templateKey: selectedAnnouncementTemplate,
-      templateName,
-      scheduledAt
-    });
-  };
-
-  // Inline editing functions
-  const startEditingJob = (job: any) => {
-    setEditingJob(job.id);
-    setEditingJobTemplate(job.templateKey);
-    
-    // Parse the scheduled date/time
-    const scheduledDate = new Date(job.scheduledAt);
-    const localDate = scheduledDate.toLocaleDateString('en-CA'); // YYYY-MM-DD format
-    let hours = scheduledDate.getHours();
-    const minutes = scheduledDate.getMinutes();
-    const period = hours >= 12 ? 'PM' : 'AM';
-    
-    if (hours > 12) hours -= 12;
-    if (hours === 0) hours = 12;
-    
-    setEditingJobDate(localDate);
-    setEditingJobHour(hours.toString());
-    setEditingJobMinute(minutes.toString().padStart(2, '0'));
-    setEditingJobPeriod(period);
-  };
-
-  const saveJobEdit = () => {
-    if (!editingJobTemplate || !editingJobDate || !editingJobHour || !editingJobMinute || !editingJobPeriod) {
-      toast({
-        variant: "destructive",
-        title: "Missing Fields",
-        description: "Please fill in all fields",
-      });
-      return;
-    }
-
-    // Convert 12-hour format to 24-hour format
-    let hour24 = parseInt(editingJobHour);
-    if (editingJobPeriod === 'AM' && hour24 === 12) {
-      hour24 = 0;
-    } else if (editingJobPeriod === 'PM' && hour24 !== 12) {
-      hour24 += 12;
-    }
-    
-    const timeString = `${hour24.toString().padStart(2, '0')}:${editingJobMinute}`;
-    const dateTime = `${editingJobDate}T${timeString}:00`;
-    const utcDate = new Date(dateTime);
-    const scheduledAt = utcDate.toISOString();
-
-    const templateName = getTemplateDisplayName(editingJobTemplate);
-    
-    updateJobMutation.mutate({
-      jobId: editingJob!,
-      updates: {
-        templateKey: editingJobTemplate,
-        templateName,
-        scheduledAt
-      }
-    });
-  };
-
-  const cancelJobEdit = () => {
-    setEditingJob(null);
-    setEditingJobTemplate('');
-    setEditingJobDate('');
-    setEditingJobHour('12');
-    setEditingJobMinute('00');
-    setEditingJobPeriod('PM');
-  };
-
-  // Confirmation functions for job deletion
-  const confirmDeleteJob = (jobId: string) => {
-    setJobToDelete(jobId);
-  };
-
-  const handleDeleteJob = () => {
-    if (jobToDelete) {
-      deleteJobMutation.mutate(jobToDelete);
-      setJobToDelete(null);
-    }
-  };
-
-  const cancelDeleteJob = () => {
-    setJobToDelete(null);
-  };
-
-  const generateTimeSlots = () => {
-    const slots = [];
-    for (let hour = 0; hour < 24; hour++) {
-      for (let minute = 0; minute < 60; minute += 30) {
-        const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
-        const displayTime = new Date(`2000-01-01T${time}`).toLocaleTimeString('en-US', {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true
-        });
-        slots.push({ value: time, label: displayTime });
-      }
-    }
-    return slots;
-  };
-
-  const formatJobStatus = (status: string) => {
-    switch (status) {
-      case 'scheduled': return <Badge variant="outline">Scheduled</Badge>;
-      case 'running': return <Badge variant="secondary">Running</Badge>;
-      case 'completed': return <Badge variant="default">Completed</Badge>;
-      case 'failed': return <Badge variant="destructive">Failed</Badge>;
-      case 'retrying': return <Badge variant="secondary">Retrying</Badge>;
-      default: return <Badge variant="outline">{status}</Badge>;
-    }
-  };
-
-  const formatDateTime = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleString('en-US', {
-      timeZone: 'America/New_York',
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    });
+  const confirmAnnouncementSend = () => {
+    sendAnnouncementMutation.mutate(selectedAnnouncementTemplate);
   };
 
 
@@ -907,10 +637,10 @@ export default function EmailTest() {
                 
                 <Button 
                   onClick={handleAnnouncementSubmit}
-                  disabled={scheduleAnnouncementMutation.isPending || !selectedAnnouncementTemplate}
+                  disabled={sendAnnouncementMutation.isPending || !selectedAnnouncementTemplate}
                   className="w-full sm:w-auto"
                 >
-                  {scheduleAnnouncementMutation.isPending ? "Scheduling..." : "Schedule Announcement"}
+                  {sendAnnouncementMutation.isPending ? "Sending..." : "Send Announcement to All Users"}
                 </Button>
               </div>
             </CardContent>
@@ -1223,340 +953,37 @@ export default function EmailTest() {
               </div>
             </CardContent>
           </Card>
-
-          {/* Email Jobs Log */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Mail className="h-5 w-5" />
-                Email Announcement Log
-              </CardTitle>
-              <CardDescription>
-                View scheduled, running, and completed email announcements
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {jobsLoading ? (
-                <div className="text-center py-4 text-muted-foreground">Loading email jobs...</div>
-              ) : !emailJobs || (Array.isArray(emailJobs) && emailJobs.length === 0) ? (
-                <div className="text-center py-4 text-muted-foreground">No email jobs found</div>
-              ) : (
-                <div className="space-y-3">
-                  {(Array.isArray(emailJobs) ? emailJobs : []).map((job: any) => {
-                    const progress = jobProgress[job.id];
-                    return (
-                      <div key={job.id} className="border rounded-lg p-4 space-y-2">
-                        {editingJob === job.id ? (
-                          // Inline editing mode
-                          <div className="space-y-3">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                              <div className="space-y-2">
-                                <Label>Email Template</Label>
-                                <Select value={editingJobTemplate} onValueChange={setEditingJobTemplate}>
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Choose a template" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {templatesLoading ? (
-                                      <SelectItem value="loading">Loading templates...</SelectItem>
-                                    ) : templates ? (
-                                      Object.keys(templates).map((key) => (
-                                        <SelectItem key={key} value={key}>
-                                          {getTemplateDisplayName(key)}
-                                        </SelectItem>
-                                      ))
-                                    ) : (
-                                      <SelectItem value="error">Failed to load templates</SelectItem>
-                                    )}
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              
-                              <div className="space-y-2">
-                                <Label>Date</Label>
-                                <Input
-                                  type="date"
-                                  value={editingJobDate}
-                                  onChange={(e) => setEditingJobDate(e.target.value)}
-                                  min={new Date().toISOString().split('T')[0]}
-                                />
-                              </div>
-                            </div>
-                            
-                            <div className="flex items-center gap-2">
-                              <Label className="text-sm">Time (Eastern):</Label>
-                              <div className="flex items-center gap-1">
-                                <Select value={editingJobHour} onValueChange={setEditingJobHour}>
-                                  <SelectTrigger className="w-20">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {Array.from({ length: 12 }, (_, i) => {
-                                      const hour = i + 1;
-                                      return (
-                                        <SelectItem key={hour} value={hour.toString()}>
-                                          {hour.toString()}
-                                        </SelectItem>
-                                      );
-                                    })}
-                                  </SelectContent>
-                                </Select>
-                                <span className="text-sm text-muted-foreground">:</span>
-                                <Select value={editingJobMinute} onValueChange={setEditingJobMinute}>
-                                  <SelectTrigger className="w-20">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {['00', '15', '30', '45'].map((minute) => (
-                                      <SelectItem key={minute} value={minute}>
-                                        {minute}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                                <Select value={editingJobPeriod} onValueChange={setEditingJobPeriod}>
-                                  <SelectTrigger className="w-20">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="AM">AM</SelectItem>
-                                    <SelectItem value="PM">PM</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                            </div>
-                            
-                            <div className="flex items-center gap-2">
-                              <Button
-                                size="sm"
-                                onClick={saveJobEdit}
-                                disabled={updateJobMutation.isPending}
-                                className="flex items-center gap-1"
-                              >
-                                <Save className="h-3 w-3" />
-                                {updateJobMutation.isPending ? "Saving..." : "Save"}
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={cancelJobEdit}
-                                disabled={updateJobMutation.isPending}
-                              >
-                                Cancel
-                              </Button>
-                            </div>
-                          </div>
-                        ) : (
-                          // Display mode
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <div>
-                                <div className="flex items-center gap-2">
-                                  <p className="font-medium">{job.templateName}</p>
-                                  {job.testMode && (
-                                    <Badge variant="secondary" className="text-xs">
-                                      TEST MODE
-                                    </Badge>
-                                  )}
-                                </div>
-                                <p className="text-sm text-muted-foreground">
-                                  {formatDateTime(job.scheduledAt)}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              {formatJobStatus(job.status)}
-                              {job.status === 'scheduled' && (
-                                <>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => startEditingJob(job)}
-                                    disabled={updateJobMutation.isPending}
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => confirmDeleteJob(job.id)}
-                                    disabled={deleteJobMutation.isPending}
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                        
-                        {job.status === 'running' && progress && (
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between text-sm">
-                              <span>Sending emails...</span>
-                              <span className="text-muted-foreground">
-                                {progress.sent} of {progress.total}
-                              </span>
-                            </div>
-                            <Progress 
-                              value={progress.total > 0 ? (progress.sent / progress.total) * 100 : 0} 
-                              className="h-2"
-                            />
-                          </div>
-                        )}
-                        
-                        {(job.status === 'completed' || job.status === 'failed') && (
-                          <div className="text-sm text-muted-foreground">
-                            Sent: {job.sentCount || 0} | Failed: {job.failedCount || 0} | Total: {job.totalUsers || 0}
-                          </div>
-                        )}
-                        
-                        {job.retryOfJobId && (
-                          <div className="text-sm text-amber-600">
-                            Retry of previous failed job
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
         </div>
       </div>
 
-      {/* Schedule Announcement Modal */}
-      <Dialog open={showScheduleModal} onOpenChange={setShowScheduleModal}>
-        <DialogContent className="max-w-lg">
+      {/* Confirmation Modal */}
+      <Dialog open={showConfirmationModal} onOpenChange={setShowConfirmationModal}>
+        <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5" />
-              Schedule Email Announcement
+              <Shield className="h-5 w-5 text-red-600" />
+              Confirm Mass Email Send
             </DialogTitle>
             <DialogDescription>
-              Schedule "{getTemplateDisplayName(selectedAnnouncementTemplate)}" to be sent to all active users.
-              {userCountLoading ? (
-                <span className="block mt-2 text-sm text-gray-600">Loading user count...</span>
-              ) : userCount ? (
-                <span className="block mt-2 text-sm font-medium text-blue-600">
-                  This email will be sent to {userCount.activeUsers} active user{userCount.activeUsers !== 1 ? 's' : ''}.
-                </span>
-              ) : null}
+              You are about to send the "{getTemplateDisplayName(selectedAnnouncementTemplate)}" email template to all active users in the system.
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4">
-            <div className="space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-center space-x-2">
-                  <input
-                    type="radio"
-                    id="sendNow"
-                    checked={sendImmediately}
-                    onChange={(e) => setSendImmediately(e.target.checked)}
-                    className="h-4 w-4"
-                  />
-                  <Label htmlFor="sendNow" className="text-sm font-medium">
-                    Send immediately
-                  </Label>
-                </div>
-                
-                <div className="flex items-center space-x-2">
-                  <input
-                    type="radio"
-                    id="scheduleFor"
-                    checked={!sendImmediately}
-                    onChange={(e) => setSendImmediately(!e.target.checked)}
-                    className="h-4 w-4"
-                  />
-                  <Label htmlFor="scheduleFor" className="text-sm font-medium">
-                    Schedule for later
-                  </Label>
-                </div>
-              </div>
-
-
-            </div>
-
-            {!sendImmediately && (
-              <div className="space-y-3 pl-6">
-                <div className="space-y-2">
-                  <Label htmlFor="scheduledDate">Date (Eastern Time)</Label>
-                  <Input
-                    id="scheduledDate"
-                    type="date"
-                    value={scheduledDate}
-                    onChange={(e) => setScheduledDate(e.target.value)}
-                    min={(() => {
-                      const now = new Date();
-                      const formatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
-                      return formatter.format(now);
-                    })()}
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label>Time (Eastern)</Label>
-                  <div className="flex gap-2">
-                    <div className="flex-1">
-                      <Label htmlFor="scheduledHour" className="text-xs text-gray-600">Hour</Label>
-                      <Select value={scheduledHour} onValueChange={setScheduledHour}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Hour" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Array.from({ length: 12 }, (_, i) => i + 1).map((hour) => (
-                            <SelectItem key={hour} value={hour.toString().padStart(2, '0')}>
-                              {hour}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="flex-1">
-                      <Label htmlFor="scheduledMinute" className="text-xs text-gray-600">Minute</Label>
-                      <Select value={scheduledMinute} onValueChange={setScheduledMinute}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Min" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Array.from({ length: 60 }, (_, i) => i).map((minute) => (
-                            <SelectItem key={minute} value={minute.toString().padStart(2, '0')}>
-                              {minute.toString().padStart(2, '0')}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="flex-1">
-                      <Label htmlFor="scheduledPeriod" className="text-xs text-gray-600">Period</Label>
-                      <Select value={scheduledPeriod} onValueChange={setScheduledPeriod}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="AM/PM" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="AM">AM</SelectItem>
-                          <SelectItem value="PM">PM</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-            
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-start gap-2">
-                <Clock className="h-5 w-5 text-blue-600 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-blue-800">
-                    Job Queue System
-                  </p>
-                  <p className="text-sm text-blue-700">
-                    Emails are processed in the background. You can navigate away and track progress in the Email Logs below.
-                  </p>
-                </div>
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4 my-4">
+            <div className="flex items-start gap-2">
+              <Shield className="h-5 w-5 text-red-600 mt-0.5" />
+              <div>
+                <p className="text-sm font-medium text-red-800">
+                  Warning: This action cannot be undone
+                </p>
+                <p className="text-sm text-red-700">
+                  This will send an email to every active user in the database. Please ensure:
+                </p>
+                <ul className="text-sm text-red-700 mt-2 list-disc list-inside">
+                  <li>The template content is correct and ready for production</li>
+                  <li>The subject line and preview text are appropriate</li>
+                  <li>You have approval for this mass communication</li>
+                </ul>
               </div>
             </div>
           </div>
@@ -1564,55 +991,21 @@ export default function EmailTest() {
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => setShowScheduleModal(false)}
-              disabled={scheduleAnnouncementMutation.isPending}
+              onClick={() => setShowConfirmationModal(false)}
+              disabled={sendAnnouncementMutation.isPending}
             >
               Cancel
             </Button>
             <Button
-              onClick={confirmScheduleAnnouncement}
-              disabled={scheduleAnnouncementMutation.isPending || (!sendImmediately && (!scheduledDate || !scheduledHour || !scheduledMinute || !scheduledPeriod))}
+              onClick={confirmAnnouncementSend}
+              disabled={sendAnnouncementMutation.isPending}
+              className="bg-red-600 hover:bg-red-700"
             >
-              {scheduleAnnouncementMutation.isPending ? "Scheduling..." : sendImmediately ? "Send Now" : "Schedule"}
+              {sendAnnouncementMutation.isPending ? "Sending..." : "Send to All Users"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* Delete Job Confirmation Modal */}
-      <Dialog open={!!jobToDelete} onOpenChange={() => setJobToDelete(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Trash2 className="h-5 w-5 text-destructive" />
-              Cancel Scheduled Email
-            </DialogTitle>
-            <DialogDescription>
-              Are you sure you want to cancel this scheduled email? This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={cancelDeleteJob}
-              disabled={deleteJobMutation.isPending}
-            >
-              Keep Email
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDeleteJob}
-              disabled={deleteJobMutation.isPending}
-              className="flex items-center gap-2"
-            >
-              <Trash2 className="h-4 w-4" />
-              {deleteJobMutation.isPending ? "Cancelling..." : "Cancel Email"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
     </Layout>
   );
 }

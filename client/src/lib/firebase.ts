@@ -11,56 +11,13 @@ import {
 import { getFirestore, Firestore } from "firebase/firestore";
 import { getStorage, FirebaseStorage } from "firebase/storage";
 
-// Environment detection - must match server-side logic
-const isProduction = () => {
-  if (typeof window === 'undefined') {
-    // Server-side or build time - check environment variables
-    const nodeEnv = import.meta.env.NODE_ENV || '';
-    return nodeEnv === 'production';
-  }
-  
-  const hostname = window.location.hostname;
-  
-  // Production indicators
-  if (hostname.includes('.replit.app')) return true;
-  if (hostname === 'bumpago.com' || hostname === 'www.bumpago.com') return true;
-  
-  // Development indicators
-  if (hostname.includes('.replit.dev')) return false;
-  if (hostname === 'localhost') return false;
-  
-  // Default to production for deployed environments
-  return true;
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "demo-api-key",
+  authDomain: `${import.meta.env.VITE_FIREBASE_PROJECT_ID || "demo-project"}.firebaseapp.com`,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "demo-project",
+  storageBucket: `${import.meta.env.VITE_FIREBASE_PROJECT_ID || "demo-project"}.firebasestorage.app`,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "demo-app-id",
 };
-
-// Get Firebase config based on environment
-const getFirebaseConfig = () => {
-  const isDev = !isProduction();
-  
-  if (isDev) {
-    // Development environment - use bumpago-dev
-    console.log('🔧 Using DEVELOPMENT Firebase project (bumpago-dev)');
-    return {
-      apiKey: import.meta.env.VITE_FIREBASE_DEV_API_KEY,
-      authDomain: `${import.meta.env.VITE_FIREBASE_DEV_PROJECT_ID}.firebaseapp.com`,
-      projectId: import.meta.env.VITE_FIREBASE_DEV_PROJECT_ID,
-      storageBucket: `${import.meta.env.VITE_FIREBASE_DEV_PROJECT_ID}.firebasestorage.app`,
-      appId: import.meta.env.VITE_FIREBASE_DEV_APP_ID,
-    };
-  } else {
-    // Production environment - use bumpa-scavenger-hunt
-    console.log('🚀 Using PRODUCTION Firebase project (bumpa-scavenger-hunt)');
-    return {
-      apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-      authDomain: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebaseapp.com`,
-      projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-      storageBucket: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebasestorage.app`,
-      appId: import.meta.env.VITE_FIREBASE_APP_ID,
-    };
-  }
-};
-
-const firebaseConfig = getFirebaseConfig();
 
 const app = initializeApp(firebaseConfig);
 
