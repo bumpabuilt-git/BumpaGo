@@ -1,8 +1,14 @@
 import { initializeApp, getApps, cert } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
-// Environment detection for server-side
-const isProduction = () => {
+// Environment detection for server-side with cookie override support
+const isProduction = (req?: any) => {
+  // Check for frontend override via cookie first
+  if (req && req.cookies && req.cookies['force-production-mode'] === 'true') {
+    console.log('🔀 Environment Override: Using production mode via cookie');
+    return true;
+  }
+  
   // Check multiple environment indicators
   const nodeEnv = process.env.NODE_ENV || '';
   const replUrl = process.env.REPL_URL || '';

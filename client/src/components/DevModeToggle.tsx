@@ -28,11 +28,11 @@ export function DevModeToggle() {
     setCurrentEnv(env);
     localStorage.setItem('firebase-test-environment', env);
     
-    // Store the override in localStorage for the backend to read
+    // Set a cookie that the backend can read
     if (env === 'production') {
-      localStorage.setItem('force-production-mode', 'true');
+      document.cookie = 'force-production-mode=true; path=/';
     } else {
-      localStorage.removeItem('force-production-mode');
+      document.cookie = 'force-production-mode=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
     }
     
     // Reload the page to apply the new environment
