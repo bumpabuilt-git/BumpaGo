@@ -68,6 +68,8 @@ export const collections = {
   huntCompletions: adminDb.collection('hunt_completions'),
   raffleEntries: adminDb.collection('raffle_entries'),
   raffleResults: adminDb.collection('raffle_results'),
+  emailJobs: adminDb.collection('EmailJobs'),
+  emailTemplates: adminDb.collection('EmailTemplates'),
 };
 
 // Export FieldValue for use in other files

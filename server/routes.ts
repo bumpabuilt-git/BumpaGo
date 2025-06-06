@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema } from "@shared/schema";
 import { 
@@ -15,6 +16,226 @@ import { requireAdmin } from "./adminAuth";
 
 // Rate limiting for user creation (in-memory cache)
 const userCreationAttempts = new Map<string, number>();
+
+// WebSocket connections for real-time email job updates
+const emailJobClients = new Set<WebSocket>();
+
+// Email job scheduler - runs every minute
+let emailJobScheduler: NodeJS.Timeout | null = null;
+
+// Email job management functions
+async function createEmailJob(templateKey: string, templateName: string, scheduledAt: Date) {
+  const jobId = `job_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  
+  // Get users who have opted in to announcements
+  const users = await storage.getAllUsers();
+  const eligibleUsers = users.filter(user => 
+    user.status === 'active' && 
+    user.email && 
+    user.emailPreferences?.announcements === true
+  );
+
+  const jobData = {
+    id: jobId,
+    templateKey,
+    templateName,
+    status: 'scheduled',
+    totalUsers: eligibleUsers.length,
+    sentCount: 0,
+    failedCount: 0,
+    createdAt: new Date(),
+    scheduledAt,
+    startedAt: null,
+    completedAt: null,
+    retryOfJobId: null,
+    failedEmails: []
+  };
+
+  // Save to Firestore
+  const emailJobsCollection = collections.emailJobs;
+  await emailJobsCollection.doc(jobId).set(jobData);
+  
+  // Broadcast to WebSocket clients
+  broadcastEmailJobUpdate(jobData);
+  
+  return jobData;
+}
+
+async function processEmailJob(jobId: string) {
+  console.log(`Processing email job: ${jobId}`);
+  
+  const emailJobsCollection = collections.emailJobs;
+  const jobDoc = await emailJobsCollection.doc(jobId).get();
+  
+  if (!jobDoc.exists) {
+    console.error(`Email job ${jobId} not found`);
+    return;
+  }
+
+  const jobData = jobDoc.data();
+  
+  // Update job status to running
+  const updatedJobData = {
+    ...jobData,
+    status: 'running',
+    startedAt: new Date()
+  };
+  
+  await emailJobsCollection.doc(jobId).update(updatedJobData);
+  broadcastEmailJobUpdate(updatedJobData);
+
+  // Get users who have opted in to announcements
+  const users = await storage.getAllUsers();
+  const eligibleUsers = users.filter(user => 
+    user.status === 'active' && 
+    user.email && 
+    user.emailPreferences?.announcements === true
+  );
+
+  let sentCount = 0;
+  let failedCount = 0;
+  const failedEmails: string[] = [];
+
+  // Process emails in batches to avoid overwhelming the email service
+  const batchSize = 10;
+  for (let i = 0; i < eligibleUsers.length; i += batchSize) {
+    const batch = eligibleUsers.slice(i, i + batchSize);
+    
+    // Process batch in parallel
+    const promises = batch.map(async (user) => {
+      try {
+        const emailSent = await emailService.sendAnnouncementEmail(
+          user.email, 
+          user.firstName || 'Friend', 
+          jobData.templateKey
+        );
+        
+        if (emailSent) {
+          sentCount++;
+        } else {
+          failedCount++;
+          failedEmails.push(user.email);
+        }
+      } catch (error) {
+        console.error(`Failed to send email to ${user.email}:`, error);
+        failedCount++;
+        failedEmails.push(user.email);
+      }
+    });
+
+    await Promise.all(promises);
+
+    // Update progress in real-time
+    const progressUpdate = {
+      ...jobData,
+      status: 'running',
+      sentCount,
+      failedCount,
+      failedEmails: failedEmails.slice(0, 100) // Limit stored failed emails
+    };
+    
+    await emailJobsCollection.doc(jobId).update(progressUpdate);
+    broadcastEmailJobUpdate(progressUpdate);
+
+    // Small delay between batches
+    if (i + batchSize < eligibleUsers.length) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
+
+  // Complete the job
+  const finalJobData = {
+    ...jobData,
+    status: 'completed',
+    sentCount,
+    failedCount,
+    failedEmails: failedEmails.slice(0, 100),
+    completedAt: new Date()
+  };
+
+  await emailJobsCollection.doc(jobId).update(finalJobData);
+  broadcastEmailJobUpdate(finalJobData);
+
+  console.log(`Email job ${jobId} completed: ${sentCount} sent, ${failedCount} failed`);
+
+  // If there were failures and this isn't already a retry, schedule a retry job
+  if (failedCount > 0 && !jobData.retryOfJobId) {
+    await scheduleRetryJob(jobId, failedEmails, jobData.templateKey, jobData.templateName);
+  }
+}
+
+async function scheduleRetryJob(originalJobId: string, failedEmails: string[], templateKey: string, templateName: string) {
+  const retryJobId = `retry_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  const retryAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes from now
+
+  const retryJobData = {
+    id: retryJobId,
+    templateKey,
+    templateName: `${templateName} (Retry)`,
+    status: 'scheduled',
+    totalUsers: failedEmails.length,
+    sentCount: 0,
+    failedCount: 0,
+    createdAt: new Date(),
+    scheduledAt: retryAt,
+    startedAt: null,
+    completedAt: null,
+    retryOfJobId: originalJobId,
+    failedEmails: []
+  };
+
+  const emailJobsCollection = collections.emailJobs;
+  await emailJobsCollection.doc(retryJobId).set(retryJobData);
+  broadcastEmailJobUpdate(retryJobData);
+
+  console.log(`Scheduled retry job ${retryJobId} for ${failedEmails.length} failed emails`);
+}
+
+async function processScheduledJobs() {
+  try {
+    const now = new Date();
+    const emailJobsCollection = collections.emailJobs;
+    
+    // Query for scheduled jobs that are due
+    const scheduledJobsQuery = await emailJobsCollection
+      .where('status', '==', 'scheduled')
+      .where('scheduledAt', '<=', now)
+      .get();
+
+    for (const doc of scheduledJobsQuery.docs) {
+      const jobData = doc.data();
+      // Process job asynchronously to avoid blocking the scheduler
+      processEmailJob(jobData.id).catch(error => {
+        console.error(`Error processing job ${jobData.id}:`, error);
+      });
+    }
+  } catch (error) {
+    console.error('Error in email job scheduler:', error);
+  }
+}
+
+function broadcastEmailJobUpdate(jobData: any) {
+  const message = JSON.stringify({
+    type: 'emailJobUpdate',
+    data: jobData
+  });
+  
+  emailJobClients.forEach(client => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(message);
+    }
+  });
+}
+
+async function getAllEmailJobs() {
+  const emailJobsCollection = collections.emailJobs;
+  const snapshot = await emailJobsCollection.orderBy('createdAt', 'desc').get();
+  
+  return snapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  }));
+}
 
 // Helper function to check and prevent duplicate user creation
 function checkRateLimit(email: string): boolean {
@@ -2422,6 +2643,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Email Job API Routes
+  app.get("/api/admin/email-jobs", requireAdmin, async (req, res) => {
+    try {
+      const jobs = await getAllEmailJobs();
+      res.json(jobs);
+    } catch (error: any) {
+      console.error("Error fetching email jobs:", error);
+      res.status(500).json({ message: "Failed to fetch email jobs" });
+    }
+  });
+
+  app.post("/api/admin/email-jobs", requireAdmin, async (req, res) => {
+    try {
+      const { templateKey, templateName, scheduledAt } = req.body;
+      
+      if (!templateKey || !templateName || !scheduledAt) {
+        return res.status(400).json({ message: "templateKey, templateName, and scheduledAt are required" });
+      }
+
+      const scheduledDate = new Date(scheduledAt);
+      if (isNaN(scheduledDate.getTime())) {
+        return res.status(400).json({ message: "Invalid scheduledAt date" });
+      }
+
+      const job = await createEmailJob(templateKey, templateName, scheduledDate);
+      res.json(job);
+    } catch (error: any) {
+      console.error("Error creating email job:", error);
+      res.status(500).json({ message: "Failed to create email job" });
+    }
+  });
+
+  app.delete("/api/admin/email-jobs/:id", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const emailJobsCollection = collections.emailJobs;
+      
+      // Only allow deletion of scheduled jobs
+      const jobDoc = await emailJobsCollection.doc(id).get();
+      if (!jobDoc.exists) {
+        return res.status(404).json({ message: "Email job not found" });
+      }
+      
+      const jobData = jobDoc.data();
+      if (jobData?.status !== 'scheduled') {
+        return res.status(400).json({ message: "Can only delete scheduled jobs" });
+      }
+
+      await emailJobsCollection.doc(id).delete();
+      
+      // Broadcast deletion to WebSocket clients
+      broadcastEmailJobUpdate({ id, deleted: true });
+      
+      res.json({ success: true, message: "Email job deleted successfully" });
+    } catch (error: any) {
+      console.error("Error deleting email job:", error);
+      res.status(500).json({ message: "Failed to delete email job" });
+    }
+  });
+
   const httpServer = createServer(app);
+  
+  // Setup WebSocket server on /ws/email-jobs path
+  const wss = new WebSocketServer({ 
+    server: httpServer, 
+    path: '/ws/email-jobs' 
+  });
+
+  wss.on('connection', (ws) => {
+    console.log('New WebSocket connection for email jobs');
+    emailJobClients.add(ws);
+
+    ws.on('close', () => {
+      console.log('WebSocket connection closed for email jobs');
+      emailJobClients.delete(ws);
+    });
+
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+      emailJobClients.delete(ws);
+    });
+
+    // Send current jobs on connection
+    getAllEmailJobs().then(jobs => {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({
+          type: 'initialJobs',
+          data: jobs
+        }));
+      }
+    }).catch(error => {
+      console.error('Error sending initial jobs:', error);
+    });
+  });
+
+  // Start email job scheduler (runs every minute)
+  if (!emailJobScheduler) {
+    emailJobScheduler = setInterval(processScheduledJobs, 60000); // Every minute
+    console.log('Email job scheduler started');
+  }
+
   return httpServer;
 }
