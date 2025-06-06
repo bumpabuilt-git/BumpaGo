@@ -2504,8 +2504,5 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
   
-  // Start the email job scheduler
-  emailJobService.startJobScheduler();
-  
   return httpServer;
 }
