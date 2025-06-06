@@ -1,113 +1,85 @@
-const admin = require('firebase-admin');
-
-// Helper function to format private key
-function formatPrivateKey(key) {
-  if (!key) return null;
-  let formattedKey = key.replace(/\\n/g, '\n');
-  if (!formattedKey.startsWith('-----BEGIN PRIVATE KEY-----')) {
-    formattedKey = `-----BEGIN PRIVATE KEY-----\n${formattedKey}\n-----END PRIVATE KEY-----`;
-  }
-  return formattedKey;
-}
-
-// Initialize Firebase Admin for DEVELOPMENT
-const devServiceAccount = {
-  projectId: process.env.VITE_FIREBASE_DEV_PROJECT_ID,
-  clientEmail: process.env.FIREBASE_DEV_CLIENT_EMAIL,
-  privateKey: formatPrivateKey(process.env.FIREBASE_DEV_PRIVATE_KEY)
-};
-
-const devApp = admin.initializeApp({
-  credential: admin.credential.cert(devServiceAccount),
-  projectId: process.env.VITE_FIREBASE_DEV_PROJECT_ID
-}, 'development');
-
-const devDb = admin.firestore(devApp);
+// Test email environment setup for production deployment
+const { initializeApp, cert } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 
 async function testEmailEnvironment() {
-  console.log('📧 EMAIL SYSTEM ENVIRONMENT TEST');
-  console.log('================================\n');
-
-  // Test 1: Create test email template
-  console.log('📝 Creating test email template...');
-  const templateData = {
-    templateName: 'Environment Test Template',
-    templateKey: 'environment-test',
-    emailTitle: 'Environment Separation Test',
-    emailPreheader: 'Testing development environment',
-    emailContent: 'This is a test email to validate environment separation. Environment: {{environment}}. This email was sent from the development environment.',
-    lastUpdated: new Date().toISOString()
-  };
-
+  console.log('Testing Email System Environment Setup\n');
+  
+  // Test development environment (current working setup)
+  console.log('=== DEVELOPMENT ENVIRONMENT ===');
   try {
-    await devDb.collection('EmailTemplates').doc('environment-test').set(templateData);
-    console.log('   ✅ Test template created in development database');
-  } catch (error) {
-    console.log(`   ❌ Error creating template: ${error.message}`);
-    return;
-  }
-
-  // Test 2: Create test email job
-  console.log('\n📤 Creating test email job...');
-  const jobId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-  const jobData = {
-    id: jobId,
-    templateKey: 'environment-test',
-    templateName: 'Environment Test Template',
-    status: 'scheduled',
-    scheduledAt: new Date(),
-    totalUsers: 0,
-    sentCount: 0,
-    failedCount: 0,
-    failedEmails: [],
-    testMode: true,
-    createdAt: new Date()
-  };
-
-  try {
-    await devDb.collection('EmailJobs').doc(jobId).set(jobData);
-    console.log('   ✅ Test email job created in development database');
-    console.log(`   📊 Job ID: ${jobId}`);
-    console.log(`   🎯 Test mode: ${jobData.testMode}`);
-  } catch (error) {
-    console.log(`   ❌ Error creating job: ${error.message}`);
-    return;
-  }
-
-  // Test 3: Verify email templates exist
-  console.log('\n📋 Checking email templates...');
-  try {
-    const templates = await devDb.collection('EmailTemplates').get();
-    console.log(`   📧 Found ${templates.size} email templates in development`);
+    const devApp = initializeApp({
+      credential: cert({
+        projectId: process.env.VITE_FIREBASE_DEV_PROJECT_ID,
+        clientEmail: process.env.FIREBASE_DEV_CLIENT_EMAIL,
+        privateKey: process.env.FIREBASE_DEV_PRIVATE_KEY?.replace(/\\n/g, '\n')
+      }),
+      projectId: process.env.VITE_FIREBASE_DEV_PROJECT_ID
+    }, 'dev-test');
     
-    templates.forEach(doc => {
-      const data = doc.data();
-      console.log(`     - ${data.templateName} (Key: ${data.templateKey})`);
-    });
-  } catch (error) {
-    console.log(`   ❌ Error checking templates: ${error.message}`);
-  }
-
-  // Test 4: Verify email jobs exist
-  console.log('\n📬 Checking email jobs...');
-  try {
-    const jobs = await devDb.collection('EmailJobs').get();
-    console.log(`   📤 Found ${jobs.size} email jobs in development`);
+    const devDb = getFirestore(devApp);
+    const devTemplates = await devDb.collection('EmailTemplates').get();
+    console.log(`✅ Development: ${devTemplates.size} email templates available`);
     
-    jobs.forEach(doc => {
-      const data = doc.data();
-      console.log(`     - Job ${data.id}: ${data.status} (Test: ${data.testMode})`);
+    // List template keys
+    const templateKeys = [];
+    devTemplates.forEach(doc => {
+      templateKeys.push(doc.id);
     });
+    console.log(`Templates: ${templateKeys.join(', ')}`);
+    
   } catch (error) {
-    console.log(`   ❌ Error checking jobs: ${error.message}`);
+    console.log(`❌ Development test failed: ${error.message}`);
   }
-
-  console.log('\n✅ EMAIL ENVIRONMENT TEST COMPLETE');
-  console.log('==================================');
-  console.log('Next steps:');
-  console.log('1. Test email sending through admin interface');
-  console.log('2. Verify test mode prevents real email delivery');
-  console.log('3. Check email job processing in development');
+  
+  console.log('\n=== PRODUCTION ENVIRONMENT ===');
+  
+  // Test different private key formatting approaches
+  const privateKeyVariations = [
+    process.env.FIREBASE_PRIVATE_KEY,
+    process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+    process.env.FIREBASE_PRIVATE_KEY?.replace(/\\\\n/g, '\n'),
+  ];
+  
+  for (let i = 0; i < privateKeyVariations.length; i++) {
+    console.log(`Attempting private key format ${i + 1}...`);
+    
+    try {
+      const prodApp = initializeApp({
+        credential: cert({
+          projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+          clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+          privateKey: privateKeyVariations[i]
+        }),
+        projectId: process.env.VITE_FIREBASE_PROJECT_ID
+      }, `prod-test-${i}`);
+      
+      const prodDb = getFirestore(prodApp);
+      const prodUsers = await prodDb.collection('Users').limit(1).get();
+      console.log(`✅ Production format ${i + 1}: Connected - ${prodUsers.size} users found`);
+      
+      // Check for email templates in production
+      const prodTemplates = await prodDb.collection('EmailTemplates').get();
+      console.log(`✅ Production templates: ${prodTemplates.size} found`);
+      
+      if (prodTemplates.size === 0) {
+        console.log('⚠️  No email templates in production - migration needed');
+      }
+      
+      break; // Success, exit loop
+      
+    } catch (error) {
+      console.log(`❌ Format ${i + 1} failed: ${error.message.substring(0, 100)}...`);
+    }
+  }
+  
+  // Test email configuration
+  console.log('\n=== EMAIL CONFIGURATION ===');
+  const emailSecrets = ['SENDGRID_API_KEY', 'FROM_EMAIL', 'FROM_NAME'];
+  emailSecrets.forEach(secret => {
+    const exists = !!process.env[secret];
+    console.log(`${exists ? '✅' : '❌'} ${secret}: ${exists ? 'Present' : 'Missing'}`);
+  });
 }
 
 testEmailEnvironment().catch(console.error);
