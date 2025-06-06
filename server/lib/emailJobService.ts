@@ -76,6 +76,7 @@ export async function getEmailJobs(): Promise<any[]> {
     .get();
   
   return snapshot.docs.map(doc => ({
+    id: doc.id, // Include the document ID
     ...doc.data(),
     scheduledAt: doc.data().scheduledAt?.toDate(),
     startedAt: doc.data().startedAt?.toDate(),
