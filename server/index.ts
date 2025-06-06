@@ -1,5 +1,4 @@
 import express, { type Request, Response, NextFunction } from "express";
-import cookieParser from "cookie-parser";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { initializeFirestoreData } from "./lib/initializeFirestore";
@@ -8,19 +7,6 @@ import { startJobScheduler } from "./lib/emailJobService";
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser());
-
-// Debug middleware to check cookies
-app.use((req, res, next) => {
-  if (req.path.includes('/api/test/database-status')) {
-    console.log('🍪 Cookie Debug:', {
-      rawCookieHeader: req.headers.cookie,
-      parsedCookies: req.cookies,
-      hasForceProduction: req.cookies?.['force-production-mode']
-    });
-  }
-  next();
-});
 
 app.use((req, res, next) => {
   const start = Date.now();

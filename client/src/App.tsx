@@ -6,7 +6,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "./contexts/AuthContext";
 import { QRCodeProvider } from "./contexts/QRCodeContext";
-import { DevModeToggle } from "@/components/DevModeToggle";
 
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
@@ -324,7 +323,6 @@ function App() {
       <AuthProvider>
         <QRCodeProvider>
           <TooltipProvider>
-            <DevModeToggle />
             <Toaster />
             <Router />
           </TooltipProvider>
