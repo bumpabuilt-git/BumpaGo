@@ -1,34 +1,24 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { AlertTriangle, Database } from 'lucide-react';
+import { AlertTriangle, Database, RefreshCw } from 'lucide-react';
 
 type FirebaseEnvironment = 'development' | 'production';
 
-// Override fetch for production mode
-const createProductionFetch = (env: FirebaseEnvironment) => {
-  if (env === 'production') {
-    // Override global fetch for production endpoints
-    const originalFetch = window.fetch;
-    window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = input.toString();
-      
-      // Redirect standard API calls to production test endpoints
-      if (url.includes('/api/hunts') && !url.includes('/test/')) {
-        return originalFetch('/api/test/production-hunts', init);
-      }
-      if (url.includes('/api/items') && !url.includes('/test/')) {
-        return originalFetch('/api/test/production-items', init);
-      }
-      
-      return originalFetch(input, init);
-    };
-  }
-};
+interface DatabaseStatus {
+  success: boolean;
+  environment: string;
+  projectId: string;
+  currentProject: string;
+  switcherAvailable: boolean;
+  message: string;
+}
 
 export function DevModeToggle() {
   const [currentEnv, setCurrentEnv] = useState<FirebaseEnvironment>('development');
   const [isVisible, setIsVisible] = useState(false);
+  const [dbStatus, setDbStatus] = useState<DatabaseStatus | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     // Only show banner on development domains
@@ -38,12 +28,24 @@ export function DevModeToggle() {
     
     setIsVisible(isDevelopmentDomain);
     
-    // Check current environment from localStorage or default to development
-    const savedEnv = localStorage.getItem('firebase-test-environment') as FirebaseEnvironment;
-    if (savedEnv) {
-      setCurrentEnv(savedEnv);
+    if (isDevelopmentDomain) {
+      fetchDatabaseStatus();
     }
   }, []);
+
+  const fetchDatabaseStatus = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/test/database-status');
+      const status = await response.json();
+      setDbStatus(status);
+      setCurrentEnv(status.environment as FirebaseEnvironment);
+    } catch (error) {
+      console.error('Failed to fetch database status:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleEnvironmentChange = (env: FirebaseEnvironment) => {
     setCurrentEnv(env);
@@ -79,19 +81,33 @@ export function DevModeToggle() {
             <span className="text-xs text-yellow-700 dark:text-yellow-300">
               Database:
             </span>
-            <Select value={currentEnv} onValueChange={handleEnvironmentChange}>
-              <SelectTrigger className="w-40 h-7 text-xs bg-white dark:bg-gray-800 border-yellow-300 dark:border-yellow-600">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="development">
-                  Development (bumpago-dev)
-                </SelectItem>
-                <SelectItem value="production">
-                  Production (bumpa-scavenger-hunt)
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            {isLoading ? (
+              <div className="flex items-center gap-1">
+                <RefreshCw className="h-3 w-3 animate-spin text-yellow-600" />
+                <span className="text-xs text-yellow-700 dark:text-yellow-300">Loading...</span>
+              </div>
+            ) : (
+              <>
+                <Select value={currentEnv} onValueChange={handleEnvironmentChange}>
+                  <SelectTrigger className="w-40 h-7 text-xs bg-white dark:bg-gray-800 border-yellow-300 dark:border-yellow-600">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="development">
+                      Development (bumpago-dev)
+                    </SelectItem>
+                    <SelectItem value="production">
+                      Production (bumpa-scavenger-hunt)
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                {dbStatus && (
+                  <span className="text-xs text-yellow-700 dark:text-yellow-300">
+                    {dbStatus.currentProject}
+                  </span>
+                )}
+              </>
+            )}
           </div>
         </div>
         
