@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Calendar, Clock, X, Trash2 } from 'lucide-react';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Calendar, Clock, X, Trash2, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -38,6 +38,11 @@ export default function EmailTest() {
   const [sendImmediately, setSendImmediately] = useState(true);
   const [testMode, setTestMode] = useState(false);
   const [editingJob, setEditingJob] = useState<string | null>(null);
+  const [editingJobTemplate, setEditingJobTemplate] = useState('');
+  const [editingJobDate, setEditingJobDate] = useState('');
+  const [editingJobHour, setEditingJobHour] = useState('12');
+  const [editingJobMinute, setEditingJobMinute] = useState('00');
+  const [editingJobPeriod, setEditingJobPeriod] = useState('PM');
   const [jobProgress, setJobProgress] = useState<{[jobId: string]: {sent: number, total: number, status: string}}>({});
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -595,6 +600,71 @@ export default function EmailTest() {
       templateName,
       scheduledAt
     });
+  };
+
+  // Inline editing functions
+  const startEditingJob = (job: any) => {
+    setEditingJob(job.id);
+    setEditingJobTemplate(job.templateKey);
+    
+    // Parse the scheduled date/time
+    const scheduledDate = new Date(job.scheduledAt);
+    const localDate = scheduledDate.toLocaleDateString('en-CA'); // YYYY-MM-DD format
+    let hours = scheduledDate.getHours();
+    const minutes = scheduledDate.getMinutes();
+    const period = hours >= 12 ? 'PM' : 'AM';
+    
+    if (hours > 12) hours -= 12;
+    if (hours === 0) hours = 12;
+    
+    setEditingJobDate(localDate);
+    setEditingJobHour(hours.toString());
+    setEditingJobMinute(minutes.toString().padStart(2, '0'));
+    setEditingJobPeriod(period);
+  };
+
+  const saveJobEdit = () => {
+    if (!editingJobTemplate || !editingJobDate || !editingJobHour || !editingJobMinute || !editingJobPeriod) {
+      toast({
+        variant: "destructive",
+        title: "Missing Fields",
+        description: "Please fill in all fields",
+      });
+      return;
+    }
+
+    // Convert 12-hour format to 24-hour format
+    let hour24 = parseInt(editingJobHour);
+    if (editingJobPeriod === 'AM' && hour24 === 12) {
+      hour24 = 0;
+    } else if (editingJobPeriod === 'PM' && hour24 !== 12) {
+      hour24 += 12;
+    }
+    
+    const timeString = `${hour24.toString().padStart(2, '0')}:${editingJobMinute}`;
+    const dateTime = `${editingJobDate}T${timeString}:00`;
+    const utcDate = new Date(dateTime);
+    const scheduledAt = utcDate.toISOString();
+
+    const templateName = getTemplateDisplayName(editingJobTemplate);
+    
+    updateJobMutation.mutate({
+      jobId: editingJob!,
+      updates: {
+        templateKey: editingJobTemplate,
+        templateName,
+        scheduledAt
+      }
+    });
+  };
+
+  const cancelJobEdit = () => {
+    setEditingJob(null);
+    setEditingJobTemplate('');
+    setEditingJobDate('');
+    setEditingJobHour('12');
+    setEditingJobMinute('00');
+    setEditingJobPeriod('PM');
   };
 
   const generateTimeSlots = () => {
@@ -1159,36 +1229,149 @@ export default function EmailTest() {
                     const progress = jobProgress[job.id];
                     return (
                       <div key={job.id} className="border rounded-lg p-4 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <p className="font-medium">{job.templateName}</p>
-                                {job.testMode && (
-                                  <Badge variant="secondary" className="text-xs">
-                                    TEST MODE
-                                  </Badge>
-                                )}
+                        {editingJob === job.id ? (
+                          // Inline editing mode
+                          <div className="space-y-3">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              <div className="space-y-2">
+                                <Label>Email Template</Label>
+                                <Select value={editingJobTemplate} onValueChange={setEditingJobTemplate}>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Choose a template" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {templatesLoading ? (
+                                      <SelectItem value="loading">Loading templates...</SelectItem>
+                                    ) : templates ? (
+                                      Object.keys(templates).map((key) => (
+                                        <SelectItem key={key} value={key}>
+                                          {getTemplateDisplayName(key)}
+                                        </SelectItem>
+                                      ))
+                                    ) : (
+                                      <SelectItem value="error">Failed to load templates</SelectItem>
+                                    )}
+                                  </SelectContent>
+                                </Select>
                               </div>
-                              <p className="text-sm text-muted-foreground">
-                                {formatDateTime(job.scheduledAt)}
-                              </p>
+                              
+                              <div className="space-y-2">
+                                <Label>Date</Label>
+                                <Input
+                                  type="date"
+                                  value={editingJobDate}
+                                  onChange={(e) => setEditingJobDate(e.target.value)}
+                                  min={new Date().toISOString().split('T')[0]}
+                                />
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            {formatJobStatus(job.status)}
-                            {job.status === 'scheduled' && (
+                            
+                            <div className="flex items-center gap-2">
+                              <Label className="text-sm">Time (Eastern):</Label>
+                              <div className="flex items-center gap-1">
+                                <Select value={editingJobHour} onValueChange={setEditingJobHour}>
+                                  <SelectTrigger className="w-20">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {Array.from({ length: 12 }, (_, i) => {
+                                      const hour = i + 1;
+                                      return (
+                                        <SelectItem key={hour} value={hour.toString()}>
+                                          {hour.toString()}
+                                        </SelectItem>
+                                      );
+                                    })}
+                                  </SelectContent>
+                                </Select>
+                                <span className="text-sm text-muted-foreground">:</span>
+                                <Select value={editingJobMinute} onValueChange={setEditingJobMinute}>
+                                  <SelectTrigger className="w-20">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {['00', '15', '30', '45'].map((minute) => (
+                                      <SelectItem key={minute} value={minute}>
+                                        {minute}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                                <Select value={editingJobPeriod} onValueChange={setEditingJobPeriod}>
+                                  <SelectTrigger className="w-20">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="AM">AM</SelectItem>
+                                    <SelectItem value="PM">PM</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </div>
+                            
+                            <div className="flex items-center gap-2">
                               <Button
                                 size="sm"
-                                variant="ghost"
-                                onClick={() => deleteJobMutation.mutate(job.id)}
-                                disabled={deleteJobMutation.isPending}
+                                onClick={saveJobEdit}
+                                disabled={updateJobMutation.isPending}
+                                className="flex items-center gap-1"
                               >
-                                <Trash2 className="h-4 w-4" />
+                                <Save className="h-3 w-3" />
+                                {updateJobMutation.isPending ? "Saving..." : "Save"}
                               </Button>
-                            )}
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={cancelJobEdit}
+                                disabled={updateJobMutation.isPending}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
                           </div>
-                        </div>
+                        ) : (
+                          // Display mode
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <p className="font-medium">{job.templateName}</p>
+                                  {job.testMode && (
+                                    <Badge variant="secondary" className="text-xs">
+                                      TEST MODE
+                                    </Badge>
+                                  )}
+                                </div>
+                                <p className="text-sm text-muted-foreground">
+                                  {formatDateTime(job.scheduledAt)}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {formatJobStatus(job.status)}
+                              {job.status === 'scheduled' && (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => startEditingJob(job)}
+                                    disabled={updateJobMutation.isPending}
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => deleteJobMutation.mutate(job.id)}
+                                    disabled={deleteJobMutation.isPending}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        )}
                         
                         {job.status === 'running' && progress && (
                           <div className="space-y-2">
