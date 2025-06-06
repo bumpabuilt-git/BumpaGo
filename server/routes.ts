@@ -2073,8 +2073,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Track ongoing announcements to prevent duplicates
+  const ongoingAnnouncements = new Set();
+
   // Bulk announcement email endpoint - uses unified template system
   app.post("/api/admin/email/send-announcement", requireAdmin, async (req, res) => {
+    const announcementId = Math.random().toString(36).substring(7);
     try {
       const { templateKey } = req.body;
       
@@ -2082,12 +2086,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Template key is required" });
       }
 
-      console.log(`Sending bulk announcement with template: ${templateKey}`);
+      // Check if this template announcement is already in progress
+      if (ongoingAnnouncements.has(templateKey)) {
+        console.log(`[${announcementId}] ⚠️ DUPLICATE REQUEST BLOCKED - Announcement for template '${templateKey}' already in progress`);
+        return res.status(409).json({ 
+          message: "Announcement for this template is already in progress",
+          templateKey,
+          announcementId
+        });
+      }
+
+      // Mark this announcement as in progress
+      ongoingAnnouncements.add(templateKey);
+
+      console.log(`[${announcementId}] STARTING bulk announcement with template: ${templateKey}`);
 
       const { sendTemplateEmail } = await import('./lib/emailService');
 
       // Get all active users who have opted in to announcements
+      console.log(`[${announcementId}] Fetching all users from storage...`);
       const users = await storage.getAllUsers();
+      console.log(`[${announcementId}] Retrieved ${users.length} total users from storage`);
+      
       const activeUsers = users.filter(user => {
         // Filter for active users with email addresses
         if (user.status !== 'active' || !user.email) {
@@ -2105,7 +2125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return (emailPrefs as any).announcements === true;
       });
       
-      console.log(`Found ${activeUsers.length} active users who have opted in to announcements`);
+      console.log(`[${announcementId}] Found ${activeUsers.length} active users who have opted in to announcements`);
 
       let sentCount = 0;
       let failedCount = 0;
@@ -2113,32 +2133,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send emails to all active users using unified template system
       const userEmails = new Set(); // Track emails to prevent duplicates
       
+      console.log(`[${announcementId}] BEGINNING email send loop...`);
       for (const user of activeUsers) {
         // Check if we've already processed this email
         if (userEmails.has(user.email)) {
-          console.log(`⚠️ Skipping duplicate email: ${user.email}`);
+          console.log(`[${announcementId}] ⚠️ Skipping duplicate email: ${user.email}`);
           continue;
         }
         userEmails.add(user.email);
         
         try {
-          console.log(`📧 Processing announcement for: ${user.email} (${user.firstName})`);
+          console.log(`[${announcementId}] 📧 Processing announcement for: ${user.email} (${user.firstName})`);
           const emailSent = await sendTemplateEmail(user.email, user.firstName, templateKey);
           
           if (emailSent) {
             sentCount++;
-            console.log(`✅ Announcement sent to ${user.email}`);
+            console.log(`[${announcementId}] ✅ Announcement sent to ${user.email}`);
           } else {
             failedCount++;
-            console.log(`❌ Failed to send announcement to ${user.email}`);
+            console.log(`[${announcementId}] ❌ Failed to send announcement to ${user.email}`);
           }
         } catch (emailError) {
           failedCount++;
-          console.error(`Error sending announcement to ${user.email}:`, emailError);
+          console.error(`[${announcementId}] Error sending announcement to ${user.email}:`, emailError);
         }
       }
 
-      console.log(`Bulk announcement complete - Sent: ${sentCount}, Failed: ${failedCount}`);
+      console.log(`[${announcementId}] COMPLETED bulk announcement - Sent: ${sentCount}, Failed: ${failedCount}`);
+
+      // Remove from ongoing announcements
+      ongoingAnnouncements.delete(templateKey);
 
       res.json({ 
         message: `Announcement sent to ${sentCount} users`,
@@ -2147,7 +2171,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalUsers: activeUsers.length
       });
     } catch (error: any) {
-      console.error("Bulk announcement error:", error);
+      console.error(`[${announcementId}] Bulk announcement error:`, error);
+      // Remove from ongoing announcements on error
+      ongoingAnnouncements.delete(templateKey);
       res.status(500).json({ message: "Failed to send announcement emails" });
     }
   });
