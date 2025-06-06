@@ -324,6 +324,7 @@ function App() {
       <AuthProvider>
         <QRCodeProvider>
           <TooltipProvider>
+            <DevModeToggle />
             <Toaster />
             <Router />
           </TooltipProvider>
