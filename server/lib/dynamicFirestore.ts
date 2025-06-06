@@ -14,9 +14,12 @@ const isProductionMode = (req?: Request): boolean => {
   }
   
   // Check for frontend override via cookie first
-  if (req && req.cookies && req.cookies['force-production-mode'] === 'true') {
-    console.log('🔀 Environment Override: Using production mode via cookie');
-    return true;
+  if (req && req.cookies) {
+    console.log('🔍 Checking cookies:', req.cookies);
+    if (req.cookies['force-production-mode'] === 'true') {
+      console.log('🔀 Environment Override: Using production mode via cookie');
+      return true;
+    }
   }
   
   // Check multiple environment indicators

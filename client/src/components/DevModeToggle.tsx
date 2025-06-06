@@ -39,7 +39,18 @@ export function DevModeToggle() {
       const response = await fetch('/api/test/database-status');
       const status = await response.json();
       setDbStatus(status);
-      setCurrentEnv(status.environment as FirebaseEnvironment);
+      
+      // Check if there's a production mode cookie set
+      const cookies = document.cookie.split(';');
+      const productionCookie = cookies.find(cookie => 
+        cookie.trim().startsWith('force-production-mode=true')
+      );
+      
+      if (productionCookie) {
+        setCurrentEnv('production');
+      } else {
+        setCurrentEnv(status.environment as FirebaseEnvironment);
+      }
     } catch (error) {
       console.error('Failed to fetch database status:', error);
     } finally {
