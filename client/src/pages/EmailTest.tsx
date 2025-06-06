@@ -301,7 +301,7 @@ export default function EmailTest() {
     const isDST = Math.max(januaryOffset, julyOffset) !== now.getTimezoneOffset();
     const easternOffsetHours = isDST ? -4 : -5; // EDT or EST
     
-    // Convert to UTC by adding the Eastern offset
+    // Convert Eastern Time to UTC: subtract the negative offset (which adds hours)
     const utcDate = new Date(easternDate.getTime() - (easternOffsetHours * 60 * 60 * 1000));
     
     console.log('Scheduling job:', {
@@ -653,7 +653,7 @@ export default function EmailTest() {
     const isDST = Math.max(januaryOffset, julyOffset) !== now.getTimezoneOffset();
     const easternOffsetHours = isDST ? -4 : -5;
     
-    // Convert to UTC by adding the Eastern offset
+    // Convert Eastern Time to UTC: subtract the negative offset (which adds hours)
     const utcDate = new Date(easternDate.getTime() - (easternOffsetHours * 60 * 60 * 1000));
     
     console.log('Edit job save timezone conversion:', {
