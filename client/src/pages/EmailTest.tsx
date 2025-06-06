@@ -42,6 +42,26 @@ export default function EmailTest() {
   const [editJobTemplate, setEditJobTemplate] = useState('');
   const [editJobDateTime, setEditJobDateTime] = useState('');
 
+  // Initialize WYSIWYG editor
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      TextAlign.configure({
+        types: ['heading', 'paragraph'],
+      }),
+      UnderlineExtension,
+      TextStyle,
+      Color,
+      LinkExtension.configure({
+        openOnClick: false,
+      }),
+    ],
+    content: editingContent,
+    onUpdate: ({ editor }) => {
+      setEditingContent(editor.getHTML());
+    },
+  });
+
   // Helper function to determine if a date is in daylight saving time
   const isDaylightSavingTime = (date: Date) => {
     const january = new Date(date.getFullYear(), 0, 1);
@@ -347,25 +367,6 @@ export default function EmailTest() {
     }
   };
 
-  const editor = useEditor({
-    extensions: [
-      StarterKit,
-      TextAlign.configure({
-        types: ['heading', 'paragraph'],
-      }),
-      UnderlineExtension,
-      TextStyle,
-      Color,
-      LinkExtension.configure({
-        openOnClick: false,
-      }),
-    ],
-    content: editingContent,
-    onUpdate: ({ editor }) => {
-      setEditingContent(editor.getHTML());
-    },
-  });
-
   useEffect(() => {
     if (editor && editingContent !== editor.getHTML()) {
       editor.commands.setContent(editingContent);
@@ -402,22 +403,31 @@ export default function EmailTest() {
 
   // Update template mutation
   const updateTemplateMutation = useMutation({
-    mutationFn: () =>
-      fetch(`/api/admin/email/templates/${editingTemplateName}`, {
+    mutationFn: () => {
+      const content = editor?.getHTML() || editingContent;
+      return fetch(`/api/admin/email/templates/${editingTemplateName}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contentTitle: editingTitle,
           contentPreheader: editingPreheader,
-          contentBody: editingContent,
+          contentBody: content,
         }),
-      }).then(res => res.json()),
+      }).then(res => res.json());
+    },
     onSuccess: () => {
       toast({
         title: "Template Updated",
         description: "Email template has been saved successfully",
       });
       setSelectedTemplate('');
+      setEditingTemplateName('');
+      setEditingTitle('');
+      setEditingPreheader('');
+      setEditingContent('');
+      if (editor) {
+        editor.commands.setContent('');
+      }
       refetchTemplates();
       queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
     },
@@ -426,6 +436,46 @@ export default function EmailTest() {
         variant: "destructive",
         title: "Update Failed",
         description: error.message || "Failed to update template",
+      });
+    },
+  });
+
+  // Create template mutation
+  const createTemplateMutation = useMutation({
+    mutationFn: () => {
+      const content = editor?.getHTML() || editingContent;
+      return fetch('/api/admin/email/templates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          templateKey: editingTemplateName,
+          contentTitle: editingTitle,
+          contentPreheader: editingPreheader,
+          contentBody: content,
+        }),
+      }).then(res => res.json());
+    },
+    onSuccess: () => {
+      toast({
+        title: "Template Created",
+        description: "New email template has been created successfully",
+      });
+      setSelectedTemplate('');
+      setEditingTemplateName('');
+      setEditingTitle('');
+      setEditingPreheader('');
+      setEditingContent('');
+      if (editor) {
+        editor.commands.setContent('');
+      }
+      refetchTemplates();
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Creation Failed",
+        description: error.message || "Failed to create template",
       });
     },
   });
@@ -575,8 +625,9 @@ export default function EmailTest() {
 
         {/* Email Management Tabs */}
         <Tabs defaultValue="testing" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="testing">Email Testing</TabsTrigger>
+            <TabsTrigger value="templates">Template Editor</TabsTrigger>
             <TabsTrigger value="queue">Email Job Queue</TabsTrigger>
           </TabsList>
           
@@ -606,6 +657,290 @@ export default function EmailTest() {
 
 
             </div>
+          </TabsContent>
+
+          <TabsContent value="templates" className="space-y-6 mt-6">
+            {/* Template Selection and Creation */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Edit3 className="h-5 w-5" />
+                  Email Template Editor
+                </CardTitle>
+                <CardDescription>
+                  Create new email templates or edit existing ones with the WYSIWYG editor
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="templateSelect">Select Template to Edit</Label>
+                      <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Choose a template to edit or create new" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="new">Create New Template</SelectItem>
+                          {templatesLoading ? (
+                            <SelectItem value="loading">Loading templates...</SelectItem>
+                          ) : templates ? (
+                            Object.keys(templates).map((key) => (
+                              <SelectItem key={key} value={key}>
+                                {getTemplateDisplayName(key)}
+                              </SelectItem>
+                            ))
+                          ) : (
+                            <SelectItem value="error">Failed to load templates</SelectItem>
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {selectedTemplate && selectedTemplate !== 'new' && (
+                      <div className="space-y-2">
+                        <Label htmlFor="templatePreview">Template Actions</Label>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              if (templates && templates[selectedTemplate as keyof typeof templates]) {
+                                const template = templates[selectedTemplate as keyof typeof templates] as any;
+                                setEditingTemplateName(selectedTemplate);
+                                setEditingTitle(template.contentTitle || '');
+                                setEditingPreheader(template.contentPreheader || '');
+                                setEditingContent(template.contentBody || '');
+                                if (editor) {
+                                  editor.commands.setContent(template.contentBody || '');
+                                }
+                              }
+                            }}
+                            className="flex items-center gap-1"
+                          >
+                            <Edit3 className="h-4 w-4" />
+                            Edit Template
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              if (templates && templates[selectedTemplate]) {
+                                const template = templates[selectedTemplate];
+                                setEditingContent(template.contentBody || '');
+                                setEditingTitle(template.contentTitle || '');
+                                setEditingPreheader(template.contentPreheader || '');
+                              }
+                            }}
+                            className="flex items-center gap-1"
+                          >
+                            <Eye className="h-4 w-4" />
+                            Preview
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {selectedTemplate === 'new' && (
+                    <div className="space-y-2">
+                      <Label htmlFor="newTemplateName">New Template Name</Label>
+                      <Input
+                        id="newTemplateName"
+                        placeholder="Enter template key (e.g., welcome_email)"
+                        value={editingTemplateName}
+                        onChange={(e) => setEditingTemplateName(e.target.value)}
+                      />
+                      <p className="text-xs text-gray-500">
+                        Use lowercase letters, numbers, and underscores only
+                      </p>
+                    </div>
+                  )}
+
+                  {(selectedTemplate === 'new' || editingTemplateName) && (
+                    <>
+                      <div className="space-y-2">
+                        <Label htmlFor="emailTitle">Email Subject Line</Label>
+                        <Input
+                          id="emailTitle"
+                          placeholder="Enter email subject"
+                          value={editingTitle}
+                          onChange={(e) => setEditingTitle(e.target.value)}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="emailPreheader">Email Preheader Text</Label>
+                        <Input
+                          id="emailPreheader"
+                          placeholder="Preview text that appears after subject line"
+                          value={editingPreheader}
+                          onChange={(e) => setEditingPreheader(e.target.value)}
+                        />
+                      </div>
+
+                      {/* WYSIWYG Editor */}
+                      <div className="space-y-2">
+                        <Label>Email Content</Label>
+                        <div className="border border-gray-300 rounded-lg">
+                          {/* Editor Toolbar */}
+                          <div className="border-b border-gray-200 p-2 flex flex-wrap gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => editor?.chain().focus().toggleBold().run()}
+                              className={editor?.isActive('bold') ? 'bg-gray-200' : ''}
+                            >
+                              <Bold className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => editor?.chain().focus().toggleItalic().run()}
+                              className={editor?.isActive('italic') ? 'bg-gray-200' : ''}
+                            >
+                              <Italic className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => editor?.chain().focus().toggleUnderline().run()}
+                              className={editor?.isActive('underline') ? 'bg-gray-200' : ''}
+                            >
+                              <UnderlineIcon className="h-4 w-4" />
+                            </Button>
+                            <div className="w-px h-6 bg-gray-300 mx-1" />
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => editor?.chain().focus().setTextAlign('left').run()}
+                              className={editor?.isActive({ textAlign: 'left' }) ? 'bg-gray-200' : ''}
+                            >
+                              <AlignLeft className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => editor?.chain().focus().setTextAlign('center').run()}
+                              className={editor?.isActive({ textAlign: 'center' }) ? 'bg-gray-200' : ''}
+                            >
+                              <AlignCenter className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => editor?.chain().focus().setTextAlign('right').run()}
+                              className={editor?.isActive({ textAlign: 'right' }) ? 'bg-gray-200' : ''}
+                            >
+                              <AlignRight className="h-4 w-4" />
+                            </Button>
+                            <div className="w-px h-6 bg-gray-300 mx-1" />
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => editor?.chain().focus().toggleBulletList().run()}
+                              className={editor?.isActive('bulletList') ? 'bg-gray-200' : ''}
+                            >
+                              <List className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+                              className={editor?.isActive('orderedList') ? 'bg-gray-200' : ''}
+                            >
+                              <ListOrdered className="h-4 w-4" />
+                            </Button>
+                            <div className="w-px h-6 bg-gray-300 mx-1" />
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                const url = window.prompt('Enter URL:');
+                                if (url) {
+                                  editor?.chain().focus().setLink({ href: url }).run();
+                                }
+                              }}
+                              className={editor?.isActive('link') ? 'bg-gray-200' : ''}
+                            >
+                              <LinkIcon className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                const color = window.prompt('Enter color (hex):');
+                                if (color) {
+                                  editor?.chain().focus().setColor(color).run();
+                                }
+                              }}
+                            >
+                              <Palette className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          
+                          {/* Editor Content */}
+                          <div className="min-h-[300px] p-4">
+                            <EditorContent 
+                              editor={editor} 
+                              className="prose prose-sm max-w-none focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-500">
+                          Use the toolbar above to format your email content. You can add links, lists, and styling.
+                        </p>
+                      </div>
+
+                      <div className="flex gap-2 pt-4">
+                        <Button 
+                          onClick={() => {
+                            if (selectedTemplate === 'new') {
+                              createTemplateMutation.mutate();
+                            } else {
+                              updateTemplateMutation.mutate();
+                            }
+                          }}
+                          disabled={updateTemplateMutation.isPending || createTemplateMutation.isPending || !editingTemplateName || !editingTitle}
+                          className="flex items-center gap-2"
+                        >
+                          <Save className="h-4 w-4" />
+                          {selectedTemplate === 'new' ? 
+                            (createTemplateMutation.isPending ? "Creating..." : "Create Template") :
+                            (updateTemplateMutation.isPending ? "Saving..." : "Save Changes")
+                          }
+                        </Button>
+                        <Button 
+                          variant="outline"
+                          onClick={() => {
+                            setSelectedTemplate('');
+                            setEditingTemplateName('');
+                            setEditingTitle('');
+                            setEditingPreheader('');
+                            setEditingContent('');
+                            if (editor) {
+                              editor.commands.setContent('');
+                            }
+                          }}
+                        >
+                          Clear
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="queue" className="space-y-6 mt-6">
