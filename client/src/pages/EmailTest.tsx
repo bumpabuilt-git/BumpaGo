@@ -34,6 +34,7 @@ export default function EmailTest() {
   const [scheduledDate, setScheduledDate] = useState('');
   const [scheduledTime, setScheduledTime] = useState('');
   const [sendImmediately, setSendImmediately] = useState(true);
+  const [testMode, setTestMode] = useState(false);
   const [editingJob, setEditingJob] = useState<string | null>(null);
   const [jobProgress, setJobProgress] = useState<{[jobId: string]: {sent: number, total: number, status: string}}>({});
   const { toast } = useToast();

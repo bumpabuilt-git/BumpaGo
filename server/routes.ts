@@ -2097,7 +2097,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // New job queue email announcement endpoint
   app.post("/api/admin/email/schedule-announcement", requireAdmin, async (req, res) => {
     try {
-      const { templateKey, templateName, scheduledAt } = req.body;
+      const { templateKey, templateName, scheduledAt, testMode = false } = req.body;
       
       if (!templateKey) {
         return res.status(400).json({ message: "Template key is required" });
@@ -2122,7 +2122,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const jobId = await emailJobService.createEmailJob(
         templateKey,
         templateName,
-        scheduleDate
+        scheduleDate,
+        testMode
       );
 
       console.log(`Created email job ${jobId} for template ${templateKey} scheduled at ${scheduleDate}`);
