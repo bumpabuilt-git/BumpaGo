@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema } from "@shared/schema";
 import { 
@@ -15,6 +16,9 @@ import { requireAdmin } from "./adminAuth";
 
 // Rate limiting for user creation (in-memory cache)
 const userCreationAttempts = new Map<string, number>();
+
+// WebSocket clients for real-time updates
+let wsClients: Set<WebSocket> = new Set();
 
 // Helper function to check and prevent duplicate user creation
 function checkRateLimit(email: string): boolean {

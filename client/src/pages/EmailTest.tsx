@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Progress } from '@/components/ui/progress';
 import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
@@ -29,8 +30,43 @@ export default function EmailTest() {
   const [editingTemplateName, setEditingTemplateName] = useState('');
   const [selectedAnnouncementTemplate, setSelectedAnnouncementTemplate] = useState('');
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  const [announcementProgress, setAnnouncementProgress] = useState({ sent: 0, total: 0, isActive: false });
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+
+  // WebSocket connection for real-time progress updates
+  useEffect(() => {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    const socket = new WebSocket(wsUrl);
+
+    socket.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'announcement-progress') {
+          setAnnouncementProgress({
+            sent: data.sent,
+            total: data.total,
+            isActive: data.isActive || false
+          });
+        }
+      } catch (error) {
+        console.error('WebSocket message parsing error:', error);
+      }
+    };
+
+    socket.onclose = () => {
+      console.log('WebSocket connection closed');
+    };
+
+    socket.onerror = (error) => {
+      console.error('WebSocket error:', error);
+    };
+
+    return () => {
+      socket.close();
+    };
+  }, []);
 
   // Helper functions for editor actions
   const addLink = () => {
@@ -349,13 +385,20 @@ export default function EmailTest() {
 
   // Bulk announcement email mutation - uses unified template system
   const sendAnnouncementMutation = useMutation({
-    mutationFn: (templateKey: string) =>
-      fetch('/api/admin/email/send-announcement', {
+    mutationFn: (templateKey: string) => {
+      // Reset progress when starting new announcement
+      setAnnouncementProgress({ sent: 0, total: 0, isActive: true });
+      
+      return fetch('/api/admin/email/send-announcement', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ templateKey }),
-      }).then(res => res.json()),
+      }).then(res => res.json());
+    },
     onSuccess: (data) => {
+      // Mark progress as complete
+      setAnnouncementProgress(prev => ({ ...prev, isActive: false }));
+      
       toast({
         title: "Announcement Sent",
         description: `Email announcement sent successfully to ${data.sentCount || 'all'} users`,
@@ -364,6 +407,9 @@ export default function EmailTest() {
       setShowConfirmationModal(false);
     },
     onError: (error: any) => {
+      // Mark progress as complete on error
+      setAnnouncementProgress(prev => ({ ...prev, isActive: false }));
+      
       toast({
         variant: "destructive",
         title: "Announcement Failed",
@@ -987,6 +1033,22 @@ export default function EmailTest() {
               </div>
             </div>
           </div>
+
+          {/* Progress Bar - Show when announcement is being sent */}
+          {announcementProgress.isActive && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-sm">
+                <span className="font-medium">Sending emails...</span>
+                <span className="text-muted-foreground">
+                  {announcementProgress.sent} of {announcementProgress.total}
+                </span>
+              </div>
+              <Progress 
+                value={announcementProgress.total > 0 ? (announcementProgress.sent / announcementProgress.total) * 100 : 0} 
+                className="h-2"
+              />
+            </div>
+          )}
 
           <DialogFooter>
             <Button
