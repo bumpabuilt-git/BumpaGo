@@ -25,14 +25,11 @@ import LinkExtension from '@tiptap/extension-link';
 import Layout from '@/components/Layout';
 
 export default function EmailTest() {
-  const [testEmail, setTestEmail] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState('');
   const [editingContent, setEditingContent] = useState('');
   const [editingTitle, setEditingTitle] = useState('');
   const [editingPreheader, setEditingPreheader] = useState('');
   const [editingTemplateName, setEditingTemplateName] = useState('');
-  const [selectedAnnouncementTemplate, setSelectedAnnouncementTemplate] = useState('');
-  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   
   // Email job queue state
   const [emailJobs, setEmailJobs] = useState<any[]>([]);
@@ -401,78 +398,7 @@ export default function EmailTest() {
     },
   });
 
-  // Send template test email mutation
-  const sendTemplateTestMutation = useMutation({
-    mutationFn: ({ templateType, email }: { templateType: string; email: string }) =>
-      fetch('/api/admin/email/test-template', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateType, email }),
-      }).then(res => res.json()),
-    onSuccess: () => {
-      toast({
-        title: "Test Email Sent",
-        description: `Template test email sent successfully to ${testEmail}`,
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Email Failed",
-        description: error.message || "Failed to send test email",
-      });
-    },
-  });
 
-  // Send test verification email mutation
-  const sendTestVerificationMutation = useMutation({
-    mutationFn: () =>
-      fetch('/api/admin/email/test-verification', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: testEmail }),
-      }).then(res => res.json()),
-    onSuccess: (data) => {
-      toast({
-        title: "Verification Email Sent",
-        description: `Test verification email sent successfully to ${testEmail}`,
-      });
-      console.log('Test verification link:', data.verificationUrl);
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Email Failed",
-        description: error.message || "Failed to send test verification email",
-      });
-    },
-  });
-
-  // Send announcement mutation
-  const sendAnnouncementMutation = useMutation({
-    mutationFn: (templateType: string) =>
-      fetch('/api/admin/email/send-announcement', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateType }),
-      }).then(res => res.json()),
-    onSuccess: (data) => {
-      toast({
-        title: "Announcement Sent",
-        description: `Email sent to ${data.emailsSent} users successfully`,
-      });
-      setShowConfirmationModal(false);
-      setSelectedAnnouncementTemplate('');
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Announcement Failed",
-        description: error.message || "Failed to send announcement",
-      });
-      setShowConfirmationModal(false);
-    },
-  });
 
   // Update template mutation
   const updateTemplateMutation = useMutation({
@@ -525,44 +451,6 @@ export default function EmailTest() {
 
   const handleTestConnection = () => {
     testConnectionMutation.mutate();
-  };
-
-  const [selectedTestTemplate, setSelectedTestTemplate] = useState('');
-
-  const handleSendTemplateTest = () => {
-    if (!testEmail) {
-      toast({
-        variant: "destructive",
-        title: "Email Required",
-        description: "Please enter an email address",
-      });
-      return;
-    }
-    if (!selectedTestTemplate) {
-      toast({
-        variant: "destructive",
-        title: "Template Required", 
-        description: "Please select a template to test",
-      });
-      return;
-    }
-    sendTemplateTestMutation.mutate({ templateType: selectedTestTemplate, email: testEmail });
-  };
-
-  const handleAnnouncementSubmit = () => {
-    if (!selectedAnnouncementTemplate) {
-      toast({
-        variant: "destructive",
-        title: "Template Required",
-        description: "Please select a template for the announcement",
-      });
-      return;
-    }
-    setShowConfirmationModal(true);
-  };
-
-  const confirmAnnouncementSend = () => {
-    sendAnnouncementMutation.mutate(selectedAnnouncementTemplate);
   };
 
   const handleDeleteJob = (job: any) => {
@@ -716,128 +604,7 @@ export default function EmailTest() {
                 </CardContent>
               </Card>
 
-              {/* Test Email Address Input */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Mail className="h-5 w-5" />
-                    Test Email Address
-                  </CardTitle>
-                  <CardDescription>
-                    Enter an email address to receive test emails
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid w-full max-w-sm items-center gap-1.5">
-                    <Label htmlFor="test-email">Email Address</Label>
-                    <Input
-                      type="email"
-                      id="test-email"
-                      placeholder="Enter email address"
-                      value={testEmail}
-                      onChange={(e) => setTestEmail(e.target.value)}
-                    />
-                  </div>
-                  
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <Button 
-                      onClick={() => sendTestVerificationMutation.mutate()}
-                      disabled={sendTestVerificationMutation.isPending || !testEmail}
-                      variant="outline"
-                    >
-                      {sendTestVerificationMutation.isPending ? "Sending..." : "Send Test Verification"}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
 
-              {/* Template Testing */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Send className="h-5 w-5" />
-                    Template Testing
-                  </CardTitle>
-                  <CardDescription>
-                    Send test emails using existing templates
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid w-full max-w-sm items-center gap-1.5">
-                    <Label htmlFor="template-select">Select Template</Label>
-                    <Select value={selectedTestTemplate} onValueChange={setSelectedTestTemplate}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose a template" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {templatesLoading ? (
-                          <SelectItem value="loading">Loading templates...</SelectItem>
-                        ) : templates ? (
-                          Object.keys(templates).map((key) => (
-                            <SelectItem key={key} value={key}>
-                              {getTemplateDisplayName(key)}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <SelectItem value="error">Failed to load templates</SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <Button 
-                    onClick={handleSendTemplateTest}
-                    disabled={sendTemplateTestMutation.isPending || !testEmail || !selectedTestTemplate}
-                    className="w-full sm:w-auto"
-                  >
-                    {sendTemplateTestMutation.isPending ? "Sending..." : "Send Template Test"}
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Mass Announcement */}
-              <Card className="border-orange-200">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-orange-700">
-                    <Megaphone className="h-5 w-5" />
-                    Mass Email Announcement
-                  </CardTitle>
-                  <CardDescription className="text-orange-600">
-                    Send announcement emails to all active users (use with caution)
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid w-full max-w-sm items-center gap-1.5">
-                    <Label htmlFor="announcement-template">Select Template</Label>
-                    <Select value={selectedAnnouncementTemplate} onValueChange={setSelectedAnnouncementTemplate}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose announcement template" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {templatesLoading ? (
-                          <SelectItem value="loading">Loading templates...</SelectItem>
-                        ) : templates ? (
-                          Object.keys(templates).map((key) => (
-                            <SelectItem key={key} value={key}>
-                              {getTemplateDisplayName(key)}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <SelectItem value="error">Failed to load templates</SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <Button 
-                    onClick={handleAnnouncementSubmit}
-                    disabled={sendAnnouncementMutation.isPending || !selectedAnnouncementTemplate}
-                    className="w-full sm:w-auto bg-orange-600 hover:bg-orange-700"
-                  >
-                    {sendAnnouncementMutation.isPending ? "Sending..." : "Send to All Users"}
-                  </Button>
-                </CardContent>
-              </Card>
             </div>
           </TabsContent>
 
