@@ -2486,15 +2486,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/test/database-status', async (req: any, res: any) => {
     try {
       const isDev = process.env.REPL_ID ? true : false;
-      const currentProject = isDev ? 'bumpago-dev (Development)' : 'bumpa-scavenger-hunt (Production)';
+      
+      // Check for production mode cookie override
+      const isProductionOverride = req.cookies && req.cookies['force-production-mode'] === 'true';
+      const actualEnvironment = isProductionOverride ? 'production' : (isDev ? 'development' : 'production');
+      
+      const currentProject = actualEnvironment === 'development' ? 'bumpago-dev (Development)' : 'bumpa-scavenger-hunt (Production)';
+      const projectId = actualEnvironment === 'development' ? process.env.VITE_FIREBASE_DEV_PROJECT_ID : process.env.VITE_FIREBASE_PROJECT_ID;
+      
+      console.log('🔍 Database Status Check:', {
+        cookies: req.cookies,
+        headers: req.headers.cookie,
+        isProductionOverride,
+        actualEnvironment,
+        isDev
+      });
       
       res.json({
         success: true,
-        environment: isDev ? 'development' : 'production',
-        projectId: isDev ? process.env.VITE_FIREBASE_DEV_PROJECT_ID : process.env.VITE_FIREBASE_PROJECT_ID,
+        environment: actualEnvironment,
+        projectId,
         currentProject,
         switcherAvailable: isDev,
-        message: isDev ? 'Environment switcher available in development mode' : 'Running in production mode'
+        message: isDev ? 'Environment switcher available in development mode' : 'Running in production mode',
+        cookieOverride: isProductionOverride
       });
     } catch (error: any) {
       res.status(500).json({
