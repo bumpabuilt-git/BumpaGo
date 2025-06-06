@@ -41,7 +41,7 @@ export default function EmailTest() {
   const [jobToEdit, setJobToEdit] = useState<any>(null);
   const [editJobTemplate, setEditJobTemplate] = useState('');
   const [editJobDateTime, setEditJobDateTime] = useState('');
-  const [editorMode, setEditorMode] = useState<'visual' | 'html' | 'preview'>('visual');
+  const [editorMode, setEditorMode] = useState<'visual' | 'html'>('visual');
 
   // Initialize WYSIWYG editor
   const editor = useEditor({
@@ -783,12 +783,12 @@ export default function EmailTest() {
                                     : 'text-gray-600 hover:text-gray-800'
                                 }`}
                               >
-                                Visual
+                                Visual & Preview
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setEditorMode('html')}
-                                className={`px-4 py-2 text-sm font-medium border-r border-gray-200 ${
+                                className={`px-4 py-2 text-sm font-medium ${
                                   editorMode === 'html' 
                                     ? 'bg-white text-blue-600 border-b-2 border-blue-600' 
                                     : 'text-gray-600 hover:text-gray-800'
@@ -796,21 +796,10 @@ export default function EmailTest() {
                               >
                                 HTML
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditorMode('preview')}
-                                className={`px-4 py-2 text-sm font-medium ${
-                                  editorMode === 'preview' 
-                                    ? 'bg-white text-blue-600 border-b-2 border-blue-600' 
-                                    : 'text-gray-600 hover:text-gray-800'
-                                }`}
-                              >
-                                Preview
-                              </button>
                             </div>
                           </div>
 
-                          {/* Visual Editor Mode */}
+                          {/* Visual Editor with Side-by-Side Preview */}
                           {editorMode === 'visual' && (
                             <>
                               {/* Editor Toolbar */}
@@ -919,12 +908,31 @@ export default function EmailTest() {
                                 </Button>
                               </div>
                               
-                              {/* Visual Editor Content */}
-                              <div className="min-h-[300px] p-4">
-                                <EditorContent 
-                                  editor={editor} 
-                                  className="prose prose-sm max-w-none focus:outline-none"
-                                />
+                              {/* Side-by-Side Editor and Preview */}
+                              <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[400px]">
+                                {/* Visual Editor Content */}
+                                <div className="p-4 border-r border-gray-200">
+                                  <div className="text-sm font-medium text-gray-700 mb-2">Editor</div>
+                                  <EditorContent 
+                                    editor={editor} 
+                                    className="prose prose-sm max-w-none focus:outline-none min-h-[350px]"
+                                  />
+                                </div>
+                                
+                                {/* Live Preview */}
+                                <div className="p-4 bg-gray-50">
+                                  <div className="text-sm font-medium text-gray-700 mb-2">Preview</div>
+                                  <div className="bg-white p-4 rounded-lg shadow-sm min-h-[350px]">
+                                    <div className="border-b pb-3 mb-3">
+                                      <div className="text-sm text-gray-600 mb-1">Subject: {editingTitle || 'No subject'}</div>
+                                      <div className="text-xs text-gray-500">Preheader: {editingPreheader || 'No preheader'}</div>
+                                    </div>
+                                    <div 
+                                      className="prose prose-sm max-w-none"
+                                      dangerouslySetInnerHTML={{ __html: editingContent || '<p>No content to preview</p>' }}
+                                    />
+                                  </div>
+                                </div>
                               </div>
                             </>
                           )}
@@ -946,24 +954,10 @@ export default function EmailTest() {
                             </div>
                           )}
 
-                          {/* Preview Mode */}
-                          {editorMode === 'preview' && (
-                            <div className="min-h-[300px] p-4 bg-gray-50">
-                              <div className="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-sm">
-                                <div className="border-b pb-4 mb-4">
-                                  <div className="text-sm text-gray-600 mb-1">Subject: {editingTitle || 'No subject'}</div>
-                                  <div className="text-xs text-gray-500">Preheader: {editingPreheader || 'No preheader'}</div>
-                                </div>
-                                <div 
-                                  className="prose prose-sm max-w-none"
-                                  dangerouslySetInnerHTML={{ __html: editingContent || '<p>No content to preview</p>' }}
-                                />
-                              </div>
-                            </div>
-                          )}
+
                         </div>
                         <p className="text-xs text-gray-500">
-                          Use Visual mode for WYSIWYG editing, HTML mode for direct code editing, or Preview mode to see the final result.
+                          Use Visual & Preview mode for side-by-side WYSIWYG editing with live preview, or HTML mode for direct code editing.
                         </p>
                       </div>
 
