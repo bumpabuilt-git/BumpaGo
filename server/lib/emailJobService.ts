@@ -53,7 +53,7 @@ export async function createEmailJob(
 ): Promise<string> {
   const jobId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
   
-  const job: EmailJob = {
+  const job = {
     id: jobId,
     templateKey,
     templateName,
@@ -63,8 +63,8 @@ export async function createEmailJob(
     sentCount: 0,
     failedCount: 0,
     failedEmails: [],
-    retryOfJobId,
-    testMode,
+    retryOfJobId: retryOfJobId || null,
+    testMode: testMode,
     createdAt: new Date()
   };
 
@@ -74,7 +74,7 @@ export async function createEmailJob(
   return jobId;
 }
 
-export async function getEmailJobs(): Promise<EmailJob[]> {
+export async function getEmailJobs(): Promise<any[]> {
   const snapshot = await adminDb.collection('EmailJobs')
     .orderBy('scheduledAt', 'desc')
     .limit(50)
@@ -86,7 +86,7 @@ export async function getEmailJobs(): Promise<EmailJob[]> {
     startedAt: doc.data().startedAt?.toDate(),
     completedAt: doc.data().completedAt?.toDate(),
     createdAt: doc.data().createdAt?.toDate()
-  } as EmailJob));
+  }));
 }
 
 export async function updateEmailJob(jobId: string, updates: Partial<EmailJob>): Promise<void> {
