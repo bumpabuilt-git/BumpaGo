@@ -399,7 +399,7 @@ export default function NewDashboard() {
         </TabsContent>
 
         <TabsContent value="leaderboard" className="m-0">
-          <Leaderboard huntId={currentHuntId} />
+          <Leaderboard huntId={currentHuntId} userProfiles={profiles} />
         </TabsContent>
       </Tabs>
 

@@ -6,9 +6,10 @@ import { Crown, Trophy, Medal, User } from "lucide-react";
 
 interface LeaderboardProps {
   huntId?: number | null;
+  userProfiles?: any[];
 }
 
-export default function Leaderboard({ huntId }: LeaderboardProps) {
+export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) {
   // Get all profiles
   const { data: allProfiles, isLoading: profilesLoading } = useQuery({
     queryKey: ["/api/profiles/all"],
@@ -132,6 +133,64 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
       .slice(0, 10); // Top 10 collectors only
   }, [allProfiles, allCollections, items, huntId]);
 
+  // Calculate user profile rankings
+  const userProfileRankings = React.useMemo(() => {
+    if (!userProfiles || !leaderboard || leaderboard.length === 0) return [];
+    
+    // Create a full leaderboard (not limited to top 10) for ranking calculation
+    const fullLeaderboard = allProfiles ? allProfiles.map((profile: any) => {
+      const profileCollections = allCollections ? allCollections.filter((collection: any) => 
+        collection.profileId === profile.id && 
+        collection.photoStatus === 'approved'
+      ) : [];
+
+      const huntCollections = profileCollections.filter((collection: any) => {
+        const item = items?.find((item: any) => item.id === collection.itemId);
+        return item && item.huntId === huntId;
+      });
+
+      const uniqueCollections = huntCollections.reduce((acc: any[], current: any) => {
+        const existing = acc.find(c => c.itemId === current.itemId);
+        if (!existing) {
+          acc.push(current);
+        } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+          const index = acc.indexOf(existing);
+          acc[index] = current;
+        }
+        return acc;
+      }, []);
+
+      const mostRecentSubmission = uniqueCollections.length > 0
+        ? Math.min(...uniqueCollections.map(c => new Date(c.submittedAt).getTime()))
+        : Infinity;
+
+      return {
+        profile,
+        totalCollected: uniqueCollections.length,
+        mostRecentSubmission
+      };
+    }).filter((entry: any) => entry.totalCollected > 0)
+      .sort((a: any, b: any) => {
+        if (b.totalCollected !== a.totalCollected) {
+          return b.totalCollected - a.totalCollected;
+        }
+        return a.mostRecentSubmission - b.mostRecentSubmission;
+      }) : [];
+    
+    return userProfiles.map(profile => {
+      const leaderboardIndex = fullLeaderboard.findIndex((entry: any) => entry.profile.id === profile.id);
+      const rank = leaderboardIndex !== -1 ? leaderboardIndex + 1 : null;
+      const leaderboardEntry = leaderboardIndex !== -1 ? fullLeaderboard[leaderboardIndex] : null;
+      
+      return {
+        profile,
+        rank,
+        totalCollected: leaderboardEntry ? leaderboardEntry.totalCollected : 0,
+        isRanked: rank !== null
+      };
+    });
+  }, [userProfiles, allProfiles, allCollections, items, huntId]);
+
   // Calculate item leaderboard data
   const itemLeaderboard = React.useMemo(() => {
     if (!allCollections || !items || !locations || !huntId) return [];
@@ -227,6 +286,53 @@ export default function Leaderboard({ huntId }: LeaderboardProps) {
 
   return (
     <div className="p-4">
+      {/* User Profile Rankings */}
+      {userProfileRankings && userProfileRankings.length > 0 && (
+        <>
+          <div className="py-3 px-4 rounded-t-lg mb-0" style={{ backgroundColor: 'hsl(var(--navy))' }}>
+            <h2 className="text-lg font-semibold text-white text-center">Your Rankings</h2>
+          </div>
+          
+          <Card className="rounded-t-none border-t-0 mb-6">
+            <div className="divide-y divide-gray-200">
+              {userProfileRankings.map((userRanking: any) => (
+                <div key={userRanking.profile.id} className="p-4 flex items-center justify-between bg-blue-50">
+                  <div className="flex items-center space-x-3 flex-1">
+                    <div className={`rounded-full w-10 h-10 flex items-center justify-center ${
+                      userRanking.isRanked ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-600'
+                    }`}>
+                      <span className="font-semibold text-sm">
+                        {userRanking.isRanked ? userRanking.rank : '—'}
+                      </span>
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium text-gray-900">
+                          {userRanking.profile.firstName} {userRanking.profile.lastName}
+                        </p>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="secondary" className="text-xs">
+                            {userRanking.totalCollected} collected
+                          </Badge>
+                          {!userRanking.isRanked && userRanking.totalCollected === 0 && (
+                            <span className="text-xs text-gray-500">Not ranked yet</span>
+                          )}
+                        </div>
+                      </div>
+                      {userRanking.isRanked && (
+                        <p className="text-xs text-gray-500 mt-1">
+                          Ranked #{userRanking.rank} out of all collectors
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </>
+      )}
+
       {/* Top Collectors Heading */}
       <div className="py-3 px-4 rounded-t-lg" style={{ backgroundColor: 'hsl(var(--navy))' }}>
         <h2 className="text-lg font-semibold text-white text-center">Top Collectors</h2>
