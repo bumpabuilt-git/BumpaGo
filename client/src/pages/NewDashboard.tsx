@@ -286,39 +286,16 @@ export default function NewDashboard() {
     window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
   };
 
-  // Check if a profile has completed all non-exclusive items in their current hunt
+  // Check if a profile has completed all non-exclusive items in any hunt they have collections for
   const checkCollectionCompletion = async (profileId: number) => {
     try {
       console.log('Checking collection completion for profile:', profileId);
       
-      // Get the profile's current hunt from user data
-      const profile = profiles?.find((p: any) => p.id === profileId);
-      if (!profile || !profile.userId) {
-        console.log('Profile not found for completion check');
-        return;
-      }
-      
-      // Get user data to find current hunt
-      const userResponse = await fetch(`/api/user/${profile.userId}`);
-      if (!userResponse.ok) {
-        console.error('Failed to fetch user data:', userResponse.status);
-        return;
-      }
-      
-      const userData = await userResponse.json();
-      const currentHuntId = userData.currentHunt;
-      
-      if (!currentHuntId) {
-        console.log('No current hunt found for user');
-        return;
-      }
-      
-      console.log('Current hunt ID:', currentHuntId);
-      
       // Get fresh data from server
-      const [collectionsResponse, itemsResponse] = await Promise.all([
+      const [collectionsResponse, itemsResponse, huntsResponse] = await Promise.all([
         fetch(`/api/collections/${profileId}`),
-        fetch('/api/admin/items')
+        fetch('/api/admin/items'),
+        fetch('/api/admin/hunts')
       ]);
       
       if (!collectionsResponse.ok) {
@@ -331,71 +308,97 @@ export default function NewDashboard() {
         return;
       }
       
+      if (!huntsResponse.ok) {
+        console.error('Failed to fetch hunts:', huntsResponse.status);
+        return;
+      }
+      
       const profileCollections = await collectionsResponse.json();
       const allItems = await itemsResponse.json();
+      const allHunts = await huntsResponse.json();
       
       console.log('Profile collections:', profileCollections.length);
       console.log('All items:', allItems.length);
+      console.log('All hunts:', allHunts.length);
       
-      // Filter items for the current hunt (non-exclusive only)
-      const huntItems = allItems.filter((item: any) => 
-        item.huntId === currentHuntId && !item.isExclusive && item.isActive
-      );
-      
-      console.log('Hunt items for current hunt:', huntItems.length);
-      console.log('Hunt items:', huntItems.map((item: any) => ({ id: item.id, name: item.name })));
-      
-      // Filter collections for this profile and hunt (approved only)
-      const profileHuntCollections = profileCollections.filter((collection: any) => 
-        huntItems.some((item: any) => item.id === collection.itemId) && 
-        collection.photoStatus === 'approved'
-      );
-      
-      console.log('Profile hunt collections (approved):', profileHuntCollections.length);
-      console.log('Profile hunt collections:', profileHuntCollections.map((c: any) => ({ itemId: c.itemId, status: c.photoStatus })));
-      
-      // Remove duplicates (keep most recent per item)
-      const uniqueCollections = profileHuntCollections.reduce((acc: any[], current: any) => {
-        const existing = acc.find(c => c.itemId === current.itemId);
-        if (!existing) {
-          acc.push(current);
-        } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
-          const index = acc.indexOf(existing);
-          acc[index] = current;
-        }
-        return acc;
-      }, []);
-      
-      console.log('Unique collections count:', uniqueCollections.length);
-      console.log('Hunt items count:', huntItems.length);
-      
-      // Check if completion criteria is met
-      if (huntItems.length > 0 && uniqueCollections.length >= huntItems.length) {
-        console.log('🎉 Collection completed! Triggering completion modal');
-        setCompletionProfileId(profileId);
-        setShowCompletionModal(true);
-        
-        // Also trigger raffle entry creation
-        try {
-          const response = await fetch('/api/complete-hunt', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ profileId, huntId: currentHuntId }),
-          });
-          
-          if (response.ok) {
-            console.log('Raffle entry created successfully');
-          } else {
-            console.error('Failed to create raffle entry:', await response.text());
+      // Group collections by hunt
+      const collectionsByHunt = new Map();
+      profileCollections.forEach((collection: any) => {
+        if (collection.photoStatus === 'approved') {
+          // Find which hunt this item belongs to
+          const item = allItems.find((item: any) => item.id === collection.itemId);
+          if (item) {
+            const huntId = item.huntId;
+            if (!collectionsByHunt.has(huntId)) {
+              collectionsByHunt.set(huntId, []);
+            }
+            collectionsByHunt.get(huntId).push(collection);
           }
-        } catch (error) {
-          console.error('Error creating raffle entry:', error);
         }
-      } else {
-        console.log(`Collection not yet complete: ${uniqueCollections.length}/${huntItems.length} items collected`);
+      });
+      
+      console.log('Collections grouped by hunt:', Object.fromEntries(collectionsByHunt));
+      
+      // Check each hunt for completion
+      for (const [huntId, huntCollections] of collectionsByHunt) {
+        const hunt = allHunts.find((h: any) => h.id === huntId);
+        if (!hunt || !hunt.isActive) {
+          console.log(`Skipping inactive hunt ${huntId}`);
+          continue;
+        }
+        
+        // Get non-exclusive items for this hunt
+        const huntItems = allItems.filter((item: any) => 
+          item.huntId === huntId && !item.isExclusive && item.isActive
+        );
+        
+        // Remove duplicates from collections (keep most recent per item)
+        const uniqueCollections = huntCollections.reduce((acc: any[], current: any) => {
+          const existing = acc.find((c: any) => c.itemId === current.itemId);
+          if (!existing) {
+            acc.push(current);
+          } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+            const index = acc.indexOf(existing);
+            acc[index] = current;
+          }
+          return acc;
+        }, []);
+        
+        console.log(`Hunt ${huntId} (${hunt.name}): ${uniqueCollections.length}/${huntItems.length} items collected`);
+        console.log(`Hunt items:`, huntItems.map((item: any) => ({ id: item.id, name: item.name })));
+        console.log(`Collections:`, uniqueCollections.map((c: any) => ({ itemId: c.itemId, status: c.photoStatus })));
+        
+        // Check if completion criteria is met
+        if (huntItems.length > 0 && uniqueCollections.length >= huntItems.length) {
+          console.log(`🎉 Hunt ${huntId} (${hunt.name}) completed! Triggering completion modal`);
+          setCompletionProfileId(profileId);
+          setShowCompletionModal(true);
+          
+          // Also trigger raffle entry creation
+          try {
+            const response = await fetch('/api/complete-hunt', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ profileId, huntId }),
+            });
+            
+            if (response.ok) {
+              console.log('Raffle entry created successfully');
+            } else {
+              console.error('Failed to create raffle entry:', await response.text());
+            }
+          } catch (error) {
+            console.error('Error creating raffle entry:', error);
+          }
+          
+          // Only trigger for the first completed hunt found
+          return;
+        }
       }
+      
+      console.log('No completed hunts found for this profile');
       
     } catch (error) {
       console.error('Error checking collection completion:', error);
