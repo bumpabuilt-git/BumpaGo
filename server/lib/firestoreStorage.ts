@@ -1254,6 +1254,34 @@ export class FirestoreStorage implements IStorage {
     try {
       const snapshot = await collections.raffleEntries.get();
       
+      // Get all users upfront to avoid multiple queries
+      console.log("Pre-fetching all users for raffle entries...");
+      const allUsersSnapshot = await collections.users.get();
+      const usersMap = new Map();
+      allUsersSnapshot.docs.forEach(doc => {
+        const userData = doc.data();
+        if (userData.id) {
+          usersMap.set(userData.id, userData);
+        }
+        // Also map by document ID as fallback
+        usersMap.set(doc.id, userData);
+      });
+      console.log("Pre-fetched users map size:", usersMap.size);
+      
+      // Get all profiles upfront to avoid multiple queries
+      console.log("Pre-fetching all profiles for raffle entries...");
+      const allProfilesSnapshot = await collections.profiles.get();
+      const profilesMap = new Map();
+      allProfilesSnapshot.docs.forEach(doc => {
+        const profileData = doc.data();
+        if (profileData.id) {
+          profilesMap.set(profileData.id, profileData);
+        }
+        // Also map by document ID as fallback
+        profilesMap.set(doc.id, profileData);
+      });
+      console.log("Pre-fetched profiles map size:", profilesMap.size);
+      
       const entries = await Promise.all(snapshot.docs.map(async (doc) => {
         const data = doc.data();
         
@@ -1268,26 +1296,29 @@ export class FirestoreStorage implements IStorage {
           try {
             console.log("Looking up profile for profileId:", data.profileId, "type:", typeof data.profileId);
             
-            // Try to find profile by document ID first, then by id field
-            let profileSnapshot = await collections.profiles.doc(data.profileId.toString()).get();
-            let profile = null;
+            // Try to find profile in our pre-fetched map
+            let profile = profilesMap.get(Number(data.profileId)) || profilesMap.get(data.profileId.toString());
             
-            if (profileSnapshot.exists) {
-              profile = profileSnapshot.data();
-              console.log("Found profile by document ID:", profile);
-            } else {
-              // Try finding by id field
-              console.log("Profile not found by doc ID, trying by id field");
-              const querySnapshot = await collections.profiles
-                .where('id', '==', Number(data.profileId))
-                .get();
-              
-              console.log("Profile query snapshot empty:", querySnapshot.empty, "size:", querySnapshot.size);
-              
-              if (!querySnapshot.empty) {
-                profile = querySnapshot.docs[0].data();
-                console.log("Found profile by id field:", profile);
+            if (!profile) {
+              console.log("Profile not found in map, trying direct query");
+              // Fallback to direct query if not in map
+              let profileSnapshot = await collections.profiles.doc(data.profileId.toString()).get();
+              if (profileSnapshot.exists) {
+                profile = profileSnapshot.data();
+                console.log("Found profile by direct document query:", profile);
+              } else {
+                // Try finding by id field
+                const querySnapshot = await collections.profiles
+                  .where('id', '==', Number(data.profileId))
+                  .get();
+                
+                if (!querySnapshot.empty) {
+                  profile = querySnapshot.docs[0].data();
+                  console.log("Found profile by id field query:", profile);
+                }
               }
+            } else {
+              console.log("Found profile in pre-fetched map:", profile);
             }
             
             if (profile) {
@@ -1298,38 +1329,51 @@ export class FirestoreStorage implements IStorage {
               if (profile.userId) {
                 console.log("Looking up user for userId:", profile.userId, "type:", typeof profile.userId);
                 
-                // Try finding user by document ID first, then by id field
-                let userSnapshot = await collections.users.doc(profile.userId.toString()).get();
-                let user = null;
+                // Try to find user in our pre-fetched map
+                let user = usersMap.get(Number(profile.userId)) || usersMap.get(profile.userId.toString());
                 
-                if (userSnapshot.exists) {
-                  user = userSnapshot.data();
-                  console.log("Found user by document ID:", user);
-                } else {
-                  // Try finding by id field
-                  console.log("User not found by doc ID, trying by id field");
-                  const userQuerySnapshot = await collections.users
-                    .where('id', '==', Number(profile.userId))
-                    .get();
-                  
-                  console.log("User query snapshot empty:", userQuerySnapshot.empty, "size:", userQuerySnapshot.size);
-                  
-                  if (!userQuerySnapshot.empty) {
-                    user = userQuerySnapshot.docs[0].data();
-                    console.log("Found user by id field:", user);
+                if (!user) {
+                  console.log("User not found in map, trying direct query");
+                  // Fallback to direct query if not in map
+                  let userSnapshot = await collections.users.doc(profile.userId.toString()).get();
+                  if (userSnapshot.exists) {
+                    user = userSnapshot.data();
+                    console.log("Found user by direct document query:", user);
+                  } else {
+                    // Try finding by id field
+                    const userQuerySnapshot = await collections.users
+                      .where('id', '==', Number(profile.userId))
+                      .get();
+                    
+                    if (!userQuerySnapshot.empty) {
+                      user = userQuerySnapshot.docs[0].data();
+                      console.log("Found user by id field query:", user);
+                    }
                   }
+                } else {
+                  console.log("Found user in pre-fetched map:", user);
                 }
                 
                 if (user) {
                   userFirstName = user.firstName || '';
                   userLastName = user.lastName || '';
                   userEmail = user.email || '';
+                  console.log("Final user email for entry:", userEmail);
+                } else {
+                  console.warn("No user found for userId:", profile.userId);
                 }
+              } else {
+                console.warn("Profile has no userId:", profile);
               }
+            } else {
+              console.warn("No profile found for profileId:", data.profileId);
             }
           } catch (error) {
             console.error("Error fetching profile/user data for raffle entry:", error);
+            console.error("Error details:", error.message, error.stack);
           }
+        } else {
+          console.warn("Raffle entry has no profileId:", doc.id);
         }
         
         // Convert Firestore timestamp to JavaScript Date
@@ -1351,11 +1395,11 @@ export class FirestoreStorage implements IStorage {
           entryType: data.entryType,
           validated: data.validated || false,
           submittedAt: submittedDate,
-          profileFirstName,
-          profileLastName,
-          userFirstName,
-          userLastName,
-          userEmail
+          profileFirstName: profileFirstName || 'Unknown',
+          profileLastName: profileLastName || 'Profile',
+          userFirstName: userFirstName || '',
+          userLastName: userLastName || '',
+          userEmail: userEmail || 'No email found'
         };
       }));
       
