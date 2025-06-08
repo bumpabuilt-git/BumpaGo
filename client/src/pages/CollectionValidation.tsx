@@ -211,6 +211,14 @@ export default function CollectionValidation() {
       ) 
     : [];
 
+  // Debug logging
+  console.log("Collection Validation - DEBUG: raffleEntries array:", Array.isArray(raffleEntries) ? raffleEntries : "Not an array");
+  console.log("Collection Validation - DEBUG: selectedHuntId:", selectedHuntId);
+  console.log("Collection Validation - DEBUG: collectionEntries found:", collectionEntries.length);
+  if (Array.isArray(raffleEntries) && raffleEntries.length > 0) {
+    console.log("Collection Validation - DEBUG: sample raffle entry structure:", raffleEntries[0]);
+  }
+
   // Combine completed profiles with existing raffle entries
   const allCompletions = [
     // Existing raffle entries
@@ -223,7 +231,7 @@ export default function CollectionValidation() {
     })),
     // Completed profiles without raffle entries
     ...completedProfiles
-      .filter((cp) => !collectionEntries.some((entry: RaffleEntry) => entry.profileId === cp.profileId))
+      .filter((cp) => !Array.isArray(raffleEntries) || !raffleEntries.some((entry: RaffleEntry) => entry.profileId === cp.profileId))
       .map((cp) => ({
         type: 'completed_profile' as const,
         profile: cp.profile,
