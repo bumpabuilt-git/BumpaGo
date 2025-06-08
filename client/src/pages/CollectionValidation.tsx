@@ -134,7 +134,7 @@ export default function CollectionValidation() {
 
   // Helper function to detect completed profiles
   const getCompletedProfiles = () => {
-    if (!selectedHuntId || !allCollections || !allItems || !allProfiles || !allUsers) return [];
+    if (!selectedHuntId || !Array.isArray(allCollections) || !Array.isArray(allItems) || !Array.isArray(allProfiles) || !Array.isArray(allUsers)) return [];
 
     const huntIdNum = parseInt(selectedHuntId);
     
@@ -180,10 +180,10 @@ export default function CollectionValidation() {
 
       // Check if profile has collected all required items
       if (uniqueCollections.length >= huntItems.length) {
-        const profile = allProfiles.find((p: any) => p.id === profileId);
+        const profile = Array.isArray(allProfiles) ? allProfiles.find((p: any) => p.id === profileId) : null;
         if (profile) {
           // Find the user for this profile to get email
-          const user = allUsers.find((u: any) => u.id === profile.userId);
+          const user = Array.isArray(allUsers) ? allUsers.find((u: any) => u.id === profile.userId) : null;
           completedProfiles.push({
             profileId,
             profile,
@@ -203,11 +203,13 @@ export default function CollectionValidation() {
   const completedProfiles = getCompletedProfiles();
 
   // Filter entries to show only collection completion entries for the selected hunt
-  const collectionEntries = raffleEntries?.filter((entry: RaffleEntry) => 
-    entry.entryType === 'collection_complete' && 
-    entry.huntId && 
-    entry.huntId.toString() === selectedHuntId
-  ) || [];
+  const collectionEntries = Array.isArray(raffleEntries) 
+    ? raffleEntries.filter((entry: RaffleEntry) => 
+        entry.entryType === 'collection_complete' && 
+        entry.huntId && 
+        entry.huntId.toString() === selectedHuntId
+      ) 
+    : [];
 
   // Combine completed profiles with existing raffle entries
   const allCompletions = [
@@ -225,6 +227,7 @@ export default function CollectionValidation() {
       .map((cp) => ({
         type: 'completed_profile' as const,
         profile: cp.profile,
+        user: cp.user,
         profileId: cp.profileId,
         hasRaffleEntry: false,
         completedAt: cp.completedAt
@@ -295,12 +298,14 @@ export default function CollectionValidation() {
                   <SelectContent>
                     {huntsLoading ? (
                       <SelectItem value="loading" disabled>Loading hunts...</SelectItem>
-                    ) : (
-                      hunts?.map((hunt: Hunt) => (
+                    ) : Array.isArray(hunts) ? (
+                      hunts.map((hunt: Hunt) => (
                         <SelectItem key={hunt.id} value={hunt.id.toString()}>
                           {hunt.name}
                         </SelectItem>
                       ))
+                    ) : (
+                      <SelectItem value="no-hunts" disabled>No hunts available</SelectItem>
                     )}
                   </SelectContent>
                 </Select>
