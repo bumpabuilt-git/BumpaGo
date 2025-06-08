@@ -202,7 +202,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
 
         <div className="space-y-4">
           {/* Profiles List */}
-          <div className="space-y-2">
+          <div className="max-h-64 overflow-y-auto space-y-2 pr-2">
             {profiles && profiles.length > 0 ? profiles.map((profile: Profile) => (
               <div key={profile.id} className="flex items-center gap-3 p-4 bg-[#f8fafc] border border-gray-200 rounded-xl hover:border-[#173075] transition-colors">
                 <div className="h-10 w-10 rounded-full bg-[#173075] flex items-center justify-center">
