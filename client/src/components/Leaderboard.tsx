@@ -133,20 +133,28 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
       .slice(0, 10); // Top 10 collectors only
   }, [allProfiles, allCollections, items, huntId]);
 
-  // Calculate user profile rankings
+  // Calculate user profile rankings using the same logic as the main leaderboard
   const userProfileRankings = React.useMemo(() => {
-    if (!userProfiles || !leaderboard || leaderboard.length === 0) return [];
+    if (!userProfiles || !allProfiles || !allCollections || !items || !huntId) return [];
     
-    // Create a full leaderboard (not limited to top 10) for ranking calculation
-    const fullLeaderboard = allProfiles ? allProfiles.map((profile: any) => {
-      const profileCollections = allCollections ? allCollections.filter((collection: any) => 
+    // Use the exact same calculation logic as the main leaderboard but without the top 10 limit
+    const huntItems = items.filter((item: any) => 
+      item.huntId === huntId && !item.isExclusive
+    );
+    const allHuntItems = items.filter((item: any) => item.huntId === huntId);
+    const exclusiveHuntItems = items.filter((item: any) => 
+      item.huntId === huntId && item.isExclusive
+    );
+
+    const fullLeaderboard = allProfiles.map((profile: any) => {
+      const profileCollections = allCollections.filter((collection: any) => 
         collection.profileId === profile.id && 
         collection.photoStatus === 'approved'
-      ) : [];
+      );
 
       const huntCollections = profileCollections.filter((collection: any) => {
-        const item = items?.find((item: any) => item.id === collection.itemId);
-        return item && item.huntId === huntId;
+        const item = allHuntItems.find((item: any) => item.id === collection.itemId);
+        return item;
       });
 
       const uniqueCollections = huntCollections.reduce((acc: any[], current: any) => {
@@ -160,27 +168,44 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
         return acc;
       }, []);
 
-      const mostRecentSubmission = uniqueCollections.length > 0
-        ? Math.min(...uniqueCollections.map(c => new Date(c.submittedAt).getTime()))
+      const nonExclusiveCollections = uniqueCollections.filter((collection: any) => {
+        const item = huntItems.find((item: any) => item.id === collection.itemId);
+        return item;
+      });
+
+      const exclusiveCollections = uniqueCollections.filter((collection: any) => {
+        const item = exclusiveHuntItems.find((item: any) => item.id === collection.itemId);
+        return item;
+      });
+
+      const mostRecentSubmission = nonExclusiveCollections.length > 0
+        ? Math.min(...nonExclusiveCollections.map(c => new Date(c.submittedAt).getTime()))
         : Infinity;
 
       return {
         profile,
+        nonExclusiveCollected: nonExclusiveCollections.length,
+        exclusiveCollected: exclusiveCollections.length,
         totalCollected: uniqueCollections.length,
+        totalNonExclusiveItems: huntItems.length,
         mostRecentSubmission
       };
-    }).filter((entry: any) => entry.totalCollected > 0)
+    });
+
+    // Sort using the exact same logic as the main leaderboard
+    const sortedFullLeaderboard = fullLeaderboard
+      .filter((stat: any) => stat.totalCollected > 0)
       .sort((a: any, b: any) => {
         if (b.totalCollected !== a.totalCollected) {
           return b.totalCollected - a.totalCollected;
         }
         return a.mostRecentSubmission - b.mostRecentSubmission;
-      }) : [];
+      });
     
     return userProfiles.map(profile => {
-      const leaderboardIndex = fullLeaderboard.findIndex((entry: any) => entry.profile.id === profile.id);
+      const leaderboardIndex = sortedFullLeaderboard.findIndex((entry: any) => entry.profile.id === profile.id);
       const rank = leaderboardIndex !== -1 ? leaderboardIndex + 1 : null;
-      const leaderboardEntry = leaderboardIndex !== -1 ? fullLeaderboard[leaderboardIndex] : null;
+      const leaderboardEntry = leaderboardIndex !== -1 ? sortedFullLeaderboard[leaderboardIndex] : null;
       
       return {
         profile,
