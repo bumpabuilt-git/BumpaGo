@@ -9,6 +9,14 @@ interface LeaderboardProps {
   userProfiles?: any[];
 }
 
+// Helper function to handle both Firestore Timestamp objects and Date strings
+const getTimestamp = (timestamp: any): number => {
+  if (timestamp && timestamp._seconds) {
+    return timestamp._seconds * 1000;
+  }
+  return new Date(timestamp).getTime();
+};
+
 export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) {
   // Get all profiles
   const { data: allProfiles, isLoading: profilesLoading } = useQuery({
@@ -97,8 +105,16 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
       // Find most recent non-exclusive collection for status display
       const mostRecentNonExclusiveCollection = nonExclusiveCollections.length > 0 
         ? nonExclusiveCollections.reduce((latest: any, current: any) => {
-            const currentTime = new Date(current.submittedAt).getTime();
-            const latestTime = new Date(latest.submittedAt).getTime();
+            // Handle both Firestore Timestamp objects and Date strings
+            const getCurrentTime = (timestamp: any) => {
+              if (timestamp && timestamp._seconds) {
+                return timestamp._seconds * 1000;
+              }
+              return new Date(timestamp).getTime();
+            };
+            
+            const currentTime = getCurrentTime(current.submittedAt);
+            const latestTime = getCurrentTime(latest.submittedAt);
             return currentTime > latestTime ? current : latest;
           })
         : null;
