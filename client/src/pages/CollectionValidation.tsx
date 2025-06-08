@@ -31,6 +31,7 @@ interface RaffleEntry {
   profileLastName: string;
   userFirstName: string;
   userLastName: string;
+  userEmail: string;
 }
 
 export default function CollectionValidation() {
@@ -64,6 +65,12 @@ export default function CollectionValidation() {
   // Fetch all profiles to get profile information
   const { data: allProfiles, isLoading: profilesLoading } = useQuery({
     queryKey: ['/api/admin/profiles'],
+    enabled: !!selectedHuntId,
+  });
+
+  // Fetch all users to get email information
+  const { data: allUsers, isLoading: usersLoading } = useQuery({
+    queryKey: ['/api/admin/users'],
     enabled: !!selectedHuntId,
   });
 
@@ -124,7 +131,7 @@ export default function CollectionValidation() {
 
   // Helper function to detect completed profiles
   const getCompletedProfiles = () => {
-    if (!selectedHuntId || !allCollections || !allItems || !allProfiles) return [];
+    if (!selectedHuntId || !allCollections || !allItems || !allProfiles || !allUsers) return [];
 
     const huntIdNum = parseInt(selectedHuntId);
     
@@ -299,7 +306,7 @@ export default function CollectionValidation() {
                               >
                                 <div className="flex-1">
                                   <p className="font-medium text-gray-900 dark:text-gray-100">
-                                    {entry.userFirstName} {entry.userLastName}: {entry.profileFirstName} {entry.profileLastName}
+                                    {entry.userEmail} : {entry.profileFirstName} {entry.profileLastName}
                                   </p>
                                   <p className="text-sm text-gray-600 dark:text-gray-400">
                                     Submitted: {new Date(entry.submittedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}

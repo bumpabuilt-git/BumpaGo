@@ -1262,6 +1262,7 @@ export class FirestoreStorage implements IStorage {
         let profileLastName = '';
         let userFirstName = '';
         let userLastName = '';
+        let userEmail = '';
         
         if (data.profileId) {
           try {
@@ -1322,6 +1323,7 @@ export class FirestoreStorage implements IStorage {
                 if (user) {
                   userFirstName = user.firstName || '';
                   userLastName = user.lastName || '';
+                  userEmail = user.email || '';
                 }
               }
             }
@@ -1352,7 +1354,8 @@ export class FirestoreStorage implements IStorage {
           profileFirstName,
           profileLastName,
           userFirstName,
-          userLastName
+          userLastName,
+          userEmail
         };
       }));
       
