@@ -49,6 +49,24 @@ export default function CollectionValidation() {
     enabled: !!selectedHuntId,
   });
 
+  // Fetch all collections to detect completed profiles without raffle entries
+  const { data: allCollections, isLoading: collectionsLoading } = useQuery({
+    queryKey: ['/api/admin/collections'],
+    enabled: !!selectedHuntId,
+  });
+
+  // Fetch all items to determine completion requirements
+  const { data: allItems, isLoading: itemsLoading } = useQuery({
+    queryKey: ['/api/admin/items'],
+    enabled: !!selectedHuntId,
+  });
+
+  // Fetch all profiles to get profile information
+  const { data: allProfiles, isLoading: profilesLoading } = useQuery({
+    queryKey: ['/api/admin/profiles'],
+    enabled: !!selectedHuntId,
+  });
+
   // Mutation to validate an entry
   const validateEntryMutation = useMutation({
     mutationFn: async (entryId: string) => {
@@ -71,9 +89,105 @@ export default function CollectionValidation() {
     },
   });
 
+  // Mutation to add raffle entry for completed profiles
+  const addRaffleEntryMutation = useMutation({
+    mutationFn: async (profileId: number) => {
+      return apiRequest('POST', '/api/complete-hunt', {
+        profileId: profileId,
+        huntId: parseInt(selectedHuntId)
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Raffle Entry Added",
+        description: "Collection completion entry has been added to the raffle.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/raffle-entries', selectedHuntId] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to Add Entry",
+        description: "Failed to add raffle entry. Please try again.",
+        variant: "destructive",
+      });
+      console.error('Add raffle entry error:', error);
+    },
+  });
+
   const handleValidateEntry = (entryId: string) => {
     validateEntryMutation.mutate(entryId);
   };
+
+  const handleAddRaffleEntry = (profileId: number) => {
+    addRaffleEntryMutation.mutate(profileId);
+  };
+
+  // Helper function to detect completed profiles
+  const getCompletedProfiles = () => {
+    if (!selectedHuntId || !allCollections || !allItems || !allProfiles) return [];
+
+    const huntIdNum = parseInt(selectedHuntId);
+    
+    // Get non-exclusive items for this hunt
+    const huntItems = allItems.filter((item: any) => 
+      item.huntId === huntIdNum && !item.isExclusive && item.isActive
+    );
+
+    if (huntItems.length === 0) return [];
+
+    // Group collections by profile for this hunt
+    const profileCollections: { [profileId: number]: any[] } = {};
+    
+    allCollections.forEach((collection: any) => {
+      if (collection.photoStatus === 'approved') {
+        const item = allItems.find((item: any) => item.id === collection.itemId);
+        if (item && item.huntId === huntIdNum && !item.isExclusive) {
+          if (!profileCollections[collection.profileId]) {
+            profileCollections[collection.profileId] = [];
+          }
+          profileCollections[collection.profileId].push(collection);
+        }
+      }
+    });
+
+    // Check which profiles have completed the hunt
+    const completedProfiles = [];
+    for (const profileIdStr in profileCollections) {
+      const profileId = parseInt(profileIdStr);
+      const collections = profileCollections[profileId];
+      
+      // Remove duplicates (keep most recent per item)
+      const uniqueCollections = collections.reduce((acc: any[], current: any) => {
+        const existing = acc.find((c: any) => c.itemId === current.itemId);
+        if (!existing) {
+          acc.push(current);
+        } else if (new Date(current.submittedAt.seconds * 1000).getTime() > new Date(existing.submittedAt.seconds * 1000).getTime()) {
+          const index = acc.indexOf(existing);
+          acc[index] = current;
+        }
+        return acc;
+      }, []);
+
+      // Check if profile has collected all required items
+      if (uniqueCollections.length >= huntItems.length) {
+        const profile = allProfiles.find((p: any) => p.id === profileId);
+        if (profile) {
+          completedProfiles.push({
+            profileId,
+            profile,
+            completedAt: Math.max(...uniqueCollections.map((c: any) => 
+              new Date(c.submittedAt.seconds * 1000).getTime()
+            ))
+          });
+        }
+      }
+    }
+
+    return completedProfiles;
+  };
+
+  // Get completed profiles
+  const completedProfiles = getCompletedProfiles();
 
   // Filter entries to show only collection completion entries for the selected hunt
   const collectionEntries = raffleEntries?.filter((entry: RaffleEntry) => 
@@ -82,10 +196,34 @@ export default function CollectionValidation() {
     entry.huntId.toString() === selectedHuntId
   ) || [];
 
+  // Combine completed profiles with existing raffle entries
+  const allCompletions = [
+    // Existing raffle entries
+    ...collectionEntries.map((entry: RaffleEntry) => ({
+      type: 'raffle_entry' as const,
+      entry,
+      profileId: entry.profileId,
+      hasRaffleEntry: true,
+      completedAt: new Date(entry.submittedAt).getTime()
+    })),
+    // Completed profiles without raffle entries
+    ...completedProfiles
+      .filter((cp) => !collectionEntries.some((entry: RaffleEntry) => entry.profileId === cp.profileId))
+      .map((cp) => ({
+        type: 'completed_profile' as const,
+        profile: cp.profile,
+        profileId: cp.profileId,
+        hasRaffleEntry: false,
+        completedAt: cp.completedAt
+      }))
+  ].sort((a, b) => b.completedAt - a.completedAt);
+
   // Debug logging
   console.log('Collection Validation - raffleEntries:', raffleEntries);
   console.log('Collection Validation - selectedHuntId:', selectedHuntId);
   console.log('Collection Validation - filtered collectionEntries:', collectionEntries);
+  console.log('Collection Validation - completedProfiles:', completedProfiles);
+  console.log('Collection Validation - allCompletions:', allCompletions);
 
   return (
     <ModeratorRoute>
@@ -136,58 +274,93 @@ export default function CollectionValidation() {
                 {/* Collection Entries */}
                 {selectedHuntId && (
                   <div>
-                    {entriesLoading ? (
+                    {(entriesLoading || collectionsLoading || itemsLoading || profilesLoading) ? (
                       <div className="flex items-center justify-center py-8">
                         <div className="text-center">
                           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-navy mx-auto mb-4"></div>
-                          <p className="text-gray-600 dark:text-gray-400">Loading entries...</p>
+                          <p className="text-gray-600 dark:text-gray-400">Loading completion data...</p>
                         </div>
                       </div>
-                    ) : collectionEntries.length === 0 ? (
+                    ) : allCompletions.length === 0 ? (
                       <div className="text-center py-8">
                         <p className="text-gray-600 dark:text-gray-400">
-                          No collection completion entries found for this hunt.
+                          No collection completions found for this hunt.
                         </p>
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {collectionEntries.map((entry: RaffleEntry) => (
-                          <div
-                            key={entry.id}
-                            className="flex items-center justify-between p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-                          >
-                            <div className="flex-1">
-                              <p className="font-medium text-gray-900 dark:text-gray-100">
-                                {entry.userFirstName} {entry.userLastName}: {entry.profileFirstName} {entry.profileLastName}
-                              </p>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Submitted: {new Date(entry.submittedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
-                              </p>
-                            </div>
-                            <Button
-                              onClick={() => handleValidateEntry(entry.id)}
-                              disabled={validateEntryMutation.isPending}
-                              variant={entry.validated ? "default" : "outline"}
-                              className={
-                                entry.validated
-                                  ? "bg-green-600 hover:bg-green-700 text-white"
-                                  : "bg-navy hover:bg-navy/90 text-white"
-                              }
-                            >
-                              {entry.validated ? (
-                                <>
-                                  <CheckCircle className="h-4 w-4 mr-2" />
-                                  Verified
-                                </>
-                              ) : (
-                                <>
+                        {allCompletions.map((completion, index) => {
+                          if (completion.type === 'raffle_entry') {
+                            const entry = completion.entry;
+                            return (
+                              <div
+                                key={`raffle-${entry.id}`}
+                                className="flex items-center justify-between p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                              >
+                                <div className="flex-1">
+                                  <p className="font-medium text-gray-900 dark:text-gray-100">
+                                    {entry.userFirstName} {entry.userLastName}: {entry.profileFirstName} {entry.profileLastName}
+                                  </p>
+                                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                                    Submitted: {new Date(entry.submittedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
+                                  </p>
+                                </div>
+                                <Button
+                                  onClick={() => handleValidateEntry(entry.id)}
+                                  disabled={validateEntryMutation.isPending}
+                                  variant={entry.validated ? "default" : "outline"}
+                                  className={
+                                    entry.validated
+                                      ? "bg-green-600 hover:bg-green-700 text-white"
+                                      : "bg-navy hover:bg-navy/90 text-white"
+                                  }
+                                >
+                                  {entry.validated ? (
+                                    <>
+                                      <CheckCircle className="h-4 w-4 mr-2" />
+                                      Verified
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Circle className="h-4 w-4 mr-2" />
+                                      Verify
+                                    </>
+                                  )}
+                                </Button>
+                              </div>
+                            );
+                          } else {
+                            // Completed profile without raffle entry
+                            const profile = completion.profile;
+                            return (
+                              <div
+                                key={`profile-${completion.profileId}`}
+                                className="flex items-center justify-between p-4 border rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-700"
+                              >
+                                <div className="flex-1">
+                                  <p className="font-medium text-gray-900 dark:text-gray-100">
+                                    {profile.firstName} {profile.lastName}
+                                  </p>
+                                  <p className="text-sm text-yellow-700 dark:text-yellow-300">
+                                    Collection completed but missing raffle entry
+                                  </p>
+                                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                                    Completed: {new Date(completion.completedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
+                                  </p>
+                                </div>
+                                <Button
+                                  onClick={() => handleAddRaffleEntry(completion.profileId)}
+                                  disabled={addRaffleEntryMutation.isPending}
+                                  variant="outline"
+                                  className="bg-yellow-600 hover:bg-yellow-700 text-white border-yellow-600"
+                                >
                                   <Circle className="h-4 w-4 mr-2" />
-                                  Verify
-                                </>
-                              )}
-                            </Button>
-                          </div>
-                        ))}
+                                  Add Raffle Entry
+                                </Button>
+                              </div>
+                            );
+                          }
+                        })}
                       </div>
                     )}
                   </div>

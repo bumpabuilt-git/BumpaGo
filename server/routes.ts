@@ -1108,6 +1108,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin profiles endpoint
+  app.get("/api/admin/profiles", requireAdmin, async (req, res) => {
+    try {
+      const allProfiles = await storage.getAllProfiles();
+      res.json(allProfiles);
+    } catch (error) {
+      console.error("Get all profiles error:", error);
+      res.status(500).json({ message: "Failed to fetch profiles" });
+    }
+  });
+
   app.get("/api/collections/pending", async (req, res) => {
     try {
       const pendingCollections = await storage.getPendingCollections();
