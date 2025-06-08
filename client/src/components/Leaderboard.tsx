@@ -272,32 +272,6 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
 
 
 
-  const isLoading = profilesLoading || collectionsLoading || itemsLoading || locationsLoading;
-
-  if (!huntId) {
-    return (
-      <div className="p-4 text-center">
-        <p className="text-gray-500">No hunt selected</p>
-      </div>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <div className="p-4 text-center">
-        <p className="text-gray-500">Leaderboard Loading...</p>
-      </div>
-    );
-  }
-
-  if (leaderboard.length === 0) {
-    return (
-      <div className="p-4 text-center">
-        <p className="text-gray-500">No collections found for this hunt yet. Be the first to start collecting!</p>
-      </div>
-    );
-  }
-
   // Create enhanced leaderboard that includes user profiles below top 10 if needed
   const enhancedLeaderboard = React.useMemo(() => {
     if (!userProfiles || userProfiles.length === 0) return leaderboard;
@@ -421,6 +395,32 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
     
     return [...top10, ...userEntriesNotInTop10];
   }, [leaderboard, userProfiles, userProfileRankings, allProfiles, allCollections, items, huntId]);
+
+  const isLoading = profilesLoading || collectionsLoading || itemsLoading || locationsLoading;
+
+  if (!huntId) {
+    return (
+      <div className="p-4 text-center">
+        <p className="text-gray-500">No hunt selected</p>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="p-4 text-center">
+        <p className="text-gray-500">Leaderboard Loading...</p>
+      </div>
+    );
+  }
+
+  if (leaderboard.length === 0) {
+    return (
+      <div className="p-4 text-center">
+        <p className="text-gray-500">No collections found for this hunt yet. Be the first to start collecting!</p>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4">
