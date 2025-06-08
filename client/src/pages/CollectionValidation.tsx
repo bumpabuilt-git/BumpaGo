@@ -49,6 +49,7 @@ export default function CollectionValidation() {
   // Fetch raffle entries for the selected hunt
   const { data: raffleEntries, isLoading: entriesLoading } = useQuery({
     queryKey: ['/api/admin/raffle-entries', selectedHuntId],
+    queryFn: () => apiRequest('GET', `/api/admin/raffle-entries?huntId=${selectedHuntId}`),
     enabled: !!selectedHuntId,
   });
 

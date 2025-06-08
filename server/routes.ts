@@ -2407,8 +2407,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Collection Validation API Routes
   app.get("/api/admin/raffle-entries", requireAdmin, async (req, res) => {
     try {
-      const entries = await storage.getAllRaffleEntries();
-      res.json(entries);
+      const { huntId } = req.query;
+      console.log("Raffle entries request - huntId:", huntId);
+      
+      if (huntId) {
+        const entries = await storage.getRaffleEntriesByHunt(Number(huntId));
+        console.log("Returning filtered raffle entries for hunt:", huntId, "count:", entries.length);
+        res.json(entries);
+      } else {
+        const entries = await storage.getAllRaffleEntries();
+        console.log("Returning all raffle entries, count:", entries.length);
+        res.json(entries);
+      }
     } catch (error: any) {
       console.error("Error fetching raffle entries:", error);
       res.status(500).json({ message: "Failed to fetch raffle entries" });

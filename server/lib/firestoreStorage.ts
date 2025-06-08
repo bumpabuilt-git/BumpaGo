@@ -1250,6 +1250,233 @@ export class FirestoreStorage implements IStorage {
     return { id: parseInt(docRef.id), ...doc.data() } as RaffleEntry;
   }
 
+  async getRaffleEntriesByHunt(huntId: number): Promise<any[]> {
+    try {
+      console.log("Fetching raffle entries for huntId:", huntId);
+      const snapshot = await collections.raffleEntries.where('huntId', '==', huntId).get();
+      console.log("Raffle entries snapshot size for hunt", huntId, ":", snapshot.size);
+      
+      if (snapshot.empty) {
+        console.log("No raffle entries found for huntId:", huntId);
+        return [];
+      }
+
+      // Get all users upfront to avoid multiple queries
+      console.log("Pre-fetching all users for raffle entries...");
+      const allUsersSnapshot = await collections.users.get();
+      const usersMap = new Map();
+      console.log("Raw users snapshot size:", allUsersSnapshot.size);
+      
+      allUsersSnapshot.docs.forEach(doc => {
+        const userData = doc.data();
+        console.log("Processing user document:", doc.id, "with data keys:", Object.keys(userData));
+        
+        if (userData.id) {
+          usersMap.set(userData.id, userData);
+          console.log("Mapped user by ID field:", userData.id, "email:", userData.email);
+        }
+        // Also map by document ID as fallback
+        usersMap.set(doc.id, userData);
+        console.log("Mapped user by doc ID:", doc.id, "email:", userData.email);
+      });
+      console.log("Pre-fetched users map size:", usersMap.size);
+      console.log("Users map keys (first 10):", Array.from(usersMap.keys()).slice(0, 10));
+      
+      // Get all profiles upfront to avoid multiple queries
+      console.log("Pre-fetching all profiles for raffle entries...");
+      const allProfilesSnapshot = await collections.profiles.get();
+      const profilesMap = new Map();
+      console.log("Raw profiles snapshot size:", allProfilesSnapshot.size);
+      
+      allProfilesSnapshot.docs.forEach(doc => {
+        const profileData = doc.data();
+        console.log("Processing profile document:", doc.id, "with data keys:", Object.keys(profileData));
+        
+        if (profileData.id) {
+          profilesMap.set(profileData.id, profileData);
+          console.log("Mapped profile by ID field:", profileData.id, "userId:", profileData.userId);
+        }
+        // Also map by document ID as fallback
+        profilesMap.set(doc.id, profileData);
+        console.log("Mapped profile by doc ID:", doc.id, "userId:", profileData.userId);
+      });
+      console.log("Pre-fetched profiles map size:", profilesMap.size);
+      console.log("Profiles map keys (first 10):", Array.from(profilesMap.keys()).slice(0, 10));
+      
+      const entries = await Promise.all(snapshot.docs.map(async (doc) => {
+        const data = doc.data();
+        
+        let profileFirstName = '';
+        let profileLastName = '';
+        let userFirstName = '';
+        let userLastName = '';
+        let userEmail = '';
+        
+        if (data.profileId) {
+          try {
+            console.log("=== RAFFLE ENTRY PROFILE LOOKUP ===");
+            console.log("Looking up profile for profileId:", data.profileId, "type:", typeof data.profileId);
+            console.log("Trying profilesMap.get with Number:", Number(data.profileId));
+            console.log("Trying profilesMap.get with String:", data.profileId.toString());
+            
+            // Try to find profile in our pre-fetched map
+            let profile = profilesMap.get(Number(data.profileId)) || profilesMap.get(data.profileId.toString());
+            console.log("Profile found in map:", !!profile);
+            
+            if (!profile) {
+              console.log("Profile not found in map, trying direct query");
+              // Fallback to direct query if not in map
+              let profileSnapshot = await collections.profiles.doc(data.profileId.toString()).get();
+              if (profileSnapshot.exists) {
+                profile = profileSnapshot.data();
+                console.log("Found profile by direct document query:", profile);
+              } else {
+                // Try finding by id field
+                const profileQuerySnapshot = await collections.profiles
+                  .where('id', '==', Number(data.profileId))
+                  .get();
+                
+                if (!profileQuerySnapshot.empty) {
+                  profile = profileQuerySnapshot.docs[0].data();
+                  console.log("Found profile by id field query:", profile);
+                }
+              }
+            } else {
+              console.log("Found profile in pre-fetched map:", profile);
+            }
+            
+            if (profile) {
+              profileFirstName = profile.firstName || '';
+              profileLastName = profile.lastName || '';
+              
+              // Get user information
+              if (profile.userId) {
+                console.log("=== USER LOOKUP ===");
+                console.log("Looking up user for userId:", profile.userId, "type:", typeof profile.userId);
+                console.log("Trying usersMap.get with Number:", Number(profile.userId));
+                console.log("Trying usersMap.get with String:", profile.userId.toString());
+                
+                // Try multiple formats to find user in pre-fetched map
+                let user = usersMap.get(Number(profile.userId)) || 
+                          usersMap.get(profile.userId.toString()) ||
+                          usersMap.get(String(profile.userId)) ||
+                          usersMap.get(parseInt(profile.userId));
+                
+                console.log("User found in map:", !!user);
+                if (user) {
+                  console.log("Found user in map with email:", user.email);
+                }
+                
+                if (!user) {
+                  console.log("User not found in map, trying all available lookup methods");
+                  
+                  // Method 1: Try direct document lookup
+                  try {
+                    let userSnapshot = await collections.users.doc(profile.userId.toString()).get();
+                    if (userSnapshot.exists) {
+                      user = userSnapshot.data();
+                      console.log("Found user by direct document query:", user?.email);
+                    }
+                  } catch (e) {
+                    console.log("Direct document query failed:", e.message);
+                  }
+                  
+                  // Method 2: Try by numeric id field
+                  if (!user) {
+                    try {
+                      const userQuerySnapshot = await collections.users
+                        .where('id', '==', Number(profile.userId))
+                        .get();
+                      
+                      if (!userQuerySnapshot.empty) {
+                        user = userQuerySnapshot.docs[0].data();
+                        console.log("Found user by numeric id field query:", user?.email);
+                      }
+                    } catch (e) {
+                      console.log("Numeric id field query failed:", e.message);
+                    }
+                  }
+                  
+                  // Method 3: Try by string id field
+                  if (!user) {
+                    try {
+                      const userQuerySnapshot = await collections.users
+                        .where('id', '==', profile.userId.toString())
+                        .get();
+                      
+                      if (!userQuerySnapshot.empty) {
+                        user = userQuerySnapshot.docs[0].data();
+                        console.log("Found user by string id field query:", user?.email);
+                      }
+                    } catch (e) {
+                      console.log("String id field query failed:", e.message);
+                    }
+                  }
+                  
+                  // Method 4: Try scanning all users for a match (last resort)
+                  if (!user) {
+                    console.log("Scanning all users for matching userId...");
+                    for (const [key, userData] of usersMap.entries()) {
+                      if (userData.id == profile.userId || key == profile.userId) {
+                        user = userData;
+                        console.log("Found user by scanning all users:", user?.email);
+                        break;
+                      }
+                    }
+                  }
+                }
+                
+                if (user) {
+                  userFirstName = user.firstName || '';
+                  userLastName = user.lastName || '';
+                  userEmail = user.email || '';
+                  console.log("=== FINAL USER DATA ===");
+                  console.log("Final user email for entry:", userEmail);
+                  console.log("Final user firstName:", userFirstName);
+                  console.log("Final user lastName:", userLastName);
+                } else {
+                  console.error("=== USER NOT FOUND ===");
+                  console.error("No user found for userId:", profile.userId);
+                  console.error("Available user IDs in map:", Array.from(usersMap.keys()).slice(0, 20));
+                }
+              } else {
+                console.warn("Profile has no userId:", profile);
+              }
+            } else {
+              console.warn("No profile found for profileId:", data.profileId);
+            }
+          } catch (error) {
+            console.error("Error fetching profile/user for profileId:", data.profileId, error);
+          }
+        }
+
+        const submittedDate = data.timestamp && data.timestamp.toDate 
+          ? data.timestamp.toDate() 
+          : new Date(data.timestamp || Date.now());
+
+        return {
+          id: doc.id,
+          huntId: data.huntId,
+          profileId: data.profileId,
+          entryType: data.entryType,
+          validated: data.validated || false,
+          submittedAt: submittedDate,
+          profileFirstName: profileFirstName || 'Unknown',
+          profileLastName: profileLastName || 'Profile',
+          userFirstName: userFirstName || '',
+          userLastName: userLastName || '',
+          userEmail: userEmail || 'No email found'
+        };
+      }));
+      
+      console.log("Returning", entries.length, "raffle entries for hunt", huntId);
+      return entries;
+    } catch (error) {
+      console.error("Error fetching raffle entries for hunt:", huntId, error);
+      throw error;
+    }
+  }
+
   async getAllRaffleEntries(): Promise<any[]> {
     try {
       const snapshot = await collections.raffleEntries.get();
