@@ -3,7 +3,8 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, CheckCircle, Circle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, CheckCircle, Circle, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import ModeratorRoute from "@/components/ModeratorRoute";
@@ -37,6 +38,7 @@ interface RaffleEntry {
 export default function CollectionValidation() {
   const [, setLocation] = useLocation();
   const [selectedHuntId, setSelectedHuntId] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState<string>("");
   const { toast } = useToast();
 
   // Fetch hunts for the dropdown
@@ -228,6 +230,27 @@ export default function CollectionValidation() {
       }))
   ].sort((a, b) => b.completedAt - a.completedAt);
 
+  // Filter completions based on search term
+  const filteredCompletions = allCompletions.filter((completion) => {
+    if (!searchTerm) return true;
+    
+    const searchLower = searchTerm.toLowerCase();
+    
+    if (completion.type === 'raffle_entry') {
+      const entry = completion.entry;
+      const email = entry.userEmail?.toLowerCase() || '';
+      const profileName = `${entry.profileFirstName} ${entry.profileLastName}`.toLowerCase();
+      return email.includes(searchLower) || profileName.includes(searchLower);
+    } else {
+      // completed_profile type
+      const profile = completion.profile;
+      const user = completion.user;
+      const email = user?.email?.toLowerCase() || '';
+      const profileName = `${profile.firstName} ${profile.lastName}`.toLowerCase();
+      return email.includes(searchLower) || profileName.includes(searchLower);
+    }
+  });
+
   // Debug logging
   console.log('Collection Validation - raffleEntries:', raffleEntries);
   console.log('Collection Validation - selectedHuntId:', selectedHuntId);
@@ -281,6 +304,19 @@ export default function CollectionValidation() {
                   </SelectContent>
                 </Select>
 
+                {/* Search Bar */}
+                {selectedHuntId && (
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                    <Input
+                      placeholder="Search by email or profile name..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-10 max-w-md"
+                    />
+                  </div>
+                )}
+
                 {/* Collection Entries */}
                 {selectedHuntId && (
                   <div>
@@ -291,15 +327,15 @@ export default function CollectionValidation() {
                           <p className="text-gray-600 dark:text-gray-400">Loading completion data...</p>
                         </div>
                       </div>
-                    ) : allCompletions.length === 0 ? (
+                    ) : filteredCompletions.length === 0 ? (
                       <div className="text-center py-8">
                         <p className="text-gray-600 dark:text-gray-400">
-                          No collection completions found for this hunt.
+                          {searchTerm ? `No collection completions found matching "${searchTerm}".` : "No collection completions found for this hunt."}
                         </p>
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {allCompletions.map((completion, index) => {
+                        {filteredCompletions.map((completion, index) => {
                           if (completion.type === 'raffle_entry') {
                             const entry = completion.entry;
                             return (
