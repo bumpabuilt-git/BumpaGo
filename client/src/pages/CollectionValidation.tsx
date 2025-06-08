@@ -48,8 +48,7 @@ export default function CollectionValidation() {
 
   // Fetch raffle entries for the selected hunt
   const { data: raffleEntries, isLoading: entriesLoading } = useQuery({
-    queryKey: ['/api/admin/raffle-entries', selectedHuntId],
-    queryFn: () => apiRequest('GET', `/api/admin/raffle-entries?huntId=${selectedHuntId}`),
+    queryKey: [`/api/admin/raffle-entries?huntId=${selectedHuntId}`],
     enabled: !!selectedHuntId,
   });
 
@@ -87,7 +86,7 @@ export default function CollectionValidation() {
         title: "Entry Validated",
         description: "Collection completion has been verified successfully.",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/raffle-entries', selectedHuntId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries?huntId=${selectedHuntId}`] });
     },
     onError: (error) => {
       toast({
@@ -112,7 +111,7 @@ export default function CollectionValidation() {
         title: "Raffle Entry Added",
         description: "Collection completion entry has been added to the raffle.",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/raffle-entries', selectedHuntId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries?huntId=${selectedHuntId}`] });
     },
     onError: (error) => {
       toast({
