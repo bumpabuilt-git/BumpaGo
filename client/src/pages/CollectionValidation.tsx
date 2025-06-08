@@ -92,7 +92,7 @@ export default function CollectionValidation() {
   // Mutation to add raffle entry for completed profiles
   const addRaffleEntryMutation = useMutation({
     mutationFn: async (profileId: number) => {
-      return apiRequest('POST', '/api/complete-hunt', {
+      return apiRequest('POST', '/api/hunt/complete', {
         profileId: profileId,
         huntId: parseInt(selectedHuntId)
       });
