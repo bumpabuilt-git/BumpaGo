@@ -21,7 +21,7 @@ export interface IStorage {
   
   // User activity tracking
   updateUserActivity(firebaseUid: string): Promise<void>;
-  getActiveUsers(timeWindowMinutes?: number): Promise<{firebaseUid: string, lastActivity: Date, firstName: string, lastName: string}[]>;
+  getActiveUsers(timeWindowMinutes?: number): Promise<{firebaseUid: string, lastActivity: Date, email: string}[]>;
   cleanupInactiveUsers(): Promise<void>;
 
   // Profile methods
@@ -655,7 +655,7 @@ export class MemStorage implements IStorage {
     // Stub implementation - not used since we use Firestore
   }
 
-  async getActiveUsers(timeWindowMinutes?: number): Promise<{firebaseUid: string, lastActivity: Date, firstName: string, lastName: string}[]> {
+  async getActiveUsers(timeWindowMinutes?: number): Promise<{firebaseUid: string, lastActivity: Date, email: string}[]> {
     // Stub implementation - not used since we use Firestore
     return [];
   }

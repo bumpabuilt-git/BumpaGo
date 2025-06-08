@@ -1546,7 +1546,7 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
-  async getActiveUsers(timeWindowMinutes: number = 5): Promise<{firebaseUid: string, lastActivity: Date, firstName: string, lastName: string}[]> {
+  async getActiveUsers(timeWindowMinutes: number = 5): Promise<{firebaseUid: string, lastActivity: Date, email: string}[]> {
     try {
       const cutoffTime = new Date(Date.now() - timeWindowMinutes * 60 * 1000);
       
@@ -1567,8 +1567,7 @@ export class FirestoreStorage implements IStorage {
           activeUsers.push({
             firebaseUid,
             lastActivity: activityData.lastActivity?.toDate() || new Date(),
-            firstName: user.firstName,
-            lastName: user.lastName
+            email: user.email
           });
         }
       }
