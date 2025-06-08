@@ -67,7 +67,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
         const existing = acc.find(c => c.itemId === current.itemId);
         if (!existing) {
           acc.push(current);
-        } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+        } else if (getTimestamp(current.submittedAt) > getTimestamp(existing.submittedAt)) {
           // Replace with more recent submission
           const index = acc.indexOf(existing);
           acc[index] = current;
@@ -105,16 +105,8 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
       // Find most recent non-exclusive collection for status display
       const mostRecentNonExclusiveCollection = nonExclusiveCollections.length > 0 
         ? nonExclusiveCollections.reduce((latest: any, current: any) => {
-            // Handle both Firestore Timestamp objects and Date strings
-            const getCurrentTime = (timestamp: any) => {
-              if (timestamp && timestamp._seconds) {
-                return timestamp._seconds * 1000;
-              }
-              return new Date(timestamp).getTime();
-            };
-            
-            const currentTime = getCurrentTime(current.submittedAt);
-            const latestTime = getCurrentTime(latest.submittedAt);
+            const currentTime = getTimestamp(current.submittedAt);
+            const latestTime = getTimestamp(latest.submittedAt);
             return currentTime > latestTime ? current : latest;
           })
         : null;
@@ -173,7 +165,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
         const existing = acc.find(c => c.itemId === current.itemId);
         if (!existing) {
           acc.push(current);
-        } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+        } else if (getTimestamp(current.submittedAt) > getTimestamp(existing.submittedAt)) {
           // Replace with more recent submission
           const index = acc.indexOf(existing);
           acc[index] = current;
@@ -243,7 +235,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
         const existing = acc.find(c => c.profileId === current.profileId);
         if (!existing) {
           acc.push(current);
-        } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+        } else if (getTimestamp(current.submittedAt) > getTimestamp(existing.submittedAt)) {
           // Replace with more recent submission
           const index = acc.indexOf(existing);
           acc[index] = current;
@@ -319,7 +311,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
         const existing = acc.find(c => c.itemId === current.itemId);
         if (!existing) {
           acc.push(current);
-        } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+        } else if (getTimestamp(current.submittedAt) > getTimestamp(existing.submittedAt)) {
           const index = acc.indexOf(existing);
           acc[index] = current;
         }
@@ -366,7 +358,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
         const existing = acc.find(c => c.itemId === current.itemId);
         if (!existing) {
           acc.push(current);
-        } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+        } else if (getTimestamp(current.submittedAt) > getTimestamp(existing.submittedAt)) {
           const index = acc.indexOf(existing);
           acc[index] = current;
         }
