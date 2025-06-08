@@ -309,6 +309,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User management endpoints
+  app.get("/api/admin/users", requireAdmin, async (req, res) => {
+    try {
+      console.log("Users API called - fetching users...");
+      const users = await storage.getAllUsers();
+      console.log("Users retrieved:", users.length, "users");
+      res.json(users);
+    } catch (error) {
+      console.error("Get users error:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
   // Item management endpoints
   app.get("/api/admin/items", requireAdmin, async (req, res) => {
     try {

@@ -179,9 +179,12 @@ export default function CollectionValidation() {
       if (uniqueCollections.length >= huntItems.length) {
         const profile = allProfiles.find((p: any) => p.id === profileId);
         if (profile) {
+          // Find the user for this profile to get email
+          const user = allUsers.find((u: any) => u.id === profile.userId);
           completedProfiles.push({
             profileId,
             profile,
+            user,
             completedAt: Math.max(...uniqueCollections.map((c: any) => 
               new Date(c.submittedAt._seconds * 1000).getTime()
             ))
@@ -281,7 +284,7 @@ export default function CollectionValidation() {
                 {/* Collection Entries */}
                 {selectedHuntId && (
                   <div>
-                    {(entriesLoading || collectionsLoading || itemsLoading || profilesLoading) ? (
+                    {(entriesLoading || collectionsLoading || itemsLoading || profilesLoading || usersLoading) ? (
                       <div className="flex items-center justify-center py-8">
                         <div className="text-center">
                           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-navy mx-auto mb-4"></div>
@@ -339,6 +342,8 @@ export default function CollectionValidation() {
                           } else {
                             // Completed profile without raffle entry
                             const profile = completion.profile;
+                            const user = completion.user;
+                            const userEmail = user?.email || 'No email found';
                             return (
                               <div
                                 key={`profile-${completion.profileId}`}
@@ -346,7 +351,7 @@ export default function CollectionValidation() {
                               >
                                 <div className="flex-1">
                                   <p className="font-medium text-gray-900 dark:text-gray-100">
-                                    {profile.firstName} {profile.lastName}
+                                    {userEmail} : {profile.firstName} {profile.lastName}
                                   </p>
                                   <p className="text-sm text-yellow-700 dark:text-yellow-300">
                                     Collection completed but missing raffle entry
