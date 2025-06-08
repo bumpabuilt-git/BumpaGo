@@ -133,67 +133,56 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
       .slice(0, 10); // Top 10 collectors only
   }, [allProfiles, allCollections, items, huntId]);
 
-  // Calculate user profile rankings using the same logic as the main leaderboard
+  // Calculate user profile rankings using the exact same logic as the main leaderboard
   const userProfileRankings = React.useMemo(() => {
     if (!userProfiles || !allProfiles || !allCollections || !items || !huntId) return [];
     
-    // Use the exact same calculation logic as the main leaderboard but without the top 10 limit
+    // Use the EXACT same calculation logic as the main leaderboard
     const huntItems = items.filter((item: any) => 
       item.huntId === huntId && !item.isExclusive
     );
     const allHuntItems = items.filter((item: any) => item.huntId === huntId);
-    const exclusiveHuntItems = items.filter((item: any) => 
-      item.huntId === huntId && item.isExclusive
-    );
 
-    const fullLeaderboard = allProfiles.map((profile: any) => {
-      const profileCollections = allCollections.filter((collection: any) => 
+    // Create profile stats using identical logic to main leaderboard
+    const profileStats = allProfiles.map((profile: any) => {
+      // Get all approved collections for this profile and hunt (remove duplicates)
+      const allProfileCollections = allCollections.filter((collection: any) => 
         collection.profileId === profile.id && 
-        collection.photoStatus === 'approved'
+        collection.photoStatus === 'approved' &&
+        allHuntItems.some((item: any) => item.id === collection.itemId)
       );
 
-      const huntCollections = profileCollections.filter((collection: any) => {
-        const item = allHuntItems.find((item: any) => item.id === collection.itemId);
-        return item;
-      });
-
-      const uniqueCollections = huntCollections.reduce((acc: any[], current: any) => {
+      // Remove duplicate collections by itemId (keep most recent)
+      const uniqueCollections = allProfileCollections.reduce((acc: any[], current: any) => {
         const existing = acc.find(c => c.itemId === current.itemId);
         if (!existing) {
           acc.push(current);
         } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+          // Replace with more recent submission
           const index = acc.indexOf(existing);
           acc[index] = current;
         }
         return acc;
       }, []);
 
-      const nonExclusiveCollections = uniqueCollections.filter((collection: any) => {
-        const item = huntItems.find((item: any) => item.id === collection.itemId);
-        return item;
-      });
-
-      const exclusiveCollections = uniqueCollections.filter((collection: any) => {
-        const item = exclusiveHuntItems.find((item: any) => item.id === collection.itemId);
-        return item;
-      });
-
-      const mostRecentSubmission = nonExclusiveCollections.length > 0
-        ? Math.min(...nonExclusiveCollections.map(c => new Date(c.submittedAt).getTime()))
-        : Infinity;
+      // Find most recent submission time for tie-breaking (EXACT same logic)
+      const mostRecentSubmission = uniqueCollections.length > 0 
+        ? Math.max(...uniqueCollections.map((c: any) => {
+            const timestamp = c.submittedAt;
+            const date = timestamp._seconds ? new Date(timestamp._seconds * 1000) : new Date(timestamp);
+            return date.getTime();
+          }))
+        : Date.now();
 
       return {
         profile,
-        nonExclusiveCollected: nonExclusiveCollections.length,
-        exclusiveCollected: exclusiveCollections.length,
         totalCollected: uniqueCollections.length,
-        totalNonExclusiveItems: huntItems.length,
         mostRecentSubmission
       };
     });
 
-    // Sort using the exact same logic as the main leaderboard
-    const sortedFullLeaderboard = fullLeaderboard
+    // Sort using the EXACT same logic as the main leaderboard
+    const sortedFullLeaderboard = profileStats
       .filter((stat: any) => stat.totalCollected > 0)
       .sort((a: any, b: any) => {
         if (b.totalCollected !== a.totalCollected) {
