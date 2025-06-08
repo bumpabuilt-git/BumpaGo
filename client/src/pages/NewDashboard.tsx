@@ -27,6 +27,7 @@ export default function NewDashboard() {
   const [hasClosedManageHuntersModal, setHasClosedManageHuntersModal] = useState(false);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [completionProfileId, setCompletionProfileId] = useState<number | null>(null);
+  const [completionHuntId, setCompletionHuntId] = useState<number | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -372,26 +373,8 @@ export default function NewDashboard() {
         if (huntItems.length > 0 && uniqueCollections.length >= huntItems.length) {
           console.log(`🎉 Hunt ${huntId} (${hunt.name}) completed! Triggering completion modal`);
           setCompletionProfileId(profileId);
+          setCompletionHuntId(huntId);
           setShowCompletionModal(true);
-          
-          // Also trigger raffle entry creation
-          try {
-            const response = await fetch('/api/complete-hunt', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({ profileId, huntId }),
-            });
-            
-            if (response.ok) {
-              console.log('Raffle entry created successfully');
-            } else {
-              console.error('Failed to create raffle entry:', await response.text());
-            }
-          } catch (error) {
-            console.error('Error creating raffle entry:', error);
-          }
           
           // Only trigger for the first completed hunt found
           return;
@@ -726,8 +709,13 @@ export default function NewDashboard() {
       {/* Collection Completion Modal */}
       <CompletionModal
         isOpen={showCompletionModal}
-        onClose={() => setShowCompletionModal(false)}
+        onClose={() => {
+          setShowCompletionModal(false);
+          setCompletionProfileId(null);
+          setCompletionHuntId(null);
+        }}
         profileId={completionProfileId || 0}
+        huntId={completionHuntId}
       />
     </Layout>
   );
