@@ -323,25 +323,27 @@ export default function NewDashboard() {
       console.log('All hunts:', allHunts.length);
       
       // Group collections by hunt
-      const collectionsByHunt = new Map();
+      const collectionsByHunt: { [huntId: number]: any[] } = {};
       profileCollections.forEach((collection: any) => {
         if (collection.photoStatus === 'approved') {
           // Find which hunt this item belongs to
           const item = allItems.find((item: any) => item.id === collection.itemId);
           if (item) {
             const huntId = item.huntId;
-            if (!collectionsByHunt.has(huntId)) {
-              collectionsByHunt.set(huntId, []);
+            if (!collectionsByHunt[huntId]) {
+              collectionsByHunt[huntId] = [];
             }
-            collectionsByHunt.get(huntId).push(collection);
+            collectionsByHunt[huntId].push(collection);
           }
         }
       });
       
-      console.log('Collections grouped by hunt:', Object.fromEntries(collectionsByHunt));
+      console.log('Collections grouped by hunt:', collectionsByHunt);
       
       // Check each hunt for completion
-      for (const [huntId, huntCollections] of collectionsByHunt) {
+      for (const huntIdStr in collectionsByHunt) {
+        const huntId = parseInt(huntIdStr);
+        const huntCollections = collectionsByHunt[huntId];
         const hunt = allHunts.find((h: any) => h.id === huntId);
         if (!hunt || !hunt.isActive) {
           console.log(`Skipping inactive hunt ${huntId}`);
