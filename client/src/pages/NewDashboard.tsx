@@ -684,6 +684,13 @@ export default function NewDashboard() {
           }}
         />
       )}
+
+      {/* Collection Completion Modal */}
+      <CompletionModal
+        isOpen={showCompletionModal}
+        onClose={() => setShowCompletionModal(false)}
+        profileId={completionProfileId}
+      />
     </Layout>
   );
 }
