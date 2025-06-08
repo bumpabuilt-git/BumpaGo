@@ -161,7 +161,7 @@ export default function CollectionValidation() {
         const existing = acc.find((c: any) => c.itemId === current.itemId);
         if (!existing) {
           acc.push(current);
-        } else if (new Date(current.submittedAt.seconds * 1000).getTime() > new Date(existing.submittedAt.seconds * 1000).getTime()) {
+        } else if (new Date(current.submittedAt._seconds * 1000).getTime() > new Date(existing.submittedAt._seconds * 1000).getTime()) {
           const index = acc.indexOf(existing);
           acc[index] = current;
         }
@@ -176,7 +176,7 @@ export default function CollectionValidation() {
             profileId,
             profile,
             completedAt: Math.max(...uniqueCollections.map((c: any) => 
-              new Date(c.submittedAt.seconds * 1000).getTime()
+              new Date(c.submittedAt._seconds * 1000).getTime()
             ))
           });
         }
