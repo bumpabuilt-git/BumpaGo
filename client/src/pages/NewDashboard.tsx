@@ -5,6 +5,7 @@ import Leaderboard from "@/components/Leaderboard";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
 import QRCodeModal from "@/components/QRCodeModal";
 import ManageHunters from "@/components/ManageHunters";
+import CompletionModal from "@/components/CompletionModal";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy, ChevronDown } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -24,6 +25,8 @@ export default function NewDashboard() {
   const [fromQRScan, setFromQRScan] = useState(false);
   const [showManageHuntersModal, setShowManageHuntersModal] = useState(false);
   const [hasClosedManageHuntersModal, setHasClosedManageHuntersModal] = useState(false);
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [completionProfileId, setCompletionProfileId] = useState<number | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -77,7 +80,7 @@ export default function NewDashboard() {
       }
       return response.json();
     },
-    onSuccess: (data, variables) => {
+    onSuccess: async (data, variables) => {
       // Store the collecting profile ID for dashboard selection
       localStorage.setItem('lastCollectingProfile', variables.profileId.toString());
       
@@ -96,8 +99,13 @@ export default function NewDashboard() {
         description: "Item collected successfully!",
       });
       
-      // Close the modal and return to dashboard
+      // Close the modal first
       handleCloseModal();
+      
+      // Check for collection completion after a brief delay to allow queries to refresh
+      setTimeout(async () => {
+        await checkCollectionCompletion(variables.profileId);
+      }, 500);
     },
     onError: (error: any) => {
       toast({
@@ -276,6 +284,87 @@ export default function NewDashboard() {
     const newUrl = new URL(window.location.href);
     newUrl.searchParams.delete('qr');
     window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
+  };
+
+  // Check if a profile has completed all non-exclusive items in their current hunt
+  const checkCollectionCompletion = async (profileId: number) => {
+    try {
+      console.log('Checking collection completion for profile:', profileId);
+      
+      // Get fresh data from server
+      const [collectionsResponse, itemsResponse] = await Promise.all([
+        fetch(`/api/collections/${profileId}`),
+        fetch('/api/admin/items')
+      ]);
+      
+      if (!collectionsResponse.ok || !itemsResponse.ok) {
+        console.error('Failed to fetch data for completion check');
+        return;
+      }
+      
+      const profileCollections = await collectionsResponse.json();
+      const allItems = await itemsResponse.json();
+      
+      // Get the profile's current hunt
+      const profile = profiles?.find((p: any) => p.id === profileId);
+      if (!profile || !profile.userId) {
+        console.log('Profile not found for completion check');
+        return;
+      }
+      
+      // Get user data to find current hunt
+      const userResponse = await fetch(`/api/user/${profile.userId}`);
+      if (!userResponse.ok) {
+        console.error('Failed to fetch user data');
+        return;
+      }
+      
+      const userData = await userResponse.json();
+      const currentHuntId = userData.currentHunt;
+      
+      if (!currentHuntId) {
+        console.log('No current hunt found for user');
+        return;
+      }
+      
+      // Filter items for the current hunt (non-exclusive only)
+      const huntItems = allItems.filter((item: any) => 
+        item.huntId === currentHuntId && !item.isExclusive && item.isActive
+      );
+      
+      // Filter collections for this profile and hunt (approved only)
+      const profileHuntCollections = profileCollections.filter((collection: any) => 
+        huntItems.some((item: any) => item.id === collection.itemId) && 
+        collection.photoStatus === 'approved'
+      );
+      
+      // Remove duplicates (keep most recent per item)
+      const uniqueCollections = profileHuntCollections.reduce((acc: any[], current: any) => {
+        const existing = acc.find(c => c.itemId === current.itemId);
+        if (!existing) {
+          acc.push(current);
+        } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
+          const index = acc.indexOf(existing);
+          acc[index] = current;
+        }
+        return acc;
+      }, []);
+      
+      console.log('Hunt items count:', huntItems.length);
+      console.log('Profile collections count:', uniqueCollections.length);
+      
+      // Check if completion criteria is met
+      if (huntItems.length > 0 && uniqueCollections.length >= huntItems.length) {
+        console.log('Collection completed! Triggering completion modal');
+        setCompletionProfileId(profileId);
+        setShowCompletionModal(true);
+      } else {
+        console.log('Collection not yet complete');
+      }
+      
+    } catch (error) {
+      console.error('Error checking collection completion:', error);
+    }
   };
 
   const handleItemFound = (item: any, location: any, fromQRScan = true) => {
