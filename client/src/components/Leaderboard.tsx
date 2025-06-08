@@ -92,7 +92,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
       const mostRecentSubmission = uniqueCollections.length > 0 
         ? Math.max(...uniqueCollections.map((c: any) => {
             const timestamp = c.submittedAt;
-            const date = timestamp._seconds ? new Date(timestamp._seconds * 1000) : new Date(timestamp);
+            const date = new Date(getTimestamp(timestamp));
             return date.getTime();
           }))
         : Date.now();
@@ -177,7 +177,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
       const mostRecentSubmission = uniqueCollections.length > 0 
         ? Math.max(...uniqueCollections.map((c: any) => {
             const timestamp = c.submittedAt;
-            const date = timestamp._seconds ? new Date(timestamp._seconds * 1000) : new Date(timestamp);
+            const date = new Date(getTimestamp(timestamp));
             return date.getTime();
           }))
         : Date.now();
@@ -321,7 +321,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
       const mostRecentSubmission = uniqueCollections.length > 0 
         ? Math.max(...uniqueCollections.map((c: any) => {
             const timestamp = c.submittedAt;
-            const date = timestamp._seconds ? new Date(timestamp._seconds * 1000) : new Date(timestamp);
+            const date = new Date(getTimestamp(timestamp));
             return date.getTime();
           }))
         : Date.now();
