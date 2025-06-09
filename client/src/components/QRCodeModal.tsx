@@ -20,6 +20,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
   const [isScanning, setIsScanning] = useState(false);
   const [isInitializing, setIsInitializing] = useState(false);
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+  const observerRef = useRef<MutationObserver | null>(null);
   const scannerElementId = "qr-scanner";
 
   // Process QR code from camera scan
@@ -244,31 +245,59 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       );
       console.log("QR scanner render completed");
       
-      // Hide the built-in stop button and fix dropdown after a short delay
-      setTimeout(() => {
-        const stopButtons = document.querySelectorAll('#html5-qrcode-button-camera-stop, #html5-qrcode-button-stop-scanning, button[onclick*="stop"]');
-        stopButtons.forEach(button => {
-          if (button instanceof HTMLElement) {
-            button.style.display = 'none';
-          }
-        });
+      // Set up MutationObserver to fix dropdown elements as they're created
+      const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          mutation.addedNodes.forEach((node) => {
+            if (node instanceof Element) {
+              // Fix any new select elements
+              const selects = node.querySelectorAll ? node.querySelectorAll('select') : [];
+              selects.forEach((select: HTMLSelectElement) => {
+                if (select.id.includes('html5-qrcode-select-camera') || select.id.includes('scan-type-change')) {
+                  select.style.cssText = `
+                    min-width: 200px !important;
+                    max-width: 300px !important;
+                    background-color: white !important;
+                    border: 2px solid #333 !important;
+                    border-radius: 4px !important;
+                    padding: 6px 12px !important;
+                    font-size: 14px !important;
+                    color: black !important;
+                    z-index: 9999 !important;
+                    position: relative !important;
+                    pointer-events: auto !important;
+                    display: block !important;
+                  `;
+                  
+                  // Force options to be visible
+                  Array.from(select.options).forEach((option) => {
+                    option.style.backgroundColor = 'white';
+                    option.style.color = 'black';
+                    option.style.padding = '4px 8px';
+                  });
+                }
+              });
 
-        // Fix camera dropdown visibility
-        const cameraSelects = document.querySelectorAll('select[id*="html5-qrcode-select-camera"], #html5-qrcode-anchor-scan-type-change select');
-        cameraSelects.forEach(select => {
-          if (select instanceof HTMLSelectElement) {
-            select.style.zIndex = '9999';
-            select.style.position = 'relative';
-            // Force a re-render of the dropdown
-            const value = select.value;
-            select.style.display = 'none';
-            setTimeout(() => {
-              select.style.display = 'block';
-              select.value = value;
-            }, 50);
-          }
+              // Hide stop buttons
+              const stopButtons = node.querySelectorAll ? node.querySelectorAll('button[onclick*="stop"], #html5-qrcode-button-camera-stop, #html5-qrcode-button-stop-scanning') : [];
+              stopButtons.forEach((button) => {
+                if (button instanceof HTMLElement) {
+                  button.style.display = 'none';
+                }
+              });
+            }
+          });
         });
-      }, 500);
+      });
+
+      // Store observer reference for cleanup
+      observerRef.current = observer;
+
+      // Start observing
+      const scannerElement = document.getElementById(scannerElementId);
+      if (scannerElement) {
+        observer.observe(scannerElement, { childList: true, subtree: true });
+      }
     } catch (error: any) {
       console.error("Error initializing scanner:", error);
       setIsScanning(false);
@@ -293,6 +322,13 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       }
       scannerRef.current = null;
     }
+    
+    // Disconnect observer
+    if (observerRef.current) {
+      observerRef.current.disconnect();
+      observerRef.current = null;
+    }
+    
     setIsScanning(false);
   };
 
