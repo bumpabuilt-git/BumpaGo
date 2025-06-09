@@ -220,7 +220,10 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
           rememberLastUsedCamera: true,
           showTorchButtonIfSupported: true,
           showZoomSliderIfSupported: false,
-          defaultZoomValueIfSupported: 2
+          defaultZoomValueIfSupported: 2,
+          videoConstraints: {
+            facingMode: "environment" // Default to back camera
+          }
         },
         false
       );
@@ -241,12 +244,28 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       );
       console.log("QR scanner render completed");
       
-      // Hide the built-in stop button after a short delay
+      // Hide the built-in stop button and fix dropdown after a short delay
       setTimeout(() => {
         const stopButtons = document.querySelectorAll('#html5-qrcode-button-camera-stop, #html5-qrcode-button-stop-scanning, button[onclick*="stop"]');
         stopButtons.forEach(button => {
           if (button instanceof HTMLElement) {
             button.style.display = 'none';
+          }
+        });
+
+        // Fix camera dropdown visibility
+        const cameraSelects = document.querySelectorAll('select[id*="html5-qrcode-select-camera"], #html5-qrcode-anchor-scan-type-change select');
+        cameraSelects.forEach(select => {
+          if (select instanceof HTMLSelectElement) {
+            select.style.zIndex = '9999';
+            select.style.position = 'relative';
+            // Force a re-render of the dropdown
+            const value = select.value;
+            select.style.display = 'none';
+            setTimeout(() => {
+              select.style.display = 'block';
+              select.value = value;
+            }, 50);
           }
         });
       }, 500);

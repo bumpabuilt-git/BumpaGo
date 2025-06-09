@@ -56,6 +56,27 @@ button[onclick*="stop"] {
   display: none !important;
 }
 
+/* Fix camera dropdown styling */
+#html5-qrcode-anchor-scan-type-change select,
+select[id*="html5-qrcode-select-camera"] {
+  min-width: 200px !important;
+  max-width: 300px !important;
+  background-color: white !important;
+  border: 1px solid #ccc !important;
+  border-radius: 4px !important;
+  padding: 4px 8px !important;
+  font-size: 14px !important;
+  color: black !important;
+}
+
+/* Ensure dropdown options are visible */
+#html5-qrcode-anchor-scan-type-change select option,
+select[id*="html5-qrcode-select-camera"] option {
+  background-color: white !important;
+  color: black !important;
+  padding: 4px 8px !important;
+}
+
 /* Trading Card Responsive Typography */
 .trading-card h2 { 
   font-size: calc(1.1rem + 1.1vw); 
