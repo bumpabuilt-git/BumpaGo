@@ -273,7 +273,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       
       // Small delay to ensure DOM is ready
       setTimeout(() => {
-        startCamera();
+        initializeScanner();
       }, 150);
     } else {
       // Cleanup when modal closes
