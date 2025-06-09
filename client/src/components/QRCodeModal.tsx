@@ -1,9 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { QrCode, Camera, Keyboard, X } from "lucide-react";
+import { QrCode, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Html5QrcodeScanner } from "html5-qrcode";
 import { useLocation } from "wouter";
@@ -18,19 +16,17 @@ interface QRCodeModalProps {
 export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }: QRCodeModalProps) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  const [qrCode, setQrCode] = useState("");
   const [isSearching, setIsSearching] = useState(false);
-  const [scanMode, setScanMode] = useState<'camera' | 'manual'>('camera');
   const [isScanning, setIsScanning] = useState(false);
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
   const scannerElementId = "qr-scanner";
 
-  // Process QR code from either manual input or camera scan
+  // Process QR code from camera scan
   const processQRCode = async (code: string) => {
     if (!code.trim()) {
       toast({
         title: "Error",
-        description: "Please enter a QR code.",
+        description: "QR code not detected.",
         variant: "destructive",
       });
       return;
@@ -117,18 +113,13 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       console.error("Error finding item:", error);
       toast({
         title: "Item Not Found",
-        description: error?.message || "The QR code you entered doesn't match any items in the current hunt.",
+        description: error?.message || "The QR code you scanned doesn't match any items in the current hunt.",
         variant: "destructive",
         duration: 5000,
       });
     } finally {
       setIsSearching(false);
     }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await processQRCode(qrCode);
   };
 
   const startCamera = async () => {
@@ -175,11 +166,9 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     } catch (error) {
       console.error("Error starting camera:", error);
       setIsScanning(false);
-      // Automatically switch to manual mode if camera fails
-      setScanMode('manual');
       toast({
         title: "Camera Access Error",
-        description: "Unable to access camera. Please try manual entry.",
+        description: "Unable to access camera. Please allow camera permissions and try again.",
         variant: "destructive",
       });
     }
@@ -200,52 +189,25 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
 
   const handleClose = () => {
     stopCamera();
-    setQrCode("");
     onClose();
   };
 
-  const switchToManual = () => {
-    stopCamera();
-    setScanMode('manual');
-  };
-
-  const switchToCamera = () => {
-    setScanMode('camera');
-    setQrCode("");
-  };
-
-  // Combined effect to handle modal state changes
+  // Handle modal state changes
   useEffect(() => {
     if (isOpen) {
       // Reset states when modal opens
-      setScanMode('camera');
-      setQrCode("");
       setIsSearching(false);
       
-      // Small delay to ensure DOM is ready and state is set
+      // Small delay to ensure DOM is ready
       setTimeout(() => {
         startCamera();
       }, 150);
     } else {
       // Cleanup when modal closes
       stopCamera();
-      setScanMode('camera'); // Reset to camera mode for next time
-      setQrCode("");
       setIsSearching(false);
     }
   }, [isOpen]);
-
-  // Handle scan mode changes when modal is already open
-  useEffect(() => {
-    if (isOpen && scanMode === 'camera') {
-      // Only start camera if we're switching to camera mode while modal is open
-      setTimeout(() => {
-        startCamera();
-      }, 100);
-    } else if (scanMode === 'manual') {
-      stopCamera();
-    }
-  }, [scanMode]); // Only depend on scanMode, not isOpen
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -257,102 +219,40 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
           </DialogTitle>
         </DialogHeader>
 
-        {/* Mode Toggle Buttons */}
-        <div className="flex gap-2 mb-4">
-          <Button
-            type="button"
-            variant={scanMode === 'camera' ? 'default' : 'outline'}
-            onClick={switchToCamera}
-            className="flex items-center gap-2 flex-1"
-            disabled={isSearching}
-          >
-            <Camera className="h-4 w-4" />
-            Camera
-          </Button>
-          <Button
-            type="button"
-            variant={scanMode === 'manual' ? 'default' : 'outline'}
-            onClick={switchToManual}
-            className="flex items-center gap-2 flex-1"
-            disabled={isSearching}
-          >
-            <Keyboard className="h-4 w-4" />
-            Manual
-          </Button>
-        </div>
-
-        {scanMode === 'camera' ? (
-          <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-sm text-muted-foreground mb-4">
-                Position the QR code within the camera view to scan automatically
-              </p>
-              <div
-                id={scannerElementId}
-                className="w-full max-w-sm mx-auto border rounded-lg overflow-hidden"
-              />
-              {isScanning && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={stopCamera}
-                  className="mt-4"
-                >
-                  <X className="h-4 w-4 mr-2" />
-                  Stop Camera
-                </Button>
-              )}
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="qrCode">Enter QR Code</Label>
-              <Input
-                id="qrCode"
-                type="text"
-                placeholder="Enter the code from the QR scanner"
-                value={qrCode}
-                onChange={(e) => setQrCode(e.target.value)}
-                className="text-center text-lg font-mono"
-                autoFocus
-              />
-            </div>
-            
-            <div className="flex gap-3 justify-end">
+        <div className="space-y-4">
+          <div className="text-center">
+            <p className="text-sm text-muted-foreground mb-4">
+              Position the QR code within the camera view to scan automatically
+            </p>
+            <div
+              id={scannerElementId}
+              className="w-full max-w-sm mx-auto border rounded-lg overflow-hidden"
+            />
+            {isScanning && (
               <Button
                 type="button"
                 variant="outline"
-                onClick={handleClose}
-                disabled={isSearching}
+                onClick={stopCamera}
+                className="mt-4"
               >
-                Cancel
+                <X className="h-4 w-4 mr-2" />
+                Stop Camera
               </Button>
-              <Button
-                type="submit"
-                disabled={isSearching || !qrCode.trim()}
-                className="flex items-center gap-2 bg-navy hover:bg-navy/90 text-white"
-              >
-                <QrCode className="h-4 w-4" />
-                {isSearching ? "Searching..." : "Find Item"}
-              </Button>
-            </div>
-          </form>
-        )}
-
-        {/* Common cancel button for camera mode */}
-        {scanMode === 'camera' && (
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleClose}
-              disabled={isSearching}
-            >
-              Cancel
-            </Button>
+            )}
           </div>
-        )}
+        </div>
+
+        {/* Cancel button */}
+        <div className="flex justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleClose}
+            disabled={isSearching}
+          >
+            Cancel
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
