@@ -409,6 +409,7 @@ export default function NewDashboard() {
     console.log("Item found via QR scan:", item, "Location:", location);
     setSelectedItem(item);
     setSelectedLocation(location);
+    setFromQRScan(fromQRScan);
     setShowQRCodeModal(false);
     setIsModalOpen(true);
   };
