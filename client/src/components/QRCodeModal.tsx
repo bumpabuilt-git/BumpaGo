@@ -181,15 +181,21 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
 
       // Wait for DOM element to be ready
       let attempts = 0;
-      while (attempts < 20) {
-        const element = document.getElementById(scannerElementId);
-        if (element) break;
-        await new Promise(resolve => setTimeout(resolve, 50));
+      let element = null;
+      while (attempts < 30) {
+        element = document.getElementById(scannerElementId);
+        if (element) {
+          console.log("Scanner element found after", attempts, "attempts");
+          break;
+        }
+        console.log("Waiting for scanner element, attempt", attempts + 1);
+        await new Promise(resolve => setTimeout(resolve, 100));
         attempts++;
       }
 
-      if (attempts >= 20) {
-        throw new Error("Scanner element not found");
+      if (!element) {
+        console.error("Scanner element not found after 30 attempts");
+        throw new Error("Scanner element not found. Please try closing and reopening the scanner.");
       }
 
       // Cleanup existing scanner
@@ -296,35 +302,37 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         <div className="space-y-4">
           <div className="text-center">
             {isInitializing ? (
-              <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  Requesting camera access...
-                </p>
-                <div className="w-full max-w-sm mx-auto h-64 border rounded-lg flex items-center justify-center bg-muted">
+              <p className="text-sm text-muted-foreground mb-4">
+                Requesting camera access...
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground mb-4">
+                Position the QR code within the camera view to scan automatically
+              </p>
+            )}
+            
+            <div className="relative w-full max-w-sm mx-auto border rounded-lg overflow-hidden min-h-[250px]">
+              {isInitializing && (
+                <div className="absolute inset-0 flex items-center justify-center bg-muted z-10">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-navy"></div>
                 </div>
-              </div>
-            ) : (
-              <>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Position the QR code within the camera view to scan automatically
-                </p>
-                <div
-                  id={scannerElementId}
-                  className="w-full max-w-sm mx-auto border rounded-lg overflow-hidden min-h-[250px]"
-                />
-                {isScanning && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={stopCamera}
-                    className="mt-4"
-                  >
-                    <X className="h-4 w-4 mr-2" />
-                    Stop Camera
-                  </Button>
-                )}
-              </>
+              )}
+              <div
+                id={scannerElementId}
+                className="w-full h-full min-h-[250px]"
+              />
+            </div>
+            
+            {isScanning && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={stopCamera}
+                className="mt-4"
+              >
+                <X className="h-4 w-4 mr-2" />
+                Stop Camera
+              </Button>
             )}
           </div>
         </div>
