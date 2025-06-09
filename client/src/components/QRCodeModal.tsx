@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { QrCode, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { Html5QrcodeScanner } from "html5-qrcode";
+import { Html5QrcodeScanner, Html5Qrcode } from "html5-qrcode";
 import { useLocation } from "wouter";
 
 interface QRCodeModalProps {
@@ -22,6 +22,56 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
   const observerRef = useRef<MutationObserver | null>(null);
   const scannerElementId = "qr-scanner";
+  const [availableCameras, setAvailableCameras] = useState<Array<{id: string, label: string}>>([]);
+  const [selectedCameraId, setSelectedCameraId] = useState<string>("");
+
+  // Get available cameras
+  const getCameras = async () => {
+    try {
+      const cameras = await Html5Qrcode.getCameras();
+      console.log("Available cameras:", cameras);
+      const cameraList = cameras.map(camera => ({
+        id: camera.id,
+        label: camera.label || `Camera ${camera.id}`
+      }));
+      setAvailableCameras(cameraList);
+      
+      // Select back camera by default if available
+      const backCamera = cameraList.find(cam => 
+        cam.label.toLowerCase().includes('back') || 
+        cam.label.toLowerCase().includes('rear') ||
+        cam.label.toLowerCase().includes('environment')
+      );
+      
+      if (backCamera) {
+        setSelectedCameraId(backCamera.id);
+      } else if (cameraList.length > 0) {
+        setSelectedCameraId(cameraList[0].id);
+      }
+    } catch (error) {
+      console.error("Error getting cameras:", error);
+    }
+  };
+
+  // Switch camera
+  const switchCamera = async (cameraId: string) => {
+    if (scannerRef.current && isScanning) {
+      try {
+        setSelectedCameraId(cameraId);
+        // Stop current scanner
+        await scannerRef.current.clear();
+        
+        // Restart with new camera
+        setTimeout(() => {
+          initializeScanner();
+        }, 100);
+      } catch (error) {
+        console.error("Error switching camera:", error);
+      }
+    } else {
+      setSelectedCameraId(cameraId);
+    }
+  };
 
   // Process QR code from camera scan
   const processQRCode = async (code: string) => {
@@ -128,6 +178,9 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     try {
       setIsInitializing(true);
 
+      // Get available cameras first
+      await getCameras();
+      
       // Check camera permissions first unless skipped
       if (!skipPermissionCheck) {
         console.log("Checking camera permissions...");
@@ -381,6 +434,27 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
               <p className="text-sm text-muted-foreground mb-4">
                 Position the QR code within the camera view to scan automatically
               </p>
+            )}
+            
+            {/* Custom Camera Selector */}
+            {availableCameras.length > 1 && isScanning && (
+              <div className="mb-4">
+                <label htmlFor="camera-select" className="block text-sm font-medium text-gray-700 mb-2">
+                  Select Camera ({availableCameras.length} available)
+                </label>
+                <select
+                  id="camera-select"
+                  value={selectedCameraId}
+                  onChange={(e) => switchCamera(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  {availableCameras.map((camera) => (
+                    <option key={camera.id} value={camera.id}>
+                      {camera.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             )}
             
             <div className="relative w-full max-w-sm mx-auto border rounded-lg overflow-hidden min-h-[250px]">
