@@ -523,13 +523,13 @@ export default function CollectionConfirmationModal({
                 // Clear QR code data from context and URL
                 clearPendingData();
                 
-                // Remove QR parameter from URL
+                // Remove QR parameter from URL and navigate to clean URL
                 const url = new URL(window.location.href);
                 url.searchParams.delete('qr');
-                window.history.replaceState({}, '', url.toString());
                 
-                // Call the original close handler
-                onClose();
+                // Use window.location.href to trigger a proper navigation
+                // This ensures the Dashboard's useEffect recognizes the URL change
+                window.location.href = url.toString();
               }}
               tabIndex={-1}
             >

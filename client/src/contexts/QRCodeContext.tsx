@@ -75,6 +75,10 @@ export function QRCodeProvider({ children }: { children: ReactNode }) {
     setPendingQRCode(null);
     setPendingItem(null);
     setPendingModalData(null);
+    // Clear processed QR codes to allow re-scanning
+    setProcessedQRCodes(new Set());
+    // Clear localStorage
+    localStorage.removeItem('pendingQrCode');
   };
 
   return (
