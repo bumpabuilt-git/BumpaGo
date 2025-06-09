@@ -178,12 +178,22 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       }
 
       const data = await response.json();
-      console.log("Item found:", data);
+      console.log("Item found - full response:", data);
+      console.log("Item found - has item:", !!data.item);
+      console.log("Item found - has location:", !!data.location);
+      console.log("Item found - data structure:", Object.keys(data));
       
       if (data.item && data.location) {
+        console.log("Successfully found item and location, calling onItemFound");
         onItemFound(data.item, data.location, true);
         onClose();
       } else {
+        console.error("Missing item or location data:", { 
+          hasItem: !!data.item, 
+          hasLocation: !!data.location,
+          itemKeys: data.item ? Object.keys(data.item) : "no item",
+          locationKeys: data.location ? Object.keys(data.location) : "no location"
+        });
         toast({
           title: "Error",
           description: "Invalid item data received. Please try again.",
