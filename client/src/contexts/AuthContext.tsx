@@ -91,6 +91,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           
           const userCredential = await signUpUser(email, password);
           
+          // Capture referral code from URL
+          const referralCode = urlParams.get('ref');
+          console.log("AuthContext: Referral code from URL:", referralCode);
+          
           const userData = {
             firebaseUid: userCredential.user.uid,
             firstName: "", // Will be filled during onboarding
@@ -99,6 +103,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             dateOfBirth: dateOfBirth || "", // Date of birth from signup form
             zipcode: zipCode || "", // Zipcode from signup form
             qrCode: finalQRCode || undefined, // Include QR code if present
+            referralCode: referralCode || undefined, // Include referral code if present
           };
           
           console.log("AuthContext: Creating new user document:", JSON.stringify(userData, null, 2));

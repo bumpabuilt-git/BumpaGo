@@ -413,10 +413,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("=== USER CREATION DEBUG ===");
       console.log("Raw request body:", JSON.stringify(req.body, null, 2));
       
-      // Extract QR code from request body if present
-      const { qrCode, ...userData } = req.body;
+      // Extract QR code and referral code from request body if present
+      const { qrCode, referralCode, ...userData } = req.body;
       console.log("=== QR CODE DEBUG ===");
       console.log("QR code from signup request body:", qrCode);
+      console.log("Referral code from signup request body:", referralCode);
       console.log("Full request body keys:", Object.keys(req.body));
       console.log("=== END QR CODE DEBUG ===");
       
@@ -437,6 +438,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Parsed user data:", JSON.stringify(parsedUserData, null, 2));
       const user = await storage.createUser(parsedUserData);
       console.log("Created user result:", JSON.stringify(user, null, 2));
+      
+      // Process referral if provided
+      try {
+        if (referralCode) {
+          console.log("Processing referral code for new user:", referralCode);
+          
+          // Validate referral code and get referrer
+          const referrer = await storage.getUserByReferralCode(referralCode);
+          if (referrer) {
+            console.log("Valid referral code, creating referral record");
+            
+            // Create referral record
+            const expiresAt = new Date();
+            expiresAt.setDate(expiresAt.getDate() + 30); // 30 days
+            
+            await storage.createReferral({
+              referrerUserId: referrer.id,
+              referredUserId: user.id,
+              status: 'pending',
+              expiresAt
+            });
+            
+            console.log("Referral record created successfully for new user");
+          } else {
+            console.log("Invalid referral code provided for new user:", referralCode);
+          }
+        }
+      } catch (referralError) {
+        console.error("Error processing referral for new user:", referralError);
+        // Don't fail user creation if referral processing fails
+      }
       
       // Send welcome email to new users
       try {
