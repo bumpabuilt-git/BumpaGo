@@ -105,7 +105,7 @@ export default function NewDashboard() {
       
       // Check for collection completion after a brief delay to allow queries to refresh
       setTimeout(async () => {
-        await checkCollectionCompletion(variables.profileId);
+        await checkCollectionCompletion(variables.profileId, variables.itemId);
       }, 500);
     },
     onError: (error: any) => {
@@ -287,10 +287,10 @@ export default function NewDashboard() {
     window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
   };
 
-  // Check if a profile has completed all non-exclusive items in any hunt they have collections for
-  const checkCollectionCompletion = async (profileId: number) => {
+  // Check if a profile has completed all non-exclusive items in a specific hunt
+  const checkCollectionCompletion = async (profileId: number, collectedItemId?: number) => {
     try {
-      console.log('Checking collection completion for profile:', profileId);
+      console.log('Checking collection completion for profile:', profileId, 'item:', collectedItemId);
       
       // Get fresh data from server
       const [collectionsResponse, itemsResponse, huntsResponse] = await Promise.all([
@@ -322,33 +322,48 @@ export default function NewDashboard() {
       console.log('All items:', allItems.length);
       console.log('All hunts:', allHunts.length);
       
-      // Group collections by hunt
-      const collectionsByHunt: { [huntId: number]: any[] } = {};
-      profileCollections.forEach((collection: any) => {
-        if (collection.photoStatus === 'approved') {
-          // Find which hunt this item belongs to
-          const item = allItems.find((item: any) => item.id === collection.itemId);
-          if (item) {
-            const huntId = item.huntId;
-            if (!collectionsByHunt[huntId]) {
-              collectionsByHunt[huntId] = [];
-            }
-            collectionsByHunt[huntId].push(collection);
-          }
+      // If we have a collected item ID, only check that hunt
+      let huntsToCheck: number[] = [];
+      if (collectedItemId) {
+        const collectedItem = allItems.find((item: any) => item.id === collectedItemId);
+        if (collectedItem) {
+          huntsToCheck = [collectedItem.huntId];
+          console.log(`Checking only hunt ${collectedItem.huntId} for item ${collectedItemId}`);
         }
-      });
+      } else {
+        // Fall back to checking all hunts that have collections
+        const collectionsByHunt: { [huntId: number]: any[] } = {};
+        profileCollections.forEach((collection: any) => {
+          if (collection.photoStatus === 'approved') {
+            const item = allItems.find((item: any) => item.id === collection.itemId);
+            if (item) {
+              const huntId = item.huntId;
+              if (!collectionsByHunt[huntId]) {
+                collectionsByHunt[huntId] = [];
+              }
+              collectionsByHunt[huntId].push(collection);
+            }
+          }
+        });
+        huntsToCheck = Object.keys(collectionsByHunt).map(id => parseInt(id));
+      }
       
-      console.log('Collections grouped by hunt:', collectionsByHunt);
+      console.log('Hunts to check:', huntsToCheck);
       
-      // Check each hunt for completion
-      for (const huntIdStr in collectionsByHunt) {
-        const huntId = parseInt(huntIdStr);
-        const huntCollections = collectionsByHunt[huntId];
+      // Check each specified hunt for completion
+      for (const huntId of huntsToCheck) {
         const hunt = allHunts.find((h: any) => h.id === huntId);
         if (!hunt || !hunt.isActive) {
           console.log(`Skipping inactive hunt ${huntId}`);
           continue;
         }
+        
+        // Get approved collections for this hunt
+        const huntCollections = profileCollections.filter((collection: any) => {
+          if (collection.photoStatus !== 'approved') return false;
+          const item = allItems.find((item: any) => item.id === collection.itemId);
+          return item && item.huntId === huntId;
+        });
         
         // Get non-exclusive items for this hunt
         const huntItems = allItems.filter((item: any) => 
