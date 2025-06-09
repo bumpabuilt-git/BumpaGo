@@ -607,12 +607,16 @@ export default function NewDashboard() {
         <TabsContent value="leaderboard" className="m-0">
           <div className="container mx-auto px-4 py-6 space-y-6">
             <Leaderboard huntId={currentHuntId} userProfiles={profiles} />
-            {user && userData && (
-              <ReferralShare userId={userData.id} />
-            )}
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Refer Friends Section - Outside of tabs */}
+      {user && userData && (
+        <div className="container mx-auto px-4 py-6">
+          <ReferralShare userId={userData.id} />
+        </div>
+      )}
 
       {/* SEO Content Section */}
       <section className="mt-4 px-4 w-full text-left text-sm text-gray-700">

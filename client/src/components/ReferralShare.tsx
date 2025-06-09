@@ -62,7 +62,7 @@ export function ReferralShare({ userId }: ReferralShareProps) {
       try {
         await navigator.share({
           title: 'Join BumpaGo Scavenger Hunt!',
-          text: 'Join me on an exciting scavenger hunt adventure! Collect digital miniatures while exploring local businesses.',
+          text: 'Join me on an exciting scavenger hunt adventure! Collect miniatures while exploring local businesses.',
           url: referralUrl,
         });
       } catch (err) {
