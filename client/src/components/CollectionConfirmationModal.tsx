@@ -519,7 +519,18 @@ export default function CollectionConfirmationModal({
           <div className="flex justify-end flex-shrink-0 p-2 pb-0">
             <DialogPrimitive.Close
               className="opacity-70 hover:opacity-100 transition-opacity focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
-              onClick={() => onClose()}
+              onClick={() => {
+                // Clear QR code data from context and URL
+                clearPendingData();
+                
+                // Remove QR parameter from URL
+                const url = new URL(window.location.href);
+                url.searchParams.delete('qr');
+                window.history.replaceState({}, '', url.toString());
+                
+                // Call the original close handler
+                onClose();
+              }}
               tabIndex={-1}
             >
               <X className="h-5 w-5 text-gray-700" />
