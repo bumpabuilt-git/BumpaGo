@@ -61,7 +61,7 @@ export default function NewDashboard() {
 
   // Check if there are other profiles that haven't collected this item yet
   const checkIfOtherProfilesNeedItem = async (itemId: number): Promise<boolean> => {
-    if (!profiles || profiles.length <= 1) {
+    if (!profiles || !Array.isArray(profiles) || profiles.length <= 1) {
       return false; // Only one profile or no profiles, so close modal
     }
 
@@ -89,7 +89,7 @@ export default function NewDashboard() {
 
   // Get the next profile that hasn't collected this item
   const getNextUncollectedProfile = async (itemId: number) => {
-    if (!profiles || profiles.length <= 1) {
+    if (!profiles || !Array.isArray(profiles) || profiles.length <= 1) {
       return null;
     }
 
@@ -157,23 +157,29 @@ export default function NewDashboard() {
         description: "Item collected successfully!",
       });
       
-      // Check if there are other profiles that haven't collected this item yet
-      const shouldKeepModalOpen = await checkIfOtherProfilesNeedItem(variables.itemId);
-      
-      if (!shouldKeepModalOpen) {
-        // Close the modal only if no other profiles need this item
-        handleCloseModal();
-      } else {
-        // Keep modal open but switch to the next uncollected profile
-        const nextProfile = await getNextUncollectedProfile(variables.itemId);
-        if (nextProfile) {
-          setSelectedProfileId(nextProfile.id);
-          toast({
-            title: "Collect for another profile?",
-            description: `${nextProfile.firstName} ${nextProfile.lastName} hasn't collected this item yet.`,
-          });
+      // Wait a brief moment for the database to update before checking
+      setTimeout(async () => {
+        // Check if there are other profiles that haven't collected this item yet
+        const shouldKeepModalOpen = await checkIfOtherProfilesNeedItem(variables.itemId);
+        
+        if (!shouldKeepModalOpen) {
+          // Close the modal only if no other profiles need this item
+          handleCloseModal();
+        } else {
+          // Keep modal open but switch to the next uncollected profile
+          const nextProfile = await getNextUncollectedProfile(variables.itemId);
+          if (nextProfile) {
+            setSelectedProfileId(nextProfile.id);
+            toast({
+              title: "Collect for another profile?",
+              description: `${nextProfile.firstName} ${nextProfile.lastName} hasn't collected this item yet.`,
+            });
+          } else {
+            // If no next profile found, close the modal
+            handleCloseModal();
+          }
         }
-      }
+      }, 300);
       
       // Check for collection completion after a brief delay to allow queries to refresh
       setTimeout(async () => {
