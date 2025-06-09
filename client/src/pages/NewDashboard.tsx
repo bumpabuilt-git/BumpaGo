@@ -6,6 +6,7 @@ import CollectionConfirmationModal from "@/components/CollectionConfirmationModa
 import QRCodeModal from "@/components/QRCodeModal";
 import ManageHunters from "@/components/ManageHunters";
 import CompletionModal from "@/components/CompletionModal";
+import { ReferralShare } from "@/components/ReferralShare";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy, ChevronDown } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -527,7 +528,12 @@ export default function NewDashboard() {
         </TabsContent>
 
         <TabsContent value="leaderboard" className="m-0">
-          <Leaderboard huntId={currentHuntId} userProfiles={profiles} />
+          <div className="container mx-auto px-4 py-6 space-y-6">
+            <Leaderboard huntId={currentHuntId} userProfiles={profiles} />
+            {user && userData && (
+              <ReferralShare userId={userData.id} />
+            )}
+          </div>
         </TabsContent>
       </Tabs>
 

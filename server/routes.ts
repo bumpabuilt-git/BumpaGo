@@ -878,7 +878,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         birthYear, 
         collectorFirstName, 
         collectorLastInitial, 
-        itemId 
+        itemId,
+        referralCode
       } = req.body;
 
       // Check rate limiting to prevent duplicate submissions
@@ -945,6 +946,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const collection = await storage.createCollection(collectionData);
       console.log("Collection created with ID:", collection.id);
+
+      // Process referral if provided
+      try {
+        if (referralCode) {
+          console.log("Processing referral code:", referralCode);
+          
+          // Validate referral code and get referrer
+          const referrer = await storage.getUserByReferralCode(referralCode);
+          if (referrer) {
+            console.log("Valid referral code, creating referral record");
+            
+            // Create referral record
+            const expiresAt = new Date();
+            expiresAt.setDate(expiresAt.getDate() + 30); // 30 days
+            
+            await storage.createReferral({
+              referrerUserId: referrer.id,
+              referredUserId: user.id,
+              status: 'pending',
+              expiresAt
+            });
+            
+            console.log("Referral record created successfully");
+          } else {
+            console.log("Invalid referral code provided:", referralCode);
+          }
+        }
+      } catch (referralError) {
+        console.error("Error processing referral:", referralError);
+        // Don't fail guest creation if referral processing fails
+      }
 
       // Send welcome email to new guest users
       try {
