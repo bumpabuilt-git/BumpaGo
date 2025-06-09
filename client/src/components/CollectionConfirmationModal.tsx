@@ -322,6 +322,10 @@ export default function CollectionConfirmationModal({
     console.log("Collector info validated, creating guest user and collection");
     
     try {
+      // Capture referral code from URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const referralCode = urlParams.get('ref');
+      
       const guestCollectionData = {
         email: guestEmail,
         birthMonth,
@@ -329,7 +333,8 @@ export default function CollectionConfirmationModal({
         birthYear,
         collectorFirstName,
         collectorLastInitial,
-        itemId: item?.id
+        itemId: item?.id,
+        referralCode: referralCode || undefined
       };
 
       console.log("Creating guest collection with data:", guestCollectionData);
