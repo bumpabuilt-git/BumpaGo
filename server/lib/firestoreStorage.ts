@@ -4,7 +4,8 @@ import type {
   User, InsertUser, Profile, InsertProfile, Location, InsertLocation,
   Hunt, InsertHunt, Item, InsertItem,
   Collection, InsertCollection, HuntCompletion, InsertHuntCompletion,
-  RaffleEntry, InsertRaffleEntry, RaffleResult, InsertRaffleResult 
+  RaffleEntry, InsertRaffleEntry, RaffleResult, InsertRaffleResult,
+  Referral, InsertReferral
 } from "@shared/schema";
 
 export class FirestoreStorage implements IStorage {
@@ -2095,6 +2096,248 @@ export class FirestoreStorage implements IStorage {
       
     } catch (error: any) {
       console.error('Firestore: Error fetching collections with details:', error.message);
+      throw error;
+    }
+  }
+
+  // Referral methods
+  async generateReferralCode(userId: number): Promise<string> {
+    try {
+      // Check if user already has a referral code
+      const userDoc = await collections.users.doc(userId.toString()).get();
+      const userData = userDoc.data();
+      
+      if (userData?.referralCode) {
+        return userData.referralCode;
+      }
+      
+      // Generate a unique referral code
+      let referralCode: string;
+      let isUnique = false;
+      
+      while (!isUnique) {
+        referralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+        
+        // Check if this code already exists
+        const existingSnapshot = await collections.users
+          .where('referralCode', '==', referralCode)
+          .limit(1)
+          .get();
+        
+        if (existingSnapshot.empty) {
+          isUnique = true;
+        }
+      }
+      
+      // Update user with referral code
+      await collections.users.doc(userId.toString()).update({
+        referralCode: referralCode!
+      });
+      
+      return referralCode!;
+    } catch (error) {
+      console.error("Error generating referral code:", error);
+      throw error;
+    }
+  }
+
+  async getUserByReferralCode(referralCode: string): Promise<User | undefined> {
+    try {
+      console.log("Firestore: Looking up user by referral code:", referralCode);
+      const snapshot = await collections.users
+        .where('referralCode', '==', referralCode)
+        .limit(1)
+        .get();
+      
+      if (snapshot.empty) {
+        console.log("Firestore: No user found with referral code:", referralCode);
+        return undefined;
+      }
+      
+      const doc = snapshot.docs[0];
+      const data = doc.data();
+      
+      return {
+        id: parseInt(doc.id),
+        firebaseUid: data.firebaseUid,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        dateOfBirth: data.dateOfBirth,
+        zipcode: data.zipcode,
+        roles: data.roles || ['participant'],
+        status: data.status || 'active',
+        requiresPasswordReset: data.requiresPasswordReset || false,
+        emailValidated: data.emailValidated || false,
+        emailValidationCode: data.emailValidationCode || null,
+        emailValidationExpiry: data.emailValidationExpiry || null,
+        currentHunt: data.currentHunt || null,
+        emailPreferences: data.emailPreferences || {},
+        referralCode: data.referralCode || null,
+        createdAt: data.createdAt?.toDate()
+      } as User;
+    } catch (error) {
+      console.error("Error looking up user by referral code:", error);
+      throw error;
+    }
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    try {
+      console.log("Firestore: Looking up user by email:", email);
+      const snapshot = await collections.users
+        .where('email', '==', email)
+        .limit(1)
+        .get();
+      
+      if (snapshot.empty) {
+        console.log("Firestore: No user found with email:", email);
+        return undefined;
+      }
+      
+      const doc = snapshot.docs[0];
+      const data = doc.data();
+      
+      return {
+        id: parseInt(doc.id),
+        firebaseUid: data.firebaseUid,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        dateOfBirth: data.dateOfBirth,
+        zipcode: data.zipcode,
+        roles: data.roles || ['participant'],
+        status: data.status || 'active',
+        requiresPasswordReset: data.requiresPasswordReset || false,
+        emailValidated: data.emailValidated || false,
+        emailValidationCode: data.emailValidationCode || null,
+        emailValidationExpiry: data.emailValidationExpiry || null,
+        currentHunt: data.currentHunt || null,
+        emailPreferences: data.emailPreferences || {},
+        referralCode: data.referralCode || null,
+        createdAt: data.createdAt?.toDate()
+      } as User;
+    } catch (error) {
+      console.error("Error looking up user by email:", error);
+      throw error;
+    }
+  }
+
+  async createReferral(referral: InsertReferral): Promise<Referral> {
+    try {
+      console.log("Firestore: Creating referral:", referral);
+      
+      const docRef = await collections.referrals.add({
+        ...referral,
+        createdAt: FieldValue.serverTimestamp()
+      });
+      
+      const doc = await docRef.get();
+      const data = doc.data();
+      
+      return {
+        id: parseInt(doc.id),
+        referrerUserId: data?.referrerUserId,
+        referredUserId: data?.referredUserId,
+        status: data?.status || 'pending',
+        createdAt: data?.createdAt?.toDate(),
+        completedAt: data?.completedAt?.toDate() || null,
+        expiresAt: data?.expiresAt?.toDate()
+      } as Referral;
+    } catch (error) {
+      console.error("Error creating referral:", error);
+      throw error;
+    }
+  }
+
+  async completeReferral(referredUserId: number): Promise<void> {
+    try {
+      console.log("Firestore: Completing referral for user:", referredUserId);
+      
+      // Find pending referral for this user
+      const snapshot = await collections.referrals
+        .where('referredUserId', '==', referredUserId)
+        .where('status', '==', 'pending')
+        .limit(1)
+        .get();
+      
+      if (snapshot.empty) {
+        console.log("Firestore: No pending referral found for user:", referredUserId);
+        return;
+      }
+      
+      const referralDoc = snapshot.docs[0];
+      const referralData = referralDoc.data();
+      
+      // Check if referral hasn't expired
+      const now = new Date();
+      const expiresAt = referralData.expiresAt?.toDate();
+      
+      if (expiresAt && now > expiresAt) {
+        console.log("Firestore: Referral has expired, marking as expired");
+        await referralDoc.ref.update({
+          status: 'expired'
+        });
+        return;
+      }
+      
+      // Mark referral as completed
+      await referralDoc.ref.update({
+        status: 'completed',
+        completedAt: FieldValue.serverTimestamp()
+      });
+      
+      // Add bonus raffle entry for the referrer
+      const referrerUserId = referralData.referrerUserId;
+      
+      // Get referrer's first active profile
+      const profilesSnapshot = await collections.profiles
+        .where('userId', '==', referrerUserId)
+        .orderBy('createdAt', 'asc')
+        .limit(1)
+        .get();
+      
+      if (!profilesSnapshot.empty) {
+        const firstProfile = profilesSnapshot.docs[0];
+        const profileData = firstProfile.data();
+        
+        // Create bonus raffle entry
+        await collections.raffleEntries.add({
+          profileId: profileData.id,
+          entryType: 'referral_bonus',
+          validated: true,
+          timestamp: FieldValue.serverTimestamp()
+        });
+        
+        console.log("Firestore: Added bonus raffle entry for referrer profile:", profileData.id);
+      }
+      
+      console.log("Firestore: Successfully completed referral for user:", referredUserId);
+    } catch (error) {
+      console.error("Error completing referral:", error);
+      throw error;
+    }
+  }
+
+  async expireOldReferrals(): Promise<void> {
+    try {
+      console.log("Firestore: Expiring old referrals");
+      
+      const now = new Date();
+      const snapshot = await collections.referrals
+        .where('status', '==', 'pending')
+        .where('expiresAt', '<', now)
+        .get();
+      
+      const batch = adminDb.batch();
+      snapshot.docs.forEach(doc => {
+        batch.update(doc.ref, { status: 'expired' });
+      });
+      
+      await batch.commit();
+      console.log(`Firestore: Expired ${snapshot.size} old referrals`);
+    } catch (error) {
+      console.error("Error expiring old referrals:", error);
       throw error;
     }
   }

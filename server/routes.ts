@@ -1078,6 +1078,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail the collection creation if hunt update fails
       }
       
+      // Check if this is the user's first collection and complete any pending referrals
+      try {
+        const profile = await storage.getProfile(profileId);
+        if (profile) {
+          const userCollections = await storage.getCollectionsByProfile(profileId);
+          
+          // If this is the first collection (length will be 1 after creation)
+          if (userCollections.length === 1) {
+            console.log("First collection for user, checking for pending referrals");
+            await storage.completeReferral(profile.userId);
+          }
+        }
+      } catch (referralError) {
+        console.error("Error completing referral:", referralError);
+        // Don't fail the collection creation if referral completion fails
+      }
+      
       res.json(collection);
     } catch (error) {
       console.error("=== COLLECTION CREATION ERROR ===");
@@ -2933,6 +2950,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error deleting email job:", error);
       res.status(500).json({ message: "Failed to delete email job" });
+    }
+  });
+
+  // Referral routes
+  app.get("/api/referrals/code/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const referralCode = await storage.generateReferralCode(userId);
+      res.json({ referralCode });
+    } catch (error) {
+      console.error("Error generating referral code:", error);
+      res.status(500).json({ message: "Failed to generate referral code" });
+    }
+  });
+
+  app.post("/api/referrals/check", async (req, res) => {
+    try {
+      const { email, referralCode } = req.body;
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.json({ 
+          canRefer: false, 
+          reason: "User already exists" 
+        });
+      }
+      
+      // Validate referral code
+      const referrer = await storage.getUserByReferralCode(referralCode);
+      if (!referrer) {
+        return res.json({ 
+          canRefer: false, 
+          reason: "Invalid referral code" 
+        });
+      }
+      
+      res.json({ 
+        canRefer: true, 
+        referrerId: referrer.id 
+      });
+    } catch (error) {
+      console.error("Error checking referral:", error);
+      res.status(500).json({ message: "Failed to check referral" });
+    }
+  });
+
+  app.post("/api/referrals/create", async (req, res) => {
+    try {
+      const { referrerUserId, referredUserId } = req.body;
+      
+      // Set expiration to 30 days from now
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 30);
+      
+      const referral = await storage.createReferral({
+        referrerUserId,
+        referredUserId,
+        status: 'pending',
+        expiresAt
+      });
+      
+      res.json(referral);
+    } catch (error) {
+      console.error("Error creating referral:", error);
+      res.status(500).json({ message: "Failed to create referral" });
     }
   });
 
