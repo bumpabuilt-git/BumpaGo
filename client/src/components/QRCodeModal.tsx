@@ -264,21 +264,29 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       setIsScanning(true);
       setIsInitializing(false);
       
-      // Create new scanner instance
+      // Create new scanner instance with selected camera
+      const config: any = {
+        fps: 10,
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.777778,
+        rememberLastUsedCamera: true,
+        showTorchButtonIfSupported: true,
+        showZoomSliderIfSupported: false,
+        defaultZoomValueIfSupported: 2,
+      };
+
+      // Use specific camera if selected, otherwise use environment facing mode
+      if (selectedCameraId) {
+        config.cameraIdOrConfig = selectedCameraId;
+      } else {
+        config.videoConstraints = {
+          facingMode: "environment"
+        };
+      }
+
       scannerRef.current = new Html5QrcodeScanner(
         scannerElementId,
-        {
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
-          aspectRatio: 1.777778,
-          rememberLastUsedCamera: true,
-          showTorchButtonIfSupported: true,
-          showZoomSliderIfSupported: false,
-          defaultZoomValueIfSupported: 2,
-          videoConstraints: {
-            facingMode: "environment" // Default to back camera
-          }
-        },
+        config,
         false
       );
 
