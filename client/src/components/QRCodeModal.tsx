@@ -141,7 +141,20 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     setIsSearching(true);
     
     try {
-      const response = await fetch(`/api/items/qr/${encodeURIComponent(code)}`);
+      // Extract QR code from URL if it's a full URL
+      let qrCode = code.trim();
+      
+      // Check if it's a full URL ending with /collect/[QR_CODE]
+      if (qrCode.includes('/collect/')) {
+        const parts = qrCode.split('/collect/');
+        if (parts.length === 2 && parts[1]) {
+          qrCode = parts[1];
+          console.log("Extracted QR code from URL:", qrCode, "from:", code);
+        }
+      }
+      
+      console.log("Processing QR code:", qrCode);
+      const response = await fetch(`/api/items/qr/${encodeURIComponent(qrCode)}`);
       
       if (!response.ok) {
         if (response.status === 404) {
