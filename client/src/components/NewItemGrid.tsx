@@ -64,7 +64,39 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
   
   // Filter items by active hunt and only show active items
   const filteredItems = activeHunt && items 
-    ? items.filter((item: any) => item.huntId === activeHunt.id && item.isActive === true) 
+    ? items.filter((item: any) => {
+        // Basic filters
+        if (item.huntId !== activeHunt.id || !item.isActive) return false;
+        
+        // For exclusive items, check if out of stock and not collected
+        if (item.isExclusive && item.quantityAvailable) {
+          const collectionsForThisItem = allCollections?.filter((c: any) => c.itemId === item.id && c.photoStatus === 'approved') || [];
+          const quantityLeft = Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
+          
+          // If no quantity left, check if current profile collected it
+          if (quantityLeft === 0) {
+            let isCollectedByCurrentProfile = false;
+            
+            if (profileId && profileCollections) {
+              // Check authenticated user collections
+              isCollectedByCurrentProfile = profileCollections.some((c: any) => c.itemId === item.id && c.photoStatus === 'approved');
+            } else {
+              // Check guest collections in localStorage
+              try {
+                const guestCollections = JSON.parse(localStorage.getItem('guestCollections') || '[]');
+                isCollectedByCurrentProfile = guestCollections.some((gc: any) => gc.itemId === item.id);
+              } catch (error) {
+                console.error('Error parsing guest collections:', error);
+              }
+            }
+            
+            // Hide if out of stock and not collected by current profile
+            if (!isCollectedByCurrentProfile) return false;
+          }
+        }
+        
+        return true;
+      }) 
     : [];
 
   // Get global collection count for an item (deduplicated by profile)

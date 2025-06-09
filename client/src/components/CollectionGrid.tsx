@@ -36,8 +36,46 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
 
   // Filter items by hunt if huntId is provided, and only show active items
   const filteredItems = huntId 
-    ? items?.filter((item: any) => item.huntId === huntId && item.isActive === true) 
-    : items?.filter((item: any) => item.isActive === true);
+    ? items?.filter((item: any) => {
+        // Basic filters
+        if (item.huntId !== huntId || !item.isActive) return false;
+        
+        // For exclusive items, check if out of stock and not collected
+        if (item.isExclusive && item.quantityAvailable) {
+          const collectionsForThisItem = allCollections?.filter((c: any) => c.itemId === item.id && c.photoStatus === 'approved') || [];
+          const quantityLeft = Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
+          
+          // If no quantity left, check if current profile collected it
+          if (quantityLeft === 0) {
+            const isCollectedByCurrentProfile = collections?.some((c: any) => c.itemId === item.id && c.photoStatus === 'approved') || false;
+            
+            // Hide if out of stock and not collected by current profile
+            if (!isCollectedByCurrentProfile) return false;
+          }
+        }
+        
+        return true;
+      }) 
+    : items?.filter((item: any) => {
+        // Basic filter
+        if (!item.isActive) return false;
+        
+        // For exclusive items, check if out of stock and not collected
+        if (item.isExclusive && item.quantityAvailable) {
+          const collectionsForThisItem = allCollections?.filter((c: any) => c.itemId === item.id && c.photoStatus === 'approved') || [];
+          const quantityLeft = Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
+          
+          // If no quantity left, check if current profile collected it
+          if (quantityLeft === 0) {
+            const isCollectedByCurrentProfile = collections?.some((c: any) => c.itemId === item.id && c.photoStatus === 'approved') || false;
+            
+            // Hide if out of stock and not collected by current profile
+            if (!isCollectedByCurrentProfile) return false;
+          }
+        }
+        
+        return true;
+      });
 
   // Debug logging
   console.log("CollectionGrid - profileId:", profileId);
