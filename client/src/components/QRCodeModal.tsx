@@ -55,21 +55,112 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
 
   // Switch camera
   const switchCamera = async (cameraId: string) => {
+    console.log("Switching to camera:", cameraId);
+    setSelectedCameraId(cameraId);
+    
     if (scannerRef.current && isScanning) {
       try {
-        setSelectedCameraId(cameraId);
         // Stop current scanner
         await scannerRef.current.clear();
+        setIsScanning(false);
         
-        // Restart with new camera
+        // Wait a moment then restart with new camera
         setTimeout(() => {
-          initializeScanner();
-        }, 100);
+          initializeScannerWithCamera(cameraId);
+        }, 200);
       } catch (error) {
         console.error("Error switching camera:", error);
       }
-    } else {
-      setSelectedCameraId(cameraId);
+    }
+  };
+
+  // Initialize scanner with specific camera
+  const initializeScannerWithCamera = async (cameraId: string) => {
+    try {
+      setIsInitializing(true);
+
+      // Wait for DOM element to be ready
+      let attempts = 0;
+      let element = null;
+      while (attempts < 30) {
+        element = document.getElementById(scannerElementId);
+        if (element) {
+          console.log("Scanner element found after", attempts, "attempts");
+          break;
+        }
+        console.log("Waiting for scanner element, attempt", attempts + 1);
+        await new Promise(resolve => setTimeout(resolve, 100));
+        attempts++;
+      }
+
+      if (!element) {
+        console.error("Scanner element not found after 30 attempts");
+        throw new Error("Scanner element not found. Please try closing and reopening the scanner.");
+      }
+
+      // Cleanup existing scanner and clear DOM
+      if (scannerRef.current) {
+        try {
+          scannerRef.current.clear();
+        } catch (error) {
+          // Silently handle cleanup errors
+        }
+      }
+
+      // Clear the scanner element completely
+      const cameraSpecificElement = document.getElementById(scannerElementId);
+      if (cameraSpecificElement) {
+        cameraSpecificElement.innerHTML = '';
+      }
+
+      setIsScanning(true);
+      setIsInitializing(false);
+      
+      // Create new scanner instance with specific camera
+      const config: any = {
+        fps: 10,
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.777778,
+        rememberLastUsedCamera: false, // Don't remember, use our selection
+        showTorchButtonIfSupported: true,
+        showZoomSliderIfSupported: false,
+        defaultZoomValueIfSupported: 2,
+        cameraIdOrConfig: cameraId
+      };
+
+      scannerRef.current = new Html5QrcodeScanner(
+        scannerElementId,
+        config,
+        false
+      );
+
+      // Start scanning
+      console.log("Starting QR scanner render with camera:", cameraId);
+      scannerRef.current.render(
+        (decodedText: string) => {
+          console.log("QR Code scanned:", decodedText);
+          stopCamera();
+          setTimeout(() => {
+            processQRCode(decodedText);
+          }, 100);
+        },
+        (errorMessage: string) => {
+          // Don't log every scan error, just silently continue
+        }
+      );
+      console.log("QR scanner render completed");
+
+    } catch (error: any) {
+      console.error("Error initializing scanner with camera:", error);
+      setIsInitializing(false);
+      setIsScanning(false);
+      
+      toast({
+        title: "Scanner Error",
+        description: error.message || "Failed to initialize camera scanner. Please try again.",
+        variant: "destructive",
+        duration: 5000,
+      });
     }
   };
 
@@ -252,13 +343,19 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         throw new Error("Scanner element not found. Please try closing and reopening the scanner.");
       }
 
-      // Cleanup existing scanner
+      // Cleanup existing scanner and clear DOM
       if (scannerRef.current) {
         try {
           scannerRef.current.clear();
         } catch (error) {
           // Silently handle cleanup errors
         }
+      }
+
+      // Clear the scanner element completely
+      const mainScannerElement = document.getElementById(scannerElementId);
+      if (mainScannerElement) {
+        mainScannerElement.innerHTML = '';
       }
 
       setIsScanning(true);
@@ -269,7 +366,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         fps: 10,
         qrbox: { width: 250, height: 250 },
         aspectRatio: 1.777778,
-        rememberLastUsedCamera: true,
+        rememberLastUsedCamera: false, // Don't remember, use our selection
         showTorchButtonIfSupported: true,
         showZoomSliderIfSupported: false,
         defaultZoomValueIfSupported: 2,
@@ -278,10 +375,12 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       // Use specific camera if selected, otherwise use environment facing mode
       if (selectedCameraId) {
         config.cameraIdOrConfig = selectedCameraId;
+        console.log("Using selected camera:", selectedCameraId);
       } else {
         config.videoConstraints = {
           facingMode: "environment"
         };
+        console.log("Using default environment camera");
       }
 
       scannerRef.current = new Html5QrcodeScanner(
@@ -355,9 +454,9 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       observerRef.current = observer;
 
       // Start observing
-      const scannerElement = document.getElementById(scannerElementId);
-      if (scannerElement) {
-        observer.observe(scannerElement, { childList: true, subtree: true });
+      const observerTargetElement = document.getElementById(scannerElementId);
+      if (observerTargetElement) {
+        observer.observe(observerTargetElement, { childList: true, subtree: true });
       }
     } catch (error: any) {
       console.error("Error initializing scanner:", error);
