@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useQRCode } from "@/contexts/QRCodeContext";
 import { Location, Item, Profile, Collection, Hunt } from "@shared/schema";
 import bumpaBuiltLogo from "@assets/bumpa built toolbox only.png";
 import { createUserWithEmailAndPassword } from "firebase/auth";
@@ -73,6 +74,7 @@ export default function CollectionConfirmationModal({
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { clearPendingData } = useQRCode();
 
   // Email validation function
   const validateEmail = (email: string) => {

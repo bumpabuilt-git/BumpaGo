@@ -2290,26 +2290,35 @@ export class FirestoreStorage implements IStorage {
       // Add bonus raffle entry for the referrer
       const referrerUserId = referralData.referrerUserId;
       
-      // Get referrer's first active profile
-      const profilesSnapshot = await collections.profiles
-        .where('userId', '==', referrerUserId)
-        .orderBy('createdAt', 'asc')
-        .limit(1)
-        .get();
+      // Get referrer user to find their current hunt
+      const referrerDoc = await collections.users.doc(referrerUserId.toString()).get();
+      const referrerData = referrerDoc.data();
       
-      if (!profilesSnapshot.empty) {
-        const firstProfile = profilesSnapshot.docs[0];
-        const profileData = firstProfile.data();
+      if (referrerData && referrerData.currentHunt) {
+        // Get referrer's first active profile
+        const profilesSnapshot = await collections.profiles
+          .where('userId', '==', referrerUserId)
+          .orderBy('createdAt', 'asc')
+          .limit(1)
+          .get();
         
-        // Create bonus raffle entry
-        await collections.raffleEntries.add({
-          profileId: profileData.id,
-          entryType: 'referral_bonus',
-          validated: true,
-          timestamp: FieldValue.serverTimestamp()
-        });
-        
-        console.log("Firestore: Added bonus raffle entry for referrer profile:", profileData.id);
+        if (!profilesSnapshot.empty) {
+          const firstProfile = profilesSnapshot.docs[0];
+          const profileData = firstProfile.data();
+          
+          // Create bonus raffle entry with huntId
+          await collections.raffleEntries.add({
+            profileId: profileData.id,
+            huntId: referrerData.currentHunt,
+            entryType: 'referral_bonus',
+            validated: true,
+            timestamp: FieldValue.serverTimestamp()
+          });
+          
+          console.log("Firestore: Added bonus raffle entry for referrer profile:", profileData.id, "in hunt:", referrerData.currentHunt);
+        }
+      } else {
+        console.log("Firestore: Referrer has no current hunt, cannot create raffle entry");
       }
       
       console.log("Firestore: Successfully completed referral for user:", referredUserId);
