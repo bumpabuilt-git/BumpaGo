@@ -49,6 +49,13 @@
   --navy: 213 94% 20%; /* #1e3a8a - navy blue */
 }
 
+/* Hide Html5QrcodeScanner built-in buttons */
+#html5-qrcode-button-camera-stop,
+#html5-qrcode-button-stop-scanning,
+button[onclick*="stop"] {
+  display: none !important;
+}
+
 /* Trading Card Responsive Typography */
 .trading-card h2 { 
   font-size: calc(1.1rem + 1.1vw); 

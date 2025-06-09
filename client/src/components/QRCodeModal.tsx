@@ -240,6 +240,16 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         }
       );
       console.log("QR scanner render completed");
+      
+      // Hide the built-in stop button after a short delay
+      setTimeout(() => {
+        const stopButtons = document.querySelectorAll('#html5-qrcode-button-camera-stop, #html5-qrcode-button-stop-scanning, button[onclick*="stop"]');
+        stopButtons.forEach(button => {
+          if (button instanceof HTMLElement) {
+            button.style.display = 'none';
+          }
+        });
+      }, 500);
     } catch (error: any) {
       console.error("Error initializing scanner:", error);
       setIsScanning(false);
@@ -326,21 +336,11 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
               )}
               <div
                 id={scannerElementId}
-                className="w-full h-full min-h-[250px]"
+                className="w-full h-full min-h-[250px] [&_button]:hidden [&_#html5-qrcode-button-camera-stop]:hidden [&_#html5-qrcode-button-stop-scanning]:hidden"
               />
             </div>
             
-            {isScanning && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={stopCamera}
-                className="mt-4"
-              >
-                <X className="h-4 w-4 mr-2" />
-                Stop Camera
-              </Button>
-            )}
+
           </div>
         </div>
 
