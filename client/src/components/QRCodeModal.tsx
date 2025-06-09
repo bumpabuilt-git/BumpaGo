@@ -123,53 +123,76 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     }
   };
 
-  const requestCameraPermission = async (): Promise<boolean> => {
-    try {
-      // Request camera permission explicitly
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      // Immediately stop the stream since we just needed permission
-      stream.getTracks().forEach(track => track.stop());
-      return true;
-    } catch (error) {
-      console.error("Camera permission denied:", error);
-      return false;
-    }
-  };
-
-  const startCamera = async () => {
+  const initializeScanner = async (skipPermissionCheck = false) => {
     try {
       setIsInitializing(true);
-      
-      // First check and request camera permissions
-      const hasPermission = await requestCameraPermission();
-      if (!hasPermission) {
-        setIsInitializing(false);
-        toast({
-          title: "Camera Permission Required",
-          description: "Please allow camera access to scan QR codes. You may need to refresh the page after granting permission.",
-          variant: "destructive",
-          duration: 8000,
+
+      // Check camera permissions first unless skipped
+      if (!skipPermissionCheck) {
+        console.log("Checking camera permissions...");
+        
+        // Check if getUserMedia is supported
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Camera access not supported in this browser");
+        }
+
+        // Request camera permission with timeout
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error("Camera permission request timed out")), 8000);
         });
-        return;
+        
+        const mediaPromise = navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: 'environment' } 
+        });
+        
+        try {
+          const stream = await Promise.race([mediaPromise, timeoutPromise]);
+          console.log("Camera access granted");
+          stream.getTracks().forEach(track => track.stop());
+        } catch (permError: any) {
+          console.error("Camera permission error:", permError);
+          setIsInitializing(false);
+          
+          let errorMessage = "Camera access was denied or timed out. Please check your browser settings and allow camera access for this site.";
+          if (permError.name === 'NotFoundError') {
+            errorMessage = "No camera found on this device.";
+          } else if (permError.name === 'NotReadableError') {
+            errorMessage = "Camera is being used by another application.";
+          }
+
+          toast({
+            title: "Camera Permission Required",
+            description: errorMessage,
+            variant: "destructive",
+            duration: 10000,
+            action: (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => initializeScanner(true)}
+              >
+                Try Anyway
+              </Button>
+            ),
+          });
+          return;
+        }
       }
 
       // Wait for DOM element to be ready
-      const waitForElement = () => {
-        return new Promise<void>((resolve) => {
-          const checkElement = () => {
-            const element = document.getElementById(scannerElementId);
-            if (element) {
-              resolve();
-            } else {
-              setTimeout(checkElement, 50);
-            }
-          };
-          checkElement();
-        });
-      };
+      let attempts = 0;
+      while (attempts < 20) {
+        const element = document.getElementById(scannerElementId);
+        if (element) break;
+        await new Promise(resolve => setTimeout(resolve, 50));
+        attempts++;
+      }
 
-      await waitForElement();
+      if (attempts >= 20) {
+        throw new Error("Scanner element not found");
+      }
 
+      // Cleanup existing scanner
       if (scannerRef.current) {
         try {
           scannerRef.current.clear();
@@ -181,15 +204,15 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       setIsScanning(true);
       setIsInitializing(false);
       
-      // Create new scanner instance with optimized settings
+      // Create new scanner instance
       scannerRef.current = new Html5QrcodeScanner(
         scannerElementId,
         {
           fps: 10,
           qrbox: { width: 250, height: 250 },
           aspectRatio: 1.777778,
-          rememberLastUsedCamera: true, // Remember camera choice
-          showTorchButtonIfSupported: true, // Show flashlight if available
+          rememberLastUsedCamera: true,
+          showTorchButtonIfSupported: true,
           showZoomSliderIfSupported: false,
           defaultZoomValueIfSupported: 2
         },
@@ -201,7 +224,6 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         (decodedText: string) => {
           console.log("QR Code scanned:", decodedText);
           stopCamera();
-          // Small delay to ensure camera cleanup before redirect
           setTimeout(() => {
             processQRCode(decodedText);
           }, 100);
@@ -210,17 +232,19 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
           // Don't log every scan error, just silently continue
         }
       );
-    } catch (error) {
-      console.error("Error starting camera:", error);
+    } catch (error: any) {
+      console.error("Error initializing scanner:", error);
       setIsScanning(false);
       setIsInitializing(false);
       toast({
-        title: "Camera Access Error",
-        description: "Unable to access camera. Please check your camera permissions and try again.",
+        title: "Camera Error",
+        description: error.message || "Unable to initialize camera. Please check your device and browser settings.",
         variant: "destructive",
       });
     }
   };
+
+
 
   const stopCamera = () => {
     if (scannerRef.current) {
