@@ -169,15 +169,21 @@ export class FirestoreStorage implements IStorage {
       announcements: true // Default to opted in for new users
     };
 
-    const dataToStore = {
+    // Ensure email is normalized to lowercase for consistent storage
+    const normalizedUserData = {
       ...userData,
-      roles: userData.roles || ['participant'],
-      status: userData.status || 'active',
-      requiresPasswordReset: userData.requiresPasswordReset || false,
+      email: userData.email ? userData.email.toLowerCase().trim() : userData.email
+    };
+
+    const dataToStore = {
+      ...normalizedUserData,
+      roles: normalizedUserData.roles || ['participant'],
+      status: normalizedUserData.status || 'active',
+      requiresPasswordReset: normalizedUserData.requiresPasswordReset || false,
       emailValidated: false,
       emailValidationCode: null,
       emailValidationExpiry: null,
-      emailPreferences: userData.emailPreferences || defaultEmailPreferences,
+      emailPreferences: normalizedUserData.emailPreferences || defaultEmailPreferences,
       createdAt: new Date(),
     };
     

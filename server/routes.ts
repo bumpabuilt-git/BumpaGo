@@ -439,6 +439,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Full request body keys:", Object.keys(req.body));
       console.log("=== END QR CODE DEBUG ===");
       
+      // Normalize email to lowercase for consistent storage and lookup
+      if (userData.email) {
+        userData.email = userData.email.toLowerCase().trim();
+      }
+      
       // Check rate limiting to prevent duplicate submissions
       if (!checkRateLimit(userData.email)) {
         console.log("Rate limit exceeded for email:", userData.email);
@@ -736,11 +741,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email is required" });
       }
       
-      console.log("Checking if user exists with email:", email);
+      // Normalize email to lowercase for case-insensitive comparison
+      const normalizedEmail = email.toLowerCase().trim();
+      console.log("Checking if user exists with email:", normalizedEmail);
       
       // Query Firestore users collection to find user by email
       const usersRef = adminDb.collection('users');
-      const snapshot = await usersRef.where('email', '==', email).get();
+      const snapshot = await usersRef.where('email', '==', normalizedEmail).get();
       
       const exists = !snapshot.empty;
       console.log("User exists:", exists);
@@ -771,11 +778,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email and Firebase UID are required" });
       }
       
-      console.log("Activating user account:", email, firebaseUid);
+      // Normalize email to lowercase for case-insensitive lookup
+      const normalizedEmail = email.toLowerCase().trim();
+      console.log("Activating user account:", normalizedEmail, firebaseUid);
       
       // Find user by email in Firestore
       const usersRef = adminDb.collection('users');
-      const snapshot = await usersRef.where('email', '==', email).get();
+      const snapshot = await usersRef.where('email', '==', normalizedEmail).get();
       
       if (snapshot.empty) {
         return res.status(404).json({ message: "User not found" });
@@ -1835,9 +1844,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email is required" });
       }
 
+      // Normalize email to lowercase for case-insensitive comparison
+      const normalizedEmail = email.toLowerCase().trim();
+
       // Check if user exists in Firestore by email
       const usersRef = collections.users;
-      const snapshot = await usersRef.where('email', '==', email).get();
+      const snapshot = await usersRef.where('email', '==', normalizedEmail).get();
       
       res.json({ exists: !snapshot.empty });
     } catch (error) {
