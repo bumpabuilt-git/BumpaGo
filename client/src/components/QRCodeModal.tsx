@@ -147,7 +147,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         
         try {
           const stream = await Promise.race([mediaPromise, timeoutPromise]);
-          console.log("Camera access granted");
+          console.log("Camera access granted - proceeding to initialize scanner");
           stream.getTracks().forEach(track => track.stop());
         } catch (permError: any) {
           console.error("Camera permission error:", permError);
@@ -226,6 +226,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       );
 
       // Start scanning
+      console.log("Starting QR scanner render...");
       scannerRef.current.render(
         (decodedText: string) => {
           console.log("QR Code scanned:", decodedText);
@@ -238,6 +239,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
           // Don't log every scan error, just silently continue
         }
       );
+      console.log("QR scanner render completed");
     } catch (error: any) {
       console.error("Error initializing scanner:", error);
       setIsScanning(false);
@@ -280,7 +282,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       // Small delay to ensure DOM is ready
       setTimeout(() => {
         initializeScanner();
-      }, 150);
+      }, 100);
     } else {
       // Cleanup when modal closes
       stopCamera();
@@ -302,9 +304,14 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         <div className="space-y-4">
           <div className="text-center">
             {isInitializing ? (
-              <p className="text-sm text-muted-foreground mb-4">
-                Requesting camera access...
-              </p>
+              <div className="space-y-2 mb-4">
+                <p className="text-sm text-muted-foreground">
+                  Starting camera...
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Please allow camera access when prompted by your browser
+                </p>
+              </div>
             ) : (
               <p className="text-sm text-muted-foreground mb-4">
                 Position the QR code within the camera view to scan automatically
