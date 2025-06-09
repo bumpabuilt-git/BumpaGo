@@ -136,13 +136,25 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
 
   // Process QR code result
   const processQRCode = async (code: string) => {
-    if (!code.trim()) {
-      toast({
-        title: "Error",
-        description: "Invalid QR code detected. Please try again.",
-        variant: "destructive",
-        duration: 3000,
-      });
+    if (!code || !code.trim()) {
+      console.log("Empty QR code, ignoring");
+      return;
+    }
+
+    // Only process codes that look like valid QR codes (contain actual content)
+    const trimmedCode = code.trim();
+    if (trimmedCode.length < 3) {
+      console.log("QR code too short, ignoring:", trimmedCode);
+      return;
+    }
+
+    // Check if it's a valid QR code format (URL or direct code)
+    const isValidFormat = trimmedCode.includes('/collect/') || 
+                         trimmedCode.match(/^[A-Z0-9]{10,}$/i) ||
+                         trimmedCode.startsWith('http');
+    
+    if (!isValidFormat) {
+      console.log("Invalid QR code format, ignoring:", trimmedCode);
       return;
     }
 
@@ -162,7 +174,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       }
       
       console.log("Processing QR code:", qrCode);
-      const response = await fetch(`/api/items/qr/${encodeURIComponent(qrCode)}`);
+      const response = await fetch(`/api/items/by-qr/${encodeURIComponent(qrCode)}`);
       
       if (!response.ok) {
         if (response.status === 404) {
@@ -177,22 +189,39 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         throw new Error(`Server error: ${response.status}`);
       }
 
-      const data = await response.json();
-      console.log("Item found - full response:", data);
-      console.log("Item found - has item:", !!data.item);
-      console.log("Item found - has location:", !!data.location);
-      console.log("Item found - data structure:", Object.keys(data));
+      const item = await response.json();
+      console.log("Item found - full response:", item);
+      console.log("Item found - has id:", !!item.id);
+      console.log("Item found - has locationId:", !!item.locationId);
+      console.log("Item found - data structure:", Object.keys(item));
       
-      if (data.item && data.location) {
-        console.log("Successfully found item and location, calling onItemFound");
-        onItemFound(data.item, data.location, true);
-        onClose();
+      if (item.id && item.locationId) {
+        console.log("Successfully found item, now fetching location data");
+        
+        // Fetch locations to find the matching location
+        const locationsResponse = await fetch("/api/locations");
+        const locations = await locationsResponse.json();
+        
+        const location = locations.find((loc: any) => loc.locationId === item.locationId);
+        
+        if (location) {
+          console.log("Found matching location:", location.name);
+          onItemFound(item, location, true);
+          onClose();
+        } else {
+          console.error("No location found for locationId:", item.locationId);
+          toast({
+            title: "Error",
+            description: "Location data not found for this item.",
+            variant: "destructive",
+            duration: 5000,
+          });
+        }
       } else {
-        console.error("Missing item or location data:", { 
-          hasItem: !!data.item, 
-          hasLocation: !!data.location,
-          itemKeys: data.item ? Object.keys(data.item) : "no item",
-          locationKeys: data.location ? Object.keys(data.location) : "no location"
+        console.error("Invalid item data:", { 
+          hasId: !!item.id, 
+          hasLocationId: !!item.locationId,
+          itemKeys: Object.keys(item)
         });
         toast({
           title: "Error",
