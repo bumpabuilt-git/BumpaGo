@@ -153,6 +153,23 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         return;
       }
 
+      // Wait for DOM element to be ready
+      const waitForElement = () => {
+        return new Promise<void>((resolve) => {
+          const checkElement = () => {
+            const element = document.getElementById(scannerElementId);
+            if (element) {
+              resolve();
+            } else {
+              setTimeout(checkElement, 50);
+            }
+          };
+          checkElement();
+        });
+      };
+
+      await waitForElement();
+
       if (scannerRef.current) {
         try {
           scannerRef.current.clear();
@@ -270,7 +287,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
                 </p>
                 <div
                   id={scannerElementId}
-                  className="w-full max-w-sm mx-auto border rounded-lg overflow-hidden"
+                  className="w-full max-w-sm mx-auto border rounded-lg overflow-hidden min-h-[250px]"
                 />
                 {isScanning && (
                   <Button
