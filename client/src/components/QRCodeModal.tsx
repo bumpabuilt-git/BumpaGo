@@ -71,7 +71,15 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         cameraId,
         {
           fps: 10,
-          qrbox: { width: 250, height: 250 },
+          qrbox: function(viewfinderWidth, viewfinderHeight) {
+            // Make scanning area square and larger
+            const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+            const qrboxSize = Math.floor(minEdge * 0.8); // 80% of the smaller dimension
+            return {
+              width: qrboxSize,
+              height: qrboxSize
+            };
+          },
           aspectRatio: 1.0
         },
         (decodedText: string) => {
