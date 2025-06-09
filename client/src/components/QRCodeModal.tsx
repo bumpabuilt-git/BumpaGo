@@ -18,6 +18,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
   const [, setLocation] = useLocation();
   const [isSearching, setIsSearching] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
+  const [isInitializing, setIsInitializing] = useState(false);
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
   const scannerElementId = "qr-scanner";
 
@@ -122,8 +123,36 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     }
   };
 
+  const requestCameraPermission = async (): Promise<boolean> => {
+    try {
+      // Request camera permission explicitly
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      // Immediately stop the stream since we just needed permission
+      stream.getTracks().forEach(track => track.stop());
+      return true;
+    } catch (error) {
+      console.error("Camera permission denied:", error);
+      return false;
+    }
+  };
+
   const startCamera = async () => {
     try {
+      setIsInitializing(true);
+      
+      // First check and request camera permissions
+      const hasPermission = await requestCameraPermission();
+      if (!hasPermission) {
+        setIsInitializing(false);
+        toast({
+          title: "Camera Permission Required",
+          description: "Please allow camera access to scan QR codes. You may need to refresh the page after granting permission.",
+          variant: "destructive",
+          duration: 8000,
+        });
+        return;
+      }
+
       if (scannerRef.current) {
         try {
           scannerRef.current.clear();
@@ -133,6 +162,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       }
 
       setIsScanning(true);
+      setIsInitializing(false);
       
       // Create new scanner instance with optimized settings
       scannerRef.current = new Html5QrcodeScanner(
@@ -166,9 +196,10 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     } catch (error) {
       console.error("Error starting camera:", error);
       setIsScanning(false);
+      setIsInitializing(false);
       toast({
         title: "Camera Access Error",
-        description: "Unable to access camera. Please allow camera permissions and try again.",
+        description: "Unable to access camera. Please check your camera permissions and try again.",
         variant: "destructive",
       });
     }
@@ -197,6 +228,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     if (isOpen) {
       // Reset states when modal opens
       setIsSearching(false);
+      setIsInitializing(false);
       
       // Small delay to ensure DOM is ready
       setTimeout(() => {
@@ -206,6 +238,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       // Cleanup when modal closes
       stopCamera();
       setIsSearching(false);
+      setIsInitializing(false);
     }
   }, [isOpen]);
 
@@ -221,23 +254,36 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
 
         <div className="space-y-4">
           <div className="text-center">
-            <p className="text-sm text-muted-foreground mb-4">
-              Position the QR code within the camera view to scan automatically
-            </p>
-            <div
-              id={scannerElementId}
-              className="w-full max-w-sm mx-auto border rounded-lg overflow-hidden"
-            />
-            {isScanning && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={stopCamera}
-                className="mt-4"
-              >
-                <X className="h-4 w-4 mr-2" />
-                Stop Camera
-              </Button>
+            {isInitializing ? (
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  Requesting camera access...
+                </p>
+                <div className="w-full max-w-sm mx-auto h-64 border rounded-lg flex items-center justify-center bg-muted">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-navy"></div>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Position the QR code within the camera view to scan automatically
+                </p>
+                <div
+                  id={scannerElementId}
+                  className="w-full max-w-sm mx-auto border rounded-lg overflow-hidden"
+                />
+                {isScanning && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={stopCamera}
+                    className="mt-4"
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    Stop Camera
+                  </Button>
+                )}
+              </>
             )}
           </div>
         </div>
