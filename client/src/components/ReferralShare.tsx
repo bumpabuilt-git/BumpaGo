@@ -24,8 +24,19 @@ export function ReferralShare({ userId }: ReferralShareProps) {
     enabled: !!userId
   });
 
+  // Use production URL when deployed, development URL when developing
+  const getBaseUrl = () => {
+    // Check if we're in production by looking at the hostname
+    if (window.location.hostname.includes('bumpago.com') || 
+        window.location.hostname.includes('replit.app')) {
+      return 'https://bumpago.com';
+    }
+    // Use current origin for development
+    return window.location.origin;
+  };
+
   const referralUrl = referralCode 
-    ? `${window.location.origin}/?ref=${referralCode}`
+    ? `${getBaseUrl()}/?ref=${referralCode}`
     : '';
 
   const copyToClipboard = async () => {
