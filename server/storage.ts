@@ -1,9 +1,10 @@
 import { 
-  users, profiles, locations, hunts, items, collections, huntCompletions, raffleEntries, raffleResults,
+  users, profiles, locations, hunts, items, collections, huntCompletions, raffleEntries, raffleResults, referrals,
   type User, type InsertUser, type Profile, type InsertProfile, type Location, type InsertLocation,
   type Hunt, type InsertHunt, type Item, type InsertItem,
   type Collection, type InsertCollection, type HuntCompletion, type InsertHuntCompletion,
-  type RaffleEntry, type InsertRaffleEntry, type RaffleResult, type InsertRaffleResult 
+  type RaffleEntry, type InsertRaffleEntry, type RaffleResult, type InsertRaffleResult,
+  type Referral, type InsertReferral
 } from "@shared/schema";
 
 export interface IStorage {
@@ -83,6 +84,14 @@ export interface IStorage {
   getRaffleStats(): Promise<any>;
   getRaffleWinners(): Promise<RaffleResult[]>;
   drawRaffleWinner(): Promise<any>;
+
+  // Referral methods
+  generateReferralCode(userId: number): Promise<string>;
+  getUserByReferralCode(referralCode: string): Promise<User | undefined>;
+  createReferral(referral: InsertReferral): Promise<Referral>;
+  completeReferral(referredUserId: number): Promise<void>;
+  expireOldReferrals(): Promise<void>;
+  getUserByEmail(email: string): Promise<User | undefined>;
 }
 
 export class MemStorage implements IStorage {
