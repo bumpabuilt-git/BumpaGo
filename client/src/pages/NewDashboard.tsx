@@ -59,6 +59,62 @@ export default function NewDashboard() {
     enabled: true,
   });
 
+  // Check if there are other profiles that haven't collected this item yet
+  const checkIfOtherProfilesNeedItem = async (itemId: number): Promise<boolean> => {
+    if (!profiles || profiles.length <= 1) {
+      return false; // Only one profile or no profiles, so close modal
+    }
+
+    try {
+      // Get all collections to check which profiles have already collected this item
+      const collectionsResponse = await fetch('/api/admin/collections');
+      const allCollections = await collectionsResponse.json();
+      
+      // Find which profiles have already collected this item
+      const profilesWithItem = allCollections
+        .filter((collection: any) => collection.itemId === itemId)
+        .map((collection: any) => collection.profileId);
+      
+      // Check if there are any profiles that haven't collected this item
+      const uncollectedProfiles = profiles.filter((profile: any) => 
+        !profilesWithItem.includes(profile.id)
+      );
+      
+      return uncollectedProfiles.length > 0;
+    } catch (error) {
+      console.error('Error checking if other profiles need item:', error);
+      return false; // If there's an error, close the modal
+    }
+  };
+
+  // Get the next profile that hasn't collected this item
+  const getNextUncollectedProfile = async (itemId: number) => {
+    if (!profiles || profiles.length <= 1) {
+      return null;
+    }
+
+    try {
+      // Get all collections to check which profiles have already collected this item
+      const collectionsResponse = await fetch('/api/admin/collections');
+      const allCollections = await collectionsResponse.json();
+      
+      // Find which profiles have already collected this item
+      const profilesWithItem = allCollections
+        .filter((collection: any) => collection.itemId === itemId)
+        .map((collection: any) => collection.profileId);
+      
+      // Find the first profile that hasn't collected this item
+      const uncollectedProfile = profiles.find((profile: any) => 
+        !profilesWithItem.includes(profile.id)
+      );
+      
+      return uncollectedProfile || null;
+    } catch (error) {
+      console.error('Error getting next uncollected profile:', error);
+      return null;
+    }
+  };
+
   // Collection mutation
   const collectMutation = useMutation({
     mutationFn: async ({ profileId, itemId, withPhoto }: { profileId: number; itemId: number; withPhoto: boolean }) => {
@@ -101,8 +157,23 @@ export default function NewDashboard() {
         description: "Item collected successfully!",
       });
       
-      // Close the modal first
-      handleCloseModal();
+      // Check if there are other profiles that haven't collected this item yet
+      const shouldKeepModalOpen = await checkIfOtherProfilesNeedItem(variables.itemId);
+      
+      if (!shouldKeepModalOpen) {
+        // Close the modal only if no other profiles need this item
+        handleCloseModal();
+      } else {
+        // Keep modal open but switch to the next uncollected profile
+        const nextProfile = await getNextUncollectedProfile(variables.itemId);
+        if (nextProfile) {
+          setSelectedProfileId(nextProfile.id);
+          toast({
+            title: "Collect for another profile?",
+            description: `${nextProfile.firstName} ${nextProfile.lastName} hasn't collected this item yet.`,
+          });
+        }
+      }
       
       // Check for collection completion after a brief delay to allow queries to refresh
       setTimeout(async () => {
