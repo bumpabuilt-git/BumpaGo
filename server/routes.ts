@@ -96,52 +96,33 @@ async function processEmailJob(jobId: string) {
   let failedCount = 0;
   const failedEmails: string[] = [];
 
-  // Process emails in batches to avoid overwhelming the email service
-  const batchSize = 10;
-  for (let i = 0; i < eligibleUsers.length; i += batchSize) {
-    const batch = eligibleUsers.slice(i, i + batchSize);
-    
-    // Process batch in parallel
-    const promises = batch.map(async (user) => {
-      try {
-        const emailSent = await emailService.sendAnnouncementEmail(
-          user.email, 
-          user.firstName || 'Friend', 
-          jobData.templateKey
-        );
-        
-        if (emailSent) {
-          sentCount++;
-        } else {
-          failedCount++;
-          failedEmails.push(user.email);
-        }
-      } catch (error) {
-        console.error(`Failed to send email to ${user.email}:`, error);
-        failedCount++;
-        failedEmails.push(user.email);
-      }
-    });
+  // Use improved bulk email sending with better error handling
+  const userEmailData = eligibleUsers.map(user => ({
+    email: user.email,
+    firstName: user.firstName || 'Friend'
+  }));
 
-    await Promise.all(promises);
-
-    // Update progress in real-time
-    const progressUpdate = {
-      ...jobData,
-      status: 'running',
-      sentCount,
-      failedCount,
-      failedEmails: failedEmails.slice(0, 100) // Limit stored failed emails
-    };
-    
-    await emailJobsCollection.doc(jobId).update(progressUpdate);
-    broadcastEmailJobUpdate(progressUpdate);
-
-    // Small delay between batches
-    if (i + batchSize < eligibleUsers.length) {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+  const result = await emailService.sendBulkAnnouncementEmails(
+    userEmailData, 
+    jobData.templateKey,
+    (sent, failed) => {
+      // Real-time progress updates
+      const progressUpdate = {
+        ...jobData,
+        status: 'running',
+        sentCount: sent,
+        failedCount: failed,
+        failedEmails: []
+      };
+      
+      emailJobsCollection.doc(jobId).update(progressUpdate).catch(console.error);
+      broadcastEmailJobUpdate(progressUpdate);
     }
-  }
+  );
+
+  sentCount = result.sent;
+  failedCount = result.failed;
+  failedEmails.push(...result.failedEmails);
 
   // Complete the job
   const finalJobData = {

@@ -12,13 +12,16 @@ const transporter = nodemailer.createTransport({
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASSWORD,
   },
+  pool: true, // Use pooled connections for better performance
+  maxConnections: 5, // Limit concurrent connections to avoid overwhelming SMTP server
+  maxMessages: 100, // Allow up to 100 messages per connection
+  rateLimit: 20, // Max 20 emails per second to respect provider limits
   tls: {
-    ciphers: 'SSLv3',
     rejectUnauthorized: false
   },
   requireTLS: true,
-  logger: true,
-  debug: true
+  logger: process.env.NODE_ENV === 'development', // Only log in development
+  debug: process.env.NODE_ENV === 'development' // Only debug in development
 });
 
 // Helper function to get email template from Firestore database
@@ -100,21 +103,39 @@ export async function sendRewardEmail(profile: Profile, rewardCode: string): Pro
   }
 }
 
+// Email address validation
+function isValidEmail(email: string): boolean {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+// Connection cache to avoid repeated verification
+let lastConnectionCheck = 0;
+let connectionStatus = false;
+const CONNECTION_CHECK_INTERVAL = 5 * 60 * 1000; // 5 minutes
+
 // Generic email sending function for other email types
 export async function sendEmail(to: string, subject: string, html: string, text?: string): Promise<boolean> {
   try {
+    // Validate email address first
+    if (!isValidEmail(to)) {
+      console.error('❌ Invalid email address:', to);
+      return false;
+    }
+
     console.log('=== EMAIL SENDING ATTEMPT ===');
     console.log('Environment:', process.env.NODE_ENV);
     console.log('To:', to);
     console.log('Subject:', subject);
-    console.log('From Name:', process.env.FROM_NAME);
-    console.log('From Email:', process.env.FROM_EMAIL);
-    console.log('SMTP Host:', process.env.SMTP_HOST);
-    console.log('SMTP Port:', process.env.SMTP_PORT);
     
-    // Test connection first
-    const connectionTest = await verifyEmailConnection();
-    if (!connectionTest) {
+    // Only check connection periodically, not for every email
+    const now = Date.now();
+    if (now - lastConnectionCheck > CONNECTION_CHECK_INTERVAL) {
+      connectionStatus = await verifyEmailConnection();
+      lastConnectionCheck = now;
+    }
+    
+    if (!connectionStatus) {
       console.error('❌ SMTP connection failed - email will not be sent');
       return false;
     }
@@ -215,11 +236,33 @@ export async function sendWelcomeEmail(userEmail: string, firstName: string): Pr
   }
 }
 
-// Send template-based announcement email
+// Template cache to avoid repeated Firestore queries
+const templateCache = new Map<string, any>();
+const TEMPLATE_CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+
+// Get cached template or fetch from Firestore
+async function getCachedEmailTemplate(templateType: string): Promise<any> {
+  const cacheKey = templateType;
+  const cached = templateCache.get(cacheKey);
+  
+  if (cached && (Date.now() - cached.timestamp) < TEMPLATE_CACHE_TTL) {
+    return cached.template;
+  }
+  
+  const template = await getEmailTemplate(templateType);
+  templateCache.set(cacheKey, {
+    template,
+    timestamp: Date.now()
+  });
+  
+  return template;
+}
+
+// Send template-based announcement email with cached templates
 export async function sendAnnouncementEmail(userEmail: string, firstName: string, templateType: string): Promise<boolean> {
   try {
-    // Get template from Firestore database with the specified templateKey
-    const emailTemplate = await getEmailTemplate(templateType);
+    // Get cached template to avoid repeated Firestore queries
+    const emailTemplate = await getCachedEmailTemplate(templateType);
     const subject = emailTemplate.title || "Important Announcement - BumpaGo";
     
     // Replace placeholders in template content
@@ -236,6 +279,55 @@ export async function sendAnnouncementEmail(userEmail: string, firstName: string
     console.error('Announcement email sending error:', error);
     return false;
   }
+}
+
+// Bulk email sending with improved batching and rate limiting
+export async function sendBulkAnnouncementEmails(users: Array<{email: string, firstName: string}>, templateType: string, onProgress?: (sent: number, failed: number) => void): Promise<{sent: number, failed: number, failedEmails: string[]}> {
+  let sentCount = 0;
+  let failedCount = 0;
+  const failedEmails: string[] = [];
+  
+  // Pre-cache the template
+  await getCachedEmailTemplate(templateType);
+  
+  // Larger batch size for better efficiency
+  const batchSize = 25;
+  
+  for (let i = 0; i < users.length; i += batchSize) {
+    const batch = users.slice(i, i + batchSize);
+    
+    // Process batch with rate limiting
+    const promises = batch.map(async (user) => {
+      try {
+        const emailSent = await sendAnnouncementEmail(user.email, user.firstName || 'Friend', templateType);
+        
+        if (emailSent) {
+          sentCount++;
+        } else {
+          failedCount++;
+          failedEmails.push(user.email);
+        }
+      } catch (error) {
+        console.error(`Failed to send email to ${user.email}:`, error);
+        failedCount++;
+        failedEmails.push(user.email);
+      }
+    });
+
+    await Promise.all(promises);
+    
+    // Report progress
+    if (onProgress) {
+      onProgress(sentCount, failedCount);
+    }
+
+    // Rate limiting: 2-second delay between large batches to avoid SMTP limits
+    if (i + batchSize < users.length) {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+  }
+  
+  return { sent: sentCount, failed: failedCount, failedEmails };
 }
 
 // Test email function for admin panel
