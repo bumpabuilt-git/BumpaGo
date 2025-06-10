@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Gift, Users, CheckCircle, Clock, TrendingUp } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, Gift, Users, CheckCircle, Clock, TrendingUp, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import ModeratorRoute from "@/components/ModeratorRoute";
 import Layout from "@/components/Layout";
@@ -29,6 +31,7 @@ interface AdminReferralsResponse {
 
 export default function AdminReferrals() {
   const [, setLocation] = useLocation();
+  const [searchTerm, setSearchTerm] = useState("");
 
   const { data, isLoading, error } = useQuery<AdminReferralsResponse>({
     queryKey: ['/api/admin/referrals'],
@@ -52,6 +55,17 @@ export default function AdminReferrals() {
       minute: '2-digit'
     });
   };
+
+  // Filter referrals based on search term
+  const filteredReferrals = data?.referrals?.filter((referral) => {
+    const term = searchTerm.toLowerCase();
+    return (
+      referral.referrerEmail.toLowerCase().includes(term) ||
+      referral.referredEmail.toLowerCase().includes(term) ||
+      referral.status.toLowerCase().includes(term) ||
+      toEasternTime(new Date(referral.createdAt)).toLowerCase().includes(term)
+    );
+  }) || [];
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -180,12 +194,29 @@ export default function AdminReferrals() {
             </Card>
           </div>
 
+          {/* Search Bar */}
+          <div className="mb-6">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input
+                placeholder="Search referrals by referrer email, referred email, status, or date..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+
           {/* Referrals List */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Gift className="h-5 w-5" />
-                All Referrals
+                All Referrals {filteredReferrals.length > 0 && searchTerm && (
+                  <span className="text-sm font-normal text-muted-foreground">
+                    ({filteredReferrals.length} of {data?.referrals.length} shown)
+                  </span>
+                )}
               </CardTitle>
               <CardDescription>
                 Complete list of all referrals ordered by newest first (Eastern Time)
@@ -201,13 +232,13 @@ export default function AdminReferrals() {
                     </div>
                   ))}
                 </div>
-              ) : data?.referrals.length === 0 ? (
+              ) : filteredReferrals.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
-                  No referrals found
+                  {searchTerm ? "No referrals match your search" : "No referrals found"}
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {data?.referrals.map((referral) => (
+                  {filteredReferrals.map((referral) => (
                     <div
                       key={referral.id}
                       className="border rounded-lg p-4 space-y-2"
