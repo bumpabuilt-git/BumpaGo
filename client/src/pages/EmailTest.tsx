@@ -718,11 +718,10 @@ export default function EmailTest() {
 
         {/* Email Management Tabs */}
         <Tabs defaultValue="testing" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="testing">Email Testing</TabsTrigger>
             <TabsTrigger value="templates">Template Editor</TabsTrigger>
             <TabsTrigger value="queue">Email Job Queue</TabsTrigger>
-            <TabsTrigger value="admin">Admin Tools</TabsTrigger>
           </TabsList>
           
           <TabsContent value="testing" className="space-y-6 mt-6">
