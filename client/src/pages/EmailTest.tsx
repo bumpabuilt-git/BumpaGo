@@ -42,6 +42,8 @@ export default function EmailTest() {
   const [editJobTemplate, setEditJobTemplate] = useState('');
   const [editJobDateTime, setEditJobDateTime] = useState('');
   const [editorMode, setEditorMode] = useState<'visual' | 'html'>('visual');
+  const [showDeleteTemplateModal, setShowDeleteTemplateModal] = useState(false);
+  const [templateToDelete, setTemplateToDelete] = useState('');
 
   // Initialize WYSIWYG editor
   const editor = useEditor({
@@ -484,6 +486,45 @@ export default function EmailTest() {
         variant: "destructive",
         title: "Update Failed",
         description: error.message || "Failed to update template",
+      });
+    },
+  });
+
+  // Delete template mutation
+  const deleteTemplateMutation = useMutation({
+    mutationFn: (templateKey: string) => {
+      return fetch(`/api/admin/email/templates/${templateKey}`, {
+        method: 'DELETE',
+      }).then(res => {
+        if (!res.ok) {
+          throw new Error('Failed to delete template');
+        }
+        return res.json();
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Template Deleted",
+        description: "Email template has been deleted successfully",
+      });
+      setSelectedTemplate('');
+      setEditingTemplateName('');
+      setEditingTitle('');
+      setEditingPreheader('');
+      setEditingContent('');
+      if (editor) {
+        editor.commands.setContent('');
+      }
+      setShowDeleteTemplateModal(false);
+      setTemplateToDelete('');
+      refetchTemplates();
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Delete Failed",
+        description: error.message || "Failed to delete template",
       });
     },
   });
@@ -1158,6 +1199,20 @@ export default function EmailTest() {
                             (updateTemplateMutation.isPending ? "Saving..." : "Save Changes")
                           }
                         </Button>
+                        {selectedTemplate && selectedTemplate !== 'new' && (
+                          <Button 
+                            variant="destructive"
+                            onClick={() => {
+                              setTemplateToDelete(selectedTemplate);
+                              setShowDeleteTemplateModal(true);
+                            }}
+                            disabled={deleteTemplateMutation.isPending}
+                            className="flex items-center gap-2"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                            {deleteTemplateMutation.isPending ? "Deleting..." : "Delete Template"}
+                          </Button>
+                        )}
                         <Button 
                           variant="outline"
                           onClick={() => {
@@ -1542,6 +1597,40 @@ export default function EmailTest() {
                 className="bg-blue-600 hover:bg-blue-700"
               >
                 {editEmailJobMutation.isPending ? "Updating..." : "Update Campaign"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Template Confirmation Modal */}
+        <Dialog open={showDeleteTemplateModal} onOpenChange={setShowDeleteTemplateModal}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delete Email Template</DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete the template "{getTemplateDisplayName(templateToDelete)}"? This action cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setShowDeleteTemplateModal(false);
+                  setTemplateToDelete('');
+                }}
+              >
+                Cancel
+              </Button>
+              <Button 
+                variant="destructive" 
+                onClick={() => {
+                  if (templateToDelete) {
+                    deleteTemplateMutation.mutate(templateToDelete);
+                  }
+                }}
+                disabled={deleteTemplateMutation.isPending}
+              >
+                {deleteTemplateMutation.isPending ? "Deleting..." : "Delete Template"}
               </Button>
             </DialogFooter>
           </DialogContent>
