@@ -3176,6 +3176,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin endpoint to get all referrals with stats
+  app.get("/api/admin/referrals", requireAdmin, async (req, res) => {
+    try {
+      const allReferrals = await storage.getAllReferrals();
+      const stats = await storage.getAdminReferralStats();
+      
+      res.json({
+        referrals: allReferrals,
+        stats
+      });
+    } catch (error) {
+      console.error("Error getting admin referrals:", error);
+      res.status(500).json({ message: "Failed to get admin referrals" });
+    }
+  });
+
   const httpServer = createServer(app);
   
   // Setup WebSocket server on /ws/email-jobs path

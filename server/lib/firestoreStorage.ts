@@ -2404,4 +2404,86 @@ export class FirestoreStorage implements IStorage {
       throw error;
     }
   }
+
+  async getAllReferrals(): Promise<any[]> {
+    try {
+      console.log("Firestore: Getting all referrals with user emails");
+      
+      const snapshot = await collections.referrals.orderBy('createdAt', 'desc').get();
+      const referrals = [];
+      
+      for (const doc of snapshot.docs) {
+        const referralData = { id: doc.id, ...doc.data() };
+        
+        // Get referrer user email
+        const referrerDoc = await collections.users.doc(referralData.referrerUserId.toString()).get();
+        const referrerEmail = referrerDoc.exists ? referrerDoc.data()?.email : 'Unknown';
+        
+        // Get referred user email
+        const referredDoc = await collections.users.doc(referralData.referredUserId.toString()).get();
+        const referredEmail = referredDoc.exists ? referredDoc.data()?.email : 'Unknown';
+        
+        referrals.push({
+          ...referralData,
+          referrerEmail,
+          referredEmail,
+          createdAt: referralData.createdAt?.toDate ? referralData.createdAt.toDate() : new Date(referralData.createdAt)
+        });
+      }
+      
+      console.log(`Firestore: Retrieved ${referrals.length} referrals with user emails`);
+      return referrals;
+    } catch (error) {
+      console.error("Error getting all referrals:", error);
+      throw error;
+    }
+  }
+
+  async getAdminReferralStats(): Promise<{totalPending: number, totalCompleted: number, totalReferrals: number, totalReferralsToday: number}> {
+    try {
+      console.log("Firestore: Getting admin referral stats");
+      
+      const snapshot = await collections.referrals.get();
+      
+      let totalPending = 0;
+      let totalCompleted = 0;
+      let totalReferralsToday = 0;
+      
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        
+        if (data.status === 'pending') {
+          totalPending++;
+        } else if (data.status === 'completed') {
+          totalCompleted++;
+        }
+        
+        // Check if created today (Eastern Time)
+        const createdAt = data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt);
+        const easternCreatedAt = new Date(createdAt.toLocaleString("en-US", {timeZone: "America/New_York"}));
+        const easternToday = new Date(today.toLocaleString("en-US", {timeZone: "America/New_York"}));
+        
+        if (easternCreatedAt >= easternToday) {
+          totalReferralsToday++;
+        }
+      });
+      
+      const totalReferrals = snapshot.size;
+      
+      console.log(`Firestore: Admin stats - Total: ${totalReferrals}, Pending: ${totalPending}, Completed: ${totalCompleted}, Today: ${totalReferralsToday}`);
+      
+      return {
+        totalPending,
+        totalCompleted,
+        totalReferrals,
+        totalReferralsToday
+      };
+    } catch (error) {
+      console.error("Error getting admin referral stats:", error);
+      throw error;
+    }
+  }
 }
