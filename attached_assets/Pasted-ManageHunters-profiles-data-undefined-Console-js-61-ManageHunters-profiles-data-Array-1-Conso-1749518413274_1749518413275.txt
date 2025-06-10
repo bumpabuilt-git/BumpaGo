@@ -1,0 +1,75 @@
+ManageHunters - profiles data: undefined
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: Object
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: Object
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: Object
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 User info check - needs info: true
+Console.js:61 Profile check - found profiles: 1
+Console.js:61 User info incomplete but QR code present - allowing collection to proceed
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: Object
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 Collecting item from QR scan for profile: 1187331932
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: Object
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: Object
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: Object
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+Console.js:61 QR parameter from URL: null
+Console.js:61 Items loaded: true count: 24
+Console.js:61 Locations loaded: true count: 23
+Console.js:61 Modal currently open: false
+Console.js:61 QR check skipped - conditions not met
+Console.js:61 Checking collection completion for profile: 1187331932 item: 1748777693519
+Console.js:61 Profile collections: 1
+Console.js:61 All items: 24
+Console.js:61 All hunts: 4
+Console.js:61 Checking only hunt 1748225726194 for item 1748777693519
+Console.js:61 Hunts to check: Array(1)
+Console.js:61 Hunt 1748225726194 (Scoop and Seek): 1/11 items collected
+Console.js:61 Hunt items: Array(11)
+Console.js:61 Collections: Array(1)
+Console.js:61 No completed hunts found for this profile
+Console.js:61 ManageHunters - profiles data: Array(1)
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: Object
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: Array(1)
+
+                
+          
+          
+          
+         Chrome is moving towards a new experience that allows users to choose to browse without third-party cookies.

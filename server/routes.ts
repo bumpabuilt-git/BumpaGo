@@ -1171,26 +1171,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check if this is the user's first collection and complete any pending referrals
       try {
+        console.log("=== REFERRAL CHECK START ===");
         const profile = await storage.getProfile(profileId);
+        console.log("Profile for referral check:", profile);
+        
         if (profile) {
           // Get all profiles for this user
           const userProfiles = await storage.getProfilesByUser(profile.userId);
+          console.log("User profiles count:", userProfiles.length);
           
           // Count total collections across all user's profiles
           let totalCollections = 0;
           for (const userProfile of userProfiles) {
             const profileCollections = await storage.getCollectionsByProfile(userProfile.id);
+            console.log(`Profile ${userProfile.id} has ${profileCollections.length} collections`);
             totalCollections += profileCollections.length;
           }
           
+          console.log("Total collections across all profiles:", totalCollections);
+          
           // If this is the first collection across all profiles
           if (totalCollections === 1) {
-            console.log("First collection for user across all profiles, completing referral for userId:", profile.userId);
+            console.log("=== FIRST COLLECTION DETECTED ===");
+            console.log("Completing referral for userId:", profile.userId);
             await storage.completeReferral(profile.userId);
+            console.log("=== REFERRAL COMPLETION ATTEMPTED ===");
+          } else {
+            console.log("Not first collection, total collections:", totalCollections);
           }
+        } else {
+          console.log("No profile found for referral check");
         }
+        console.log("=== REFERRAL CHECK END ===");
       } catch (referralError) {
         console.error("Error completing referral:", referralError);
+        console.error("Referral error stack:", (referralError as any)?.stack);
         // Don't fail the collection creation if referral completion fails
       }
       

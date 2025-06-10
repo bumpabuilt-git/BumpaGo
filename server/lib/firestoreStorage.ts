@@ -2252,6 +2252,7 @@ export class FirestoreStorage implements IStorage {
 
   async completeReferral(referredUserId: number): Promise<void> {
     try {
+      console.log("=== FIRESTORE: COMPLETING REFERRAL ===");
       console.log("Firestore: Completing referral for user:", referredUserId);
       
       // Find pending referral for this user
@@ -2261,6 +2262,8 @@ export class FirestoreStorage implements IStorage {
         .limit(1)
         .get();
       
+      console.log("Firestore: Referral query result - empty:", snapshot.empty, "size:", snapshot.size);
+      
       if (snapshot.empty) {
         console.log("Firestore: No pending referral found for user:", referredUserId);
         return;
@@ -2268,6 +2271,7 @@ export class FirestoreStorage implements IStorage {
       
       const referralDoc = snapshot.docs[0];
       const referralData = referralDoc.data();
+      console.log("Firestore: Found referral data:", referralData);
       
       // Check if referral hasn't expired
       const now = new Date();
@@ -2281,6 +2285,7 @@ export class FirestoreStorage implements IStorage {
         return;
       }
       
+      console.log("Firestore: Marking referral as completed");
       // Mark referral as completed
       await referralDoc.ref.update({
         status: 'completed',
@@ -2289,12 +2294,16 @@ export class FirestoreStorage implements IStorage {
       
       // Add bonus raffle entry for the referrer
       const referrerUserId = referralData.referrerUserId;
+      console.log("Firestore: Getting referrer user data for userId:", referrerUserId);
       
       // Get referrer user to find their current hunt
       const referrerDoc = await collections.users.doc(referrerUserId.toString()).get();
       const referrerData = referrerDoc.data();
+      console.log("Firestore: Referrer user data:", referrerData);
       
       if (referrerData && referrerData.currentHunt) {
+        console.log("Firestore: Referrer has currentHunt:", referrerData.currentHunt);
+        
         // Get referrer's first active profile
         const profilesSnapshot = await collections.profiles
           .where('userId', '==', referrerUserId)
@@ -2302,12 +2311,22 @@ export class FirestoreStorage implements IStorage {
           .limit(1)
           .get();
         
+        console.log("Firestore: Profiles query result - empty:", profilesSnapshot.empty, "size:", profilesSnapshot.size);
+        
         if (!profilesSnapshot.empty) {
           const firstProfile = profilesSnapshot.docs[0];
           const profileData = firstProfile.data();
+          console.log("Firestore: First profile data:", profileData);
+          
+          console.log("Firestore: Creating raffle entry with data:", {
+            profileId: profileData.id,
+            huntId: referrerData.currentHunt,
+            entryType: 'referral',
+            validated: true
+          });
           
           // Create bonus raffle entry with huntId
-          await collections.raffleEntries.add({
+          const raffleEntryRef = await collections.raffleEntries.add({
             profileId: profileData.id,
             huntId: referrerData.currentHunt,
             entryType: 'referral',
@@ -2315,15 +2334,22 @@ export class FirestoreStorage implements IStorage {
             timestamp: FieldValue.serverTimestamp()
           });
           
+          console.log("Firestore: Successfully added raffle entry with ID:", raffleEntryRef.id);
           console.log("Firestore: Added bonus raffle entry for referrer profile:", profileData.id, "in hunt:", referrerData.currentHunt);
+        } else {
+          console.log("Firestore: No profiles found for referrer userId:", referrerUserId);
         }
       } else {
         console.log("Firestore: Referrer has no current hunt, cannot create raffle entry");
+        console.log("Firestore: Referrer data exists:", !!referrerData);
+        console.log("Firestore: Referrer currentHunt:", referrerData?.currentHunt);
       }
       
       console.log("Firestore: Successfully completed referral for user:", referredUserId);
+      console.log("=== FIRESTORE: REFERRAL COMPLETION END ===");
     } catch (error) {
       console.error("Error completing referral:", error);
+      console.error("Referral completion error stack:", (error as any)?.stack);
       throw error;
     }
   }
