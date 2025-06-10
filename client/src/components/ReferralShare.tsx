@@ -139,6 +139,15 @@ export function ReferralShare({ userId }: ReferralShareProps) {
           </Button>
         </div>
 
+        <div className="text-sm text-muted-foreground space-y-1">
+          <p><strong>How it works:</strong></p>
+          <ul className="list-disc list-inside space-y-0.5 ml-2">
+            <li>Share your link with friends</li>
+            <li>When they collect their first item, you get a bonus raffle entry</li>
+            <li>Referrals expire after 30 days</li>
+          </ul>
+        </div>
+
         {referralStats && (
           <div className="pt-4 border-t space-y-2">
             <div className="text-sm text-muted-foreground font-medium">Your Referrals</div>
@@ -152,15 +161,6 @@ export function ReferralShare({ userId }: ReferralShareProps) {
             </div>
           </div>
         )}
-
-        <div className="text-sm text-muted-foreground space-y-1">
-          <p><strong>How it works:</strong></p>
-          <ul className="list-disc list-inside space-y-0.5 ml-2">
-            <li>Share your link with friends</li>
-            <li>When they collect their first item, you get a bonus raffle entry</li>
-            <li>Referrals expire after 30 days</li>
-          </ul>
-        </div>
       </CardContent>
     </Card>
   );
