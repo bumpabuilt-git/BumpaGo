@@ -139,6 +139,20 @@ export function ReferralShare({ userId }: ReferralShareProps) {
           </Button>
         </div>
 
+        {referralStats && (
+          <div className="pt-4 border-t space-y-2">
+            <div className="text-sm text-muted-foreground font-medium">Your Referrals</div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm">Pending (need to collect 1st item)</span>
+              <span className="text-sm font-medium">{referralStats.pending}</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm">Bonus Raffle Entries</span>
+              <span className="text-sm font-medium text-green-600">{referralStats.completed}</span>
+            </div>
+          </div>
+        )}
+
         <div className="text-sm text-muted-foreground space-y-1">
           <p><strong>How it works:</strong></p>
           <ul className="list-disc list-inside space-y-0.5 ml-2">
