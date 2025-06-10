@@ -84,23 +84,49 @@ async function processEmailJob(jobId: string) {
   await emailJobsCollection.doc(jobId).update(updatedJobData);
   broadcastEmailJobUpdate(updatedJobData);
 
-  // Get users who have opted in to announcements (active and new status)
-  const users = await storage.getAllUsers();
-  const eligibleUsers = users.filter(user => 
-    (user.status === 'active' || user.status === 'new') && 
-    user.email && 
-    user.emailPreferences?.announcements === true
-  );
+  let userEmailData: Array<{email: string, firstName: string}> = [];
+
+  // Check if this is a retry job - if so, only process failed emails
+  if (jobData.isRetryJob && jobData.failedEmails && jobData.failedEmails.length > 0) {
+    console.log(`Processing retry job for ${jobData.failedEmails.length} failed emails`);
+    
+    // Get user data for only the failed email addresses
+    const users = await storage.getAllUsers();
+    const failedUsers = users.filter(user => 
+      jobData.failedEmails.includes(user.email) && 
+      (user.status === 'active' || user.status === 'new') && 
+      user.email && 
+      user.emailPreferences?.announcements === true
+    );
+    
+    userEmailData = failedUsers.map(user => ({
+      email: user.email,
+      firstName: user.firstName || 'Friend'
+    }));
+    
+    console.log(`Found ${userEmailData.length} users to retry from ${jobData.failedEmails.length} failed emails`);
+  } else {
+    // Regular job - get all eligible users
+    console.log(`Processing regular job for all eligible users`);
+    
+    const users = await storage.getAllUsers();
+    const eligibleUsers = users.filter(user => 
+      (user.status === 'active' || user.status === 'new') && 
+      user.email && 
+      user.emailPreferences?.announcements === true
+    );
+
+    userEmailData = eligibleUsers.map(user => ({
+      email: user.email,
+      firstName: user.firstName || 'Friend'
+    }));
+    
+    console.log(`Found ${userEmailData.length} eligible users for regular job`);
+  }
 
   let sentCount = 0;
   let failedCount = 0;
   const failedEmails: string[] = [];
-
-  // Use improved bulk email sending with better error handling
-  const userEmailData = eligibleUsers.map(user => ({
-    email: user.email,
-    firstName: user.firstName || 'Friend'
-  }));
 
   const result = await emailService.sendBulkAnnouncementEmails(
     userEmailData, 
@@ -162,7 +188,8 @@ async function scheduleRetryJob(originalJobId: string, failedEmails: string[], t
     startedAt: null,
     completedAt: null,
     retryOfJobId: originalJobId,
-    failedEmails: []
+    failedEmails: failedEmails, // Store the actual failed emails for retry
+    isRetryJob: true // Flag to identify this as a retry job
   };
 
   const emailJobsCollection = collections.emailJobs;
