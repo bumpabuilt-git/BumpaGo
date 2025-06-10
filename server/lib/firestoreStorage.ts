@@ -2310,7 +2310,7 @@ export class FirestoreStorage implements IStorage {
           await collections.raffleEntries.add({
             profileId: profileData.id,
             huntId: referrerData.currentHunt,
-            entryType: 'referral_bonus',
+            entryType: 'referral',
             validated: true,
             timestamp: FieldValue.serverTimestamp()
           });

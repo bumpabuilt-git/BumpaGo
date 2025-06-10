@@ -1173,11 +1173,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         const profile = await storage.getProfile(profileId);
         if (profile) {
-          const userCollections = await storage.getCollectionsByProfile(profileId);
+          // Get all profiles for this user
+          const userProfiles = await storage.getProfilesByUser(profile.userId);
           
-          // If this is the first collection (length will be 1 after creation)
-          if (userCollections.length === 1) {
-            console.log("First collection for user, checking for pending referrals");
+          // Count total collections across all user's profiles
+          let totalCollections = 0;
+          for (const userProfile of userProfiles) {
+            const profileCollections = await storage.getCollectionsByProfile(userProfile.id);
+            totalCollections += profileCollections.length;
+          }
+          
+          // If this is the first collection across all profiles
+          if (totalCollections === 1) {
+            console.log("First collection for user across all profiles, completing referral for userId:", profile.userId);
             await storage.completeReferral(profile.userId);
           }
         }
