@@ -147,6 +147,12 @@ export default function NewDashboard() {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
       queryClient.invalidateQueries({ queryKey: ['/api/profiles/all'] });
       
+      // Invalidate user data to refresh currentHunt field after collection
+      if (user) {
+        queryClient.invalidateQueries({ queryKey: ['/api/users', user.uid] });
+        queryClient.invalidateQueries({ queryKey: ['/api/profiles/by-firebase', user.uid] });
+      }
+      
       // Invalidate specific profile collections if we have a selected profile
       if (selectedProfileId) {
         queryClient.invalidateQueries({ queryKey: ['/api/collections', selectedProfileId] });
