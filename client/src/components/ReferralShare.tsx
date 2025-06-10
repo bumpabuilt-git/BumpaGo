@@ -24,6 +24,16 @@ export function ReferralShare({ userId }: ReferralShareProps) {
     enabled: !!userId
   });
 
+  const { data: referralStats } = useQuery({
+    queryKey: ['/api/referrals/stats', userId],
+    queryFn: async () => {
+      const response = await fetch(`/api/referrals/stats/${userId}`);
+      const data = await response.json();
+      return data;
+    },
+    enabled: !!userId
+  });
+
   // Use production URL when deployed, development URL when developing
   const getBaseUrl = () => {
     // Check if we're in production by looking at the hostname

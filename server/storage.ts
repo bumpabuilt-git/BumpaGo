@@ -92,6 +92,7 @@ export interface IStorage {
   completeReferral(referredUserId: number): Promise<void>;
   expireOldReferrals(): Promise<void>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getReferralStats(userId: number): Promise<{pending: number, completed: number}>;
 }
 
 export class MemStorage implements IStorage {

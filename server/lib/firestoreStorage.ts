@@ -2350,4 +2350,32 @@ export class FirestoreStorage implements IStorage {
       throw error;
     }
   }
+
+  async getReferralStats(userId: number): Promise<{pending: number, completed: number}> {
+    try {
+      console.log("Firestore: Getting referral stats for user:", userId);
+      
+      const snapshot = await collections.referrals
+        .where('referrerUserId', '==', userId)
+        .get();
+      
+      let pending = 0;
+      let completed = 0;
+      
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (data.status === 'pending') {
+          pending++;
+        } else if (data.status === 'completed') {
+          completed++;
+        }
+      });
+      
+      console.log(`Firestore: Found ${pending} pending and ${completed} completed referrals for user ${userId}`);
+      return { pending, completed };
+    } catch (error) {
+      console.error("Error getting referral stats:", error);
+      throw error;
+    }
+  }
 }

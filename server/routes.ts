@@ -3110,6 +3110,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/referrals/stats/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const stats = await storage.getReferralStats(userId);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error getting referral stats:", error);
+      res.status(500).json({ message: "Failed to get referral stats" });
+    }
+  });
+
   const httpServer = createServer(app);
   
   // Setup WebSocket server on /ws/email-jobs path
