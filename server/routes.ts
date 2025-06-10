@@ -1761,6 +1761,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete email template by template key
+  app.delete('/api/admin/email/templates/:templateKey', requireAdmin, async (req, res) => {
+    try {
+      const templateKey = decodeURIComponent(req.params.templateKey);
+      
+      console.log('DELETE template request for:', templateKey);
+      
+      // Find the template by templateKey
+      const existingTemplates = await adminDb.collection('EmailTemplates')
+        .where('templateKey', '==', templateKey)
+        .get();
+      
+      if (existingTemplates.empty) {
+        return res.status(404).json({ error: 'Template not found' });
+      }
+      
+      // Delete the template document
+      const existingDoc = existingTemplates.docs[0];
+      await existingDoc.ref.delete();
+      console.log('Deleted template with ID:', existingDoc.id);
+      
+      res.json({ 
+        success: true, 
+        message: 'Template deleted successfully' 
+      });
+    } catch (error) {
+      console.error('Error deleting email template:', error);
+      res.status(500).json({ error: 'Failed to delete email template' });
+    }
+  });
+
   // Unified template test endpoint
   app.post('/api/admin/email/send-template-test', requireAdmin, async (req, res) => {
     try {
