@@ -1,0 +1,611 @@
+WebSocket connection to 'wss://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?token=dKvinYXDEsDC' failed: 
+t @ eruda.js:2
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+ WebSocket connection to 'wss://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?token=dKvinYXDEsDC' failed: 
+t @ eruda.js:2
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+ WebSocket connection to 'wss://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?token=dKvinYXDEsDC' failed: 
+t @ eruda.js:2
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+eruda.js:2 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=dKvinYXDEsDC' is invalid.
+    at new t (f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:218737)
+    at setupWebSocket (f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@vite/client:536:19)
+    at fallback (f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@vite/client:509:16)
+    at WebSocket.<anonymous> (f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@vite/client:555:7)
+t @ eruda.js:2
+setupWebSocket @ client:536
+fallback @ client:509
+(anonymous) @ client:555Understand this error
+ 🔧 Using DEVELOPMENT Firebase project (bumpago-dev)
+ Password reset check - userData: undefined
+ Requires password reset: undefined
+ App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ App.tsx: URL check - QR from URL: null
+ App.tsx: URL check - verified param: null
+ App.tsx: URL check - redirect param: null
+ App: User logged out, clearing QR context
+ QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+ Auth state changed: User logged in
+ ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: undefined
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: undefined
+ QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ QR parameter from URL: null
+ Items loaded: false count: 0
+ Locations loaded: false count: 0
+ Modal currently open: false
+ QR check skipped - conditions not met
+ App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ App.tsx: URL check - QR from URL: null
+ App.tsx: URL check - verified param: null
+ App.tsx: URL check - redirect param: null
+3 ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: undefined
+ ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: undefined
+2 ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: undefined
+ Password reset check - userData: {id: 644303138, firebaseUid: 'xSTN5wIXJWMGARzfxIGVWxITJpD3', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+ Requires password reset: false
+ ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: undefined
+ ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: undefined
+ QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ QR parameter from URL: null
+ Items loaded: true count: 24
+ Locations loaded: false count: 0
+ Modal currently open: false
+ QR check skipped - conditions not met
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: [{…}]
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: [{…}]
+ QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ QR parameter from URL: null
+ Items loaded: true count: 24
+ Locations loaded: true count: 23
+ Modal currently open: false
+ QR check skipped - conditions not met
+ User info check - needs info: true
+ Profile check - found profiles: 1
+ User info incomplete - user can update info on home page
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: [{…}]
+ QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ QR parameter from URL: null
+ Items loaded: true count: 24
+ Locations loaded: true count: 23
+ Modal currently open: false
+ QR check skipped - conditions not met
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: [{…}]
+ Auth state changed: No user
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ Password reset check - userData: undefined
+ Requires password reset: undefined
+ App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ App.tsx: URL check - QR from URL: null
+ App.tsx: URL check - verified param: null
+ App.tsx: URL check - redirect param: null
+ App: User logged out, clearing QR context
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+Mt.forEach.n.<computed> @ eruda.js:2
+(anonymous) @ chunk-6FMD2V4Y.js:339
+commitHookEffectListMount @ chunk-WERSD76P.js:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js:19490
+flushPassiveEffects @ chunk-WERSD76P.js:19447
+commitRootImpl @ chunk-WERSD76P.js:19416
+commitRoot @ chunk-WERSD76P.js:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js:18895
+flushSyncCallbacks @ chunk-WERSD76P.js:9119
+(anonymous) @ chunk-WERSD76P.js:18627Understand this warning
+ Auth state changed: User logged in
+ ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: undefined
+ App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ App.tsx: URL check - QR from URL: null
+ App.tsx: URL check - verified param: null
+ App.tsx: URL check - redirect param: null
+2 ManageHunters - profiles data: undefined
+ ManageHunters - profiles data: undefined
+2 ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: undefined
+ Password reset check - userData: {id: 1023798239, firebaseUid: 'UgOeKql8DBTNKpqITWdQovkexL03', firstName: '', lastName: '', email: 'adamlrivard@gmail.com', …}
+ Requires password reset: false
+ ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: undefined
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ User info check - needs info: true
+ Profile check - found profiles: 7
+ User info incomplete - user can update info on home page
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ QR parameter from URL: null
+ Items loaded: true count: 24
+ Locations loaded: true count: 23
+ Modal currently open: false
+ QR check skipped - conditions not met
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+ Auth state changed: No user
+ Password reset check - userData: undefined
+ Requires password reset: undefined
+ App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ App.tsx: URL check - QR from URL: null
+ App.tsx: URL check - verified param: null
+ App.tsx: URL check - redirect param: null
+ App: User logged out, clearing QR context
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ QR parameter from URL: null
+ Items loaded: true count: 24
+ Locations loaded: true count: 23
+ Modal currently open: false
+ QR check skipped - conditions not met
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+Mt.forEach.n.<computed> @ eruda.js:2
+(anonymous) @ chunk-6FMD2V4Y.js:339
+commitHookEffectListMount @ chunk-WERSD76P.js:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js:19490
+flushPassiveEffects @ chunk-WERSD76P.js:19447
+commitRootImpl @ chunk-WERSD76P.js:19416
+commitRoot @ chunk-WERSD76P.js:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js:18895
+flushSyncCallbacks @ chunk-WERSD76P.js:9119
+(anonymous) @ chunk-WERSD76P.js:18627Understand this warning
+ Auth state changed: User logged in
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: [{…}]
+ Password reset check - userData: {id: 644303138, firebaseUid: 'xSTN5wIXJWMGARzfxIGVWxITJpD3', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+ Requires password reset: false
+ App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ App.tsx: URL check - QR from URL: null
+ App.tsx: URL check - verified param: null
+ App.tsx: URL check - redirect param: null
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: [{…}]
+ User info check - needs info: true
+ Profile check - found profiles: 1
+ User info incomplete - user can update info on home page
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: [{…}]
+ QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ QR parameter from URL: null
+ Items loaded: true count: 24
+ Locations loaded: true count: 23
+ Modal currently open: false
+ QR check skipped - conditions not met
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: [{…}]
+ WebSocket connection to 'wss://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?token=dKvinYXDEsDC' failed: 
+t @ eruda.js:2
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+ WebSocket connection to 'wss://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?token=dKvinYXDEsDC' failed: 
+t @ eruda.js:2
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+eruda.js:2 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=dKvinYXDEsDC' is invalid.
+    at new t (Network.js:227:18)
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+t @ eruda.js:2
+setupWebSocket @ client:536
+fallback @ client:509
+(anonymous) @ client:555Understand this error
+ 🔧 Using DEVELOPMENT Firebase project (bumpago-dev)
+ Password reset check - userData: undefined
+ Requires password reset: undefined
+ App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ App.tsx: URL check - QR from URL: null
+ App.tsx: URL check - verified param: null
+ App.tsx: URL check - redirect param: null
+ App: User logged out, clearing QR context
+ QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+ Auth state changed: User logged in
+ ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: undefined
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: undefined
+ QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ QR parameter from URL: null
+ Items loaded: false count: 0
+ Locations loaded: false count: 0
+ Modal currently open: false
+ QR check skipped - conditions not met
+ App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ App.tsx: URL check - QR from URL: null
+ App.tsx: URL check - verified param: null
+ App.tsx: URL check - redirect param: null
+3 ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: undefined
+ ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: undefined
+2 ManageHunters - profiles data: undefined
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: undefined
+ QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ QR parameter from URL: null
+ Items loaded: false count: 0
+ Locations loaded: true count: 23
+ Modal currently open: false
+ QR check skipped - conditions not met
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: [{…}]
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: [{…}]
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: [{…}]
+ Password reset check - userData: {id: 644303138, firebaseUid: 'xSTN5wIXJWMGARzfxIGVWxITJpD3', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+ Requires password reset: false
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 0
+ ManageHunters - profiles data: [{…}]
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: [{…}]
+ QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ QR parameter from URL: null
+ Items loaded: true count: 24
+ Locations loaded: true count: 23
+ Modal currently open: false
+ QR check skipped - conditions not met
+ User info check - needs info: true
+ Profile check - found profiles: 1
+ User info incomplete - user can update info on home page
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: [{…}]
+ QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+ QR parameter from URL: null
+ Items loaded: true count: 24
+ Locations loaded: true count: 23
+ Modal currently open: false
+ QR check skipped - conditions not met
+ ManageHunters - profiles data: [{…}]
+ CompletionModal - huntId: null
+ CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+ CompletionModal - nonExclusiveCount: 10
+ ManageHunters - profiles data: [{…}]
+client:536 WebSocket connection to 'wss://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?token=dKvinYXDEsDC' failed: 
+t @ Network.js:227
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+Network.js:227 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=dKvinYXDEsDC' is invalid.
+    at new t (Network.js:227:18)
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+t @ Network.js:227
+setupWebSocket @ client:536
+fallback @ client:509
+(anonymous) @ client:555Understand this error
+Console.js:61 🔧 Using DEVELOPMENT Firebase project (bumpago-dev)
+Console.js:61 Password reset check - userData: undefined
+Console.js:61 Requires password reset: undefined
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/collect/QR6QOI2DCYQ6
+Console.js:61 App.tsx: URL check - QR from URL: null
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App.tsx: URL check - redirect param: null
+Console.js:61 App: User logged out, clearing QR context
+Console.js:61 QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+Console.js:61 Auth state changed: User logged in
+Console.js:61 Collection: Processing QR code: QR6QOI2DCYQ6
+Console.js:61 Collection: Redirecting to home with QR: QR6QOI2DCYQ6
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?qr=QR6QOI2DCYQ6
+Console.js:61 App.tsx: URL check - QR from URL: QR6QOI2DCYQ6
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App.tsx: URL check - redirect param: null
+Console.js:61 App.tsx: Found QR code for authenticated user, storing for Dashboard: QR6QOI2DCYQ6
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: undefined
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?qr=QR6QOI2DCYQ6
+Console.js:61 QR parameter from URL: QR6QOI2DCYQ6
+Console.js:61 Items loaded: false count: 0
+Console.js:61 Locations loaded: false count: 0
+Console.js:61 Modal currently open: false
+Console.js:61 QR check skipped - conditions not met
+3Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Password reset check - userData: {id: 644303138, firebaseUid: 'xSTN5wIXJWMGARzfxIGVWxITJpD3', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+Console.js:61 Requires password reset: false
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?qr=QR6QOI2DCYQ6
+Console.js:61 QR parameter from URL: QR6QOI2DCYQ6
+Console.js:61 Items loaded: true count: 24
+Console.js:61 Locations loaded: false count: 0
+Console.js:61 Modal currently open: false
+Console.js:61 QR check skipped - conditions not met
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?qr=QR6QOI2DCYQ6
+Console.js:61 QR parameter from URL: QR6QOI2DCYQ6
+Console.js:61 Items loaded: true count: 24
+Console.js:61 Locations loaded: true count: 23
+Console.js:61 Modal currently open: false
+Console.js:61 Processing QR code from URL: QR6QOI2DCYQ6
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?qr=QR6QOI2DCYQ6
+Console.js:61 QR parameter from URL: QR6QOI2DCYQ6
+Console.js:61 Items loaded: true count: 24
+Console.js:61 Locations loaded: true count: 23
+Console.js:61 Modal currently open: true
+Console.js:61 QR check skipped - conditions not met
+Console.js:61 `DialogContent` requires a `DialogTitle` for the component to be accessible for screen reader users.
+
+If you want to hide the `DialogTitle`, you can wrap it with our VisuallyHidden component.
+
+For more information, see https://radix-ui.com/primitives/docs/components/dialog
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ chunk-6FMD2V4Y.js?v=e3ea10b5:325
+commitHookEffectListMount @ chunk-WERSD76P.js?v=e3ea10b5:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=e3ea10b5:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=e3ea10b5:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=e3ea10b5:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=e3ea10b5:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=e3ea10b5:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=e3ea10b5:19447
+commitRootImpl @ chunk-WERSD76P.js?v=e3ea10b5:19416
+commitRoot @ chunk-WERSD76P.js?v=e3ea10b5:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=e3ea10b5:18895
+flushSyncCallbacks @ chunk-WERSD76P.js?v=e3ea10b5:9119
+commitRootImpl @ chunk-WERSD76P.js?v=e3ea10b5:19432
+commitRoot @ chunk-WERSD76P.js?v=e3ea10b5:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=e3ea10b5:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=e3ea10b5:18718
+workLoop @ chunk-WERSD76P.js?v=e3ea10b5:197
+flushWork @ chunk-WERSD76P.js?v=e3ea10b5:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=e3ea10b5:384Understand this error
+Console.js:61 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ chunk-6FMD2V4Y.js?v=e3ea10b5:339
+commitHookEffectListMount @ chunk-WERSD76P.js?v=e3ea10b5:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=e3ea10b5:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=e3ea10b5:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=e3ea10b5:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=e3ea10b5:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=e3ea10b5:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=e3ea10b5:19447
+commitRootImpl @ chunk-WERSD76P.js?v=e3ea10b5:19416
+commitRoot @ chunk-WERSD76P.js?v=e3ea10b5:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=e3ea10b5:18895
+flushSyncCallbacks @ chunk-WERSD76P.js?v=e3ea10b5:9119
+commitRootImpl @ chunk-WERSD76P.js?v=e3ea10b5:19432
+commitRoot @ chunk-WERSD76P.js?v=e3ea10b5:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=e3ea10b5:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=e3ea10b5:18718
+workLoop @ chunk-WERSD76P.js?v=e3ea10b5:197
+flushWork @ chunk-WERSD76P.js?v=e3ea10b5:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=e3ea10b5:384Understand this warning
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 User info check - needs info: true
+Console.js:61 Profile check - found profiles: 1
+Console.js:61 User info incomplete but QR code present - allowing collection to proceed
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 Collecting item from QR scan for profile: 1187331932
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+Console.js:61 QR parameter from URL: null
+Console.js:61 Items loaded: true count: 24
+Console.js:61 Locations loaded: true count: 23
+Console.js:61 Modal currently open: false
+Console.js:61 QR check skipped - conditions not met
+Console.js:61 Checking collection completion for profile: 1187331932 item: 1748777693519
+Console.js:61 Profile collections: 1
+Console.js:61 All items: 24
+Console.js:61 All hunts: 4
+Console.js:61 Checking only hunt 1748225726194 for item 1748777693519
+Console.js:61 Hunts to check: [1748225726194]
+Console.js:61 Hunt 1748225726194 (Scoop and Seek): 1/11 items collected
+Console.js:61 Hunt items: (11) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Collections: [{…}]
+Console.js:61 No completed hunts found for this profile
+Console.js:61 ManageHunters - profiles data: [{…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-05-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 10
+Console.js:61 ManageHunters - profiles data: [{…}]

@@ -2304,18 +2304,18 @@ export class FirestoreStorage implements IStorage {
       if (referrerData && referrerData.currentHunt) {
         console.log("Firestore: Referrer has currentHunt:", referrerData.currentHunt);
         
-        // Get referrer's first active profile
+        // Get referrer's profiles and find the first one
         const profilesSnapshot = await collections.profiles
           .where('userId', '==', referrerUserId)
-          .orderBy('createdAt', 'asc')
-          .limit(1)
           .get();
         
         console.log("Firestore: Profiles query result - empty:", profilesSnapshot.empty, "size:", profilesSnapshot.size);
         
         if (!profilesSnapshot.empty) {
-          const firstProfile = profilesSnapshot.docs[0];
-          const profileData = firstProfile.data();
+          // Sort profiles by createdAt and get the first one
+          const profiles = profilesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          profiles.sort((a, b) => a.createdAt.toMillis() - b.createdAt.toMillis());
+          const profileData = profiles[0];
           console.log("Firestore: First profile data:", profileData);
           
           console.log("Firestore: Creating raffle entry with data:", {
