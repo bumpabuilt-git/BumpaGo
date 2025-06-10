@@ -1602,10 +1602,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const templateKey = data.templateKey;
         if (templateKey) {
           templates[templateKey] = {
-            content: data.emailContent,
-            title: data.emailTitle,
-            preheader: data.emailPreheader,
-            displayName: data.templateName
+            content: data.emailContent || data.contentBody,
+            title: data.emailTitle || data.contentTitle,
+            preheader: data.emailPreheader || data.contentPreheader,
+            displayName: data.templateName || templateKey.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
           };
         }
       });
@@ -1635,12 +1635,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Template with this key already exists' });
       }
 
-      // Create new template document
+      // Create new template document with consistent field names
       const templateData = {
         templateKey: templateKey,
-        contentTitle: contentTitle,
-        contentPreheader: contentPreheader || '',
-        contentBody: contentBody,
+        templateName: templateKey.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+        emailTitle: contentTitle,
+        emailPreheader: contentPreheader || '',
+        emailContent: contentBody,
         createdAt: new Date().toISOString(),
         lastUpdated: new Date().toISOString()
       };
