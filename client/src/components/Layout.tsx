@@ -12,6 +12,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Footer from "@/components/Footer";
 import LoginModal from "@/components/LoginModal";
 import ManageHunters from "@/components/ManageHunters";
+import FloatingQRButton from "@/components/FloatingQRButton";
 import logoPath from "@assets/bumpa built toolbox only navy background.png";
 import { useState } from "react";
 
@@ -150,6 +151,9 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
           }}
         />
       )}
+
+      {/* Floating QR Scanner Button */}
+      <FloatingQRButton />
     </div>
   );
 }
