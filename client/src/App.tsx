@@ -22,6 +22,7 @@ import ManageItems from "@/pages/ManageItems";
 import ManageHunts from "@/pages/ManageHunts";
 import ContentEditor from "@/pages/ContentEditor";
 import EmailTest from "@/pages/EmailTest";
+import AdminReferrals from "@/pages/AdminReferrals";
 import CollectionValidation from "@/pages/CollectionValidation";
 import Reports from "@/pages/Reports";
 import DataCleanup from "@/pages/DataCleanup";
@@ -276,6 +277,11 @@ function Router() {
       <Route path="/admin/email-test">
         <ProtectedRoute>
           <EmailTest />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/referrals">
+        <ProtectedRoute>
+          <AdminReferrals />
         </ProtectedRoute>
       </Route>
       <Route path="/admin/collection-validation">
