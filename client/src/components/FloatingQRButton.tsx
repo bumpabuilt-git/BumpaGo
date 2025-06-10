@@ -126,10 +126,11 @@ export default function FloatingQRButton() {
       {/* Floating QR Button */}
       <Button
         onClick={() => setIsQRModalOpen(true)}
-        className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full shadow-lg bg-navy hover:bg-navy/90 text-white"
+        className="fixed bottom-6 right-6 z-50 h-16 px-4 rounded-full shadow-lg bg-navy hover:bg-navy/90 text-white flex items-center gap-2"
         aria-label="Scan QR Code"
       >
-        <QrCode className="h-6 w-6" />
+        <QrCode className="h-5 w-5" />
+        <span className="text-sm font-medium">Scan QR</span>
       </Button>
 
       {/* QR Scanner Modal */}
