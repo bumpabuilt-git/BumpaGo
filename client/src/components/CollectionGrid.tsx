@@ -273,7 +273,7 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           }
           
           // Get mystery name for scheduled items
-          const mysteryName = isScheduled ? mysteryNames[index % mysteryNames.length] : item.name;
+          const mysteryName = isScheduled ? "????" : item.name;
           
           // Calculate remaining quantity for exclusive items (deduplicated by profile)
           const getExclusiveQuantityLeft = (itemId: number, totalQuantity: number | null) => {
@@ -389,7 +389,9 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
                   <div className="bg-white rounded px-2 py-2 flex items-center gap-1">
                     <MapPin className="h-3 w-3 text-[#173075] flex-shrink-0" />
                     <span className="text-black font-semibold text-xs truncate">
-                      {address ? (
+                      {isScheduled ? (
+                        "????"
+                      ) : address ? (
                         <a
                           href={mapsUrl}
                           target="_blank"
