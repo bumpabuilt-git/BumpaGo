@@ -84,9 +84,10 @@ export const items = pgTable("items", {
   qrCode: text("qr_code").notNull().unique(),
   imageUrl: text("image_url"), // Firebase Storage download URL
   imagePath: text("image_path"), // Firebase Storage path for deletion
-  isActive: boolean("is_active").notNull().default(true),
+  status: text("status").notNull().default("active"), // active, inactive, scheduled
   isExclusive: boolean("is_exclusive").notNull().default(false),
   quantityAvailable: integer("quantity_available"),
+  scheduledReleaseDate: timestamp("scheduled_release_date"), // When to activate scheduled items
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

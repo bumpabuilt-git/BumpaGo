@@ -23,6 +23,49 @@ const emailJobClients = new Set<WebSocket>();
 // Email job scheduler - runs every minute
 let emailJobScheduler: NodeJS.Timeout | null = null;
 
+// Scheduled item release scheduler - runs every minute during testing
+let itemReleaseScheduler: NodeJS.Timeout | null = null;
+
+// Scheduled item release function
+async function processScheduledItemReleases() {
+  try {
+    const now = new Date();
+    console.log(`[${now.toLocaleString('en-US', { timeZone: 'America/New_York' })} ET] Checking for scheduled items to release...`);
+    
+    // Get all scheduled items
+    const items = await storage.getAllItems();
+    const scheduledItems = items.filter(item => 
+      item.status === 'scheduled' && 
+      item.scheduledReleaseDate && 
+      new Date(item.scheduledReleaseDate) <= now
+    );
+
+    if (scheduledItems.length === 0) {
+      console.log('No scheduled items ready for release');
+      return;
+    }
+
+    console.log(`Found ${scheduledItems.length} scheduled items ready for release`);
+
+    for (const item of scheduledItems) {
+      try {
+        // Update item status to active
+        await storage.updateItem(item.id, { 
+          status: 'active',
+          scheduledReleaseDate: null // Clear the scheduled date
+        });
+        
+        console.log(`✅ Released scheduled item: ${item.name} (ID: ${item.id})`);
+      } catch (error) {
+        console.error(`❌ Failed to release item ${item.name} (ID: ${item.id}):`, error);
+      }
+    }
+
+  } catch (error) {
+    console.error('Error processing scheduled item releases:', error);
+  }
+}
+
 // Email job management functions
 async function createEmailJob(templateKey: string, templateName: string, scheduledAt: Date) {
   const jobId = `job_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
