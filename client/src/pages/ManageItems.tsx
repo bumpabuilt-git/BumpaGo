@@ -244,17 +244,43 @@ export default function ManageItems() {
       return;
     }
 
+    // Prepare the data for submission
+    let submissionData = { ...formData };
+    
+    // Handle Eastern Time conversion for scheduled release dates
+    if (formData.status === "scheduled" && formData.scheduledReleaseDate) {
+      // The datetime-local input gives us a string in local time
+      // We need to treat this as Eastern Time and convert to UTC for storage
+      const localDateTime = new Date(formData.scheduledReleaseDate);
+      
+      // Create a date object representing the same date/time in Eastern Time
+      const easternTime = new Date(localDateTime.toLocaleString("en-US", {timeZone: "America/New_York"}));
+      
+      // Calculate the offset difference to adjust for Eastern Time
+      const offset = localDateTime.getTime() - easternTime.getTime();
+      const easternDateTime = new Date(localDateTime.getTime() + offset);
+      
+      submissionData.scheduledReleaseDate = easternDateTime.toISOString();
+      
+      console.log("Eastern Time conversion:", {
+        originalInput: formData.scheduledReleaseDate,
+        localDateTime: localDateTime.toISOString(),
+        easternDateTime: easternDateTime.toISOString(),
+        easternTimeDisplay: easternDateTime.toLocaleString("en-US", {timeZone: "America/New_York"})
+      });
+    }
+
     console.log("=== FRONTEND ITEM SUBMIT DEBUG ===");
-    console.log("Form data being submitted:", JSON.stringify(formData, null, 2));
-    console.log("Selected location ID:", formData.locationId);
+    console.log("Form data being submitted:", JSON.stringify(submissionData, null, 2));
+    console.log("Selected location ID:", submissionData.locationId);
     console.log("Available locations:", locations?.map((loc: any) => ({ id: loc.id, name: loc.name })));
 
     if (isEditing && selectedItem) {
       console.log("Updating item:", selectedItem.id);
-      updateItemMutation.mutate({ itemId: selectedItem.id, updates: formData });
+      updateItemMutation.mutate({ itemId: selectedItem.id, updates: submissionData });
     } else {
       console.log("Creating new item");
-      addItemMutation.mutate(formData);
+      addItemMutation.mutate(submissionData);
     }
   };
 
@@ -275,7 +301,9 @@ export default function ManageItems() {
         }
         
         if (!isNaN(date.getTime())) {
-          scheduledDateString = date.toISOString().slice(0, 16);
+          // Convert to Eastern Time for display in the form
+          const easternDate = new Date(date.toLocaleString("en-US", {timeZone: "America/New_York"}));
+          scheduledDateString = easternDate.toISOString().slice(0, 16);
         }
       } catch (error) {
         console.error('Error converting scheduled release date:', error);
