@@ -261,6 +261,27 @@ export default function ManageItems() {
   const openEditDialog = (item: Item) => {
     setSelectedItem(item);
     setIsEditing(true);
+    
+    // Handle Firebase Timestamp conversion for scheduled release date
+    let scheduledDateString = null;
+    if (item.scheduledReleaseDate) {
+      try {
+        let date;
+        // Check if it's a Firebase Timestamp object
+        if (item.scheduledReleaseDate._seconds) {
+          date = new Date(item.scheduledReleaseDate._seconds * 1000);
+        } else {
+          date = new Date(item.scheduledReleaseDate);
+        }
+        
+        if (!isNaN(date.getTime())) {
+          scheduledDateString = date.toISOString().slice(0, 16);
+        }
+      } catch (error) {
+        console.error('Error converting scheduled release date:', error);
+      }
+    }
+    
     setFormData({
       huntId: item.huntId,
       locationId: item.locationId,
@@ -272,7 +293,7 @@ export default function ManageItems() {
       status: item.status,
       isExclusive: item.isExclusive || false,
       quantityAvailable: item.quantityAvailable || null,
-      scheduledReleaseDate: item.scheduledReleaseDate ? new Date(item.scheduledReleaseDate).toISOString().slice(0, 16) : null,
+      scheduledReleaseDate: scheduledDateString,
       releaseType: item.status === "scheduled" ? "schedule" : "now",
     });
     setShowEditDialog(true);
