@@ -1,0 +1,131 @@
+# BumpaGo - Digital Scavenger Hunt Platform
+
+## Overview
+BumpaGo is a digital scavenger hunt platform that enables users to collect virtual items by visiting physical locations and scanning QR codes. The application combines location-based discovery with gamification elements including collection tracking, leaderboards, and referral systems.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript using Vite build system
+- **Routing**: Wouter for client-side routing
+- **State Management**: React Query (@tanstack/react-query) for server state management
+- **UI Components**: Radix UI with shadcn/ui component library and TailwindCSS
+- **Authentication**: Firebase Auth with custom context providers
+- **Editor**: TipTap WYSIWYG editor for content management
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js server
+- **Database**: Firebase Firestore (NoSQL document database)
+- **Storage**: Firebase Storage for image uploads
+- **Email Service**: SMTP with Nodemailer (Microsoft 365 configuration)
+- **Real-time Features**: WebSocket connections for live updates
+- **File Structure**: Modular Express routes with TypeScript
+
+### Database Design
+- **Primary Database**: Firebase Firestore with collections for users, profiles, locations, hunts, items, collections, and referrals
+- **Secondary Database**: Drizzle ORM configured for PostgreSQL (available but not actively used)
+- **Schema**: Strongly typed with Zod validation schemas
+
+## Key Components
+
+### Authentication & User Management
+- Firebase Authentication for user signup/login
+- Multi-profile system allowing users to create hunters (family members)
+- Email validation workflow with verification codes
+- Password reset functionality via Firebase Auth actions
+- Role-based access control (participant, moderator, admin)
+
+### Hunt System
+- **Items**: Digital collectibles associated with physical locations
+- **Locations**: Physical venues with QR codes for item collection
+- **Hunts**: Time-bound collections with start/end dates
+- **Scheduling**: Items can be scheduled for future release with countdown timers
+- **Status Management**: Items can be active, inactive, or scheduled
+
+### Collection & Gamification
+- QR code scanning for item collection at locations
+- Photo submission and moderation system
+- Completion tracking with reward codes
+- Leaderboard system with real-time updates
+- Referral system with bonus raffle entries
+
+### Administrative Features
+- Content management system with image uploads
+- Email template editor with WYSIWYG interface
+- User, location, hunt, and item management dashboards
+- Collection moderation tools
+- Email campaign scheduling and tracking
+- Data cleanup utilities
+
+## Data Flow
+
+### Collection Process
+1. User scans QR code or visits collection URL
+2. System validates location and item availability
+3. User selects profile (hunter) for collection
+4. Optional photo submission for verification
+5. Collection recorded in database
+6. Real-time updates to leaderboards and completion tracking
+
+### Email System
+1. SMTP configuration with connection pooling
+2. Template-based email generation with Firestore storage
+3. Batch processing for bulk campaigns
+4. Job scheduling with WebSocket progress updates
+5. Failure tracking and retry mechanisms
+
+### Content Management
+1. Firebase Storage integration for image uploads
+2. Template caching for performance optimization
+3. Real-time content updates across the platform
+4. Version control for email templates
+
+## External Dependencies
+
+### Firebase Services
+- **Authentication**: User signup, login, password reset
+- **Firestore**: Primary database for all application data
+- **Storage**: Image and file hosting
+- **Admin SDK**: Server-side Firebase operations
+
+### Email Infrastructure
+- **SMTP Provider**: Microsoft 365 (configurable)
+- **Nodemailer**: Email delivery with connection pooling
+- **Template System**: HTML email generation with inline CSS
+
+### Third-party Libraries
+- **UI Framework**: Radix UI primitives with shadcn/ui
+- **Styling**: TailwindCSS with custom Bumpa brand colors
+- **Forms**: React Hook Form with Zod validation
+- **Rich Text**: TipTap editor for content creation
+- **Real-time**: WebSocket for live updates
+
+## Deployment Strategy
+
+### Environment Configuration
+- **Development**: Firebase development project with local SMTP testing
+- **Production**: Firebase production project with live email delivery
+- **Environment Variables**: Separate configs for Firebase credentials and SMTP settings
+
+### Build Process
+- **Frontend**: Vite build with TypeScript compilation
+- **Backend**: ESBuild bundling for Node.js production
+- **Assets**: Static file serving with Express middleware
+
+### Hosting
+- **Platform**: Replit with autoscale deployment
+- **Database**: Firebase Firestore (cloud-hosted)
+- **Storage**: Firebase Storage (CDN-backed)
+- **Email**: External SMTP provider
+
+### Monitoring & Maintenance
+- Connection pooling for database and email services
+- Automatic cleanup of orphaned data
+- Email delivery tracking and failure analysis
+- Real-time WebSocket monitoring for email jobs
+
+## Changelog
+- June 13, 2025. Initial setup
+
+## User Preferences
+Preferred communication style: Simple, everyday language.

@@ -246,8 +246,31 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           
           // Check if item is scheduled and get countdown
           const isScheduled = item.status === "scheduled";
-          const scheduledDate = item.scheduledReleaseDate ? new Date(item.scheduledReleaseDate) : null;
+          
+          // Handle Firebase Timestamp conversion
+          let scheduledDate = null;
+          if (item.scheduledReleaseDate) {
+            // Check if it's a Firebase Timestamp object
+            if (item.scheduledReleaseDate._seconds) {
+              scheduledDate = new Date(item.scheduledReleaseDate._seconds * 1000);
+            } else {
+              scheduledDate = new Date(item.scheduledReleaseDate);
+            }
+          }
+          
           const countdown = useCountdown(scheduledDate);
+          
+          // Debug logging for scheduled items
+          if (item.name === "Dev Mystery Item" || item.status === "scheduled") {
+            console.log(`SCHEDULED ITEM DEBUG - ${item.name}:`, {
+              itemStatus: item.status,
+              isScheduled,
+              scheduledReleaseDate: item.scheduledReleaseDate,
+              scheduledDate,
+              countdown,
+              mysteryNameIndex: index % mysteryNames.length
+            });
+          }
           
           // Get mystery name for scheduled items
           const mysteryName = isScheduled ? mysteryNames[index % mysteryNames.length] : item.name;
