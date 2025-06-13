@@ -76,18 +76,13 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
   }
 
   return (
-    <div className="flex items-center gap-2 bg-purple-100 rounded-lg p-3 mt-2">
-      <Clock className="h-4 w-4 text-purple-600 flex-shrink-0" />
-      <div className="flex flex-col">
-        <div className="text-purple-800 font-bold text-sm">
-          Releases in:
-        </div>
-        <div className="text-purple-600 font-mono text-lg">
-          {timeLeft.days > 0 && `${timeLeft.days}d `}
-          {String(timeLeft.hours).padStart(2, '0')}:
-          {String(timeLeft.minutes).padStart(2, '0')}:
-          {String(timeLeft.seconds).padStart(2, '0')}
-        </div>
+    <div className="text-center">
+      <div className="text-xs font-bold text-purple-800 mb-1">Coming Soon!</div>
+      <div className="text-xs text-purple-600 font-medium">
+        {timeLeft.days > 0 && `${timeLeft.days}d `}
+        {String(timeLeft.hours).padStart(2, '0')}:
+        {String(timeLeft.minutes).padStart(2, '0')}:
+        {String(timeLeft.seconds).padStart(2, '0')}
       </div>
     </div>
   );
