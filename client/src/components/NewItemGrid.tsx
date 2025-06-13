@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Check, Search, Star, MapPin, HelpCircle, Clock } from "lucide-react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
@@ -19,6 +19,8 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
     seconds: number;
     isExpired: boolean;
   }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
+  
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!scheduledReleaseDate) return;
@@ -38,6 +40,8 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
 
       if (difference <= 0) {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
+        // Refresh page when countdown expires to show updated item state
+        window.location.reload();
         return;
       }
 
@@ -53,7 +57,7 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
     const timer = setInterval(calculateTimeLeft, 1000);
 
     return () => clearInterval(timer);
-  }, [scheduledReleaseDate]);
+  }, [scheduledReleaseDate, queryClient]);
 
   if (timeLeft.isExpired) {
     return null;
