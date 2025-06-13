@@ -245,12 +245,21 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           const collection = getCollectionForItem(item.id);
           const isCollected = !!collection;
           const assignedLocation = getAssignedLocation(item, index);
-          const locationName = assignedLocation?.name || "Location TBD";
-          const address = formatAddress(assignedLocation);
-          const mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
+          
+          // Determine location display based on scheduled status and toggle
+          let locationName = assignedLocation?.name || "Location TBD";
+          let address = formatAddress(assignedLocation);
+          let mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
           
           // Check if item is scheduled and get countdown
           const isScheduled = item.status === "scheduled";
+          
+          // For scheduled items, check showLocationForScheduled toggle
+          if (isScheduled && !item.showLocationForScheduled) {
+            locationName = "TBD";
+            address = undefined;
+            mapsUrl = null;
+          }
           
           // Handle Firebase Timestamp conversion
           let scheduledDate = null;
