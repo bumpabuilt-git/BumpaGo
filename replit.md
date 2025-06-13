@@ -124,6 +124,14 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Email delivery tracking and failure analysis
 - Real-time WebSocket monitoring for email jobs
 
+## Recent Changes
+- June 13, 2025: Implemented real-time activation system for scheduled items
+  - Created shared useCountdown hook with immediate activation callbacks
+  - Added CountdownTimer components to both dashboard and collection grids
+  - Items now activate instantly when countdown reaches zero instead of waiting for heartbeat
+  - Fixed countdown display issue on ManageItems dashboard
+  - System eliminates delays between countdown expiration and item availability
+
 ## Changelog
 - June 13, 2025. Initial setup
 

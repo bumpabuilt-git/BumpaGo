@@ -3,8 +3,10 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { 
   ArrowLeft, Plus, Search, Edit, Trash2, Package, 
-  MapPin, QrCode, Calendar, Eye, EyeOff 
+  MapPin, QrCode, Calendar, Eye, EyeOff, Clock 
 } from "lucide-react";
+import { useCountdown } from "@/hooks/useCountdown";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -80,6 +82,53 @@ interface ItemFormData {
   quantityAvailable?: number | null;
   scheduledReleaseDate?: string | null; // ISO string for form input
   releaseType: "now" | "schedule"; // Form control
+}
+
+// Countdown component for scheduled items with immediate activation
+function CountdownTimer({ scheduledReleaseDate, itemId }: { scheduledReleaseDate: any; itemId: number }) {
+  const queryClient = useQueryClient();
+
+  const handleActivation = async () => {
+    try {
+      const response = await fetch(`/api/items/${itemId}/activate`, { method: 'POST' });
+      if (!response.ok) throw new Error('Failed to activate item');
+      // Invalidate queries to refresh the item lists
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
+      console.log(`Item ${itemId} activated immediately when countdown reached zero`);
+    } catch (error) {
+      console.error('Failed to activate item immediately:', error);
+    }
+  };
+
+  // Handle Firebase Timestamp conversion
+  let targetDate: Date | null = null;
+  if (scheduledReleaseDate) {
+    if (scheduledReleaseDate._seconds) {
+      targetDate = new Date(scheduledReleaseDate._seconds * 1000);
+    } else {
+      targetDate = new Date(scheduledReleaseDate);
+    }
+  }
+
+  const timeLeft = useCountdown(targetDate, {
+    onExpired: handleActivation
+  });
+
+  if (timeLeft.isExpired) {
+    return <span className="text-green-600 font-medium text-sm">Available Now!</span>;
+  }
+
+  return (
+    <div className="flex items-center gap-1 text-orange-600">
+      <Clock className="h-3 w-3" />
+      <span className="text-sm font-medium">
+        {timeLeft.days > 0 && `${timeLeft.days}d `}
+        {String(timeLeft.hours).padStart(2, '0')}:
+        {String(timeLeft.minutes).padStart(2, '0')}:
+        {String(timeLeft.seconds).padStart(2, '0')}
+      </span>
+    </div>
+  );
 }
 
 export default function ManageItems() {
@@ -404,6 +453,9 @@ export default function ManageItems() {
                           </>
                         )}
                       </Badge>
+                      {item.status === "scheduled" && item.scheduledReleaseDate && (
+                        <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} itemId={item.id} />
+                      )}
                     </div>
                   </div>
                   <div className="flex gap-2">
