@@ -1,8 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Check, Search, Star, MapPin, HelpCircle, Clock } from "lucide-react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
 import { useState, useEffect } from "react";
+import { useCountdown } from "@/hooks/useCountdown";
+import { apiRequest } from "@/lib/queryClient";
 
 interface NewItemGridProps {
   onItemClick?: (item: any, location: any) => void;
