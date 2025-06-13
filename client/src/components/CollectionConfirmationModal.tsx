@@ -77,8 +77,8 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
 
   return (
     <div className="text-center">
-      <div className="text-xs font-bold text-purple-800 mb-1">Coming Soon!</div>
-      <div className="text-xs text-purple-600 font-medium">
+      <div className="text-sm font-bold text-black mb-1">Coming Soon!</div>
+      <div className="text-sm text-black font-medium">
         {timeLeft.days > 0 && `${timeLeft.days}d `}
         {String(timeLeft.hours).padStart(2, '0')}:
         {String(timeLeft.minutes).padStart(2, '0')}:
