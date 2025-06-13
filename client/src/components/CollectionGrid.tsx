@@ -1,11 +1,9 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Check, Lock, Search, Star, MapPin, Clock, HelpCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
-import { useCountdown as useCountdownHook } from "@/hooks/useCountdown";
-
 
 interface CollectionGridProps {
   profileId: number;
@@ -13,49 +11,44 @@ interface CollectionGridProps {
   onItemClick?: (item: any, location: any) => void;
 }
 
-// Countdown component for scheduled items with immediate activation
-function CountdownTimer({ scheduledReleaseDate, itemId }: { scheduledReleaseDate: any; itemId: number }) {
-  const queryClient = useQueryClient();
+// Countdown timer hook
+function useCountdown(targetDate: Date | null) {
+  const [timeLeft, setTimeLeft] = useState<{
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+    isExpired: boolean;
+  }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
 
-  const handleActivation = async () => {
-    try {
-      const response = await fetch(`/api/items/${itemId}/activate`, { method: 'POST' });
-      if (!response.ok) throw new Error('Failed to activate item');
-      // Invalidate queries to refresh the item lists
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/collections", itemId] });
-      console.log(`Item ${itemId} activated immediately when countdown reached zero`);
-    } catch (error) {
-      console.error('Failed to activate item immediately:', error);
-    }
-  };
+  useEffect(() => {
+    if (!targetDate) return;
 
-  // Handle Firebase Timestamp conversion
-  let targetDate: Date | null = null;
-  if (scheduledReleaseDate) {
-    if (scheduledReleaseDate._seconds) {
-      targetDate = new Date(scheduledReleaseDate._seconds * 1000);
-    } else {
-      targetDate = new Date(scheduledReleaseDate);
-    }
-  }
+    const calculateTimeLeft = () => {
+      const now = new Date().getTime();
+      const target = new Date(targetDate).getTime();
+      const difference = target - now;
 
-  const timeLeft = useCountdownHook(targetDate, {
-    onExpired: handleActivation
-  });
+      if (difference <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
+        return;
+      }
 
-  if (timeLeft.isExpired) {
-    return null;
-  }
+      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
 
-  return (
-    <div className="text-xs text-purple-600 font-medium">
-      {timeLeft.days > 0 && `${timeLeft.days}d `}
-      {String(timeLeft.hours).padStart(2, '0')}:
-      {String(timeLeft.minutes).padStart(2, '0')}:
-      {String(timeLeft.seconds).padStart(2, '0')}
-    </div>
-  );
+      setTimeLeft({ days, hours, minutes, seconds, isExpired: false });
+    };
+
+    calculateTimeLeft();
+    const timer = setInterval(calculateTimeLeft, 1000);
+
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  return timeLeft;
 }
 
 // Mystery names for scheduled items
@@ -251,8 +244,21 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           const address = formatAddress(assignedLocation);
           const mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
           
-          // Check if item is scheduled
+          // Check if item is scheduled and get countdown
           const isScheduled = item.status === "scheduled";
+          
+          // Handle Firebase Timestamp conversion
+          let scheduledDate = null;
+          if (item.scheduledReleaseDate) {
+            // Check if it's a Firebase Timestamp object
+            if (item.scheduledReleaseDate._seconds) {
+              scheduledDate = new Date(item.scheduledReleaseDate._seconds * 1000);
+            } else {
+              scheduledDate = new Date(item.scheduledReleaseDate);
+            }
+          }
+          
+          const countdown = useCountdown(scheduledDate);
           
           // Debug logging for scheduled items
           if (item.name === "Dev Mystery Item" || item.status === "scheduled") {
@@ -260,6 +266,8 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
               itemStatus: item.status,
               isScheduled,
               scheduledReleaseDate: item.scheduledReleaseDate,
+              scheduledDate,
+              countdown,
               mysteryNameIndex: index % mysteryNames.length
             });
           }
@@ -370,7 +378,12 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
                 {isScheduled ? (
                   <div className="bg-orange-100 rounded px-2 py-2 flex items-center gap-1">
                     <Clock className="h-3 w-3 text-orange-600 flex-shrink-0" />
-                    <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} itemId={item.id} />
+                    <span className="text-orange-800 font-semibold text-xs truncate">
+                      {countdown.isExpired ? "Available Now!" : 
+                       countdown.days > 0 ? `${countdown.days}d ${countdown.hours}h` :
+                       countdown.hours > 0 ? `${countdown.hours}h ${countdown.minutes}m` :
+                       `${countdown.minutes}m ${countdown.seconds}s`}
+                    </span>
                   </div>
                 ) : (
                   <div className="bg-white rounded px-2 py-2 flex items-center gap-1">

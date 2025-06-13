@@ -1198,8 +1198,6 @@ export class FirestoreStorage implements IStorage {
       isExclusive: data.isExclusive || false,
       quantityAvailable: data.quantityAvailable || null,
       createdAt: data.createdAt || new Date(),
-      status: data.status || 'active',
-      scheduledReleaseDate: data.scheduledReleaseDate || null,
     } as Item;
     
     console.log("Firestore: Returning item:", item);
@@ -1228,8 +1226,6 @@ export class FirestoreStorage implements IStorage {
         imagePath: data.imagePath || null,
         isExclusive: data.isExclusive || false,
         quantityAvailable: data.quantityAvailable || null,
-        status: data.status || 'active',
-        scheduledReleaseDate: data.scheduledReleaseDate || null,
       } as Item;
       
       console.log("Firestore: Found item:", JSON.stringify(item, null, 2));

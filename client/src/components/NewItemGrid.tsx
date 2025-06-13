@@ -1,10 +1,8 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Check, Search, Star, MapPin, HelpCircle, Clock } from "lucide-react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
 import { useState, useEffect } from "react";
-import { useCountdown } from "@/hooks/useCountdown";
-import { apiRequest } from "@/lib/queryClient";
 
 interface NewItemGridProps {
   onItemClick?: (item: any, location: any) => void;
@@ -12,35 +10,50 @@ interface NewItemGridProps {
   profileId?: number;
 }
 
-// Countdown component for scheduled items with immediate activation
-function CountdownTimer({ scheduledReleaseDate, itemId }: { scheduledReleaseDate: any; itemId: number }) {
-  const queryClient = useQueryClient();
+// Countdown component for scheduled items
+function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any }) {
+  const [timeLeft, setTimeLeft] = useState<{
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+    isExpired: boolean;
+  }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
 
-  const handleActivation = async () => {
-    try {
-      const response = await fetch(`/api/items/${itemId}/activate`, { method: 'POST' });
-      if (!response.ok) throw new Error('Failed to activate item');
-      // Invalidate queries to refresh the item lists
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
-      console.log(`Item ${itemId} activated immediately when countdown reached zero`);
-    } catch (error) {
-      console.error('Failed to activate item immediately:', error);
-    }
-  };
+  useEffect(() => {
+    if (!scheduledReleaseDate) return;
 
-  // Handle Firebase Timestamp conversion
-  let targetDate: Date | null = null;
-  if (scheduledReleaseDate) {
+    // Handle Firebase Timestamp conversion
+    let targetDate: Date;
     if (scheduledReleaseDate._seconds) {
       targetDate = new Date(scheduledReleaseDate._seconds * 1000);
     } else {
       targetDate = new Date(scheduledReleaseDate);
     }
-  }
 
-  const timeLeft = useCountdown(targetDate, {
-    onExpired: handleActivation
-  });
+    const calculateTimeLeft = () => {
+      const now = new Date().getTime();
+      const target = targetDate.getTime();
+      const difference = target - now;
+
+      if (difference <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
+        return;
+      }
+
+      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+      setTimeLeft({ days, hours, minutes, seconds, isExpired: false });
+    };
+
+    calculateTimeLeft();
+    const timer = setInterval(calculateTimeLeft, 1000);
+
+    return () => clearInterval(timer);
+  }, [scheduledReleaseDate]);
 
   if (timeLeft.isExpired) {
     return null;
@@ -306,7 +319,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                         <HelpCircle className="w-16 h-16 text-purple-600 mb-2" />
                         <div className="text-center">
                           <div className="text-xs font-bold text-purple-800 mb-1">Coming Soon!</div>
-                          <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} itemId={item.id} />
+                          <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} />
                         </div>
                       </div>
                     ) : item.imageUrl ? (
