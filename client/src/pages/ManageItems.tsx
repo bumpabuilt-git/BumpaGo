@@ -224,9 +224,11 @@ export default function ManageItems() {
       qrCode: "",
       imageUrl: null,
       imagePath: null,
-      isActive: true,
+      status: "active",
       isExclusive: false,
       quantityAvailable: null,
+      scheduledReleaseDate: null,
+      releaseType: "now",
     });
     setSelectedItem(null);
     setIsEditing(false);
@@ -267,9 +269,11 @@ export default function ManageItems() {
       qrCode: item.qrCode,
       imageUrl: item.imageUrl || null,
       imagePath: item.imagePath || null,
-      isActive: item.isActive,
+      status: item.status,
       isExclusive: item.isExclusive || false,
       quantityAvailable: item.quantityAvailable || null,
+      scheduledReleaseDate: item.scheduledReleaseDate ? new Date(item.scheduledReleaseDate).toISOString().slice(0, 16) : null,
+      releaseType: item.status === "scheduled" ? "schedule" : "now",
     });
     setShowEditDialog(true);
   };
@@ -361,11 +365,16 @@ export default function ManageItems() {
                       {item.name}
                     </CardTitle>
                     <div className="flex items-center gap-2 mt-2">
-                      <Badge variant={item.isActive ? "default" : "secondary"}>
-                        {item.isActive ? (
+                      <Badge variant={item.status === "active" ? "default" : item.status === "scheduled" ? "outline" : "secondary"}>
+                        {item.status === "active" ? (
                           <>
                             <Eye className="h-3 w-3 mr-1" />
                             Active
+                          </>
+                        ) : item.status === "scheduled" ? (
+                          <>
+                            <Calendar className="h-3 w-3 mr-1" />
+                            Scheduled
                           </>
                         ) : (
                           <>
@@ -545,19 +554,39 @@ export default function ManageItems() {
               </div>
 
               <div>
-                <Label htmlFor="add-active">Status</Label>
+                <Label htmlFor="add-release-type">Release Options</Label>
                 <Select
-                  value={formData.isActive.toString()}
-                  onValueChange={(value) => setFormData({ ...formData, isActive: value === "true" })}
+                  value={formData.releaseType}
+                  onValueChange={(value) => {
+                    const releaseType = value as "now" | "schedule";
+                    setFormData({ 
+                      ...formData, 
+                      releaseType,
+                      status: releaseType === "now" ? "active" : "scheduled"
+                    });
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="true">Active</SelectItem>
-                    <SelectItem value="false">Inactive</SelectItem>
+                    <SelectItem value="now">Release Now</SelectItem>
+                    <SelectItem value="schedule">Schedule for Later</SelectItem>
                   </SelectContent>
                 </Select>
+
+                {formData.releaseType === "schedule" && (
+                  <div>
+                    <Label htmlFor="add-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
+                    <Input
+                      id="add-scheduled-date"
+                      type="datetime-local"
+                      value={formData.scheduledReleaseDate || ""}
+                      onChange={(e) => setFormData({ ...formData, scheduledReleaseDate: e.target.value })}
+                      min={new Date().toISOString().slice(0, 16)}
+                    />
+                  </div>
+                )}
               </div>
 
               <div>
@@ -709,19 +738,39 @@ export default function ManageItems() {
               </div>
 
               <div>
-                <Label htmlFor="edit-active">Status</Label>
+                <Label htmlFor="edit-release-type">Release Options</Label>
                 <Select
-                  value={formData.isActive.toString()}
-                  onValueChange={(value) => setFormData({ ...formData, isActive: value === "true" })}
+                  value={formData.releaseType}
+                  onValueChange={(value) => {
+                    const releaseType = value as "now" | "schedule";
+                    setFormData({ 
+                      ...formData, 
+                      releaseType,
+                      status: releaseType === "now" ? "active" : "scheduled"
+                    });
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="true">Active</SelectItem>
-                    <SelectItem value="false">Inactive</SelectItem>
+                    <SelectItem value="now">Release Now</SelectItem>
+                    <SelectItem value="schedule">Schedule for Later</SelectItem>
                   </SelectContent>
                 </Select>
+
+                {formData.releaseType === "schedule" && (
+                  <div className="mt-4">
+                    <Label htmlFor="edit-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
+                    <Input
+                      id="edit-scheduled-date"
+                      type="datetime-local"
+                      value={formData.scheduledReleaseDate || ""}
+                      onChange={(e) => setFormData({ ...formData, scheduledReleaseDate: e.target.value })}
+                      min={new Date().toISOString().slice(0, 16)}
+                    />
+                  </div>
+                )}
               </div>
 
               <div>

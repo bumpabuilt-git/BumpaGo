@@ -34,11 +34,11 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
     queryKey: ["/api/admin/hunts"],
   });
 
-  // Filter items by hunt if huntId is provided, and only show active items
+  // Filter items by hunt if huntId is provided, and show active and scheduled items
   const filteredItems = huntId 
     ? items?.filter((item: any) => {
-        // Basic filters
-        if (item.huntId !== huntId || !item.isActive) return false;
+        // Basic filters - include active and scheduled items
+        if (item.huntId !== huntId || (item.status !== "active" && item.status !== "scheduled")) return false;
         
         // For exclusive items, check if out of stock and not collected
         if (item.isExclusive && item.quantityAvailable) {
