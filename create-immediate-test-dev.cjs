@@ -23,54 +23,44 @@ if (!admin.apps.length) {
 
 const db = admin.firestore();
 
-async function createImmediateTestItem() {
+async function createImmediateTest() {
   try {
-    console.log('Creating test scheduled item for immediate release...');
-    
-    // Set release time to 2 minutes from now in Eastern Time
+    // Create a new scheduled item that will release in 1.5 minutes Eastern Time
     const now = new Date();
-    const easternNow = new Date(now.toLocaleString("en-US", {timeZone: "America/New_York"}));
-    const releaseTime = new Date(easternNow.getTime() + (2 * 60 * 1000)); // 2 minutes from now in Eastern
+    const releaseTime = new Date(now.getTime() + (90 * 1000)); // 1.5 minutes from now
     
-    // Convert Eastern Time back to UTC for storage
-    const easternOffsetMinutes = (easternNow.getTime() - now.getTime()) / (1000 * 60);
-    const utcReleaseTime = new Date(releaseTime.getTime() - (easternOffsetMinutes * 60 * 1000));
-    
-    console.log('Current Eastern Time:', easternNow.toLocaleString("en-US", {timeZone: "America/New_York"}));
-    console.log('Scheduled Eastern Release Time:', releaseTime.toLocaleString("en-US", {timeZone: "America/New_York"}));
-    console.log('UTC Release Time (stored):', utcReleaseTime.toISOString());
+    console.log(`Creating immediate test item...`);
+    console.log(`Current time: ${now.toISOString()} (${now.toLocaleString('en-US', { timeZone: 'America/New_York' })} ET)`);
+    console.log(`Release time: ${releaseTime.toISOString()} (${releaseTime.toLocaleString('en-US', { timeZone: 'America/New_York' })} ET)`);
     
     const itemId = Date.now();
-    const qrCode = `QRTEST${Math.random().toString(36).substr(2, 8).toUpperCase()}`;
-    
     const itemData = {
       id: itemId,
       huntId: 1748181298726, // May Mini Mania hunt
       locationId: 'location_1748180337991', // Test location
-      name: 'Immediate Test Item',
-      description: 'This test item should become active in 2 minutes Eastern Time.',
-      qrCode: qrCode,
+      name: 'Quick Auto Test',
+      description: 'This item will release in 1.5 minutes to test the automatic scheduler.',
+      qrCode: `QRQUICK${Math.random().toString(36).substr(2, 8).toUpperCase()}`,
       isActive: false,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: admin.firestore.Timestamp.now(),
       imageUrl: null,
       imagePath: null,
       isExclusive: false,
       quantityAvailable: null,
       status: 'scheduled',
-      scheduledReleaseDate: admin.firestore.Timestamp.fromDate(utcReleaseTime)
+      scheduledReleaseDate: admin.firestore.Timestamp.fromDate(releaseTime)
     };
-
-    // Add to Firestore
-    await db.collection('items').doc(itemId.toString()).set(itemData);
     
-    console.log(`✅ Created scheduled test item with ID: ${itemId}`);
-    console.log(`QR Code: ${qrCode}`);
-    console.log(`Will be released at: ${releaseTime.toLocaleString("en-US", {timeZone: "America/New_York"})} ET`);
-    console.log('Watch the server logs to see it automatically activate!');
+    // Add the item to Firestore
+    await db.collection('items').add(itemData);
+    
+    console.log(`✅ Created quick test item: ${itemData.name} (ID: ${itemId})`);
+    console.log(`✅ Item will automatically release at: ${releaseTime.toLocaleString('en-US', { timeZone: 'America/New_York' })} ET`);
+    console.log(`✅ Watch the server logs in about 1.5 minutes!`);
     
   } catch (error) {
-    console.error('❌ Error creating test item:', error);
+    console.error('Error creating immediate test item:', error);
   }
 }
 
-createImmediateTestItem();
+createImmediateTest();
