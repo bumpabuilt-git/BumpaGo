@@ -274,9 +274,9 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           
           const countdown = useCountdown(scheduledDate);
           
-          // Debug logging for scheduled items
-          if (item.name === "Dev Mystery Item" || item.status === "scheduled") {
-            console.log(`SCHEDULED ITEM DEBUG - ${item.name}:`, {
+          // Debug logging for scheduled items and Test Schedule specifically
+          if (item.name === "Dev Mystery Item" || item.status === "scheduled" || item.name === "Test Schedule") {
+            console.log(`SCHEDULED ITEM DEBUG - ${item.name} (Hunt: ${item.huntId}):`, {
               itemStatus: item.status,
               isScheduled,
               showLocationForScheduled: item.showLocationForScheduled,
@@ -286,7 +286,8 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
               mysteryNameIndex: index % mysteryNames.length,
               willShowMysteryName: (isScheduled && !item.showLocationForScheduled),
               actualLocationName: assignedLocation?.name,
-              finalLocationName: locationName
+              finalLocationName: locationName,
+              mysteryName
             });
           }
           
