@@ -62,6 +62,7 @@ interface Item {
   isExclusive: boolean;
   quantityAvailable: number | null;
   scheduledReleaseDate?: Date | null;
+  showLocationForScheduled?: boolean; // Toggle for showing location on scheduled items
   createdAt: Date;
   huntName?: string;
   locationName?: string;
@@ -80,6 +81,7 @@ interface ItemFormData {
   quantityAvailable?: number | null;
   scheduledReleaseDate?: string | null; // ISO string for form input
   releaseType: "now" | "schedule"; // Form control
+  showLocationForScheduled?: boolean; // Toggle for showing location on scheduled items
 }
 
 export default function ManageItems() {
@@ -103,6 +105,7 @@ export default function ManageItems() {
     quantityAvailable: null,
     scheduledReleaseDate: null,
     releaseType: "now", // Default to "Release Now"
+    showLocationForScheduled: false, // Default to not showing location for scheduled items
   });
 
   // Fetch all items
@@ -358,6 +361,7 @@ export default function ManageItems() {
       quantityAvailable: item.quantityAvailable || null,
       scheduledReleaseDate: scheduledDateString,
       releaseType: item.status === "scheduled" ? "schedule" : "now",
+      showLocationForScheduled: (item as any).showLocationForScheduled || false,
     });
     setShowEditDialog(true);
   };
@@ -660,15 +664,32 @@ export default function ManageItems() {
                 </Select>
 
                 {formData.status === "scheduled" && (
-                  <div>
-                    <Label htmlFor="add-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
-                    <Input
-                      id="add-scheduled-date"
-                      type="datetime-local"
-                      value={formData.scheduledReleaseDate || ""}
-                      onChange={(e) => setFormData({ ...formData, scheduledReleaseDate: e.target.value })}
-                      min={new Date().toISOString().slice(0, 16)}
-                    />
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="add-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
+                      <Input
+                        id="add-scheduled-date"
+                        type="datetime-local"
+                        value={formData.scheduledReleaseDate || ""}
+                        onChange={(e) => setFormData({ ...formData, scheduledReleaseDate: e.target.value })}
+                        min={new Date().toISOString().slice(0, 16)}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="add-show-location">Location Display for Scheduled Item</Label>
+                      <Select
+                        value={formData.showLocationForScheduled ? "true" : "false"}
+                        onValueChange={(value) => setFormData({ ...formData, showLocationForScheduled: value === "true" })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="false">Show "TBD" (Mystery Mode)</SelectItem>
+                          <SelectItem value="true">Show Actual Location</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 )}
               </div>
@@ -844,15 +865,32 @@ export default function ManageItems() {
                 </Select>
 
                 {formData.status === "scheduled" && (
-                  <div className="mt-4">
-                    <Label htmlFor="edit-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
-                    <Input
-                      id="edit-scheduled-date"
-                      type="datetime-local"
-                      value={formData.scheduledReleaseDate || ""}
-                      onChange={(e) => setFormData({ ...formData, scheduledReleaseDate: e.target.value })}
-                      min={new Date().toISOString().slice(0, 16)}
-                    />
+                  <div className="mt-4 space-y-4">
+                    <div>
+                      <Label htmlFor="edit-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
+                      <Input
+                        id="edit-scheduled-date"
+                        type="datetime-local"
+                        value={formData.scheduledReleaseDate || ""}
+                        onChange={(e) => setFormData({ ...formData, scheduledReleaseDate: e.target.value })}
+                        min={new Date().toISOString().slice(0, 16)}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="edit-show-location">Location Display for Scheduled Item</Label>
+                      <Select
+                        value={formData.showLocationForScheduled ? "true" : "false"}
+                        onValueChange={(value) => setFormData({ ...formData, showLocationForScheduled: value === "true" })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="false">Show "TBD" (Mystery Mode)</SelectItem>
+                          <SelectItem value="true">Show Actual Location</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 )}
               </div>
