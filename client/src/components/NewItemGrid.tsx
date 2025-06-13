@@ -44,7 +44,7 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
       if (difference <= 0) {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
         // Use sessionStorage to prevent multiple refreshes
-        const refreshKey = `refresh_${scheduledReleaseDate._seconds || scheduledReleaseDate.getTime()}`;
+        const refreshKey = `refresh_${scheduledReleaseDate._seconds || targetDate.getTime()}`;
         if (!sessionStorage.getItem(refreshKey)) {
           sessionStorage.setItem(refreshKey, 'true');
           window.location.reload();
