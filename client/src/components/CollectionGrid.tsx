@@ -25,9 +25,14 @@ function useCountdown(targetDate: Date | null) {
     if (!targetDate) return;
 
     const calculateTimeLeft = () => {
-      const now = new Date().getTime();
-      const target = new Date(targetDate).getTime();
-      const difference = target - now;
+      // Get current time in Eastern Time
+      const now = new Date();
+      const easternNow = new Date(now.toLocaleString("en-US", {timeZone: "America/New_York"}));
+      
+      // Convert target date to Eastern Time for comparison
+      const easternTarget = new Date(targetDate.toLocaleString("en-US", {timeZone: "America/New_York"}));
+      
+      const difference = easternTarget.getTime() - easternNow.getTime();
 
       if (difference <= 0) {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });

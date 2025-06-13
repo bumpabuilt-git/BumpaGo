@@ -16,8 +16,8 @@ const db = admin.firestore();
 async function createScheduledTestItem() {
   try {
     const now = new Date();
-    // Set release time to 5 minutes from now (Eastern Time)
-    const releaseTime = new Date(now.getTime() + 5 * 60 * 1000);
+    // Set release time to 10 minutes from now (Eastern Time)
+    const releaseTime = new Date(now.getTime() + 10 * 60 * 1000);
     
     console.log('Current time (ET):', now.toLocaleString('en-US', {timeZone: 'America/New_York'}));
     console.log('Release time (ET):', releaseTime.toLocaleString('en-US', {timeZone: 'America/New_York'}));
