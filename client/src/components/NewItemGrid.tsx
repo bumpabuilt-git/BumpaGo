@@ -12,50 +12,34 @@ interface NewItemGridProps {
   profileId?: number;
 }
 
-// Countdown component for scheduled items
-function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any }) {
-  const [timeLeft, setTimeLeft] = useState<{
-    days: number;
-    hours: number;
-    minutes: number;
-    seconds: number;
-    isExpired: boolean;
-  }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
+// Countdown component for scheduled items with immediate activation
+function CountdownTimer({ scheduledReleaseDate, itemId }: { scheduledReleaseDate: any; itemId: number }) {
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    if (!scheduledReleaseDate) return;
+  const handleActivation = async () => {
+    try {
+      await apiRequest(`/api/items/${itemId}/activate`, { method: 'POST' });
+      // Invalidate queries to refresh the item lists
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
+      console.log(`Item ${itemId} activated immediately when countdown reached zero`);
+    } catch (error) {
+      console.error('Failed to activate item immediately:', error);
+    }
+  };
 
-    // Handle Firebase Timestamp conversion
-    let targetDate: Date;
+  // Handle Firebase Timestamp conversion
+  let targetDate: Date | null = null;
+  if (scheduledReleaseDate) {
     if (scheduledReleaseDate._seconds) {
       targetDate = new Date(scheduledReleaseDate._seconds * 1000);
     } else {
       targetDate = new Date(scheduledReleaseDate);
     }
+  }
 
-    const calculateTimeLeft = () => {
-      const now = new Date().getTime();
-      const target = targetDate.getTime();
-      const difference = target - now;
-
-      if (difference <= 0) {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
-        return;
-      }
-
-      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-      setTimeLeft({ days, hours, minutes, seconds, isExpired: false });
-    };
-
-    calculateTimeLeft();
-    const timer = setInterval(calculateTimeLeft, 1000);
-
-    return () => clearInterval(timer);
-  }, [scheduledReleaseDate]);
+  const timeLeft = useCountdown(targetDate, {
+    onExpired: handleActivation
+  });
 
   if (timeLeft.isExpired) {
     return null;
@@ -321,7 +305,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                         <HelpCircle className="w-16 h-16 text-purple-600 mb-2" />
                         <div className="text-center">
                           <div className="text-xs font-bold text-purple-800 mb-1">Coming Soon!</div>
-                          <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} />
+                          <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} itemId={item.id} />
                         </div>
                       </div>
                     ) : item.imageUrl ? (

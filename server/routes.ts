@@ -2510,12 +2510,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Immediate activation endpoint for scheduled items
-  app.post('/api/items/:itemId/activate', async (req: Request, res: Response) => {
+  app.post('/api/items/:itemId/activate', async (req: any, res: any) => {
     try {
-      const itemId = parseInt(req.params.itemId);
+      const itemId = Number(req.params.itemId);
       
       // Get the item to verify it's scheduled
-      const item = await storage.getItemById(itemId);
+      const item = await storage.getItem(itemId);
       if (!item) {
         return res.status(404).json({ success: false, message: 'Item not found' });
       }
@@ -2538,7 +2538,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`✅ Immediately activated scheduled item: ${item.name} (ID: ${itemId})`);
       
       res.json({ success: true, message: 'Item activated successfully' });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Item activation error:', error);
       res.status(500).json({ success: false, error: 'Failed to activate item' });
     }

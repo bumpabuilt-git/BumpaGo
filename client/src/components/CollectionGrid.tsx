@@ -1,9 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Check, Lock, Search, Star, MapPin, Clock, HelpCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
+import { useCountdown as useCountdownHook } from "@/hooks/useCountdown";
+import { apiRequest } from "@/lib/queryClient";
 
 interface CollectionGridProps {
   profileId: number;
@@ -11,44 +13,48 @@ interface CollectionGridProps {
   onItemClick?: (item: any, location: any) => void;
 }
 
-// Countdown timer hook
-function useCountdown(targetDate: Date | null) {
-  const [timeLeft, setTimeLeft] = useState<{
-    days: number;
-    hours: number;
-    minutes: number;
-    seconds: number;
-    isExpired: boolean;
-  }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
+// Countdown component for scheduled items with immediate activation
+function CountdownTimer({ scheduledReleaseDate, itemId }: { scheduledReleaseDate: any; itemId: number }) {
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    if (!targetDate) return;
+  const handleActivation = async () => {
+    try {
+      await apiRequest(`/api/items/${itemId}/activate`, { method: 'POST' });
+      // Invalidate queries to refresh the item lists
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/collections", itemId] });
+      console.log(`Item ${itemId} activated immediately when countdown reached zero`);
+    } catch (error) {
+      console.error('Failed to activate item immediately:', error);
+    }
+  };
 
-    const calculateTimeLeft = () => {
-      const now = new Date().getTime();
-      const target = new Date(targetDate).getTime();
-      const difference = target - now;
+  // Handle Firebase Timestamp conversion
+  let targetDate: Date | null = null;
+  if (scheduledReleaseDate) {
+    if (scheduledReleaseDate._seconds) {
+      targetDate = new Date(scheduledReleaseDate._seconds * 1000);
+    } else {
+      targetDate = new Date(scheduledReleaseDate);
+    }
+  }
 
-      if (difference <= 0) {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
-        return;
-      }
+  const timeLeft = useCountdownHook(targetDate, {
+    onExpired: handleActivation
+  });
 
-      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+  if (timeLeft.isExpired) {
+    return null;
+  }
 
-      setTimeLeft({ days, hours, minutes, seconds, isExpired: false });
-    };
-
-    calculateTimeLeft();
-    const timer = setInterval(calculateTimeLeft, 1000);
-
-    return () => clearInterval(timer);
-  }, [targetDate]);
-
-  return timeLeft;
+  return (
+    <div className="text-xs text-purple-600 font-medium">
+      {timeLeft.days > 0 && `${timeLeft.days}d `}
+      {String(timeLeft.hours).padStart(2, '0')}:
+      {String(timeLeft.minutes).padStart(2, '0')}:
+      {String(timeLeft.seconds).padStart(2, '0')}
+    </div>
+  );
 }
 
 // Mystery names for scheduled items
