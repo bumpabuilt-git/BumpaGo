@@ -5,7 +5,7 @@ import { Check, Lock, Search, Star, MapPin, Clock, HelpCircle } from "lucide-rea
 import { useState, useEffect } from "react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
 import { useCountdown as useCountdownHook } from "@/hooks/useCountdown";
-import { apiRequest } from "@/lib/queryClient";
+
 
 interface CollectionGridProps {
   profileId: number;
@@ -19,7 +19,8 @@ function CountdownTimer({ scheduledReleaseDate, itemId }: { scheduledReleaseDate
 
   const handleActivation = async () => {
     try {
-      await apiRequest(`/api/items/${itemId}/activate`, { method: 'POST' });
+      const response = await fetch(`/api/items/${itemId}/activate`, { method: 'POST' });
+      if (!response.ok) throw new Error('Failed to activate item');
       // Invalidate queries to refresh the item lists
       queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
       queryClient.invalidateQueries({ queryKey: ["/api/collections", itemId] });
@@ -250,21 +251,8 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           const address = formatAddress(assignedLocation);
           const mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
           
-          // Check if item is scheduled and get countdown
+          // Check if item is scheduled
           const isScheduled = item.status === "scheduled";
-          
-          // Handle Firebase Timestamp conversion
-          let scheduledDate = null;
-          if (item.scheduledReleaseDate) {
-            // Check if it's a Firebase Timestamp object
-            if (item.scheduledReleaseDate._seconds) {
-              scheduledDate = new Date(item.scheduledReleaseDate._seconds * 1000);
-            } else {
-              scheduledDate = new Date(item.scheduledReleaseDate);
-            }
-          }
-          
-          const countdown = useCountdown(scheduledDate);
           
           // Debug logging for scheduled items
           if (item.name === "Dev Mystery Item" || item.status === "scheduled") {
@@ -272,8 +260,6 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
               itemStatus: item.status,
               isScheduled,
               scheduledReleaseDate: item.scheduledReleaseDate,
-              scheduledDate,
-              countdown,
               mysteryNameIndex: index % mysteryNames.length
             });
           }
@@ -384,12 +370,7 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
                 {isScheduled ? (
                   <div className="bg-orange-100 rounded px-2 py-2 flex items-center gap-1">
                     <Clock className="h-3 w-3 text-orange-600 flex-shrink-0" />
-                    <span className="text-orange-800 font-semibold text-xs truncate">
-                      {countdown.isExpired ? "Available Now!" : 
-                       countdown.days > 0 ? `${countdown.days}d ${countdown.hours}h` :
-                       countdown.hours > 0 ? `${countdown.hours}h ${countdown.minutes}m` :
-                       `${countdown.minutes}m ${countdown.seconds}s`}
-                    </span>
+                    <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} itemId={item.id} />
                   </div>
                 ) : (
                   <div className="bg-white rounded px-2 py-2 flex items-center gap-1">
