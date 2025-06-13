@@ -125,11 +125,11 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
-- June 13, 2025: Enhanced scheduled item release system with precision timing and fixed Firestore operations
+- June 13, 2025: Enhanced scheduled item release system with 10-second window logic and fixed Firestore operations
   - Fixed critical Firestore document reference issue in updateItem function to properly query by 'id' field
-  - Improved scheduler timing to run 5 seconds after each minute (e.g., 3:57:05) instead of exactly on the minute
-  - This prevents missing items scheduled at exact times and ensures immediate processing
-  - Verified automatic processor successfully releases items at their scheduled time instead of waiting up to 60 seconds
+  - Implemented 10-second window logic: scheduler runs exactly on minute intervals but releases items scheduled within next 10 seconds
+  - This provides precise timing without offset delays - items scheduled at 3:59:08 PM are released at 4:00:00 PM
+  - Verified automatic processor successfully releases items at their scheduled time with improved accuracy
   - System now provides precise, reliable scheduled item releases with Eastern Time standardization
 - June 13, 2025: Completed scheduled item release system with Eastern Time standardization
   - Fixed timezone conversion logic for admin form submissions

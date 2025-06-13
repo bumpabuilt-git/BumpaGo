@@ -34,6 +34,8 @@ async function processScheduledItemReleases() {
     
     // Get all scheduled items
     const items = await storage.getAllItems();
+    const tenSecondsFromNow = new Date(now.getTime() + (10 * 1000)); // 10 seconds in the future
+    
     const scheduledItems = items.filter(item => {
       if (item.status !== 'scheduled' || !item.scheduledReleaseDate) {
         return false;
@@ -49,8 +51,9 @@ async function processScheduledItemReleases() {
         releaseDate = new Date(item.scheduledReleaseDate);
       }
       
-      const shouldRelease = releaseDate <= now;
-      console.log(`Item "${item.name}": Release time ${releaseDate.toISOString()} (${releaseDate.toLocaleString('en-US', { timeZone: 'America/New_York' })} ET), Current: ${now.toISOString()}, Should release: ${shouldRelease}`);
+      // Release if the item is scheduled for now OR within the next 10 seconds
+      const shouldRelease = releaseDate <= tenSecondsFromNow;
+      console.log(`Item "${item.name}": Release time ${releaseDate.toISOString()} (${releaseDate.toLocaleString('en-US', { timeZone: 'America/New_York' })} ET), Current: ${now.toISOString()}, Within 10s window: ${shouldRelease}`);
       
       return shouldRelease;
     });
@@ -3299,21 +3302,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Start scheduled item release scheduler with 5-second offset to catch items right at release time
+  // Start scheduled item release scheduler (runs every minute and checks 10-second window)
   if (!itemReleaseScheduler) {
-    // Calculate delay to next minute + 5 seconds
-    const now = new Date();
-    const nextMinute = new Date(now);
-    nextMinute.setMinutes(now.getMinutes() + 1, 5, 0); // Next minute + 5 seconds
-    const initialDelay = nextMinute.getTime() - now.getTime();
-    
-    // Start with initial delay, then run every minute
-    setTimeout(() => {
-      processScheduledItemReleases(); // Run immediately after delay
-      itemReleaseScheduler = setInterval(processScheduledItemReleases, 60000); // Then every minute
-    }, initialDelay);
-    
-    console.log(`Scheduled item release scheduler starting in ${Math.round(initialDelay/1000)}s, then every 60s at :05 seconds past each minute - Eastern Time aware`);
+    itemReleaseScheduler = setInterval(processScheduledItemReleases, 60000); // Every minute
+    console.log('Scheduled item release scheduler started - checks items within 10-second window - Eastern Time aware');
   }
 
   // Start email job scheduler (runs every minute)
