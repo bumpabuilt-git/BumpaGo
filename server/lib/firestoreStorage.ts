@@ -1255,11 +1255,41 @@ export class FirestoreStorage implements IStorage {
   }
 
   async updateItem(id: number, updates: Partial<Item>): Promise<Item> {
-    const itemRef = collections.items.doc(id.toString());
-    await itemRef.update(updates);
-    
-    const updatedDoc = await itemRef.get();
-    return updatedDoc.data() as Item;
+    try {
+      // Find the document with matching ID field
+      const querySnapshot = await collections.items.where('id', '==', id).get();
+      
+      if (querySnapshot.empty) {
+        throw new Error(`Item with ID ${id} not found`);
+      }
+      
+      // Update the first matching document
+      const doc = querySnapshot.docs[0];
+      await doc.ref.update(updates);
+      
+      // Get the updated document
+      const updatedDoc = await doc.ref.get();
+      const data = updatedDoc.data();
+      
+      return {
+        id: data.id,
+        name: data.name,
+        description: data.description,
+        createdAt: data.createdAt?.toDate() || new Date(),
+        huntId: data.huntId,
+        locationId: data.locationId,
+        qrCode: data.qrCode,
+        imageUrl: data.imageUrl,
+        imagePath: data.imagePath,
+        status: data.status,
+        isExclusive: data.isExclusive || false,
+        quantityAvailable: data.quantityAvailable || null,
+        scheduledReleaseDate: data.scheduledReleaseDate?.toDate() || null
+      } as Item;
+    } catch (error) {
+      console.error(`Error updating item ${id}:`, error);
+      throw error;
+    }
   }
 
   async deleteItem(id: number): Promise<void> {
