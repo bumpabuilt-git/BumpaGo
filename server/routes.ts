@@ -462,8 +462,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (updates.scheduledReleaseDate && typeof updates.scheduledReleaseDate === 'string') {
         console.log("Converting scheduledReleaseDate string to Firebase Timestamp");
         const releaseDate = new Date(updates.scheduledReleaseDate);
-        updates.scheduledReleaseDate = admin.firestore.Timestamp.fromDate(releaseDate);
-        console.log("Converted scheduledReleaseDate:", updates.scheduledReleaseDate);
+        // The firestoreStorage will handle the conversion - just pass the Date object
+        updates.scheduledReleaseDate = releaseDate;
+        console.log("Converted scheduledReleaseDate to Date:", updates.scheduledReleaseDate);
       } else if (updates.scheduledReleaseDate === null || updates.scheduledReleaseDate === undefined) {
         console.log("ScheduledReleaseDate is null/undefined, keeping as-is");
       }

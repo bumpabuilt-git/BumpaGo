@@ -1,4 +1,5 @@
 import { collections, adminDb, FieldValue } from "./firestore";
+import { Timestamp } from "firebase-admin/firestore";
 import type { IStorage } from "../storage";
 import type { 
   User, InsertUser, Profile, InsertProfile, Location, InsertLocation,
@@ -1263,9 +1264,16 @@ export class FirestoreStorage implements IStorage {
         throw new Error(`Item with ID ${id} not found`);
       }
       
+      // Convert Date objects to Firestore Timestamps for storage
+      const processedUpdates = { ...updates };
+      if (processedUpdates.scheduledReleaseDate && processedUpdates.scheduledReleaseDate instanceof Date) {
+        // Use the adminDb import to access Firestore types
+        processedUpdates.scheduledReleaseDate = adminDb.app.firestore.Timestamp.fromDate(processedUpdates.scheduledReleaseDate);
+      }
+      
       // Update the first matching document
       const doc = querySnapshot.docs[0];
-      await doc.ref.update(updates);
+      await doc.ref.update(processedUpdates);
       
       // Get the updated document
       const updatedDoc = await doc.ref.get();
