@@ -20,6 +20,7 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
     isExpired: boolean;
   }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
   
+  const [hasRefreshed, setHasRefreshed] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -40,8 +41,11 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
 
       if (difference <= 0) {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
-        // Refresh page when countdown expires to show updated item state
-        window.location.reload();
+        // Only refresh once when countdown expires
+        if (!hasRefreshed) {
+          setHasRefreshed(true);
+          window.location.reload();
+        }
         return;
       }
 
@@ -57,7 +61,7 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
     const timer = setInterval(calculateTimeLeft, 1000);
 
     return () => clearInterval(timer);
-  }, [scheduledReleaseDate, queryClient]);
+  }, [scheduledReleaseDate, queryClient, hasRefreshed]);
 
   if (timeLeft.isExpired) {
     return null;
