@@ -1,13 +1,68 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
-import { Check, Search, Star, MapPin } from "lucide-react";
+import { Check, Search, Star, MapPin, HelpCircle, Clock } from "lucide-react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
+import { useState, useEffect } from "react";
 
 interface NewItemGridProps {
   onItemClick?: (item: any, location: any) => void;
   huntId?: number | null;
   profileId?: number;
 }
+
+// Countdown timer hook
+function useCountdown(targetDate: Date | null) {
+  const [timeLeft, setTimeLeft] = useState<{
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+    isExpired: boolean;
+  }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
+
+  useEffect(() => {
+    if (!targetDate) return;
+
+    const calculateTimeLeft = () => {
+      const now = new Date().getTime();
+      const target = new Date(targetDate).getTime();
+      const difference = target - now;
+
+      if (difference <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
+        return;
+      }
+
+      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+      setTimeLeft({ days, hours, minutes, seconds, isExpired: false });
+    };
+
+    calculateTimeLeft();
+    const timer = setInterval(calculateTimeLeft, 1000);
+
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  return timeLeft;
+}
+
+// Mystery names for scheduled items
+const mysteryNames = [
+  "??? Discovery",
+  "??? Wonder",
+  "??? Surprise", 
+  "??? Mystery",
+  "??? Secret",
+  "??? Treasure",
+  "??? Adventure",
+  "??? Quest",
+  "??? Journey",
+  "??? Expedition"
+];
 
 export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemGridProps) {
   const { data: locations } = useQuery({
@@ -62,11 +117,11 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
 
   const activeHunt = getActiveHunt();
   
-  // Filter items by active hunt and only show active items
+  // Filter items by active hunt and show active and scheduled items
   const filteredItems = activeHunt && items 
     ? items.filter((item: any) => {
-        // Basic filters
-        if (item.huntId !== activeHunt.id || !item.isActive) return false;
+        // Basic filters - include active and scheduled items
+        if (item.huntId !== activeHunt.id || (item.status !== "active" && item.status !== "scheduled")) return false;
         
         // For exclusive items, check if out of stock and not collected
         if (item.isExclusive && item.quantityAvailable) {
@@ -178,11 +233,30 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
           
           // 3. If same status, maintain original order
           return 0;
-        }).map((item: any) => {
+        }).map((item: any, index: number) => {
           const assignedLocation = getAssignedLocation(item);
           const locationName = assignedLocation?.name || "Location TBD";
           const address = formatAddress(assignedLocation);
           const mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
+          
+          // Check if item is scheduled and get countdown
+          const isScheduled = item.status === "scheduled";
+          
+          // Handle Firebase Timestamp conversion
+          let scheduledDate = null;
+          if (item.scheduledReleaseDate) {
+            // Check if it's a Firebase Timestamp object
+            if (item.scheduledReleaseDate._seconds) {
+              scheduledDate = new Date(item.scheduledReleaseDate._seconds * 1000);
+            } else {
+              scheduledDate = new Date(item.scheduledReleaseDate);
+            }
+          }
+          
+          const countdown = useCountdown(scheduledDate);
+          
+          // Get mystery name for scheduled items
+          const mysteryName = isScheduled ? mysteryNames[index % mysteryNames.length] : item.name;
           
           const globalCollectionCount = getGlobalCollectionCount(item.id);
           
@@ -222,7 +296,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                       className={`h-3 w-auto flex-shrink-0 ${!isCollectedByProfile ? 'grayscale' : ''}`}
                     />
                     <h3 className="font-bold text-xs text-black leading-none truncate max-w-32">
-                      {item.name}
+                      {mysteryName}
                     </h3>
                   </div>
                   <div className="flex items-center gap-1 text-black font-bold">
@@ -234,7 +308,22 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                 {/* Item image container */}
                 <div className="w-full aspect-[4/3] mb-2 overflow-hidden relative bg-white">
                   <div className={`w-full h-full ${!isCollectedByProfile ? 'grayscale' : ''}`}>
-                    {item.imageUrl ? (
+                    {isScheduled ? (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-purple-100 to-blue-100 p-4">
+                        <HelpCircle className="w-16 h-16 text-purple-600 mb-2" />
+                        <div className="text-center">
+                          <div className="text-xs font-bold text-purple-800 mb-1">Coming Soon!</div>
+                          {!countdown.isExpired && (
+                            <div className="text-xs text-purple-600 font-medium">
+                              {countdown.days > 0 && `${countdown.days}d `}
+                              {String(countdown.hours).padStart(2, '0')}:
+                              {String(countdown.minutes).padStart(2, '0')}:
+                              {String(countdown.seconds).padStart(2, '0')}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ) : item.imageUrl ? (
                       <img
                         src={item.imageUrl}
                         alt={item.name}
