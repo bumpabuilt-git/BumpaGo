@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Check, Lock, Search, Star, MapPin } from "lucide-react";
+import { Check, Lock, Search, Star, MapPin, Clock, HelpCircle } from "lucide-react";
+import { useState, useEffect } from "react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
 
 interface CollectionGridProps {
@@ -9,6 +10,60 @@ interface CollectionGridProps {
   huntId?: number | null;
   onItemClick?: (item: any, location: any) => void;
 }
+
+// Countdown timer hook
+function useCountdown(targetDate: Date | null) {
+  const [timeLeft, setTimeLeft] = useState<{
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+    isExpired: boolean;
+  }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
+
+  useEffect(() => {
+    if (!targetDate) return;
+
+    const calculateTimeLeft = () => {
+      const now = new Date().getTime();
+      const target = new Date(targetDate).getTime();
+      const difference = target - now;
+
+      if (difference <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
+        return;
+      }
+
+      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+      setTimeLeft({ days, hours, minutes, seconds, isExpired: false });
+    };
+
+    calculateTimeLeft();
+    const timer = setInterval(calculateTimeLeft, 1000);
+
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  return timeLeft;
+}
+
+// Mystery names for scheduled items
+const mysteryNames = [
+  "Mystery Treasure",
+  "Hidden Gem",
+  "Secret Discovery",
+  "Surprise Collectible",
+  "Unknown Wonder",
+  "Mysterious Find",
+  "Concealed Prize",
+  "Enigmatic Item",
+  "Veiled Treasure",
+  "Cryptic Collectible"
+];
 
 export default function CollectionGrid({ profileId, huntId, onItemClick }: CollectionGridProps) {
   const { data: locations } = useQuery({
@@ -189,6 +244,14 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           const address = formatAddress(assignedLocation);
           const mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
           
+          // Check if item is scheduled and get countdown
+          const isScheduled = item.status === "scheduled";
+          const scheduledDate = item.scheduledReleaseDate ? new Date(item.scheduledReleaseDate) : null;
+          const countdown = useCountdown(scheduledDate);
+          
+          // Get mystery name for scheduled items
+          const mysteryName = isScheduled ? mysteryNames[index % mysteryNames.length] : item.name;
+          
           // Calculate remaining quantity for exclusive items (deduplicated by profile)
           const getExclusiveQuantityLeft = (itemId: number, totalQuantity: number | null) => {
             if (!totalQuantity || !allCollections) return 0;
@@ -234,7 +297,7 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
                       className={`h-3 w-auto flex-shrink-0 ${!isCollected ? 'grayscale' : ''}`}
                     />
                     <h3 className="font-bold text-xs text-black leading-none truncate max-w-32">
-                      {item.name}
+                      {mysteryName}
                     </h3>
                   </div>
                   <div className="flex items-center gap-1 text-black font-bold">
@@ -246,7 +309,11 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
                 {/* Item image container */}
                 <div className="w-full aspect-[4/3] mb-2 overflow-hidden relative bg-white">
                   <div className={`w-full h-full ${!isCollected ? "grayscale" : ""}`}>
-                    {item.imageUrl ? (
+                    {isScheduled ? (
+                      <div className="w-full h-full flex items-center justify-center bg-gray-100">
+                        <HelpCircle className="w-12 h-12 text-gray-400" />
+                      </div>
+                    ) : item.imageUrl ? (
                       <img
                         src={item.imageUrl}
                         alt={item.name}
@@ -284,24 +351,36 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
                   )}
                 </div>
                 
-                {/* Location with pin icon */}
-                <div className="bg-white rounded px-2 py-2 flex items-center gap-1">
-                  <MapPin className="h-3 w-3 text-[#173075] flex-shrink-0" />
-                  <span className="text-black font-semibold text-xs truncate">
-                    {address ? (
-                      <a
-                        href={mapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:underline"
-                      >
-                        {locationName}
-                      </a>
-                    ) : (
-                      locationName
-                    )}
-                  </span>
-                </div>
+                {/* Location with pin icon or countdown timer */}
+                {isScheduled ? (
+                  <div className="bg-orange-100 rounded px-2 py-2 flex items-center gap-1">
+                    <Clock className="h-3 w-3 text-orange-600 flex-shrink-0" />
+                    <span className="text-orange-800 font-semibold text-xs truncate">
+                      {countdown.isExpired ? "Available Now!" : 
+                       countdown.days > 0 ? `${countdown.days}d ${countdown.hours}h` :
+                       countdown.hours > 0 ? `${countdown.hours}h ${countdown.minutes}m` :
+                       `${countdown.minutes}m ${countdown.seconds}s`}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="bg-white rounded px-2 py-2 flex items-center gap-1">
+                    <MapPin className="h-3 w-3 text-[#173075] flex-shrink-0" />
+                    <span className="text-black font-semibold text-xs truncate">
+                      {address ? (
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:underline"
+                        >
+                          {locationName}
+                        </a>
+                      ) : (
+                        locationName
+                      )}
+                    </span>
+                  </div>
+                )}
               </CardContent>
             </Card>
           );
