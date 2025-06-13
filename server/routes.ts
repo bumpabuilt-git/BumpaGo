@@ -3299,10 +3299,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Start scheduled item release scheduler (runs every minute during testing)
+  // Start scheduled item release scheduler with 5-second offset to catch items right at release time
   if (!itemReleaseScheduler) {
-    itemReleaseScheduler = setInterval(processScheduledItemReleases, 60000); // Every minute
-    console.log('Scheduled item release scheduler started - Eastern Time aware');
+    // Calculate delay to next minute + 5 seconds
+    const now = new Date();
+    const nextMinute = new Date(now);
+    nextMinute.setMinutes(now.getMinutes() + 1, 5, 0); // Next minute + 5 seconds
+    const initialDelay = nextMinute.getTime() - now.getTime();
+    
+    // Start with initial delay, then run every minute
+    setTimeout(() => {
+      processScheduledItemReleases(); // Run immediately after delay
+      itemReleaseScheduler = setInterval(processScheduledItemReleases, 60000); // Then every minute
+    }, initialDelay);
+    
+    console.log(`Scheduled item release scheduler starting in ${Math.round(initialDelay/1000)}s, then every 60s at :05 seconds past each minute - Eastern Time aware`);
   }
 
   // Start email job scheduler (runs every minute)

@@ -25,9 +25,9 @@ const db = admin.firestore();
 
 async function createImmediateTest() {
   try {
-    // Create a new scheduled item that will release in 1.5 minutes Eastern Time
+    // Create a new scheduled item that will release in exactly 1 minute and 10 seconds
     const now = new Date();
-    const releaseTime = new Date(now.getTime() + (90 * 1000)); // 1.5 minutes from now
+    const releaseTime = new Date(now.getTime() + (70 * 1000)); // 70 seconds from now
     
     console.log(`Creating immediate test item...`);
     console.log(`Current time: ${now.toISOString()} (${now.toLocaleString('en-US', { timeZone: 'America/New_York' })} ET)`);
@@ -38,8 +38,8 @@ async function createImmediateTest() {
       id: itemId,
       huntId: 1748181298726, // May Mini Mania hunt
       locationId: 'location_1748180337991', // Test location
-      name: 'Quick Auto Test',
-      description: 'This item will release in 1.5 minutes to test the automatic scheduler.',
+      name: 'Precision Timer Test',
+      description: 'This item tests the improved scheduler timing that runs 5 seconds after each minute.',
       qrCode: `QRQUICK${Math.random().toString(36).substr(2, 8).toUpperCase()}`,
       isActive: false,
       createdAt: admin.firestore.Timestamp.now(),
