@@ -125,6 +125,11 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 13, 2025: Fixed critical location display bug in dashboard item grid
+  - Identified that dashboard uses NewItemGrid component, not CollectionGrid
+  - Removed hardcoded "????" override that was ignoring location toggle logic
+  - Location toggle now works correctly in both dashboard grid and collection modal
+  - Test confirmed: toggle shows "Mario's Pizza" (clickable) vs "TBD" based on admin setting
 - June 13, 2025: Completed location display toggle functionality for scheduled items
   - Added `showLocationForScheduled` boolean field to Item schema and database storage
   - Implemented admin toggle in ManageItems form with "Show TBD (Mystery Mode)" vs "Show Actual Location" options

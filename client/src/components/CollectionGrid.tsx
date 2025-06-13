@@ -94,25 +94,9 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
     queryKey: ["/api/admin/hunts"],
   });
 
-  // Debug current hunt
-  if (huntId) {
-    console.log(`COLLECTION GRID DEBUG - Current huntId: ${huntId}`);
-  }
-
   // Filter items by hunt if huntId is provided, and show active and scheduled items
   const filteredItems = huntId 
     ? items?.filter((item: any) => {
-        // Debug logging for Test Schedule item
-        if (item.name === "Test Schedule") {
-          console.log(`FILTER DEBUG - Test Schedule:`, {
-            itemHuntId: item.huntId,
-            filterHuntId: huntId,
-            huntMatch: item.huntId === huntId,
-            itemStatus: item.status,
-            statusMatch: (item.status === "active" || item.status === "scheduled"),
-            willInclude: (item.huntId === huntId && (item.status === "active" || item.status === "scheduled"))
-          });
-        }
         
         // Basic filters - include active and scheduled items
         if (item.huntId !== huntId || (item.status !== "active" && item.status !== "scheduled")) return false;
