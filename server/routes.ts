@@ -12,6 +12,7 @@ import {
 import * as emailService from "./lib/emailService";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb } from "./lib/firestore";
+import * as admin from "firebase-admin";
 import { requireAdmin } from "./adminAuth";
 
 // Rate limiting for user creation (in-memory cache)
@@ -448,7 +449,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/items/:id", async (req, res) => {
+  app.put("/api/admin/items/:id", requireAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
@@ -456,6 +457,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Updating item ID:", id);
       console.log("Update data:", JSON.stringify(updates, null, 2));
       console.log("LocationId in updates:", updates.locationId);
+      
+      // Handle scheduledReleaseDate conversion for updates
+      if (updates.scheduledReleaseDate && typeof updates.scheduledReleaseDate === 'string') {
+        console.log("Converting scheduledReleaseDate string to Firebase Timestamp");
+        const releaseDate = new Date(updates.scheduledReleaseDate);
+        updates.scheduledReleaseDate = admin.firestore.Timestamp.fromDate(releaseDate);
+        console.log("Converted scheduledReleaseDate:", updates.scheduledReleaseDate);
+      } else if (updates.scheduledReleaseDate === null || updates.scheduledReleaseDate === undefined) {
+        console.log("ScheduledReleaseDate is null/undefined, keeping as-is");
+      }
       
       // Get all locations to show what's available
       const allLocations = await storage.getAllLocations();

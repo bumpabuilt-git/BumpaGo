@@ -1284,7 +1284,8 @@ export class FirestoreStorage implements IStorage {
         status: data.status,
         isExclusive: data.isExclusive || false,
         quantityAvailable: data.quantityAvailable || null,
-        scheduledReleaseDate: data.scheduledReleaseDate?.toDate() || null
+        scheduledReleaseDate: data.scheduledReleaseDate ? 
+          (data.scheduledReleaseDate.toDate ? data.scheduledReleaseDate.toDate() : new Date(data.scheduledReleaseDate)) : null
       } as Item;
     } catch (error) {
       console.error(`Error updating item ${id}:`, error);
