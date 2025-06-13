@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X, Search, User, Plus } from "lucide-react";
+import { X, Search, User, Plus, Clock, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -14,6 +14,84 @@ import bumpaBuiltLogo from "@assets/bumpa built toolbox only.png";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import ManageHunters from "@/components/ManageHunters";
+
+// Countdown component for scheduled items
+function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any }) {
+  const [timeLeft, setTimeLeft] = useState<{
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+    isExpired: boolean;
+  }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
+
+  useEffect(() => {
+    if (!scheduledReleaseDate) return;
+
+    // Handle Firebase Timestamp conversion
+    let targetDate: Date;
+    if (scheduledReleaseDate._seconds) {
+      targetDate = new Date(scheduledReleaseDate._seconds * 1000);
+    } else {
+      targetDate = new Date(scheduledReleaseDate);
+    }
+
+    const calculateTimeLeft = () => {
+      // Get current time in Eastern Time
+      const now = new Date();
+      const easternNow = new Date(now.toLocaleString("en-US", {timeZone: "America/New_York"}));
+      
+      // Convert target date to Eastern Time for comparison
+      const easternTarget = new Date(targetDate.toLocaleString("en-US", {timeZone: "America/New_York"}));
+      
+      const difference = easternTarget.getTime() - easternNow.getTime();
+
+      if (difference <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
+        // Use sessionStorage to prevent multiple refreshes
+        const refreshKey = `refresh_${scheduledReleaseDate._seconds || targetDate.getTime()}`;
+        if (!sessionStorage.getItem(refreshKey)) {
+          sessionStorage.setItem(refreshKey, 'true');
+          window.location.reload();
+        }
+        return;
+      }
+
+      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+      setTimeLeft({ days, hours, minutes, seconds, isExpired: false });
+    };
+
+    calculateTimeLeft();
+    const timer = setInterval(calculateTimeLeft, 1000);
+
+    return () => clearInterval(timer);
+  }, [scheduledReleaseDate]);
+
+  if (timeLeft.isExpired) {
+    return null;
+  }
+
+  return (
+    <div className="flex items-center gap-2 bg-purple-100 rounded-lg p-3 mt-2">
+      <Clock className="h-4 w-4 text-purple-600 flex-shrink-0" />
+      <div className="flex flex-col">
+        <div className="text-purple-800 font-bold text-sm">
+          Releases in:
+        </div>
+        <div className="text-purple-600 font-mono text-lg">
+          {timeLeft.days > 0 && `${timeLeft.days}d `}
+          {String(timeLeft.hours).padStart(2, '0')}:
+          {String(timeLeft.minutes).padStart(2, '0')}:
+          {String(timeLeft.seconds).padStart(2, '0')}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 interface CollectionConfirmationModalProps {
   isOpen: boolean;
@@ -503,6 +581,9 @@ export default function CollectionConfirmationModal({
 
   if (!item) return null;
 
+  // Check if item is scheduled (has future release date)
+  const isScheduled = item.status === 'scheduled' && item.scheduledReleaseDate;
+
   return (
     <>
       <Dialog open={isOpen} onOpenChange={() => {}}>
@@ -554,7 +635,9 @@ export default function CollectionConfirmationModal({
                         className="object-contain logo-small"
                       />
                       <div>
-                        <h2 className="text-black font-bold leading-tight">{item.name}</h2>
+                        <h2 className="text-black font-bold leading-tight">
+                          {isScheduled ? "????" : item.name}
+                        </h2>
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
@@ -565,7 +648,11 @@ export default function CollectionConfirmationModal({
 
                   {/* Item Image with exclusive badge overlay */}
                   <div className="relative mb-1">
-                    {item.imageUrl ? (
+                    {isScheduled ? (
+                      <div className="w-full aspect-[4/3] bg-purple-100 rounded-md flex items-center justify-center">
+                        <HelpCircle className="w-16 h-16 text-purple-400" />
+                      </div>
+                    ) : item.imageUrl ? (
                       <div className="w-full aspect-[4/3] overflow-hidden rounded-md">
                         <img 
                           src={item.imageUrl} 
@@ -592,13 +679,15 @@ export default function CollectionConfirmationModal({
                   {/* Item Description - expandable */}
                   <div className="mt-1 relative">
                     <p className={`text-black leading-[0.8] item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : ''}`}>
-                      {isDescriptionExpanded 
-                        ? item.description || ''
-                        : item.description && item.description.length > 180 
-                          ? `${item.description.substring(0, 180)}...`
-                          : item.description || ''
+                      {isScheduled 
+                        ? "This mystery item will be revealed when it releases! Check back at the scheduled time to discover what awaits you."
+                        : isDescriptionExpanded 
+                          ? item.description || ''
+                          : item.description && item.description.length > 180 
+                            ? `${item.description.substring(0, 180)}...`
+                            : item.description || ''
                       }
-                      {item.description && item.description.length > 180 && (
+                      {!isScheduled && item.description && item.description.length > 180 && (
                         <span
                           onClick={(e) => {
                             e.preventDefault();
@@ -612,6 +701,11 @@ export default function CollectionConfirmationModal({
                         </span>
                       )}
                     </p>
+
+                    {/* Countdown timer for scheduled items */}
+                    {isScheduled && (
+                      <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} />
+                    )}
                     
                     {/* Email tooltip overlay on item description for non-authenticated users */}
                     {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && showEmailTooltip && (
