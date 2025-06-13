@@ -82,18 +82,44 @@ async function testScheduledItemProcessor() {
     // Process releases
     const batch = db.batch();
     
+    // First, let's find the correct document IDs
+    const itemDocUpdates = [];
+    
     for (const item of scheduledItems) {
       try {
-        const itemRef = db.collection('items').doc(item.id.toString());
-        batch.update(itemRef, { 
-          status: 'active',
-          scheduledReleaseDate: null,
-          isActive: true
+        // Find the document with matching ID field
+        const querySnapshot = await db.collection('items').where('id', '==', item.id).get();
+        
+        if (querySnapshot.empty) {
+          console.error(`❌ No document found for item ${item.name} (ID: ${item.id})`);
+          continue;
+        }
+        
+        querySnapshot.forEach(doc => {
+          itemDocUpdates.push({
+            docId: doc.id,
+            itemId: item.id,
+            itemName: item.name
+          });
         });
         
         console.log(`✅ Prepared to release scheduled item: ${item.name} (ID: ${item.id})`);
       } catch (error) {
         console.error(`❌ Failed to prepare release for item ${item.name} (ID: ${item.id}):`, error);
+      }
+    }
+    
+    // Now update the documents using the correct document IDs
+    for (const update of itemDocUpdates) {
+      try {
+        const itemRef = db.collection('items').doc(update.docId);
+        batch.update(itemRef, { 
+          status: 'active',
+          scheduledReleaseDate: null,
+          isActive: true
+        });
+      } catch (error) {
+        console.error(`❌ Failed to prepare batch update for item ${update.itemName}:`, error);
       }
     }
     

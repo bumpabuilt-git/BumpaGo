@@ -64,10 +64,11 @@ async function processScheduledItemReleases() {
 
     for (const item of scheduledItems) {
       try {
-        // Update item status to active
+        // Update item status to active and clear scheduled date
         await storage.updateItem(item.id, { 
           status: 'active',
-          scheduledReleaseDate: null // Clear the scheduled date
+          scheduledReleaseDate: null,
+          isActive: true // Also update the legacy isActive field for compatibility
         });
         
         console.log(`✅ Released scheduled item: ${item.name} (ID: ${item.id})`);
