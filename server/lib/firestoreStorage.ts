@@ -1263,13 +1263,8 @@ export class FirestoreStorage implements IStorage {
         throw new Error(`Item with ID ${id} not found`);
       }
       
-      // Convert Date objects to Firestore Timestamps for storage
+      // Process updates - Firestore automatically handles Date to Timestamp conversion
       const processedUpdates = { ...updates };
-      if (processedUpdates.scheduledReleaseDate && processedUpdates.scheduledReleaseDate instanceof Date) {
-        // Use adminDb to access Firestore Timestamp properly
-        const admin = require('firebase-admin');
-        processedUpdates.scheduledReleaseDate = admin.firestore.Timestamp.fromDate(processedUpdates.scheduledReleaseDate);
-      }
       
       // Update the first matching document
       const doc = querySnapshot.docs[0];
