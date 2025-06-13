@@ -1076,13 +1076,17 @@ export class FirestoreStorage implements IStorage {
       console.log("Firestore: Items snapshot size:", snapshot.size);
       
       // Debug: Check if we're missing any documents
-      if (snapshot.size < 26) {
-        console.log("⚠️ WARNING: Expected 26 items but got", snapshot.size);
+      if (snapshot.size < 27) {
+        console.log("⚠️ WARNING: Expected 27 items but got", snapshot.size);
         console.log("Firestore query path:", collections.items.path);
         
         // List all document IDs to see what we're getting
         const docIds = snapshot.docs.map(doc => doc.id);
         console.log("Retrieved document IDs:", docIds);
+        
+        // Check if our new scheduled item is missing
+        const hasScheduledTest = docIds.includes('1749837999888');
+        console.log("Has new scheduled test item (1749837999888):", hasScheduledTest);
       }
       
       const items = snapshot.docs.map((doc: any) => {
