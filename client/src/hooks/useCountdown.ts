@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 interface CountdownState {
   days: number;
@@ -22,6 +22,12 @@ export function useCountdown(targetDate: Date | null, options?: UseCountdownOpti
   });
 
   const [hasTriggeredExpiry, setHasTriggeredExpiry] = useState(false);
+  const onExpiredRef = useRef(options?.onExpired);
+
+  // Update the ref when the callback changes
+  useEffect(() => {
+    onExpiredRef.current = options?.onExpired;
+  }, [options?.onExpired]);
 
   const calculateTimeLeft = useCallback(() => {
     if (!targetDate) return;
@@ -34,9 +40,9 @@ export function useCountdown(targetDate: Date | null, options?: UseCountdownOpti
       setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
       
       // Trigger the expiry callback only once
-      if (!hasTriggeredExpiry && options?.onExpired) {
+      if (!hasTriggeredExpiry && onExpiredRef.current) {
         setHasTriggeredExpiry(true);
-        options.onExpired();
+        onExpiredRef.current();
       }
       return;
     }
@@ -47,7 +53,7 @@ export function useCountdown(targetDate: Date | null, options?: UseCountdownOpti
     const seconds = Math.floor((difference % (1000 * 60)) / 1000);
 
     setTimeLeft({ days, hours, minutes, seconds, isExpired: false });
-  }, [targetDate, hasTriggeredExpiry, options]);
+  }, [targetDate, hasTriggeredExpiry]);
 
   useEffect(() => {
     if (!targetDate) return;

@@ -18,7 +18,8 @@ function CountdownTimer({ scheduledReleaseDate, itemId }: { scheduledReleaseDate
 
   const handleActivation = async () => {
     try {
-      await apiRequest(`/api/items/${itemId}/activate`, { method: 'POST' });
+      const response = await fetch(`/api/items/${itemId}/activate`, { method: 'POST' });
+      if (!response.ok) throw new Error('Failed to activate item');
       // Invalidate queries to refresh the item lists
       queryClient.invalidateQueries({ queryKey: ["/api/admin/items"] });
       console.log(`Item ${itemId} activated immediately when countdown reached zero`);
