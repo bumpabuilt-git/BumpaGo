@@ -649,8 +649,9 @@ export default function CollectionConfirmationModal({
                   {/* Item Image with exclusive badge overlay */}
                   <div className="relative mb-1">
                     {isScheduled ? (
-                      <div className="w-full aspect-[4/3] bg-purple-100 rounded-md flex items-center justify-center">
-                        <HelpCircle className="w-16 h-16 text-purple-400" />
+                      <div className="w-full aspect-[4/3] bg-gray-100 rounded-md flex flex-col items-center justify-center relative">
+                        <HelpCircle className="w-16 h-16 text-gray-400 mb-2" />
+                        <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} />
                       </div>
                     ) : item.imageUrl ? (
                       <div className="w-full aspect-[4/3] overflow-hidden rounded-md">
@@ -701,11 +702,6 @@ export default function CollectionConfirmationModal({
                         </span>
                       )}
                     </p>
-
-                    {/* Countdown timer for scheduled items */}
-                    {isScheduled && (
-                      <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} />
-                    )}
                     
                     {/* Email tooltip overlay on item description for non-authenticated users */}
                     {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && showEmailTooltip && (
@@ -732,8 +728,8 @@ export default function CollectionConfirmationModal({
                     <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200">
                       <div className="flex items-center gap-3">
                         <div className="flex-shrink-0">
-                          <div className="w-12 h-12 bg-purple-100 rounded-md flex items-center justify-center">
-                            <HelpCircle className="w-6 h-6 text-purple-400" />
+                          <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
+                            <HelpCircle className="w-6 h-6 text-gray-400" />
                           </div>
                         </div>
                         <div className="flex-1 min-w-0">
@@ -1041,7 +1037,7 @@ export default function CollectionConfirmationModal({
                 {isScheduled ? (
                   <Button
                     disabled
-                    className="w-full bg-purple-400 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
+                    className="w-full bg-gray-400 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
                   >
                     Coming Soon - Check Back When Released!
                   </Button>

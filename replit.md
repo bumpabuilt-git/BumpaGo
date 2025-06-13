@@ -125,6 +125,15 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 13, 2025: Completed mystery display functionality for scheduled items in collection confirmation modal
+  - Moved countdown timer to overlay on question mark image area for better visual integration
+  - Updated color scheme from purple to standard app gray theme for consistency
+  - Item name displays "????" for scheduled items
+  - Item image shows gray question mark icon with countdown timer overlay
+  - Item description shows mystery message about revelation
+  - Location displays "TBD" with question mark icon and explanatory text
+  - Collection button disabled with "Coming Soon" message using standard gray colors
+  - System provides complete mystery experience until item releases automatically
 - June 13, 2025: Fixed scheduler timing to run 5 seconds before minute intervals for precise item releases
   - Modified scheduler to run at 55 seconds of each minute instead of exactly on minute boundaries
   - Implemented sophisticated timing calculation to sync scheduler start with :55 second intervals
