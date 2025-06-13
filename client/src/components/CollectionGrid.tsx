@@ -392,9 +392,9 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
                 <div className="bg-white rounded px-2 py-2 flex items-center gap-1">
                   <MapPin className="h-3 w-3 text-gray-600 flex-shrink-0" />
                   <div className="min-w-0 flex-1">
-                    {isScheduled ? (
+                    {isScheduled && !item.showLocationForScheduled ? (
                       <span className="text-xs text-black font-medium truncate block">
-                        ????
+                        TBD
                       </span>
                     ) : address ? (
                       <a
