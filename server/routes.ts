@@ -34,11 +34,26 @@ async function processScheduledItemReleases() {
     
     // Get all scheduled items
     const items = await storage.getAllItems();
-    const scheduledItems = items.filter(item => 
-      item.status === 'scheduled' && 
-      item.scheduledReleaseDate && 
-      new Date(item.scheduledReleaseDate) <= now
-    );
+    const scheduledItems = items.filter(item => {
+      if (item.status !== 'scheduled' || !item.scheduledReleaseDate) {
+        return false;
+      }
+      
+      // Handle Firebase Timestamp objects
+      let releaseDate;
+      if (item.scheduledReleaseDate._seconds) {
+        // Firebase Timestamp object
+        releaseDate = new Date(item.scheduledReleaseDate._seconds * 1000);
+      } else {
+        // Regular Date object or ISO string
+        releaseDate = new Date(item.scheduledReleaseDate);
+      }
+      
+      const shouldRelease = releaseDate <= now;
+      console.log(`Item "${item.name}": Release time ${releaseDate.toISOString()} (${releaseDate.toLocaleString('en-US', { timeZone: 'America/New_York' })} ET), Current: ${now.toISOString()}, Should release: ${shouldRelease}`);
+      
+      return shouldRelease;
+    });
 
     if (scheduledItems.length === 0) {
       console.log('No scheduled items ready for release');
@@ -1632,6 +1647,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Test collection completion email sending error:', error);
       res.status(500).json({ error: 'Failed to send test collection completion email' });
+    }
+  });
+
+  // Admin: Manually trigger scheduled item processor
+  app.post('/api/admin/process-scheduled-items', requireAdmin, async (req, res) => {
+    try {
+      console.log('Manual trigger: Processing scheduled items...');
+      await processScheduledItemReleases();
+      res.json({ success: true, message: 'Scheduled item processing completed' });
+    } catch (error) {
+      console.error('Error processing scheduled items:', error);
+      res.status(500).json({ error: 'Failed to process scheduled items' });
     }
   });
 
