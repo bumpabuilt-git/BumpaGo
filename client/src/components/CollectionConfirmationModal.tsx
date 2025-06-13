@@ -728,7 +728,21 @@ export default function CollectionConfirmationModal({
                   </div>
 
                   {/* Location Card */}
-                  {location && (
+                  {isScheduled ? (
+                    <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200">
+                      <div className="flex items-center gap-3">
+                        <div className="flex-shrink-0">
+                          <div className="w-12 h-12 bg-purple-100 rounded-md flex items-center justify-center">
+                            <HelpCircle className="w-6 h-6 text-purple-400" />
+                          </div>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-bold text-black text-base leading-tight mb-1">TBD</h3>
+                          <p className="text-gray-600 text-xs leading-tight">Location will be revealed when item releases</p>
+                        </div>
+                      </div>
+                    </div>
+                  ) : location && (
                     <div className="relative">
                       <a 
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.name} ${location.street} ${location.city} ${location.state}`)}`}
@@ -1024,7 +1038,14 @@ export default function CollectionConfirmationModal({
                 )}
 
                 {/* Collection Button */}
-                {hasCollectedItem && fromQRScan ? (
+                {isScheduled ? (
+                  <Button
+                    disabled
+                    className="w-full bg-purple-400 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
+                  >
+                    Coming Soon - Check Back When Released!
+                  </Button>
+                ) : hasCollectedItem && fromQRScan ? (
                   <Button
                     disabled
                     className="w-full bg-green-600 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
