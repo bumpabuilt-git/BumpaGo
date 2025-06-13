@@ -3317,10 +3317,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Start scheduled item release scheduler (runs every minute and checks 10-second window)
+  // Start scheduled item release scheduler (runs at 55 seconds of each minute)
   if (!itemReleaseScheduler) {
-    itemReleaseScheduler = setInterval(processScheduledItemReleases, 60000); // Every minute
-    console.log('Scheduled item release scheduler started - checks items within 10-second window - Eastern Time aware');
+    // Calculate time until next :55 seconds
+    const now = new Date();
+    const currentSeconds = now.getSeconds();
+    const currentMillis = now.getMilliseconds();
+    
+    // Calculate milliseconds until next :55 seconds
+    let millisecondsUntil55;
+    if (currentSeconds < 55) {
+      // Next :55 is in this minute
+      millisecondsUntil55 = (55 - currentSeconds) * 1000 - currentMillis;
+    } else {
+      // Next :55 is in the next minute
+      millisecondsUntil55 = (60 - currentSeconds + 55) * 1000 - currentMillis;
+    }
+    
+    // Start with initial timeout to sync to :55 seconds
+    setTimeout(() => {
+      // Run the first check
+      processScheduledItemReleases();
+      
+      // Then start the regular interval every 60 seconds
+      itemReleaseScheduler = setInterval(processScheduledItemReleases, 60000);
+    }, millisecondsUntil55);
+    
+    console.log(`Scheduled item release scheduler started - will run at :55 seconds of each minute (${millisecondsUntil55}ms until first run)`);
   }
 
   // Start email job scheduler (runs every minute)
