@@ -274,6 +274,9 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           
           const countdown = useCountdown(scheduledDate);
           
+          // Get mystery name for scheduled items only when location toggle is off
+          const mysteryName = (isScheduled && !item.showLocationForScheduled) ? mysteryNames[index % mysteryNames.length] : item.name;
+          
           // Debug logging for scheduled items and Test Schedule specifically
           if (item.name === "Dev Mystery Item" || item.status === "scheduled" || item.name === "Test Schedule") {
             console.log(`SCHEDULED ITEM DEBUG - ${item.name} (Hunt: ${item.huntId}):`, {
@@ -285,14 +288,12 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
               countdown,
               mysteryNameIndex: index % mysteryNames.length,
               willShowMysteryName: (isScheduled && !item.showLocationForScheduled),
-              actualLocationName: assignedLocation?.name,
+              assignedLocation: assignedLocation,
+              originalLocationName: assignedLocation?.name,
               finalLocationName: locationName,
-              mysteryName
+              locationId: item.locationId
             });
           }
-          
-          // Get mystery name for scheduled items only when location toggle is off
-          const mysteryName = (isScheduled && !item.showLocationForScheduled) ? mysteryNames[index % mysteryNames.length] : item.name;
           
           // Calculate remaining quantity for exclusive items (deduplicated by profile)
           const getExclusiveQuantityLeft = (itemId: number, totalQuantity: number | null) => {
