@@ -3273,11 +3273,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Start scheduled item release scheduler (runs every minute during testing)
-  // TEMPORARILY DISABLED - preventing premature activation of scheduled items
-  // if (!itemReleaseScheduler) {
-  //   itemReleaseScheduler = setInterval(processScheduledItemReleases, 60000); // Every minute
-  //   console.log('Scheduled item release scheduler started');
-  // }
+  if (!itemReleaseScheduler) {
+    itemReleaseScheduler = setInterval(processScheduledItemReleases, 60000); // Every minute
+    console.log('Scheduled item release scheduler started - Eastern Time aware');
+  }
 
   // Start email job scheduler (runs every minute)
   if (!emailJobScheduler) {
