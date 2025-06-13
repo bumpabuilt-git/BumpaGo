@@ -1091,13 +1091,15 @@ export class FirestoreStorage implements IStorage {
           createdAt: data.createdAt || new Date(),
         };
         
-        // Explicitly add image fields and exclusive fields
+        // Explicitly add image fields, exclusive fields, and scheduled fields
         const itemWithAllFields = {
           ...itemBase,
           imageUrl: data.imageUrl || null,
           imagePath: data.imagePath || null,
           isExclusive: data.isExclusive || false,
           quantityAvailable: data.quantityAvailable || null,
+          status: data.status || (data.isActive !== false ? "active" : "inactive"),
+          scheduledReleaseDate: data.scheduledReleaseDate || null,
         };
         
         console.log("Firestore: Final mapped item:", JSON.stringify(itemWithAllFields, null, 2));
@@ -1132,6 +1134,10 @@ export class FirestoreStorage implements IStorage {
         imagePath: data.imagePath || null,
         isActive: data.isActive !== false,
         createdAt: data.createdAt || new Date(),
+        isExclusive: data.isExclusive || false,
+        quantityAvailable: data.quantityAvailable || null,
+        status: data.status || (data.isActive !== false ? "active" : "inactive"),
+        scheduledReleaseDate: data.scheduledReleaseDate || null,
       };
     }) as Item[];
   }
