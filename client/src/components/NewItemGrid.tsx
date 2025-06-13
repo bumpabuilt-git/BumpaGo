@@ -274,6 +274,19 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
           let address = formatAddress(assignedLocation);
           let mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
           
+          // Debug logging for Test Schedule item specifically
+          if (item.name === "Test Schedule") {
+            console.log(`NEW ITEM GRID DEBUG - Test Schedule:`, {
+              itemStatus: item.status,
+              isScheduled,
+              showLocationForScheduled: item.showLocationForScheduled,
+              assignedLocation: assignedLocation,
+              originalLocationName: assignedLocation?.name,
+              finalLocationName: locationName,
+              willShowTBD: (isScheduled && !item.showLocationForScheduled)
+            });
+          }
+
           // For scheduled items, check showLocationForScheduled toggle
           if (isScheduled && !item.showLocationForScheduled) {
             locationName = "TBD";
