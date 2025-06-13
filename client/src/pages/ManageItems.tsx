@@ -215,6 +215,14 @@ export default function ManageItems() {
     },
   });
 
+  // Helper function to get Eastern Time offset in minutes
+  const getEasternTimeOffset = (date: Date) => {
+    // Create a date in UTC and Eastern Time to calculate offset
+    const utcTime = date.getTime();
+    const easternTime = new Date(date.toLocaleString("en-US", {timeZone: "America/New_York"})).getTime();
+    return Math.round((easternTime - utcTime) / (1000 * 60));
+  };
+
   const resetForm = () => {
     setFormData({
       huntId: null,
@@ -249,24 +257,38 @@ export default function ManageItems() {
     
     // Handle Eastern Time conversion for scheduled release dates
     if (formData.status === "scheduled" && formData.scheduledReleaseDate) {
-      // The datetime-local input gives us a string in local time
+      // The datetime-local input gives us a string like "2025-06-13T15:36"
       // We need to treat this as Eastern Time and convert to UTC for storage
-      const localDateTime = new Date(formData.scheduledReleaseDate);
+      const inputDateTime = formData.scheduledReleaseDate; // e.g., "2025-06-13T15:36"
       
-      // Create a date object representing the same date/time in Eastern Time
-      const easternTime = new Date(localDateTime.toLocaleString("en-US", {timeZone: "America/New_York"}));
+      // Create a temporary date object from the input (will be in local timezone)
+      const tempDate = new Date(inputDateTime);
       
-      // Calculate the offset difference to adjust for Eastern Time
-      const offset = localDateTime.getTime() - easternTime.getTime();
-      const easternDateTime = new Date(localDateTime.getTime() + offset);
+      // Format this date as if it were in Eastern Time, then create a new Date in UTC
+      // that represents the same wall clock time in Eastern Time
+      const easternYear = tempDate.getFullYear();
+      const easternMonth = tempDate.getMonth();
+      const easternDate = tempDate.getDate();
+      const easternHours = tempDate.getHours();
+      const easternMinutes = tempDate.getMinutes();
       
-      submissionData.scheduledReleaseDate = easternDateTime.toISOString();
+      // Create a date object that represents the Eastern Time moment in UTC
+      const easternMoment = new Date();
+      easternMoment.setFullYear(easternYear, easternMonth, easternDate);
+      easternMoment.setHours(easternHours, easternMinutes, 0, 0);
+      
+      // Now adjust for Eastern Time offset
+      const easternOffsetMinutes = getEasternTimeOffset(easternMoment);
+      const utcDateTime = new Date(easternMoment.getTime() + (easternOffsetMinutes * 60 * 1000));
+      
+      submissionData.scheduledReleaseDate = utcDateTime.toISOString();
       
       console.log("Eastern Time conversion:", {
         originalInput: formData.scheduledReleaseDate,
-        localDateTime: localDateTime.toISOString(),
-        easternDateTime: easternDateTime.toISOString(),
-        easternTimeDisplay: easternDateTime.toLocaleString("en-US", {timeZone: "America/New_York"})
+        easternMoment: easternMoment.toISOString(),
+        easternOffsetMinutes,
+        utcDateTime: utcDateTime.toISOString(),
+        verifyEasternDisplay: utcDateTime.toLocaleString("en-US", {timeZone: "America/New_York"})
       });
     }
 
@@ -301,9 +323,22 @@ export default function ManageItems() {
         }
         
         if (!isNaN(date.getTime())) {
-          // Convert to Eastern Time for display in the form
-          const easternDate = new Date(date.toLocaleString("en-US", {timeZone: "America/New_York"}));
-          scheduledDateString = easternDate.toISOString().slice(0, 16);
+          // Convert UTC timestamp to Eastern Time for display in the form
+          // Get the Eastern Time string representation
+          const easternTimeString = date.toLocaleString("en-US", {
+            timeZone: "America/New_York",
+            year: "numeric",
+            month: "2-digit", 
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+          });
+          
+          // Convert "MM/DD/YYYY, HH:mm" to "YYYY-MM-DDTHH:mm" format for datetime-local input
+          const [datePart, timePart] = easternTimeString.split(", ");
+          const [month, day, year] = datePart.split("/");
+          scheduledDateString = `${year}-${month}-${day}T${timePart}`;
         }
       } catch (error) {
         console.error('Error converting scheduled release date:', error);
