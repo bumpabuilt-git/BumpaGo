@@ -19,9 +19,6 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
     seconds: number;
     isExpired: boolean;
   }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
-  
-  const [hasRefreshed, setHasRefreshed] = useState(false);
-  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!scheduledReleaseDate) return;
@@ -41,9 +38,10 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
 
       if (difference <= 0) {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
-        // Only refresh once when countdown expires
-        if (!hasRefreshed) {
-          setHasRefreshed(true);
+        // Use sessionStorage to prevent multiple refreshes
+        const refreshKey = `refresh_${scheduledReleaseDate._seconds || scheduledReleaseDate.getTime()}`;
+        if (!sessionStorage.getItem(refreshKey)) {
+          sessionStorage.setItem(refreshKey, 'true');
           window.location.reload();
         }
         return;
@@ -61,7 +59,7 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
     const timer = setInterval(calculateTimeLeft, 1000);
 
     return () => clearInterval(timer);
-  }, [scheduledReleaseDate, queryClient, hasRefreshed]);
+  }, [scheduledReleaseDate]);
 
   if (timeLeft.isExpired) {
     return null;
