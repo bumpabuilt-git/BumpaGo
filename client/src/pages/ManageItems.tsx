@@ -58,9 +58,10 @@ interface Item {
   qrCode: string;
   imageUrl?: string | null;
   imagePath?: string | null;
-  isActive: boolean;
+  status: string; // active, inactive, scheduled
   isExclusive: boolean;
   quantityAvailable: number | null;
+  scheduledReleaseDate?: Date | null;
   createdAt: Date;
   huntName?: string;
   locationName?: string;
@@ -74,9 +75,11 @@ interface ItemFormData {
   qrCode: string;
   imageUrl?: string | null;
   imagePath?: string | null;
-  isActive: boolean;
+  status: string;
   isExclusive: boolean;
   quantityAvailable?: number | null;
+  scheduledReleaseDate?: string | null; // ISO string for form input
+  releaseType: "now" | "schedule"; // Form control
 }
 
 export default function ManageItems() {
@@ -95,9 +98,11 @@ export default function ManageItems() {
     qrCode: "",
     imageUrl: null,
     imagePath: null,
-    isActive: true,
+    status: "active",
     isExclusive: false,
     quantityAvailable: null,
+    scheduledReleaseDate: null,
+    releaseType: "now", // Default to "Release Now"
   });
 
   // Fetch all items

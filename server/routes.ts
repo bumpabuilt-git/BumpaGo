@@ -3270,6 +3270,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Start scheduled item release scheduler (runs every minute during testing)
+  if (!itemReleaseScheduler) {
+    itemReleaseScheduler = setInterval(processScheduledItemReleases, 60000); // Every minute
+    console.log('Scheduled item release scheduler started');
+  }
+
   // Start email job scheduler (runs every minute)
   if (!emailJobScheduler) {
     emailJobScheduler = setInterval(processScheduledJobs, 60000); // Every minute
