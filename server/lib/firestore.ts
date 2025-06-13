@@ -1,5 +1,5 @@
 import { initializeApp, getApps, cert } from "firebase-admin/app";
-import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import { getFirestore, FieldValue, Timestamp } from "firebase-admin/firestore";
 
 // Environment detection for server-side
 const isDevelopment = process.env.NODE_ENV === 'development';
@@ -73,5 +73,5 @@ export const collections = {
   emailTemplates: adminDb.collection('EmailTemplates'),
 };
 
-// Export FieldValue for use in other files
-export { FieldValue };
+// Export FieldValue and Timestamp for use in other files
+export { FieldValue, Timestamp };
