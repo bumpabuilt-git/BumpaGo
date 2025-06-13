@@ -554,15 +554,14 @@ export default function ManageItems() {
               </div>
 
               <div>
-                <Label htmlFor="add-release-type">Release Options</Label>
+                <Label htmlFor="add-status">Item Status</Label>
                 <Select
-                  value={formData.releaseType}
+                  value={formData.status}
                   onValueChange={(value) => {
-                    const releaseType = value as "now" | "schedule";
                     setFormData({ 
                       ...formData, 
-                      releaseType,
-                      status: releaseType === "now" ? "active" : "scheduled"
+                      status: value as "active" | "inactive" | "scheduled",
+                      releaseType: value === "scheduled" ? "schedule" : "now"
                     });
                   }}
                 >
@@ -570,12 +569,13 @@ export default function ManageItems() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="now">Release Now</SelectItem>
-                    <SelectItem value="schedule">Schedule for Later</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
+                    <SelectItem value="scheduled">Scheduled</SelectItem>
                   </SelectContent>
                 </Select>
 
-                {formData.releaseType === "schedule" && (
+                {formData.status === "scheduled" && (
                   <div>
                     <Label htmlFor="add-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
                     <Input
@@ -738,15 +738,14 @@ export default function ManageItems() {
               </div>
 
               <div>
-                <Label htmlFor="edit-release-type">Release Options</Label>
+                <Label htmlFor="edit-status">Item Status</Label>
                 <Select
-                  value={formData.releaseType}
+                  value={formData.status}
                   onValueChange={(value) => {
-                    const releaseType = value as "now" | "schedule";
                     setFormData({ 
                       ...formData, 
-                      releaseType,
-                      status: releaseType === "now" ? "active" : "scheduled"
+                      status: value as "active" | "inactive" | "scheduled",
+                      releaseType: value === "scheduled" ? "schedule" : "now"
                     });
                   }}
                 >
@@ -754,12 +753,13 @@ export default function ManageItems() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="now">Release Now</SelectItem>
-                    <SelectItem value="schedule">Schedule for Later</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
+                    <SelectItem value="scheduled">Scheduled</SelectItem>
                   </SelectContent>
                 </Select>
 
-                {formData.releaseType === "schedule" && (
+                {formData.status === "scheduled" && (
                   <div className="mt-4">
                     <Label htmlFor="edit-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
                     <Input

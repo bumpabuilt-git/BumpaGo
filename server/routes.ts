@@ -394,11 +394,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.set('Pragma', 'no-cache');
       res.set('Expires', '0');
       
-      // Ensure all items have the exclusive fields properly set
+      // Ensure all items have the exclusive fields and status migration properly set
       const itemsWithExclusiveFields = items.map(item => ({
         ...item,
         isExclusive: item.isExclusive === true ? true : false,
-        quantityAvailable: item.quantityAvailable || null
+        quantityAvailable: item.quantityAvailable || null,
+        // Migration: If no status field exists, derive from isActive field or default to active
+        status: item.status || ((item as any).isActive !== false ? "active" : "inactive")
       }));
       
       res.json(itemsWithExclusiveFields);
