@@ -53,16 +53,16 @@ function useCountdown(targetDate: Date | null) {
 
 // Mystery names for scheduled items
 const mysteryNames = [
-  "Mystery Treasure",
-  "Hidden Gem",
-  "Secret Discovery",
-  "Surprise Collectible",
-  "Unknown Wonder",
-  "Mysterious Find",
-  "Concealed Prize",
-  "Enigmatic Item",
-  "Veiled Treasure",
-  "Cryptic Collectible"
+  "????",
+  "????",
+  "????",
+  "????",
+  "????",
+  "????",
+  "????",
+  "????",
+  "????",
+  "????"
 ];
 
 export default function CollectionGrid({ profileId, huntId, onItemClick }: CollectionGridProps) {
@@ -374,33 +374,41 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
                   )}
                 </div>
                 
-                {/* Location with pin icon or countdown timer */}
-                {isScheduled ? (
-                  <div className="bg-orange-100 rounded px-2 py-2 flex items-center gap-1">
+                {/* Location with pin icon */}
+                <div className="bg-white rounded px-2 py-2 flex items-center gap-1">
+                  <MapPin className="h-3 w-3 text-gray-600 flex-shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    {isScheduled ? (
+                      <span className="text-xs text-black font-medium truncate block">
+                        ????
+                      </span>
+                    ) : address ? (
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-black font-medium hover:underline truncate block"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {locationName}
+                      </a>
+                    ) : (
+                      <span className="text-xs text-black font-medium truncate block">
+                        {locationName}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                
+                {/* Countdown timer for scheduled items */}
+                {isScheduled && (
+                  <div className="bg-orange-100 rounded px-2 py-2 flex items-center gap-1 mt-1">
                     <Clock className="h-3 w-3 text-orange-600 flex-shrink-0" />
                     <span className="text-orange-800 font-semibold text-xs truncate">
                       {countdown.isExpired ? "Available Now!" : 
                        countdown.days > 0 ? `${countdown.days}d ${countdown.hours}h` :
                        countdown.hours > 0 ? `${countdown.hours}h ${countdown.minutes}m` :
                        `${countdown.minutes}m ${countdown.seconds}s`}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="bg-white rounded px-2 py-2 flex items-center gap-1">
-                    <MapPin className="h-3 w-3 text-[#173075] flex-shrink-0" />
-                    <span className="text-black font-semibold text-xs truncate">
-                      {address ? (
-                        <a
-                          href={mapsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover:underline"
-                        >
-                          {locationName}
-                        </a>
-                      ) : (
-                        locationName
-                      )}
                     </span>
                   </div>
                 )}

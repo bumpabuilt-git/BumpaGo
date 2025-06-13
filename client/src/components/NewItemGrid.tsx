@@ -71,16 +71,16 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
 
 // Mystery names for scheduled items
 const mysteryNames = [
-  "??? Discovery",
-  "??? Wonder",
-  "??? Surprise", 
-  "??? Mystery",
-  "??? Secret",
-  "??? Treasure",
-  "??? Adventure",
-  "??? Quest",
-  "??? Journey",
-  "??? Expedition"
+  "????",
+  "????",
+  "????", 
+  "????",
+  "????",
+  "????",
+  "????",
+  "????",
+  "????",
+  "????"
 ];
 
 export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemGridProps) {
@@ -363,7 +363,11 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                 <div className="bg-white rounded px-2 py-2 flex items-center gap-1">
                   <MapPin className="h-3 w-3 text-gray-600 flex-shrink-0" />
                   <div className="min-w-0 flex-1">
-                    {mapsUrl ? (
+                    {isScheduled ? (
+                      <span className="text-xs text-black font-medium truncate block">
+                        ????
+                      </span>
+                    ) : mapsUrl ? (
                       <a 
                         href={mapsUrl} 
                         target="_blank" 
