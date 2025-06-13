@@ -1293,8 +1293,26 @@ export class FirestoreStorage implements IStorage {
   }
 
   async deleteItem(id: number): Promise<void> {
-    const itemRef = collections.items.doc(id.toString());
-    await itemRef.delete();
+    try {
+      console.log("Firestore: Attempting to delete item with ID:", id);
+      
+      // Find the document with matching ID field (same logic as updateItem)
+      const querySnapshot = await collections.items.where('id', '==', id).get();
+      
+      if (querySnapshot.empty) {
+        console.log("Firestore: No item found with ID:", id);
+        throw new Error(`Item with ID ${id} not found`);
+      }
+      
+      // Delete the first matching document
+      const doc = querySnapshot.docs[0];
+      console.log("Firestore: Found item document, deleting...");
+      await doc.ref.delete();
+      console.log("Firestore: Item deleted successfully:", id);
+    } catch (error) {
+      console.error(`Firestore: Error deleting item ${id}:`, error);
+      throw error;
+    }
   }
 
   // Raffle entry methods

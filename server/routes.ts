@@ -485,10 +485,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/items/:id", async (req, res) => {
+  app.delete("/api/admin/items/:id", requireAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      console.log("=== DELETE ITEM REQUEST ===");
+      console.log("Attempting to delete item ID:", id);
       await storage.deleteItem(id);
+      console.log("Item deleted successfully:", id);
       res.json({ success: true });
     } catch (error) {
       console.error("Delete item error:", error);
