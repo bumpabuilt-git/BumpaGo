@@ -279,10 +279,14 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
             console.log(`SCHEDULED ITEM DEBUG - ${item.name}:`, {
               itemStatus: item.status,
               isScheduled,
+              showLocationForScheduled: item.showLocationForScheduled,
               scheduledReleaseDate: item.scheduledReleaseDate,
               scheduledDate,
               countdown,
-              mysteryNameIndex: index % mysteryNames.length
+              mysteryNameIndex: index % mysteryNames.length,
+              willShowMysteryName: (isScheduled && !item.showLocationForScheduled),
+              actualLocationName: assignedLocation?.name,
+              finalLocationName: locationName
             });
           }
           
