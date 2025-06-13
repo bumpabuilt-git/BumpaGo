@@ -286,8 +286,8 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
             });
           }
           
-          // Get mystery name for scheduled items
-          const mysteryName = isScheduled ? mysteryNames[index % mysteryNames.length] : item.name;
+          // Get mystery name for scheduled items only when location toggle is off
+          const mysteryName = (isScheduled && !item.showLocationForScheduled) ? mysteryNames[index % mysteryNames.length] : item.name;
           
           // Calculate remaining quantity for exclusive items (deduplicated by profile)
           const getExclusiveQuantityLeft = (itemId: number, totalQuantity: number | null) => {
