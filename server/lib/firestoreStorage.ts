@@ -1075,6 +1075,16 @@ export class FirestoreStorage implements IStorage {
       const snapshot = await collections.items.get();
       console.log("Firestore: Items snapshot size:", snapshot.size);
       
+      // Debug: Check if we're missing any documents
+      if (snapshot.size < 26) {
+        console.log("⚠️ WARNING: Expected 26 items but got", snapshot.size);
+        console.log("Firestore query path:", collections.items.path);
+        
+        // List all document IDs to see what we're getting
+        const docIds = snapshot.docs.map(doc => doc.id);
+        console.log("Retrieved document IDs:", docIds);
+      }
+      
       const items = snapshot.docs.map((doc: any) => {
         const data = doc.data();
         console.log("Firestore: Item document data:", data);
