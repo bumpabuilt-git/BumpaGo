@@ -112,8 +112,8 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
         return true;
       }) 
     : items?.filter((item: any) => {
-        // Basic filter
-        if (!item.isActive) return false;
+        // Basic filter - include active and scheduled items
+        if (item.status !== "active" && item.status !== "scheduled") return false;
         
         // For exclusive items, check if out of stock and not collected
         if (item.isExclusive && item.quantityAvailable) {
