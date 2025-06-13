@@ -125,6 +125,14 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 13, 2025: Completed location display toggle functionality for scheduled items
+  - Added `showLocationForScheduled` boolean field to Item schema and database storage
+  - Implemented admin toggle in ManageItems form with "Show TBD (Mystery Mode)" vs "Show Actual Location" options
+  - Updated CollectionGrid, NewItemGrid, and CollectionConfirmationModal to respect toggle setting
+  - When toggle is false (default), scheduled items show "TBD" location in mystery mode
+  - When toggle is true, scheduled items show actual location name and address with clickable maps link
+  - Database operations now properly store and retrieve the new field for all item CRUD operations
+  - System provides flexible location visibility control for scheduled items based on admin preference
 - June 13, 2025: Completed mystery display functionality for scheduled items in collection confirmation modal
   - Moved countdown timer to overlay on question mark image area for better visual integration
   - Updated color scheme from purple to standard app gray theme for consistency
