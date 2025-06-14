@@ -2797,12 +2797,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Convert Firebase Timestamp to JavaScript Date
             const timestamp = collection.submittedAt as any;
             collectionDate = new Date(timestamp._seconds * 1000);
-            console.log(`Converted timestamp for collection ${index}:`, {
-              seconds: timestamp._seconds,
-              milliseconds: timestamp._seconds * 1000,
-              date: collectionDate,
-              isValid: !isNaN(collectionDate.getTime())
-            });
           } else {
             // Handle regular Date objects or strings
             collectionDate = new Date(collection.submittedAt);
@@ -2810,15 +2804,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Skip invalid dates
           if (isNaN(collectionDate.getTime())) {
-            console.log(`Invalid date for collection ${index}:`, collectionDate);
             return;
           }
           
           const dateStr = collectionDate.toISOString().split('T')[0]; // YYYY-MM-DD format
-          console.log(`Added to daily collections - Date: ${dateStr}, Total: ${(collectionsByDate.get(dateStr) || 0) + 1}`);
           collectionsByDate.set(dateStr, (collectionsByDate.get(dateStr) || 0) + 1);
         } catch (error) {
-          console.log(`Error processing collection ${index}:`, error);
+          // Skip collections with unparseable dates
         }
       });
       
