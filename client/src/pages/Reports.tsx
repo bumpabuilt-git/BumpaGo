@@ -60,6 +60,9 @@ interface HuntCollectionStats {
   exclusiveItems: number;
   totalCollections: number;
   regularCollections: number;
+  participationRate: number;
+  participatingProfiles: number;
+  totalAllProfiles: number;
   completionRate: number;
   profilesCompleted: number;
   totalProfiles: number;
@@ -299,7 +302,7 @@ export default function Reports() {
           ) : huntStats ? (
             <div className="space-y-6">
               {/* Hunt Overview Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                 <div className="bg-muted/50 rounded-lg p-4">
                   <div className="text-2xl font-bold text-blue-600">{huntStats.regularItems}</div>
                   <div className="text-sm text-muted-foreground">Regular Items</div>
@@ -311,6 +314,15 @@ export default function Reports() {
                 <div className="bg-muted/50 rounded-lg p-4">
                   <div className="text-2xl font-bold text-green-600">{huntStats.totalCollections}</div>
                   <div className="text-sm text-muted-foreground">Total Collections</div>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <div className="text-2xl font-bold text-indigo-600">
+                    {huntStats.participationRate}%
+                  </div>
+                  <div className="text-sm text-muted-foreground">Participation Rate</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {huntStats.participatingProfiles} of {huntStats.totalAllProfiles} total profiles participated
+                  </div>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-4">
                   <div className="text-2xl font-bold text-purple-600">

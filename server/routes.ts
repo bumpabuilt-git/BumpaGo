@@ -2925,6 +2925,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // Get all profiles to calculate participation rate
+      const allProfiles = await storage.getAllProfiles();
+      
       // Calculate actual completion rate: profiles who collected all regular items / profiles who collected at least 1 item
       console.log(`Hunt ${huntId} - Regular items count: ${regularItems.length}`);
       console.log(`Hunt ${huntId} - Profile collection counts:`, Array.from(profileCollectionCounts.entries()));
@@ -2932,11 +2935,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const profilesWithAllRegularItems = Array.from(profileCollectionCounts.entries())
         .filter(([profileId, count]) => count >= regularItems.length).length;
       const totalParticipatingProfiles = profileCollectionCounts.size; // Only profiles who collected at least 1 item
+      const totalAllProfiles = allProfiles.length; // All profiles in the system
       const completionRate = totalParticipatingProfiles > 0 ? (profilesWithAllRegularItems / totalParticipatingProfiles) * 100 : 0;
+      const participationRate = totalAllProfiles > 0 ? (totalParticipatingProfiles / totalAllProfiles) * 100 : 0;
       
       console.log(`Hunt ${huntId} - Profiles with all regular items: ${profilesWithAllRegularItems}`);
       console.log(`Hunt ${huntId} - Total participating profiles: ${totalParticipatingProfiles}`);
+      console.log(`Hunt ${huntId} - Total all profiles: ${totalAllProfiles}`);
       console.log(`Hunt ${huntId} - Completion rate: ${completionRate}%`);
+      console.log(`Hunt ${huntId} - Participation rate: ${participationRate}%`);
 
       res.json({
         huntId,
@@ -2946,6 +2953,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         exclusiveItems: exclusiveItems.length,
         totalCollections: huntCollections.length,
         regularCollections: regularCollections.length,
+        participationRate: Math.round(participationRate * 100) / 100, // Round to 2 decimal places
+        participatingProfiles: totalParticipatingProfiles,
+        totalAllProfiles: totalAllProfiles,
         completionRate: Math.round(completionRate * 100) / 100, // Round to 2 decimal places
         profilesCompleted: profilesWithAllRegularItems,
         totalProfiles: totalParticipatingProfiles,
