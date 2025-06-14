@@ -79,18 +79,22 @@ export default function Reports() {
   
   const { data: userStats, isLoading } = useQuery<UserStats>({
     queryKey: ['/api/admin/user-stats'],
+    refetchInterval: 30000, // Refresh every 30 seconds
   });
 
   const { data: profileStats, isLoading: profileStatsLoading } = useQuery<ProfileStats>({
     queryKey: ['/api/admin/profile-stats'],
+    refetchInterval: 30000, // Refresh every 30 seconds
   });
 
   const { data: collectionStats, isLoading: collectionStatsLoading } = useQuery<CollectionStats>({
     queryKey: ['/api/admin/collection-stats'],
+    refetchInterval: 30000, // Refresh every 30 seconds
   });
 
   const { data: dailyCollections } = useQuery<DailyCollection[]>({
     queryKey: ['/api/admin/daily-collections?days=30'],
+    refetchInterval: 30000, // Refresh every 30 seconds
   });
 
   const { data: activeUsersData, isLoading: activeUsersLoading, refetch: refetchActiveUsers } = useQuery<ActiveUsersResponse>({
@@ -125,143 +129,124 @@ export default function Reports() {
       <div className="px-4 py-8">
         <h1 className="text-3xl font-bold mb-8">Reports</h1>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">New Users</CardTitle>
-            <UserPlus className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{userStats?.newUsers || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              Users with "new" status
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Users</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{userStats?.activeUsers || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              Users with "active" status
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Users Created Today</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{userStats?.usersCreatedToday || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              Registered today
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{userStats?.totalUsers || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              All registered users
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Profile Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Profiles Created Today</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{profileStats?.profilesCreatedToday || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              Hunter profiles created today
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Profiles</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{profileStats?.totalProfiles || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              All hunter profiles created
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Active Users Section */}
-      <Card className="mb-8">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <Activity className="h-5 w-5 text-green-500" />
-              Active Users
-            </CardTitle>
-            <p className="text-sm text-muted-foreground mt-1">
-              Users who have been active in the last {timeWindow} minutes
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => refetchActiveUsers()}
-              disabled={activeUsersLoading}
-            >
-              <RefreshCw className={`h-4 w-4 ${activeUsersLoading ? 'animate-spin' : ''}`} />
-              Refresh
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between mb-4">
-            <div className="text-2xl font-bold text-green-600">
-              {activeUsersData?.count || 0} active
-            </div>
-            <div className="text-sm text-muted-foreground">
-              Auto-refreshes every 30 seconds
-            </div>
-          </div>
+        {/* User Analytics Section */}
+        <div className="mb-8">
+          <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
+            <Users className="h-5 w-5" />
+            User Analytics
+          </h2>
           
-          {activeUsersData?.activeUsers && activeUsersData.activeUsers.length > 0 ? (
-            <div className="space-y-2 max-h-60 overflow-y-auto">
-              {activeUsersData.activeUsers.map((user) => (
-                <div key={user.firebaseUid} className="flex justify-between items-center p-2 bg-muted rounded-md">
-                  <span className="font-medium">
-                    {user.email}
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    {new Date(user.lastActivity).toLocaleTimeString()}
-                  </span>
+          {/* Active Users Card - moved to top */}
+          <Card className="mb-6">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Activity className="h-5 w-5 text-green-500" />
+                  Active Users
+                </CardTitle>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Users who have been active in the last {timeWindow} minutes
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => refetchActiveUsers()}
+                  disabled={activeUsersLoading}
+                >
+                  <RefreshCw className={`h-4 w-4 ${activeUsersLoading ? 'animate-spin' : ''}`} />
+                  Refresh
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between mb-4">
+                <div className="text-2xl font-bold text-green-600">
+                  {activeUsersData?.count || 0} active
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center text-muted-foreground py-4">
-              No active users in the last {timeWindow} minutes
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                <div className="text-sm text-muted-foreground">
+                  Auto-refreshes every 30 seconds
+                </div>
+              </div>
+              
+              <div className="mb-4">
+                <Select value={timeWindow.toString()} onValueChange={(value) => setTimeWindow(parseInt(value))}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5">5 minutes</SelectItem>
+                    <SelectItem value="15">15 minutes</SelectItem>
+                    <SelectItem value="30">30 minutes</SelectItem>
+                    <SelectItem value="60">1 hour</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              {activeUsersData?.activeUsers && activeUsersData.activeUsers.length > 0 ? (
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  {activeUsersData.activeUsers.map((user) => (
+                    <div key={user.firebaseUid} className="flex justify-between items-center p-2 bg-muted rounded-md">
+                      <span className="font-medium">
+                        {user.email}
+                      </span>
+                      <span className="text-sm text-muted-foreground">
+                        {new Date(user.lastActivity).toLocaleTimeString()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center text-muted-foreground py-4">
+                  No active users in the last {timeWindow} minutes
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* User and Profile Statistics Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{userStats?.totalUsers || 0}</div>
+                <p className="text-xs text-muted-foreground">
+                  All registered users
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Profiles</CardTitle>
+                <UserPlus className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{profileStats?.totalProfiles || 0}</div>
+                <p className="text-xs text-muted-foreground">
+                  All hunter profiles
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Profiles Created Today</CardTitle>
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{profileStats?.profilesCreatedToday || 0}</div>
+                <p className="text-xs text-muted-foreground">
+                  New profiles today
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
 
       {/* Hunt-Specific Collection Analytics */}
       <Card className="mb-8">
