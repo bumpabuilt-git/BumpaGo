@@ -223,7 +223,7 @@ export default function Reports() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <TrendingUp className="h-5 w-5 text-blue-500" />
-                Hunt Collection Analytics
+                Collection Analytics
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-1">
                 Detailed collection statistics by hunt
@@ -379,28 +379,15 @@ export default function Reports() {
       {/* Overall Collection Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <Card>
-          <CardHeader>
-            <CardTitle>Collections by Hunt (Overview)</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Collections</CardTitle>
+            <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {collectionStats?.collectionsByHunt?.map((hunt) => (
-                <div key={hunt.huntId} className="flex justify-between items-center">
-                  <span className="text-sm font-medium">{hunt.huntName}:</span>
-                  <span className="text-sm">{hunt.collectionsCount}</span>
-                </div>
-              )) || (
-                <div className="text-sm text-muted-foreground">No collection data available</div>
-              )}
-              {collectionStats?.collectionsByHunt && collectionStats.collectionsByHunt.length > 0 && (
-                <div className="border-t pt-4">
-                  <div className="flex justify-between items-center font-semibold">
-                    <span>Total:</span>
-                    <span>{collectionStats.totalCollections || 0}</span>
-                  </div>
-                </div>
-              )}
-            </div>
+            <div className="text-2xl font-bold">{collectionStats?.totalCollections || 0}</div>
+            <p className="text-xs text-muted-foreground">
+              Items collected across all hunts
+            </p>
           </CardContent>
         </Card>
 

@@ -125,6 +125,15 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 14, 2025: Updated Reports page UI for better focus and clarity
+  - Changed "Hunt Collection Analytics" section title to "Collection Analytics"
+  - Condensed "Collections by Hunt (Overview)" to "Total Collections" showing aggregate count across all hunts
+  - Simplified overview section to reduce clutter and highlight key metrics
+- June 14, 2025: Fixed Firebase Timestamp conversion errors in hunt collection statistics API
+  - Resolved daily collections chart displaying zero values due to improper timestamp handling
+  - Added proper Firebase Timestamp to JavaScript Date conversion logic
+  - Hunt-specific reports now show accurate collection data by date (e.g., June 7: 1, June 8: 2, June 9: 7, June 10: 1)
+  - Collection distribution and completion analytics working correctly with real data
 - June 14, 2025: Completed universal token-based email unsubscribe system
   - Implemented secure HMAC-signed token utilities with 30-day expiration and email validation
   - Created guest API endpoints (/api/guest-preferences) for preference access without authentication
