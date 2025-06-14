@@ -125,6 +125,11 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 14, 2025: Added "3+ Items Rate" percentage metric to Collection Analytics section
+  - Shows percentage of participating profiles who collected 3 or more items out of total participating profiles
+  - Added backend calculation and API response fields: `threePlusItemsRate` and `profilesWith3PlusItems`
+  - Updated frontend grid layout to accommodate 5 metrics with responsive design (1/2/5 columns)
+  - New metric positioned between Participation Rate and Completion Rate with orange color styling
 - June 14, 2025: Fixed hunt-specific daily collections timezone handling to use Eastern Time consistently
   - Applied same Eastern Time conversion logic used in "All Hunts" daily collections to hunt-specific analytics
   - Hunt-specific daily collections now use `toLocaleString("en-US", {timeZone: "America/New_York"})` instead of UTC dates

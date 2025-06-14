@@ -2946,16 +2946,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const profilesWithAllRegularItems = Array.from(profileCollectionCounts.entries())
         .filter(([profileId, count]) => count >= regularItems.length).length;
+      const profilesWith3PlusItems = Array.from(profileCollectionCounts.entries())
+        .filter(([profileId, count]) => count >= 3).length;
       const totalParticipatingProfiles = profileCollectionCounts.size; // Only profiles who collected at least 1 item
       const totalAllProfiles = allProfiles.length; // All profiles in the system
       const completionRate = totalParticipatingProfiles > 0 ? (profilesWithAllRegularItems / totalParticipatingProfiles) * 100 : 0;
       const participationRate = totalAllProfiles > 0 ? (totalParticipatingProfiles / totalAllProfiles) * 100 : 0;
+      const threePlusItemsRate = totalParticipatingProfiles > 0 ? (profilesWith3PlusItems / totalParticipatingProfiles) * 100 : 0;
       
       console.log(`Hunt ${huntId} - Profiles with all regular items: ${profilesWithAllRegularItems}`);
+      console.log(`Hunt ${huntId} - Profiles with 3+ items: ${profilesWith3PlusItems}`);
       console.log(`Hunt ${huntId} - Total participating profiles: ${totalParticipatingProfiles}`);
       console.log(`Hunt ${huntId} - Total all profiles: ${totalAllProfiles}`);
       console.log(`Hunt ${huntId} - Completion rate: ${completionRate}%`);
       console.log(`Hunt ${huntId} - Participation rate: ${participationRate}%`);
+      console.log(`Hunt ${huntId} - 3+ Items rate: ${threePlusItemsRate}%`);
 
       res.json({
         huntId,
@@ -2971,6 +2976,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         completionRate: Math.round(completionRate * 100) / 100, // Round to 2 decimal places
         profilesCompleted: profilesWithAllRegularItems,
         totalProfiles: totalParticipatingProfiles,
+        threePlusItemsRate: Math.round(threePlusItemsRate * 100) / 100, // Round to 2 decimal places
+        profilesWith3PlusItems: profilesWith3PlusItems,
         dailyCollections,
         completionDistribution
       });

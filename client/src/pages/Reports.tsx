@@ -66,6 +66,8 @@ interface HuntCollectionStats {
   completionRate: number;
   profilesCompleted: number;
   totalProfiles: number;
+  threePlusItemsRate: number;
+  profilesWith3PlusItems: number;
   dailyCollections: DailyCollection[];
   completionDistribution: {
     itemsCollected: number;
@@ -327,7 +329,7 @@ export default function Reports() {
           ) : huntStats ? (
             <div className="space-y-6">
               {/* Hunt Overview Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div className="bg-muted/50 rounded-lg p-4">
                   <div className="flex items-center gap-2 text-2xl font-bold text-blue-600">
                     {huntStats.regularItems}
@@ -356,6 +358,15 @@ export default function Reports() {
                   <div className="text-sm text-muted-foreground">Participation Rate</div>
                   <div className="text-xs text-muted-foreground mt-1">
                     {huntStats.participatingProfiles} of {huntStats.totalAllProfiles} total profiles participated
+                  </div>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <div className="text-2xl font-bold text-orange-600">
+                    {huntStats.threePlusItemsRate}%
+                  </div>
+                  <div className="text-sm text-muted-foreground">3+ Items Rate</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {huntStats.profilesWith3PlusItems} of {huntStats.participatingProfiles} participating profiles collected 3+ items
                   </div>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-4">
