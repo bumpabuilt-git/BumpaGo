@@ -89,6 +89,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
 
 
       // Find most recent submission time for tie-breaking
+      // For profiles with same item count, the one who reached that count first (earliest most recent submission) wins
       const mostRecentSubmission = uniqueCollections.length > 0 
         ? Math.max(...uniqueCollections.map((c: any) => {
             const timestamp = c.submittedAt;
