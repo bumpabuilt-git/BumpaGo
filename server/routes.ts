@@ -717,6 +717,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Guest preference management routes with token validation
+  app.get("/api/guest-preferences", async (req, res) => {
+    try {
+      const { token, email } = req.query;
+      
+      if (!token || !email) {
+        return res.status(400).json({ message: "Token and email are required" });
+      }
+      
+      const { validatePreferenceToken } = await import('./lib/tokenUtils');
+      const validation = validatePreferenceToken(token as string);
+      
+      if (!validation.valid) {
+        return res.status(401).json({ message: validation.error || "Invalid token" });
+      }
+      
+      if (validation.email !== email) {
+        return res.status(401).json({ message: "Token email mismatch" });
+      }
+      
+      // Get user by email
+      const user = await storage.getUserByEmail(email as string);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Return user data with email preferences
+      res.json({
+        email: user.email,
+        emailPreferences: user.emailPreferences || {
+          itemCollectionConfirmation: true,
+          collectionCompletion: true,
+          exclusiveItemReleases: true,
+          newCollectionReleased: true,
+          leaderboardUpdates: true,
+          announcements: true
+        }
+      });
+    } catch (error) {
+      console.error("Guest preferences get error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/guest-preferences", async (req, res) => {
+    try {
+      const { token, email, emailPreferences } = req.body;
+      
+      if (!token || !email || !emailPreferences) {
+        return res.status(400).json({ message: "Token, email, and preferences are required" });
+      }
+      
+      const { validatePreferenceToken } = await import('./lib/tokenUtils');
+      const validation = validatePreferenceToken(token);
+      
+      if (!validation.valid) {
+        return res.status(401).json({ message: validation.error || "Invalid token" });
+      }
+      
+      if (validation.email !== email) {
+        return res.status(401).json({ message: "Token email mismatch" });
+      }
+      
+      // Get user by email
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Update email preferences
+      const updatedUser = await storage.updateUser(user.id, { emailPreferences });
+      console.log(`Guest preference update for ${email}:`, emailPreferences);
+      
+      res.json({
+        email: updatedUser.email,
+        emailPreferences: updatedUser.emailPreferences
+      });
+    } catch (error) {
+      console.error("Guest preferences update error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Profile routes
   app.post("/api/profiles", async (req, res) => {
     try {

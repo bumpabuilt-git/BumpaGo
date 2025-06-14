@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -7,7 +7,8 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
 import { useAuth } from "@/contexts/AuthContext";
-import { Bell, Settings } from "lucide-react";
+import { Bell, Settings, ShieldCheck, UserX } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface EmailPreferences {
   itemCollectionConfirmation: boolean;
@@ -28,13 +29,46 @@ export function Preferences() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [isGuestMode, setIsGuestMode] = useState(false);
+  const [guestToken, setGuestToken] = useState<string | null>(null);
+  const [guestEmail, setGuestEmail] = useState<string | null>(null);
 
-  const { data: userData, isLoading } = useQuery<User>({
+  // Check for token and email in URL parameters
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const email = urlParams.get('email');
+    
+    if (token && email) {
+      setIsGuestMode(true);
+      setGuestToken(token);
+      setGuestEmail(email);
+    }
+  }, []);
+
+  // Query for authenticated users
+  const { data: userData, isLoading: isLoadingAuth } = useQuery<User>({
     queryKey: [`/api/users/${user?.uid}`],
-    enabled: !!user?.uid,
+    enabled: !!user?.uid && !isGuestMode,
   });
 
-  const updatePreferencesMutation = useMutation({
+  // Query for guest users with token
+  const { data: guestData, isLoading: isLoadingGuest } = useQuery({
+    queryKey: [`/api/guest-preferences`, guestToken, guestEmail],
+    queryFn: async () => {
+      const response = await fetch(`/api/guest-preferences?token=${encodeURIComponent(guestToken!)}&email=${encodeURIComponent(guestEmail!)}`);
+      if (!response.ok) {
+        throw new Error('Failed to load preferences');
+      }
+      return response.json();
+    },
+    enabled: isGuestMode && !!guestToken && !!guestEmail,
+  });
+
+  const isLoading = isGuestMode ? isLoadingGuest : isLoadingAuth;
+
+  // Mutation for authenticated users
+  const updateAuthPreferencesMutation = useMutation({
     mutationFn: async (preferences: EmailPreferences) => {
       const response = await fetch(`/api/users/${user?.uid}/preferences`, {
         method: 'PATCH',
@@ -60,11 +94,45 @@ export function Preferences() {
     },
   });
 
+  // Mutation for guest users
+  const updateGuestPreferencesMutation = useMutation({
+    mutationFn: async (preferences: EmailPreferences) => {
+      const response = await fetch(`/api/guest-preferences`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          token: guestToken,
+          email: guestEmail,
+          emailPreferences: preferences 
+        }),
+      });
+      if (!response.ok) throw new Error('Failed to update preferences');
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Preferences Updated",
+        description: "Your email notification preferences have been saved.",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/guest-preferences`, guestToken, guestEmail] });
+    },
+    onError: () => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to update preferences. Please try again.",
+      });
+    },
+  });
+
+  const updatePreferencesMutation = isGuestMode ? updateGuestPreferencesMutation : updateAuthPreferencesMutation;
+
   const handlePreferenceChange = (key: keyof EmailPreferences, value: boolean) => {
-    if (!userData?.emailPreferences) return;
+    const currentData = isGuestMode ? guestData : userData;
+    if (!currentData?.emailPreferences) return;
     
     const updatedPreferences = {
-      ...userData.emailPreferences,
+      ...currentData.emailPreferences,
       [key]: value,
     };
     
@@ -81,7 +149,8 @@ export function Preferences() {
     );
   }
 
-  const preferences = userData?.emailPreferences || {
+  const currentData = isGuestMode ? guestData : userData;
+  const preferences = currentData?.emailPreferences || {
     itemCollectionConfirmation: true,
     collectionCompletion: true,
     exclusiveItemReleases: true,
