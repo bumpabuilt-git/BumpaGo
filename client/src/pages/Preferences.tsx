@@ -20,6 +20,7 @@ interface EmailPreferences {
 
 interface User {
   id: number;
+  email: string;
   emailPreferences: EmailPreferences;
 }
 
@@ -99,6 +100,19 @@ export function Preferences() {
             <p className="text-gray-600 mt-1">Manage your account settings and notifications</p>
           </div>
         </div>
+
+        {/* Account Information */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>Account Information</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-gray-600">Email Address</Label>
+              <p className="text-base font-medium text-gray-900">{userData?.email || 'Not available'}</p>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Email Notifications Section */}
         <Card>
