@@ -86,8 +86,11 @@ export function validatePreferenceToken(token: string): { valid: boolean; email?
  */
 export function generateUnsubscribeUrl(email: string, baseUrl?: string): string {
   const token = generatePreferenceToken(email, 'unsubscribe');
-  const base = baseUrl || (process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000'));
-  return `${base}/unsubscribe?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+  // Check for production environment or if we're on the production domain
+  const isProduction = process.env.NODE_ENV === 'production' || 
+                      (process.env.REPL_URL && process.env.REPL_URL.includes('bumpago.com'));
+  const base = baseUrl || (isProduction ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000'));
+  return `${base}/preferences?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
 }
 
 /**
@@ -95,6 +98,9 @@ export function generateUnsubscribeUrl(email: string, baseUrl?: string): string 
  */
 export function generatePreferenceUrl(email: string, baseUrl?: string): string {
   const token = generatePreferenceToken(email, 'preferences');
-  const base = baseUrl || (process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000'));
+  // Check for production environment or if we're on the production domain
+  const isProduction = process.env.NODE_ENV === 'production' || 
+                      (process.env.REPL_URL && process.env.REPL_URL.includes('bumpago.com'));
+  const base = baseUrl || (isProduction ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000'));
   return `${base}/preferences?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
 }
