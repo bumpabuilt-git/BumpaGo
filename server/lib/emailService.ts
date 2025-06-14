@@ -85,7 +85,8 @@ export async function sendRewardEmail(profile: Profile, rewardCode: string): Pro
     
     const formattedEmail = formatEmailContent({
       ...emailTemplate,
-      content: contentWithReplacements
+      content: contentWithReplacements,
+      recipientEmail: emailAddress
     });
     
     await transporter.sendMail({
@@ -202,7 +203,8 @@ export async function sendEmailValidationLink(userEmail: string, firstName: stri
     
     const formattedEmail = formatEmailContent({
       ...emailTemplate,
-      content: contentWithReplacements
+      content: contentWithReplacements,
+      recipientEmail: userEmail
     });
     
     return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
@@ -267,19 +269,14 @@ export async function sendAnnouncementEmail(userEmail: string, firstName: string
     const emailTemplate = await getCachedEmailTemplate(templateType);
     const subject = emailTemplate.title || "Important Announcement - BumpaGo";
     
-    // Generate unsubscribe and preference management URLs
-    const unsubscribeUrl = generateUnsubscribeUrl(userEmail);
-    const preferenceUrl = generatePreferenceUrl(userEmail);
-    
     // Replace placeholders in template content
     const contentWithReplacements = emailTemplate.content
-      .replace(/\{\{firstName\}\}/g, firstName)
-      .replace(/\{\{unsubscribeUrl\}\}/g, unsubscribeUrl)
-      .replace(/\{\{preferenceUrl\}\}/g, preferenceUrl);
+      .replace(/\{\{firstName\}\}/g, firstName);
     
     const formattedEmail = formatEmailContent({
       ...emailTemplate,
-      content: contentWithReplacements
+      content: contentWithReplacements,
+      recipientEmail: userEmail
     });
     
     return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
@@ -395,7 +392,10 @@ export async function sendTestEmail(adminEmail: string): Promise<boolean> {
     baseUrl
   };
   
-  const formattedEmail = formatEmailContent(emailTemplate);
+  const formattedEmail = formatEmailContent({
+    ...emailTemplate,
+    recipientEmail: adminEmail
+  });
   
   return await sendEmail(adminEmail, "BumpaGo Email Test", formattedEmail.html, formattedEmail.text);
 }
@@ -416,7 +416,8 @@ export async function sendCollectionCompletionEmail(profile: Profile, huntName: 
     
     const formattedEmail = formatEmailContent({
       ...emailTemplate,
-      content: contentWithReplacements
+      content: contentWithReplacements,
+      recipientEmail: userEmail
     });
     
     return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
@@ -445,7 +446,10 @@ export async function sendCollectionCompletionEmailWithUserEmail(userEmail: stri
     
     emailTemplate.content = contentWithReplacements;
     
-    const formattedEmail = formatEmailContent(emailTemplate);
+    const formattedEmail = formatEmailContent({
+      ...emailTemplate,
+      recipientEmail: userEmail
+    });
     const subject = emailTemplate.title || `Congratulations! ${firstName} completed the ${huntName} collection!`;
     
     console.log("Email subject:", subject);
