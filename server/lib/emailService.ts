@@ -221,19 +221,14 @@ export async function sendWelcomeEmail(userEmail: string, firstName: string): Pr
     const emailTemplate = await getEmailTemplate('welcome');
     const subject = emailTemplate.title || "Welcome to BumpaGo!";
     
-    // Generate unsubscribe and preference management URLs
-    const unsubscribeUrl = generateUnsubscribeUrl(userEmail);
-    const preferenceUrl = generatePreferenceUrl(userEmail);
-    
     // Replace placeholders in template content
     const contentWithReplacements = emailTemplate.content
-      .replace(/\{\{firstName\}\}/g, firstName)
-      .replace(/\{\{unsubscribeUrl\}\}/g, unsubscribeUrl)
-      .replace(/\{\{preferenceUrl\}\}/g, preferenceUrl);
+      .replace(/\{\{firstName\}\}/g, firstName);
     
     const formattedEmail = formatEmailContent({
       ...emailTemplate,
-      content: contentWithReplacements
+      content: contentWithReplacements,
+      recipientEmail: userEmail
     });
     
     return await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);

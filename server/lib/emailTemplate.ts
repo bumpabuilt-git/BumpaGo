@@ -1,13 +1,25 @@
+import { generateUnsubscribeUrl, generatePreferenceUrl } from './tokenUtils.js';
+
 interface EmailTemplateOptions {
   content: string;
   title?: string;
   preheader?: string;
   baseUrl?: string;
+  recipientEmail?: string;
 }
 
 export function formatEmailContent(options: EmailTemplateOptions): { html: string; text: string } {
-  const { content, title = "BumpaGo", preheader = "Explore – Discover – Collect", baseUrl } = options;
+  const { content, title = "BumpaGo", preheader = "Explore – Discover – Collect", baseUrl, recipientEmail } = options;
   const logoUrl = 'https://bumpago.com/bumpa-toolbox-logo.png';
+  
+  // Generate token-based unsubscribe links if email is provided
+  let unsubscribeUrl = 'https://bumpago.com/preferences';
+  let preferenceUrl = 'https://bumpago.com/preferences';
+  
+  if (recipientEmail) {
+    unsubscribeUrl = generateUnsubscribeUrl(recipientEmail);
+    preferenceUrl = generatePreferenceUrl(recipientEmail);
+  }
 
   // HTML version with inline styles for email client compatibility
   const html = `
@@ -95,7 +107,7 @@ export function formatEmailContent(options: EmailTemplateOptions): { html: strin
                                 48 South Rd. Unit 11, Somers, CT 06071
                             </p>
                             <p style="color: #6c757d; font-size: 12px; font-weight: normal; margin: 0; line-height: 1.4; font-family: Arial, sans-serif;">
-                                <a href="https://bumpabuilt.com/terms-of-service" style="color: #173075; text-decoration: none; font-weight: normal;">Terms of Service</a> | <a href="https://bumpabuilt.com/privacy-policy" style="color: #173075; text-decoration: none; font-weight: normal;">Privacy Policy</a> | <a href="https://bumpago.com/preferences?redirect=preferences" style="color: #173075; text-decoration: none; font-weight: normal;">Unsubscribe</a>
+                                <a href="https://bumpabuilt.com/terms-of-service" style="color: #173075; text-decoration: none; font-weight: normal;">Terms of Service</a> | <a href="https://bumpabuilt.com/privacy-policy" style="color: #173075; text-decoration: none; font-weight: normal;">Privacy Policy</a> | <a href="${preferenceUrl}" style="color: #173075; text-decoration: none; font-weight: normal;">Manage Preferences</a> | <a href="${unsubscribeUrl}" style="color: #173075; text-decoration: none; font-weight: normal;">Unsubscribe</a>
                             </p>
                         </td>
                     </tr>
@@ -120,7 +132,8 @@ Ready to continue your adventure? Open the BumpaGo app at: https://bumpago.com
 
 Terms of Service: https://bumpabuilt.com/terms-of-service
 Privacy Policy: https://bumpabuilt.com/privacy-policy
-Unsubscribe: https://bumpago.com/preferences
+Manage Preferences: ${preferenceUrl}
+Unsubscribe: ${unsubscribeUrl}
 `;
 
   return { html, text };
