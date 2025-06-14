@@ -2783,14 +2783,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       
       // Calculate daily collections within hunt date range
-      const startDate = new Date(hunt.startDate);
-      const endDate = new Date(hunt.endDate);
+      const startDate = hunt.startDate ? new Date(hunt.startDate) : new Date();
+      const endDate = hunt.endDate ? new Date(hunt.endDate) : new Date();
       const dailyCollections = [];
       
       // Create a map of collections by date
       const collectionsByDate = new Map<string, number>();
       huntCollections.forEach(collection => {
-        const collectionDate = new Date(collection.createdAt);
+        const collectionDate = new Date(collection.submittedAt);
         if (collectionDate >= startDate && collectionDate <= endDate) {
           const dateStr = collectionDate.toISOString().split('T')[0]; // YYYY-MM-DD format
           collectionsByDate.set(dateStr, (collectionsByDate.get(dateStr) || 0) + 1);
@@ -2823,9 +2823,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const distributionMap = new Map<number, number>();
       
       // Count how many profiles have each number of items collected
-      for (const [profileId, count] of profileCollectionCounts) {
+      Array.from(profileCollectionCounts.entries()).forEach(([profileId, count]) => {
         distributionMap.set(count, (distributionMap.get(count) || 0) + 1);
-      }
+      });
       
       // Include profiles with 0 collections
       const profilesWithCollections = new Set(profileCollectionCounts.keys());

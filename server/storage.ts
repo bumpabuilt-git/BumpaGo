@@ -44,6 +44,7 @@ export interface IStorage {
 
   // Hunt methods
   getAllHunts(): Promise<Hunt[]>;
+  getHuntById(id: number): Promise<Hunt | undefined>;
   createHunt(hunt: InsertHunt): Promise<Hunt>;
   updateHunt(id: number, updates: Partial<Hunt>): Promise<Hunt>;
 

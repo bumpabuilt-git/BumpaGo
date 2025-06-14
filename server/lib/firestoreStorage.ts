@@ -1006,6 +1006,38 @@ export class FirestoreStorage implements IStorage {
     return hunts;
   }
 
+  async getHuntById(id: number): Promise<Hunt | undefined> {
+    console.log("Firestore: Getting hunt by ID:", id);
+    
+    // Find the hunt by its display ID
+    const snapshot = await collections.hunts.get();
+    
+    for (const doc of snapshot.docs) {
+      const data = doc.data();
+      const huntId = data.id || parseInt(doc.id) || Math.floor(Math.random() * 1000000000);
+      
+      if (huntId === id) {
+        console.log("Firestore: Found hunt with ID:", id);
+        return {
+          id: huntId,
+          name: data.name || "Unnamed Hunt",
+          description: data.description || "No description provided",
+          isActive: data.isActive !== false,
+          startDate: data.startDate ? new Date(data.startDate) : null,
+          endDate: data.endDate ? new Date(data.endDate) : null,
+          bannerImageUrl: data.bannerImageUrl || null,
+          bannerImagePath: data.bannerImagePath || null,
+          showNameOnBanner: data.showNameOnBanner,
+          createdAt: data.lastUpdated || data.createdAt || new Date(),
+          firestoreDocId: doc.id,
+        } as Hunt;
+      }
+    }
+    
+    console.log("Firestore: Hunt not found with ID:", id);
+    return undefined;
+  }
+
   async createHunt(huntData: InsertHunt): Promise<Hunt> {
     const id = Date.now();
     const hunt: Hunt = {
