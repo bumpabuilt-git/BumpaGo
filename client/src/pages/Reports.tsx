@@ -302,14 +302,23 @@ export default function Reports() {
           ) : huntStats ? (
             <div className="space-y-6">
               {/* Hunt Overview Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="bg-muted/50 rounded-lg p-4">
-                  <div className="text-2xl font-bold text-blue-600">{huntStats.regularItems}</div>
-                  <div className="text-sm text-muted-foreground">Regular Items</div>
-                </div>
-                <div className="bg-muted/50 rounded-lg p-4">
-                  <div className="text-2xl font-bold text-orange-600">{huntStats.exclusiveItems}</div>
-                  <div className="text-sm text-muted-foreground">Exclusive Items</div>
+                  <div className="flex items-center gap-2 text-2xl font-bold text-blue-600">
+                    {huntStats.regularItems}
+                    {huntStats.exclusiveItems > 0 && (
+                      <>
+                        <span className="text-muted-foreground">+</span>
+                        <span className="flex items-center gap-1">
+                          {huntStats.exclusiveItems}
+                          <span className="text-orange-500">★</span>
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    {huntStats.exclusiveItems > 0 ? "Items (Regular + Exclusive)" : "Regular Items"}
+                  </div>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-4">
                   <div className="text-2xl font-bold text-green-600">{huntStats.totalCollections}</div>

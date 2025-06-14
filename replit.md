@@ -125,14 +125,15 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
-- June 14, 2025: Fixed critical completion rate calculation bug and enhanced hunt statistics display
-  - **Fixed completion rate calculation logic**: Changed from incorrect `regularCollections/regularItems` (total collections divided by items) to correct `profilesCompleted/totalProfiles` (profiles who collected all regular items divided by total profiles)
-  - Updated hunt statistics API to separate regular vs exclusive item counts and calculate actual completion rate
-  - Enhanced hunt statistics interface to display separate counts for regular items (blue) and exclusive items (orange)
-  - Added new API response fields: `completionRate`, `profilesCompleted`, `totalProfiles` for accurate completion tracking
-  - Updated UI to show "X of Y profiles completed all regular items" for better clarity
-  - Changed grid layout from 3 to 4 columns to accommodate separate item type displays
-  - For development database: completion rate now correctly shows 0% since no profiles have completed all regular items in any hunt
+- June 14, 2025: Enhanced hunt statistics with participation rate and improved UI design
+  - **Added participation rate metric**: New metric showing percentage of total app profiles who participated in specific hunt
+  - **Fixed completion rate calculation logic**: Changed from incorrect `regularCollections/regularItems` to correct `profilesCompleted/totalParticipatingProfiles`
+  - **Improved UI layout**: Combined regular and exclusive items display using "11 + 1★" format similar to leaderboard
+  - Updated hunt statistics API with `participationRate`, `participatingProfiles`, `totalAllProfiles` fields
+  - Enhanced Reports page with 4-column grid: Items (Regular + Exclusive), Total Collections, Participation Rate, Completion Rate
+  - Grid now shows dynamic item display: "Items (Regular + Exclusive)" when exclusives exist, "Regular Items" when none
+  - Completion rate correctly calculates participating profiles who collected all regular items
+  - Participation rate shows hunt engagement across entire app user base for better analytics
 - June 14, 2025: Updated Reports page UI for better focus and clarity
   - Changed "Hunt Collection Analytics" section title to "Collection Analytics"
   - Condensed "Collections by Hunt (Overview)" to "Total Collections" showing aggregate count across all hunts
