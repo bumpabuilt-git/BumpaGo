@@ -2806,11 +2806,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allItems = await storage.getAllItems();
       const huntItems = allItems.filter(item => item.huntId === huntId);
       
+      // Separate regular and exclusive items
+      const regularItems = huntItems.filter(item => !item.isExclusive);
+      const exclusiveItems = huntItems.filter(item => item.isExclusive);
+      
       // Get all collections for these items
       const allCollections = await storage.getAllCollections();
       const huntItemIds = huntItems.map(item => item.id);
+      const regularItemIds = regularItems.map(item => item.id);
       const huntCollections = allCollections.filter(collection => 
         huntItemIds.includes(collection.itemId)
+      );
+      
+      // Collections for regular items only (for completion calculation)
+      const regularCollections = allCollections.filter(collection => 
+        regularItemIds.includes(collection.itemId)
       );
       
       // Calculate daily collections for hunt items (show actual activity regardless of hunt date range)
@@ -2886,12 +2896,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         currentDate.setDate(currentDate.getDate() + 1);
       }
       
-      // Calculate completion distribution (Pareto chart data)
+      // Calculate completion distribution (Pareto chart data) - based on regular items only
       const allProfiles = await storage.getAllProfiles();
       const profileCollectionCounts = new Map<number, number>();
       
-      // Count collections per profile for this hunt
-      huntCollections.forEach(collection => {
+      // Count collections per profile for regular items only (for completion calculation)
+      regularCollections.forEach(collection => {
         const currentCount = profileCollectionCounts.get(collection.profileId) || 0;
         profileCollectionCounts.set(collection.profileId, currentCount + 1);
       });
@@ -2912,8 +2922,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         distributionMap.set(0, profilesWithoutCollections);
       }
       
-      // Convert to array and sort by items collected
-      for (let i = 0; i <= huntItems.length; i++) {
+      // Convert to array and sort by items collected (based on regular items only)
+      for (let i = 0; i <= regularItems.length; i++) {
         const profileCount = distributionMap.get(i) || 0;
         if (profileCount > 0 || i === 0) { // Always include 0 collections
           completionDistribution.push({
@@ -2927,7 +2937,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         huntId,
         huntName: hunt.name,
         totalItems: huntItems.length,
+        regularItems: regularItems.length,
+        exclusiveItems: exclusiveItems.length,
         totalCollections: huntCollections.length,
+        regularCollections: regularCollections.length,
         dailyCollections,
         completionDistribution
       });

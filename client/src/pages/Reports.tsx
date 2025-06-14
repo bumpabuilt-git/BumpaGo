@@ -56,7 +56,10 @@ interface HuntCollectionStats {
   huntId: number;
   huntName: string;
   totalItems: number;
+  regularItems: number;
+  exclusiveItems: number;
   totalCollections: number;
+  regularCollections: number;
   dailyCollections: DailyCollection[];
   completionDistribution: {
     itemsCollected: number;
@@ -293,10 +296,14 @@ export default function Reports() {
           ) : huntStats ? (
             <div className="space-y-6">
               {/* Hunt Overview Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="bg-muted/50 rounded-lg p-4">
-                  <div className="text-2xl font-bold text-blue-600">{huntStats.totalItems}</div>
-                  <div className="text-sm text-muted-foreground">Total Items in Hunt</div>
+                  <div className="text-2xl font-bold text-blue-600">{huntStats.regularItems}</div>
+                  <div className="text-sm text-muted-foreground">Regular Items</div>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <div className="text-2xl font-bold text-orange-600">{huntStats.exclusiveItems}</div>
+                  <div className="text-sm text-muted-foreground">Exclusive Items</div>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-4">
                   <div className="text-2xl font-bold text-green-600">{huntStats.totalCollections}</div>
@@ -304,9 +311,10 @@ export default function Reports() {
                 </div>
                 <div className="bg-muted/50 rounded-lg p-4">
                   <div className="text-2xl font-bold text-purple-600">
-                    {huntStats.totalItems > 0 ? Math.round((huntStats.totalCollections / huntStats.totalItems) * 100) : 0}%
+                    {huntStats.regularItems > 0 ? Math.round((huntStats.regularCollections / huntStats.regularItems) * 100) : 0}%
                   </div>
                   <div className="text-sm text-muted-foreground">Average Completion Rate</div>
+                  <div className="text-xs text-muted-foreground mt-1">(Based on regular items only)</div>
                 </div>
               </div>
 
