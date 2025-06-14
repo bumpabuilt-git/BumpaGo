@@ -2782,24 +2782,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         huntItemIds.includes(collection.itemId)
       );
       
-      // Calculate daily collections within hunt date range
-      const startDate = hunt.startDate ? new Date(hunt.startDate) : new Date();
-      const endDate = hunt.endDate ? new Date(hunt.endDate) : new Date();
+      // Calculate daily collections for hunt items (show actual activity regardless of hunt date range)
       const dailyCollections = [];
       
       // Create a map of collections by date
       const collectionsByDate = new Map<string, number>();
+      
       huntCollections.forEach(collection => {
         const collectionDate = new Date(collection.submittedAt);
-        if (collectionDate >= startDate && collectionDate <= endDate) {
-          const dateStr = collectionDate.toISOString().split('T')[0]; // YYYY-MM-DD format
-          collectionsByDate.set(dateStr, (collectionsByDate.get(dateStr) || 0) + 1);
-        }
+        const dateStr = collectionDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+        collectionsByDate.set(dateStr, (collectionsByDate.get(dateStr) || 0) + 1);
       });
       
-      // Fill in all dates in hunt range
-      const currentDate = new Date(startDate);
-      while (currentDate <= endDate) {
+      // Get the actual date range of collections for this hunt
+      const collectionDates = huntCollections.map(c => new Date(c.submittedAt));
+      const actualStartDate = collectionDates.length > 0 ? new Date(Math.min(...collectionDates.map(d => d.getTime()))) : new Date();
+      const actualEndDate = collectionDates.length > 0 ? new Date(Math.max(...collectionDates.map(d => d.getTime()))) : new Date();
+      
+      // Use hunt dates if available, otherwise use actual collection date range
+      const startDate = hunt.startDate ? new Date(hunt.startDate) : actualStartDate;
+      const endDate = hunt.endDate ? new Date(hunt.endDate) : actualEndDate;
+      
+      // Extend range to include actual collections if they fall outside hunt dates
+      const finalStartDate = new Date(Math.min(startDate.getTime(), actualStartDate.getTime()));
+      const finalEndDate = new Date(Math.max(endDate.getTime(), actualEndDate.getTime()));
+      
+      // Fill in all dates in the extended range (includes actual collection dates)
+      const currentDate = new Date(finalStartDate);
+      while (currentDate <= finalEndDate) {
         const dateStr = currentDate.toISOString().split('T')[0];
         dailyCollections.push({
           date: dateStr,
