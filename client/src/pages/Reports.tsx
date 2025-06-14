@@ -318,7 +318,7 @@ export default function Reports() {
                   </div>
                   <div className="text-sm text-muted-foreground">Completion Rate</div>
                   <div className="text-xs text-muted-foreground mt-1">
-                    {huntStats.profilesCompleted} of {huntStats.totalProfiles} profiles completed all regular items
+                    {huntStats.profilesCompleted} of {huntStats.totalProfiles} participating profiles completed all regular items
                   </div>
                 </div>
               </div>

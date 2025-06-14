@@ -2897,7 +2897,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Calculate completion distribution (Pareto chart data) - based on regular items only
-      const allProfiles = await storage.getAllProfiles();
       const profileCollectionCounts = new Map<number, number>();
       
       // Count collections per profile for regular items only (for completion calculation)
@@ -2915,17 +2914,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         distributionMap.set(count, (distributionMap.get(count) || 0) + 1);
       });
       
-      // Include profiles with 0 collections
-      const profilesWithCollections = new Set(profileCollectionCounts.keys());
-      const profilesWithoutCollections = allProfiles.filter(p => !profilesWithCollections.has(p.id)).length;
-      if (profilesWithoutCollections > 0) {
-        distributionMap.set(0, profilesWithoutCollections);
-      }
-      
       // Convert to array and sort by items collected (based on regular items only)
       for (let i = 0; i <= regularItems.length; i++) {
         const profileCount = distributionMap.get(i) || 0;
-        if (profileCount > 0 || i === 0) { // Always include 0 collections
+        if (profileCount > 0) {
           completionDistribution.push({
             itemsCollected: i,
             profileCount
@@ -2933,17 +2925,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Calculate actual completion rate: profiles who collected all regular items / total profiles
+      // Calculate actual completion rate: profiles who collected all regular items / profiles who collected at least 1 item
       console.log(`Hunt ${huntId} - Regular items count: ${regularItems.length}`);
       console.log(`Hunt ${huntId} - Profile collection counts:`, Array.from(profileCollectionCounts.entries()));
       
       const profilesWithAllRegularItems = Array.from(profileCollectionCounts.entries())
         .filter(([profileId, count]) => count >= regularItems.length).length;
-      const totalProfiles = allProfiles.length;
-      const completionRate = totalProfiles > 0 ? (profilesWithAllRegularItems / totalProfiles) * 100 : 0;
+      const totalParticipatingProfiles = profileCollectionCounts.size; // Only profiles who collected at least 1 item
+      const completionRate = totalParticipatingProfiles > 0 ? (profilesWithAllRegularItems / totalParticipatingProfiles) * 100 : 0;
       
       console.log(`Hunt ${huntId} - Profiles with all regular items: ${profilesWithAllRegularItems}`);
-      console.log(`Hunt ${huntId} - Total profiles: ${totalProfiles}`);
+      console.log(`Hunt ${huntId} - Total participating profiles: ${totalParticipatingProfiles}`);
       console.log(`Hunt ${huntId} - Completion rate: ${completionRate}%`);
 
       res.json({
@@ -2956,7 +2948,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         regularCollections: regularCollections.length,
         completionRate: Math.round(completionRate * 100) / 100, // Round to 2 decimal places
         profilesCompleted: profilesWithAllRegularItems,
-        totalProfiles,
+        totalProfiles: totalParticipatingProfiles,
         dailyCollections,
         completionDistribution
       });
