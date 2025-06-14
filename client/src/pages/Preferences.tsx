@@ -39,10 +39,17 @@ export function Preferences() {
     const token = urlParams.get('token');
     const email = urlParams.get('email');
     
+    console.log('Preferences: Checking URL parameters');
+    console.log('Token present:', !!token);
+    console.log('Email present:', !!email);
+    
     if (token && email) {
+      console.log('Preferences: Entering guest mode');
       setIsGuestMode(true);
       setGuestToken(token);
       setGuestEmail(email);
+    } else {
+      console.log('Preferences: No valid token/email, staying in auth mode');
     }
   }, []);
 
@@ -53,16 +60,24 @@ export function Preferences() {
   });
 
   // Query for guest users with token
-  const { data: guestData, isLoading: isLoadingGuest } = useQuery({
+  const { data: guestData, isLoading: isLoadingGuest, error: guestError } = useQuery({
     queryKey: [`/api/guest-preferences`, guestToken, guestEmail],
     queryFn: async () => {
+      console.log('Guest preferences query - token:', guestToken ? 'present' : 'missing');
+      console.log('Guest preferences query - email:', guestEmail);
+      
       const response = await fetch(`/api/guest-preferences?token=${encodeURIComponent(guestToken!)}&email=${encodeURIComponent(guestEmail!)}`);
       if (!response.ok) {
-        throw new Error('Failed to load preferences');
+        const errorText = await response.text();
+        console.error('Guest preferences fetch error:', response.status, errorText);
+        throw new Error(`Failed to load preferences: ${response.status}`);
       }
-      return response.json();
+      const data = await response.json();
+      console.log('Guest preferences data loaded:', data);
+      return data;
     },
     enabled: isGuestMode && !!guestToken && !!guestEmail,
+    retry: false,
   });
 
   const isLoading = isGuestMode ? isLoadingGuest : isLoadingAuth;
@@ -139,11 +154,47 @@ export function Preferences() {
     updatePreferencesMutation.mutate(updatedPreferences);
   };
 
+  console.log('Preferences render - isGuestMode:', isGuestMode);
+  console.log('Preferences render - user present:', !!user);
+  console.log('Preferences render - isLoading:', isLoading);
+  console.log('Preferences render - guestData:', guestData);
+  console.log('Preferences render - guestError:', guestError);
+
   if (isLoading) {
     return (
       <Layout>
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="text-center">Loading preferences...</div>
+        </div>
+      </Layout>
+    );
+  }
+
+  // Handle guest mode errors
+  if (isGuestMode && guestError) {
+    return (
+      <Layout>
+        <div className="container mx-auto px-4 py-8 max-w-2xl">
+          <Alert className="border-red-200 bg-red-50 text-red-900">
+            <AlertDescription>
+              Unable to load preferences. The link may be expired or invalid. Please request a new link.
+            </AlertDescription>
+          </Alert>
+        </div>
+      </Layout>
+    );
+  }
+
+  // Handle missing authentication for non-guest mode
+  if (!isGuestMode && !user) {
+    return (
+      <Layout>
+        <div className="container mx-auto px-4 py-8 max-w-2xl">
+          <Alert>
+            <AlertDescription>
+              Please log in to access your preferences.
+            </AlertDescription>
+          </Alert>
         </div>
       </Layout>
     );

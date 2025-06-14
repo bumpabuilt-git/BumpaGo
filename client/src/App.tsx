@@ -304,11 +304,7 @@ function Router() {
           <CollectionModeration />
         </ProtectedRoute>
       </Route>
-      <Route path="/preferences">
-        <ProtectedRoute>
-          <Preferences />
-        </ProtectedRoute>
-      </Route>
+      <Route path="/preferences" component={Preferences} />
       <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route path="/" component={NewDashboard} />
