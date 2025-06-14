@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer';
 import type { Profile } from '@shared/schema';
 import { formatEmailContent } from './emailTemplate';
 import { adminDb } from './firestore';
+import { generateUnsubscribeUrl, generatePreferenceUrl } from './tokenUtils';
 
 // Create reusable transporter object using Microsoft 365 SMTP
 const transporter = nodemailer.createTransport({
@@ -220,9 +221,15 @@ export async function sendWelcomeEmail(userEmail: string, firstName: string): Pr
     const emailTemplate = await getEmailTemplate('welcome');
     const subject = emailTemplate.title || "Welcome to BumpaGo!";
     
+    // Generate unsubscribe and preference management URLs
+    const unsubscribeUrl = generateUnsubscribeUrl(userEmail);
+    const preferenceUrl = generatePreferenceUrl(userEmail);
+    
     // Replace placeholders in template content
     const contentWithReplacements = emailTemplate.content
-      .replace(/\{\{firstName\}\}/g, firstName);
+      .replace(/\{\{firstName\}\}/g, firstName)
+      .replace(/\{\{unsubscribeUrl\}\}/g, unsubscribeUrl)
+      .replace(/\{\{preferenceUrl\}\}/g, preferenceUrl);
     
     const formattedEmail = formatEmailContent({
       ...emailTemplate,
@@ -265,9 +272,15 @@ export async function sendAnnouncementEmail(userEmail: string, firstName: string
     const emailTemplate = await getCachedEmailTemplate(templateType);
     const subject = emailTemplate.title || "Important Announcement - BumpaGo";
     
+    // Generate unsubscribe and preference management URLs
+    const unsubscribeUrl = generateUnsubscribeUrl(userEmail);
+    const preferenceUrl = generatePreferenceUrl(userEmail);
+    
     // Replace placeholders in template content
     const contentWithReplacements = emailTemplate.content
-      .replace(/\{\{firstName\}\}/g, firstName);
+      .replace(/\{\{firstName\}\}/g, firstName)
+      .replace(/\{\{unsubscribeUrl\}\}/g, unsubscribeUrl)
+      .replace(/\{\{preferenceUrl\}\}/g, preferenceUrl);
     
     const formattedEmail = formatEmailContent({
       ...emailTemplate,

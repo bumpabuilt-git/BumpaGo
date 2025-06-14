@@ -800,6 +800,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test endpoint to generate preference tokens (development only)
+  app.get("/api/test/generate-preference-token", async (req, res) => {
+    try {
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(403).json({ message: "Not available in production" });
+      }
+      
+      const { email } = req.query;
+      if (!email) {
+        return res.status(400).json({ message: "Email parameter required" });
+      }
+      
+      const { generateUnsubscribeUrl, generatePreferenceUrl } = await import('./lib/tokenUtils');
+      
+      const unsubscribeUrl = generateUnsubscribeUrl(email as string);
+      const preferenceUrl = generatePreferenceUrl(email as string);
+      
+      res.json({
+        email,
+        unsubscribeUrl,
+        preferenceUrl
+      });
+    } catch (error) {
+      console.error("Token generation error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Profile routes
   app.post("/api/profiles", async (req, res) => {
     try {

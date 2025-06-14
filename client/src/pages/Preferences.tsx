@@ -162,11 +162,26 @@ export function Preferences() {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8 max-w-2xl">
+        {isGuestMode && (
+          <Alert className="mb-6">
+            <ShieldCheck className="h-4 w-4" />
+            <AlertDescription>
+              You're managing preferences as a guest using a secure link. Changes will be saved to your account.
+            </AlertDescription>
+          </Alert>
+        )}
+        
         <div className="flex items-center gap-3 mb-8">
           <Settings className="h-8 w-8 text-navy" />
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Preferences</h1>
             <p className="text-gray-600 mt-1">Manage your account settings and notifications</p>
+            {isGuestMode && (
+              <span className="text-sm bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full inline-flex items-center gap-1 mt-2">
+                <UserX className="h-3 w-3" />
+                Guest Access
+              </span>
+            )}
           </div>
         </div>
 
@@ -178,7 +193,7 @@ export function Preferences() {
           <CardContent>
             <div className="space-y-2">
               <Label className="text-sm font-medium text-gray-600">Email Address</Label>
-              <p className="text-base font-medium text-gray-900">{userData?.email || 'Not available'}</p>
+              <p className="text-base font-medium text-gray-900">{currentData?.email || 'Not available'}</p>
             </div>
           </CardContent>
         </Card>
