@@ -125,6 +125,15 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 14, 2025: Implemented complete token-based guest preference management system
+  - Built secure HMAC-signed token utilities with 30-day expiration and email validation
+  - Created guest API endpoints (/api/guest-preferences) for preference access without authentication
+  - Modified preferences page to handle both authenticated users and guest token access
+  - Added comprehensive error handling, validation, and debug logging
+  - Integrated unsubscribe and preference management URLs into email service templates
+  - Updated routing configuration to allow guest access with valid tokens
+  - System enables users to manage email preferences through secure links without requiring login
+  - API functionality fully tested and operational - guest preference updates persist to database
 - June 13, 2025: Fixed critical location display bug in dashboard item grid
   - Identified that dashboard uses NewItemGrid component, not CollectionGrid
   - Removed hardcoded "????" override that was ignoring location toggle logic

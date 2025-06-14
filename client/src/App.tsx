@@ -217,6 +217,7 @@ function Router() {
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
       <Route path="/auth-action" component={AuthAction} />
+      <Route path="/preferences" component={Preferences} />
       <Route path="/" component={NewDashboard} />
       <Route path="/collect/:qrCode" component={Collection} />
       <Route path="/moderation">
@@ -304,7 +305,6 @@ function Router() {
           <CollectionModeration />
         </ProtectedRoute>
       </Route>
-      <Route path="/preferences" component={Preferences} />
       <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route path="/" component={NewDashboard} />
