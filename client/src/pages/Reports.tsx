@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, UserPlus, Package, Calendar, BarChart3, Activity, RefreshCw } from "lucide-react";
+import { Users, UserPlus, Package, Calendar, BarChart3, Activity, RefreshCw, TrendingUp } from "lucide-react";
 import Layout from "@/components/Layout";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 
 interface UserStats {
@@ -37,8 +38,30 @@ interface ActiveUsersResponse {
   timeWindowMinutes: number;
 }
 
+interface Hunt {
+  id: number;
+  name: string;
+  description: string;
+  isActive: boolean;
+  startDate: string;
+  endDate: string;
+}
+
+interface HuntCollectionStats {
+  huntId: number;
+  huntName: string;
+  totalItems: number;
+  totalCollections: number;
+  dailyCollections: DailyCollection[];
+  completionDistribution: {
+    itemsCollected: number;
+    profileCount: number;
+  }[];
+}
+
 export default function Reports() {
   const [timeWindow, setTimeWindow] = useState(5);
+  const [selectedHuntId, setSelectedHuntId] = useState<string>('');
   
   const { data: userStats, isLoading } = useQuery<UserStats>({
     queryKey: ['/api/admin/user-stats'],
@@ -55,6 +78,17 @@ export default function Reports() {
   const { data: activeUsersData, isLoading: activeUsersLoading, refetch: refetchActiveUsers } = useQuery<ActiveUsersResponse>({
     queryKey: ['/api/admin/active-users', timeWindow],
     refetchInterval: 30000, // Refresh every 30 seconds
+  });
+
+  // Fetch all hunts for the dropdown
+  const { data: hunts } = useQuery<Hunt[]>({
+    queryKey: ['/api/admin/hunts'],
+  });
+
+  // Fetch hunt-specific collection stats when a hunt is selected
+  const { data: huntStats, isLoading: huntStatsLoading } = useQuery<HuntCollectionStats>({
+    queryKey: [`/api/admin/hunt-collection-stats/${selectedHuntId}`],
+    enabled: !!selectedHuntId,
   });
 
   if (isLoading || collectionStatsLoading) {
@@ -182,10 +216,171 @@ export default function Reports() {
         </CardContent>
       </Card>
 
+      {/* Hunt-Specific Collection Analytics */}
+      <Card className="mb-8">
+        <CardHeader>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-blue-500" />
+                Hunt Collection Analytics
+              </CardTitle>
+              <p className="text-sm text-muted-foreground mt-1">
+                Detailed collection statistics by hunt
+              </p>
+            </div>
+            <div className="min-w-[200px]">
+              <Select value={selectedHuntId} onValueChange={setSelectedHuntId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a hunt to analyze" />
+                </SelectTrigger>
+                <SelectContent>
+                  {hunts?.map((hunt) => (
+                    <SelectItem key={hunt.id} value={hunt.id.toString()}>
+                      {hunt.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {!selectedHuntId ? (
+            <div className="text-center text-muted-foreground py-8">
+              Select a hunt above to view detailed collection analytics
+            </div>
+          ) : huntStatsLoading ? (
+            <div className="text-center py-8">Loading hunt statistics...</div>
+          ) : huntStats ? (
+            <div className="space-y-6">
+              {/* Hunt Overview Stats */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <div className="text-2xl font-bold text-blue-600">{huntStats.totalItems}</div>
+                  <div className="text-sm text-muted-foreground">Total Items in Hunt</div>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <div className="text-2xl font-bold text-green-600">{huntStats.totalCollections}</div>
+                  <div className="text-sm text-muted-foreground">Total Collections</div>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <div className="text-2xl font-bold text-purple-600">
+                    {huntStats.totalItems > 0 ? Math.round((huntStats.totalCollections / huntStats.totalItems) * 100) : 0}%
+                  </div>
+                  <div className="text-sm text-muted-foreground">Average Completion Rate</div>
+                </div>
+              </div>
+
+              {/* Charts Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Daily Collections Chart */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Daily Collections</CardTitle>
+                    <p className="text-sm text-muted-foreground">
+                      Collections per day during hunt period
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-80">
+                      {huntStats.dailyCollections && huntStats.dailyCollections.length > 0 ? (
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={huntStats.dailyCollections.map(item => {
+                            const [year, month, day] = item.date.split('-').map(Number);
+                            const date = new Date(year, month - 1, day);
+                            return {
+                              ...item,
+                              displayDate: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                            };
+                          })}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis 
+                              dataKey="displayDate" 
+                              tick={{ fontSize: 11 }}
+                              interval="preserveStartEnd"
+                            />
+                            <YAxis 
+                              tick={{ fontSize: 11 }}
+                              domain={[0, (dataMax: number) => Math.ceil(dataMax * 1.1)]}
+                            />
+                            <Tooltip 
+                              formatter={(value: number) => [`${value} items`, 'Collections']}
+                              labelFormatter={(label: string) => `Date: ${label}`}
+                            />
+                            <Bar 
+                              dataKey="count" 
+                              fill="#3b82f6" 
+                              radius={[2, 2, 0, 0]}
+                            />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      ) : (
+                        <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                          No collection data available for this hunt
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Completion Distribution (Pareto Chart) */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Collection Distribution</CardTitle>
+                    <p className="text-sm text-muted-foreground">
+                      Number of profiles by items collected
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-80">
+                      {huntStats.completionDistribution && huntStats.completionDistribution.length > 0 ? (
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={huntStats.completionDistribution}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis 
+                              dataKey="itemsCollected" 
+                              tick={{ fontSize: 11 }}
+                              label={{ value: 'Items Collected', position: 'insideBottom', offset: -10 }}
+                            />
+                            <YAxis 
+                              tick={{ fontSize: 11 }}
+                              label={{ value: 'Number of Profiles', angle: -90, position: 'insideLeft' }}
+                            />
+                            <Tooltip 
+                              formatter={(value: number) => [`${value} profiles`, 'Count']}
+                              labelFormatter={(label: string) => `${label} items collected`}
+                            />
+                            <Bar 
+                              dataKey="profileCount" 
+                              fill="#10b981" 
+                              radius={[2, 2, 0, 0]}
+                            />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      ) : (
+                        <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                          No completion data available for this hunt
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center text-muted-foreground py-8">
+              No data available for the selected hunt
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Overall Collection Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <Card>
           <CardHeader>
-            <CardTitle>Collections by Hunt</CardTitle>
+            <CardTitle>Collections by Hunt (Overview)</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -211,7 +406,7 @@ export default function Reports() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-base font-medium">Daily Collections (Past 30 Days)</CardTitle>
+            <CardTitle className="text-base font-medium">Daily Collections (All Hunts - Past 30 Days)</CardTitle>
             <BarChart3 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -219,9 +414,8 @@ export default function Reports() {
               {dailyCollections && dailyCollections.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={dailyCollections.map(item => {
-                    // Parse the date string directly without timezone conversion
                     const [year, month, day] = item.date.split('-').map(Number);
-                    const date = new Date(year, month - 1, day); // month is 0-indexed
+                    const date = new Date(year, month - 1, day);
                     return {
                       ...item,
                       displayDate: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })

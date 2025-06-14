@@ -2761,6 +2761,104 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/admin/hunt-collection-stats/:huntId", requireAdmin, async (req, res) => {
+    try {
+      const huntId = parseInt(req.params.huntId);
+      
+      // Get hunt details
+      const hunt = await storage.getHuntById(huntId);
+      if (!hunt) {
+        return res.status(404).json({ message: "Hunt not found" });
+      }
+      
+      // Get all items for this hunt
+      const allItems = await storage.getAllItems();
+      const huntItems = allItems.filter(item => item.huntId === huntId);
+      
+      // Get all collections for these items
+      const allCollections = await storage.getAllCollections();
+      const huntItemIds = huntItems.map(item => item.id);
+      const huntCollections = allCollections.filter(collection => 
+        huntItemIds.includes(collection.itemId)
+      );
+      
+      // Calculate daily collections within hunt date range
+      const startDate = new Date(hunt.startDate);
+      const endDate = new Date(hunt.endDate);
+      const dailyCollections = [];
+      
+      // Create a map of collections by date
+      const collectionsByDate = new Map<string, number>();
+      huntCollections.forEach(collection => {
+        const collectionDate = new Date(collection.createdAt);
+        if (collectionDate >= startDate && collectionDate <= endDate) {
+          const dateStr = collectionDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+          collectionsByDate.set(dateStr, (collectionsByDate.get(dateStr) || 0) + 1);
+        }
+      });
+      
+      // Fill in all dates in hunt range
+      const currentDate = new Date(startDate);
+      while (currentDate <= endDate) {
+        const dateStr = currentDate.toISOString().split('T')[0];
+        dailyCollections.push({
+          date: dateStr,
+          count: collectionsByDate.get(dateStr) || 0
+        });
+        currentDate.setDate(currentDate.getDate() + 1);
+      }
+      
+      // Calculate completion distribution (Pareto chart data)
+      const allProfiles = await storage.getAllProfiles();
+      const profileCollectionCounts = new Map<number, number>();
+      
+      // Count collections per profile for this hunt
+      huntCollections.forEach(collection => {
+        const currentCount = profileCollectionCounts.get(collection.profileId) || 0;
+        profileCollectionCounts.set(collection.profileId, currentCount + 1);
+      });
+      
+      // Create distribution data
+      const completionDistribution = [];
+      const distributionMap = new Map<number, number>();
+      
+      // Count how many profiles have each number of items collected
+      for (const [profileId, count] of profileCollectionCounts) {
+        distributionMap.set(count, (distributionMap.get(count) || 0) + 1);
+      }
+      
+      // Include profiles with 0 collections
+      const profilesWithCollections = new Set(profileCollectionCounts.keys());
+      const profilesWithoutCollections = allProfiles.filter(p => !profilesWithCollections.has(p.id)).length;
+      if (profilesWithoutCollections > 0) {
+        distributionMap.set(0, profilesWithoutCollections);
+      }
+      
+      // Convert to array and sort by items collected
+      for (let i = 0; i <= huntItems.length; i++) {
+        const profileCount = distributionMap.get(i) || 0;
+        if (profileCount > 0 || i === 0) { // Always include 0 collections
+          completionDistribution.push({
+            itemsCollected: i,
+            profileCount
+          });
+        }
+      }
+      
+      res.json({
+        huntId,
+        huntName: hunt.name,
+        totalItems: huntItems.length,
+        totalCollections: huntCollections.length,
+        dailyCollections,
+        completionDistribution
+      });
+    } catch (error: any) {
+      console.error("Error fetching hunt collection stats:", error);
+      res.status(500).json({ message: "Failed to fetch hunt collection statistics" });
+    }
+  });
+
   // Collection Validation API Routes
   app.get("/api/admin/raffle-entries", requireAdmin, async (req, res) => {
     try {
