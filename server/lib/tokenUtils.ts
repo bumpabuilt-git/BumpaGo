@@ -82,12 +82,12 @@ export function validatePreferenceToken(token: string): { valid: boolean; email?
 }
 
 /**
- * Generate unsubscribe URL with token
+ * Generate unsubscribe URL with token - goes directly to unsubscribe endpoint
  */
 export function generateUnsubscribeUrl(email: string, baseUrl?: string): string {
   const token = generatePreferenceToken(email, 'unsubscribe');
   const base = baseUrl || (process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000'));
-  return `${base}/preferences?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+  return `${base}/unsubscribe?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
 }
 
 /**
