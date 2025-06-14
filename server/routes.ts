@@ -2823,6 +2823,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         regularItemIds.includes(collection.itemId)
       );
       
+      // Helper function to convert UTC timestamp to Eastern Time date string
+      const toEasternDateString = (utcDate: Date): string => {
+        // Convert to Eastern Time (UTC-5 standard, UTC-4 daylight)
+        const easternDate = new Date(utcDate.toLocaleString("en-US", {timeZone: "America/New_York"}));
+        return easternDate.toISOString().split('T')[0];
+      };
+
       // Calculate daily collections for hunt items (show actual activity regardless of hunt date range)
       const dailyCollections = [];
       
@@ -2848,7 +2855,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return;
           }
           
-          const dateStr = collectionDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+          // Use Eastern Time date string instead of UTC
+          const dateStr = toEasternDateString(collectionDate);
           collectionsByDate.set(dateStr, (collectionsByDate.get(dateStr) || 0) + 1);
         } catch (error) {
           // Skip collections with unparseable dates
@@ -2886,8 +2894,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const finalEndDate = collectionDates.length > 0 ? new Date(Math.max(endDate.getTime(), actualEndDate.getTime())) : endDate;
       
       // Fill in all dates in the extended range (includes actual collection dates)
-      const currentDate = new Date(finalStartDate);
-      while (currentDate <= finalEndDate) {
+      // Convert start and end dates to Eastern Time for consistent date generation
+      const easternStartDate = new Date(finalStartDate.toLocaleString("en-US", {timeZone: "America/New_York"}));
+      const easternEndDate = new Date(finalEndDate.toLocaleString("en-US", {timeZone: "America/New_York"}));
+      
+      const currentDate = new Date(easternStartDate);
+      while (currentDate <= easternEndDate) {
         const dateStr = currentDate.toISOString().split('T')[0];
         dailyCollections.push({
           date: dateStr,

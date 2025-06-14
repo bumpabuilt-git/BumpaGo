@@ -125,6 +125,10 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 14, 2025: Fixed hunt-specific daily collections timezone handling to use Eastern Time consistently
+  - Applied same Eastern Time conversion logic used in "All Hunts" daily collections to hunt-specific analytics
+  - Hunt-specific daily collections now use `toLocaleString("en-US", {timeZone: "America/New_York"})` instead of UTC dates
+  - Ensures consistent timezone display across all Reports page charts and analytics
 - June 14, 2025: Enhanced hunt statistics with participation rate and improved UI design
   - **Added participation rate metric**: New metric showing percentage of total app profiles who participated in specific hunt
   - **Fixed completion rate calculation logic**: Changed from incorrect `regularCollections/regularItems` to correct `profilesCompleted/totalParticipatingProfiles`
