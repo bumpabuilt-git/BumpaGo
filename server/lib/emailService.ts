@@ -294,36 +294,53 @@ export async function sendBulkAnnouncementEmails(users: Array<{email: string, fi
   const batchSize = 25;
   
   for (let i = 0; i < users.length; i += batchSize) {
-    const batch = users.slice(i, i + batchSize);
-    
-    // Process batch with rate limiting
-    const promises = batch.map(async (user) => {
-      try {
-        const emailSent = await sendAnnouncementEmail(user.email, user.firstName || 'Friend', templateType);
-        
-        if (emailSent) {
-          sentCount++;
-        } else {
+    try {
+      const batch = users.slice(i, i + batchSize);
+      console.log(`Processing batch ${Math.floor(i/batchSize) + 1} of ${Math.ceil(users.length/batchSize)} (${batch.length} emails)`);
+      
+      // Process batch with rate limiting
+      const promises = batch.map(async (user) => {
+        try {
+          const emailSent = await sendAnnouncementEmail(user.email, user.firstName || 'Friend', templateType);
+          
+          if (emailSent) {
+            sentCount++;
+          } else {
+            failedCount++;
+            failedEmails.push(user.email);
+          }
+        } catch (error) {
+          console.error(`Failed to send email to ${user.email}:`, error);
           failedCount++;
           failedEmails.push(user.email);
         }
-      } catch (error) {
-        console.error(`Failed to send email to ${user.email}:`, error);
+      });
+
+      await Promise.all(promises);
+      
+      console.log(`Batch ${Math.floor(i/batchSize) + 1} completed: ${sentCount} sent, ${failedCount} failed so far`);
+      
+      // Report progress
+      if (onProgress) {
+        onProgress(sentCount, failedCount);
+      }
+
+      // Rate limiting: 2-second delay between large batches to avoid SMTP limits
+      if (i + batchSize < users.length) {
+        console.log('Waiting 2 seconds before next batch...');
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
+    } catch (batchError) {
+      // If entire batch fails, mark all emails in this batch as failed
+      console.error(`Entire batch ${Math.floor(i/batchSize) + 1} failed:`, batchError);
+      const batch = users.slice(i, i + batchSize);
+      batch.forEach(user => {
         failedCount++;
         failedEmails.push(user.email);
-      }
-    });
-
-    await Promise.all(promises);
-    
-    // Report progress
-    if (onProgress) {
-      onProgress(sentCount, failedCount);
-    }
-
-    // Rate limiting: 2-second delay between large batches to avoid SMTP limits
-    if (i + batchSize < users.length) {
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      });
+      
+      // Continue to next batch even if this one failed
+      console.log('Continuing to next batch despite error...');
     }
   }
   
