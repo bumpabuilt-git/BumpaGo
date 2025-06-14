@@ -2934,10 +2934,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Calculate actual completion rate: profiles who collected all regular items / total profiles
+      console.log(`Hunt ${huntId} - Regular items count: ${regularItems.length}`);
+      console.log(`Hunt ${huntId} - Profile collection counts:`, Array.from(profileCollectionCounts.entries()));
+      
       const profilesWithAllRegularItems = Array.from(profileCollectionCounts.entries())
         .filter(([profileId, count]) => count >= regularItems.length).length;
       const totalProfiles = allProfiles.length;
       const completionRate = totalProfiles > 0 ? (profilesWithAllRegularItems / totalProfiles) * 100 : 0;
+      
+      console.log(`Hunt ${huntId} - Profiles with all regular items: ${profilesWithAllRegularItems}`);
+      console.log(`Hunt ${huntId} - Total profiles: ${totalProfiles}`);
+      console.log(`Hunt ${huntId} - Completion rate: ${completionRate}%`);
 
       res.json({
         huntId,
