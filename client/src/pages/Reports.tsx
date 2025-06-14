@@ -14,6 +14,11 @@ interface UserStats {
   usersCreatedToday: number;
 }
 
+interface ProfileStats {
+  totalProfiles: number;
+  profilesCreatedToday: number;
+}
+
 interface CollectionStats {
   totalCollections: number;
   collectionsByHunt: {
@@ -67,6 +72,10 @@ export default function Reports() {
     queryKey: ['/api/admin/user-stats'],
   });
 
+  const { data: profileStats, isLoading: profileStatsLoading } = useQuery<ProfileStats>({
+    queryKey: ['/api/admin/profile-stats'],
+  });
+
   const { data: collectionStats, isLoading: collectionStatsLoading } = useQuery<CollectionStats>({
     queryKey: ['/api/admin/collection-stats'],
   });
@@ -91,7 +100,7 @@ export default function Reports() {
     enabled: !!selectedHuntId,
   });
 
-  if (isLoading || collectionStatsLoading) {
+  if (isLoading || profileStatsLoading || collectionStatsLoading) {
     return (
       <Layout>
         <div className="px-4 py-8">
@@ -156,6 +165,35 @@ export default function Reports() {
             <div className="text-2xl font-bold">{userStats?.totalUsers || 0}</div>
             <p className="text-xs text-muted-foreground">
               All registered users
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Profile Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Profiles Created Today</CardTitle>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{profileStats?.profilesCreatedToday || 0}</div>
+            <p className="text-xs text-muted-foreground">
+              Hunter profiles created today
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Profiles</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{profileStats?.totalProfiles || 0}</div>
+            <p className="text-xs text-muted-foreground">
+              All hunter profiles created
             </p>
           </CardContent>
         </Card>

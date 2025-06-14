@@ -2701,6 +2701,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/admin/profile-stats", requireAdmin, async (req, res) => {
+    try {
+      const allProfiles = await storage.getAllProfiles();
+      
+      const totalProfiles = allProfiles.length;
+      
+      // Calculate profiles created today using Eastern Time
+      const nowEastern = new Date(new Date().toLocaleString("en-US", {timeZone: "America/New_York"}));
+      const todayEasternStr = nowEastern.toISOString().split('T')[0]; // YYYY-MM-DD format
+      
+      const profilesCreatedToday = allProfiles.filter(profile => {
+        const profileCreatedDate = new Date(profile.createdAt);
+        // Convert profile creation date to Eastern Time
+        const profileCreatedEasternDate = new Date(profileCreatedDate.toLocaleString("en-US", {timeZone: "America/New_York"}));
+        const profileCreatedEasternStr = profileCreatedEasternDate.toISOString().split('T')[0];
+        
+        return profileCreatedEasternStr === todayEasternStr;
+      }).length;
+      
+      console.log(`Profile stats - Today's date (Eastern): ${todayEasternStr}, Profiles created today: ${profilesCreatedToday}`);
+      
+      res.json({
+        totalProfiles,
+        profilesCreatedToday
+      });
+    } catch (error: any) {
+      console.error("Error fetching profile stats:", error);
+      res.status(500).json({ message: "Failed to fetch profile statistics" });
+    }
+  });
+
   app.get("/api/admin/active-users", requireAdmin, async (req, res) => {
     try {
       const timeWindowMinutes = parseInt(req.query.timeWindow as string) || 5;
