@@ -2788,14 +2788,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create a map of collections by date
       const collectionsByDate = new Map<string, number>();
       
-      huntCollections.forEach(collection => {
-        const collectionDate = new Date(collection.submittedAt);
-        const dateStr = collectionDate.toISOString().split('T')[0]; // YYYY-MM-DD format
-        collectionsByDate.set(dateStr, (collectionsByDate.get(dateStr) || 0) + 1);
+      huntCollections.forEach((collection, index) => {
+        try {
+          console.log(`Processing collection ${index}:`, {
+            id: collection.id,
+            submittedAt: collection.submittedAt,
+            submittedAtType: typeof collection.submittedAt
+          });
+          
+          const collectionDate = new Date(collection.submittedAt);
+          console.log(`Parsed date for collection ${index}:`, collectionDate, 'isValid:', !isNaN(collectionDate.getTime()));
+          
+          // Skip invalid dates
+          if (isNaN(collectionDate.getTime())) {
+            console.log(`Skipping collection ${index} with invalid date:`, collection.submittedAt);
+            return;
+          }
+          const dateStr = collectionDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+          collectionsByDate.set(dateStr, (collectionsByDate.get(dateStr) || 0) + 1);
+        } catch (error) {
+          console.log(`Error processing collection ${index} date:`, collection.submittedAt, error);
+        }
       });
       
-      // Get the actual date range of collections for this hunt
-      const collectionDates = huntCollections.map(c => new Date(c.submittedAt));
+      // Get the actual date range of collections for this hunt (filter out invalid dates)
+      const collectionDates = huntCollections
+        .map(c => {
+          try {
+            const date = new Date(c.submittedAt);
+            return !isNaN(date.getTime()) ? date : null;
+          } catch {
+            return null;
+          }
+        })
+        .filter(date => date !== null) as Date[];
+      
       const actualStartDate = collectionDates.length > 0 ? new Date(Math.min(...collectionDates.map(d => d.getTime()))) : new Date();
       const actualEndDate = collectionDates.length > 0 ? new Date(Math.max(...collectionDates.map(d => d.getTime()))) : new Date();
       
@@ -2804,8 +2831,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const endDate = hunt.endDate ? new Date(hunt.endDate) : actualEndDate;
       
       // Extend range to include actual collections if they fall outside hunt dates
-      const finalStartDate = new Date(Math.min(startDate.getTime(), actualStartDate.getTime()));
-      const finalEndDate = new Date(Math.max(endDate.getTime(), actualEndDate.getTime()));
+      const finalStartDate = collectionDates.length > 0 ? new Date(Math.min(startDate.getTime(), actualStartDate.getTime())) : startDate;
+      const finalEndDate = collectionDates.length > 0 ? new Date(Math.max(endDate.getTime(), actualEndDate.getTime())) : endDate;
       
       // Fill in all dates in the extended range (includes actual collection dates)
       const currentDate = new Date(finalStartDate);
