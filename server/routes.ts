@@ -2790,24 +2790,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       huntCollections.forEach((collection, index) => {
         try {
-          console.log(`Processing collection ${index}:`, {
-            id: collection.id,
-            submittedAt: collection.submittedAt,
-            submittedAtType: typeof collection.submittedAt
-          });
+          let collectionDate: Date;
           
-          const collectionDate = new Date(collection.submittedAt);
-          console.log(`Parsed date for collection ${index}:`, collectionDate, 'isValid:', !isNaN(collectionDate.getTime()));
+          // Handle Firebase Timestamp objects
+          if (collection.submittedAt && typeof collection.submittedAt === 'object' && '_seconds' in collection.submittedAt) {
+            // Convert Firebase Timestamp to JavaScript Date
+            const timestamp = collection.submittedAt as any;
+            collectionDate = new Date(timestamp._seconds * 1000);
+            console.log(`Converted timestamp for collection ${index}:`, {
+              seconds: timestamp._seconds,
+              milliseconds: timestamp._seconds * 1000,
+              date: collectionDate,
+              isValid: !isNaN(collectionDate.getTime())
+            });
+          } else {
+            // Handle regular Date objects or strings
+            collectionDate = new Date(collection.submittedAt);
+          }
           
           // Skip invalid dates
           if (isNaN(collectionDate.getTime())) {
-            console.log(`Skipping collection ${index} with invalid date:`, collection.submittedAt);
+            console.log(`Invalid date for collection ${index}:`, collectionDate);
             return;
           }
+          
           const dateStr = collectionDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+          console.log(`Added to daily collections - Date: ${dateStr}, Total: ${(collectionsByDate.get(dateStr) || 0) + 1}`);
           collectionsByDate.set(dateStr, (collectionsByDate.get(dateStr) || 0) + 1);
         } catch (error) {
-          console.log(`Error processing collection ${index} date:`, collection.submittedAt, error);
+          console.log(`Error processing collection ${index}:`, error);
         }
       });
       
@@ -2815,7 +2826,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const collectionDates = huntCollections
         .map(c => {
           try {
-            const date = new Date(c.submittedAt);
+            let date: Date;
+            // Handle Firebase Timestamp objects
+            if (c.submittedAt && typeof c.submittedAt === 'object' && '_seconds' in c.submittedAt) {
+              const timestamp = c.submittedAt as any;
+              date = new Date(timestamp._seconds * 1000);
+            } else {
+              date = new Date(c.submittedAt);
+            }
             return !isNaN(date.getTime()) ? date : null;
           } catch {
             return null;
