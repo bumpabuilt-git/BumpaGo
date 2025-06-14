@@ -126,13 +126,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 
 ## Changelog
 - June 14, 2025: Fixed critical completion rate calculation bug and enhanced hunt statistics display
-  - Fixed completion rate calculation to exclude exclusive items - completion is now based only on regular items collected
-  - Updated hunt statistics API to separate regular vs exclusive item counts in response data
+  - **Fixed completion rate calculation logic**: Changed from incorrect `regularCollections/regularItems` (total collections divided by items) to correct `profilesCompleted/totalProfiles` (profiles who collected all regular items divided by total profiles)
+  - Updated hunt statistics API to separate regular vs exclusive item counts and calculate actual completion rate
   - Enhanced hunt statistics interface to display separate counts for regular items (blue) and exclusive items (orange)
-  - Updated completion rate calculation to use regularCollections/regularItems instead of totalCollections/totalItems
-  - Added explanatory text "(Based on regular items only)" to clarify completion rate calculation
+  - Added new API response fields: `completionRate`, `profilesCompleted`, `totalProfiles` for accurate completion tracking
+  - Updated UI to show "X of Y profiles completed all regular items" for better clarity
   - Changed grid layout from 3 to 4 columns to accommodate separate item type displays
-  - For production "Scoop and Seek" collection: 11 regular items + 2 exclusive items = 13 total, completion rate now correctly 0% since no one has all 11 regular items
+  - For development database: completion rate now correctly shows 0% since no profiles have completed all regular items in any hunt
 - June 14, 2025: Updated Reports page UI for better focus and clarity
   - Changed "Hunt Collection Analytics" section title to "Collection Analytics"
   - Condensed "Collections by Hunt (Overview)" to "Total Collections" showing aggregate count across all hunts

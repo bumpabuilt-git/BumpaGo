@@ -60,6 +60,9 @@ interface HuntCollectionStats {
   exclusiveItems: number;
   totalCollections: number;
   regularCollections: number;
+  completionRate: number;
+  profilesCompleted: number;
+  totalProfiles: number;
   dailyCollections: DailyCollection[];
   completionDistribution: {
     itemsCollected: number;
@@ -311,10 +314,12 @@ export default function Reports() {
                 </div>
                 <div className="bg-muted/50 rounded-lg p-4">
                   <div className="text-2xl font-bold text-purple-600">
-                    {huntStats.regularItems > 0 ? Math.round((huntStats.regularCollections / huntStats.regularItems) * 100) : 0}%
+                    {huntStats.completionRate}%
                   </div>
-                  <div className="text-sm text-muted-foreground">Average Completion Rate</div>
-                  <div className="text-xs text-muted-foreground mt-1">(Based on regular items only)</div>
+                  <div className="text-sm text-muted-foreground">Completion Rate</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {huntStats.profilesCompleted} of {huntStats.totalProfiles} profiles completed all regular items
+                  </div>
                 </div>
               </div>
 

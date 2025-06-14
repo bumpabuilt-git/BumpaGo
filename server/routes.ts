@@ -2933,6 +2933,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // Calculate actual completion rate: profiles who collected all regular items / total profiles
+      const profilesWithAllRegularItems = Array.from(profileCollectionCounts.entries())
+        .filter(([profileId, count]) => count >= regularItems.length).length;
+      const totalProfiles = allProfiles.length;
+      const completionRate = totalProfiles > 0 ? (profilesWithAllRegularItems / totalProfiles) * 100 : 0;
+
       res.json({
         huntId,
         huntName: hunt.name,
@@ -2941,6 +2947,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         exclusiveItems: exclusiveItems.length,
         totalCollections: huntCollections.length,
         regularCollections: regularCollections.length,
+        completionRate: Math.round(completionRate * 100) / 100, // Round to 2 decimal places
+        profilesCompleted: profilesWithAllRegularItems,
+        totalProfiles,
         dailyCollections,
         completionDistribution
       });
