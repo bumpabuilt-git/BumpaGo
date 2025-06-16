@@ -578,6 +578,9 @@ export default function CollectionConfirmationModal({
 
   // Check if item is scheduled (has future release date)
   const isScheduled = item.status === 'scheduled' && item.scheduledReleaseDate;
+  
+  // Check if item is in mystery mode and not collected by any profile
+  const isMysteryMode = item.mysteryMode && !hasCollectedItem;
 
   return (
     <>
@@ -631,7 +634,7 @@ export default function CollectionConfirmationModal({
                       />
                       <div>
                         <h2 className="text-black font-bold leading-tight">
-                          {isScheduled ? "????" : item.name}
+                          {(isScheduled || isMysteryMode) ? "????" : item.name}
                         </h2>
                       </div>
                     </div>
@@ -643,10 +646,10 @@ export default function CollectionConfirmationModal({
 
                   {/* Item Image with exclusive badge overlay */}
                   <div className="relative mb-1">
-                    {isScheduled ? (
+                    {(isScheduled || isMysteryMode) ? (
                       <div className="w-full aspect-[4/3] bg-gray-100 rounded-md flex flex-col items-center justify-center relative">
                         <HelpCircle className="w-16 h-16 text-gray-400 mb-2" />
-                        <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} />
+                        {isScheduled && <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} />}
                       </div>
                     ) : item.imageUrl ? (
                       <div className="w-full aspect-[4/3] overflow-hidden rounded-md">
@@ -677,13 +680,15 @@ export default function CollectionConfirmationModal({
                     <p className={`text-black leading-[0.8] item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : ''}`}>
                       {isScheduled 
                         ? "This mystery item will be revealed when it releases! Check back at the scheduled time to discover what awaits you."
-                        : isDescriptionExpanded 
-                          ? item.description || ''
-                          : item.description && item.description.length > 180 
-                            ? `${item.description.substring(0, 180)}...`
-                            : item.description || ''
+                        : isMysteryMode
+                          ? "This mystery item will be revealed when you collect it! Visit the location to discover what awaits you."
+                          : isDescriptionExpanded 
+                            ? item.description || ''
+                            : item.description && item.description.length > 180 
+                              ? `${item.description.substring(0, 180)}...`
+                              : item.description || ''
                       }
-                      {!isScheduled && item.description && item.description.length > 180 && (
+                      {!isScheduled && !isMysteryMode && item.description && item.description.length > 180 && (
                         <span
                           onClick={(e) => {
                             e.preventDefault();
@@ -719,7 +724,7 @@ export default function CollectionConfirmationModal({
                   </div>
 
                   {/* Location Card */}
-                  {isScheduled && !item?.showLocationForScheduled ? (
+                  {(isScheduled && !item?.showLocationForScheduled) || isMysteryMode ? (
                     <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200">
                       <div className="flex items-center gap-3">
                         <div className="flex-shrink-0">
@@ -729,7 +734,12 @@ export default function CollectionConfirmationModal({
                         </div>
                         <div className="flex-1 min-w-0">
                           <h3 className="font-bold text-black text-base leading-tight mb-1">TBD</h3>
-                          <p className="text-gray-600 text-xs leading-tight">Location will be revealed when item releases</p>
+                          <p className="text-gray-600 text-xs leading-tight">
+                            {isScheduled 
+                              ? "Location will be revealed when item releases"
+                              : "Location will be revealed when you collect this item"
+                            }
+                          </p>
                         </div>
                       </div>
                     </div>
