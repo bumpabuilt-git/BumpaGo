@@ -82,6 +82,7 @@ interface ItemFormData {
   scheduledReleaseDate?: string | null; // ISO string for form input
   releaseType: "now" | "schedule"; // Form control
   showLocationForScheduled?: boolean; // Toggle for showing location on scheduled items
+  mysteryMode?: boolean; // Hide details until collected
 }
 
 export default function ManageItems() {
@@ -106,6 +107,7 @@ export default function ManageItems() {
     scheduledReleaseDate: null,
     releaseType: "now", // Default to "Release Now"
     showLocationForScheduled: false, // Default to not showing location for scheduled items
+    mysteryMode: false, // Default to showing item details
   });
 
   // Fetch all items
@@ -362,6 +364,7 @@ export default function ManageItems() {
       scheduledReleaseDate: scheduledDateString,
       releaseType: item.status === "scheduled" ? "schedule" : "now",
       showLocationForScheduled: (item as any).showLocationForScheduled || false,
+      mysteryMode: (item as any).mysteryMode || false,
     });
     setShowEditDialog(true);
   };
@@ -727,6 +730,22 @@ export default function ManageItems() {
                 </div>
               )}
 
+              <div>
+                <Label htmlFor="add-mystery-mode">Mystery Mode</Label>
+                <Select
+                  value={formData.mysteryMode ? "true" : "false"}
+                  onValueChange={(value) => setFormData({ ...formData, mysteryMode: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="false">Show Item Details</SelectItem>
+                    <SelectItem value="true">Hide Details Until Collected 🔍</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" onClick={() => setShowAddDialog(false)}>
                   Cancel
@@ -927,6 +946,22 @@ export default function ManageItems() {
                   />
                 </div>
               )}
+
+              <div>
+                <Label htmlFor="edit-mystery-mode">Mystery Mode</Label>
+                <Select
+                  value={formData.mysteryMode ? "true" : "false"}
+                  onValueChange={(value) => setFormData({ ...formData, mysteryMode: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="false">Show Item Details</SelectItem>
+                    <SelectItem value="true">Hide Details Until Collected 🔍</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
               <div className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" onClick={() => setShowEditDialog(false)}>

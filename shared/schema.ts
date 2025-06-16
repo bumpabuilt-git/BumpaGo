@@ -88,6 +88,7 @@ export const items = pgTable("items", {
   isExclusive: boolean("is_exclusive").notNull().default(false),
   quantityAvailable: integer("quantity_available"),
   scheduledReleaseDate: timestamp("scheduled_release_date"), // When to activate scheduled items
+  mysteryMode: boolean("mystery_mode").notNull().default(false), // Hide details until collected
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
