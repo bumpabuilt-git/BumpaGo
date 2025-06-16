@@ -666,11 +666,16 @@ export default function CollectionConfirmationModal({
                     )}
                     
                     {/* Exclusive badge */}
-                    {item.isExclusive && (
-                      <div className="absolute top-1 right-1 bg-yellow-400 text-black text-xs font-bold px-1.5 py-0.5 rounded-md shadow-sm">
-                        EXCLUSIVE
-                      </div>
-                    )}
+                    {item.isExclusive && (() => {
+                      const totalCollected = allCollections?.filter(c => c.itemId === item.id && c.photoStatus === 'approved').length || 0;
+                      const remaining = Math.max(0, (item.quantityAvailable || 1) - totalCollected);
+                      
+                      return (
+                        <div className="absolute top-1 right-1 bg-yellow-400 text-black text-sm font-bold px-2 py-1 rounded-md shadow-sm">
+                          Exclusive: {remaining} Remaining
+                        </div>
+                      );
+                    })()}
 
 
                   </div>

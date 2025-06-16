@@ -125,6 +125,17 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 16, 2025: Enhanced exclusive item badges with improved "X Remaining" text display
+  - Updated NewItemGrid and CollectionGrid components to show "X Remaining" instead of just numbers
+  - Enhanced CollectionConfirmationModal exclusive badge to display "Exclusive: X Remaining" with larger font
+  - Improved visual clarity for users to understand exclusive item availability
+  - All exclusive item displays now consistently show remaining quantity with descriptive text
+- June 16, 2025: Completed unified location display functionality for mystery mode and scheduled items
+  - Unified location display logic using single `showLocationForScheduled` field for both mystery mode and scheduled items
+  - Updated admin forms (add and edit) to use consolidated location display control
+  - Modified NewItemGrid, CollectionGrid, and CollectionConfirmationModal components for consistent behavior
+  - Removed duplicate location controls from admin interface for cleaner management experience
+  - Both mystery mode items and scheduled items now use same admin toggle to control location visibility
 - June 14, 2025: Added "3+ Items Rate" percentage metric to Collection Analytics section
   - Shows percentage of participating profiles who collected 3 or more items out of total participating profiles
   - Added backend calculation and API response fields: `threePlusItemsRate` and `profilesWith3PlusItems`
