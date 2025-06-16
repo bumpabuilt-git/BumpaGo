@@ -164,11 +164,11 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
     <div className="p-4">
       {/* Collection Grid */}
       <div className="grid grid-cols-2 min-[480px]:grid-cols-3 md:grid-cols-4 gap-3">
-        {filteredItems?.sort((a: any, b: any) => {
+        {filteredItems.sort((a: any, b: any) => {
           // Helper function to get remaining quantity for exclusive items
           const getQuantityLeft = (item: any) => {
             if (!item.isExclusive || !item.quantityAvailable) return 0;
-            const collectionsForThisItem = allCollections?.filter((c: any) => c.itemId === item.id) || [];
+            const collectionsForThisItem = allCollections && Array.isArray(allCollections) ? allCollections.filter((c: any) => c.itemId === item.id) : [];
             return Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
           };
           
@@ -196,7 +196,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
           // Check if this item is collected by the selected profile or by guest user
           let isCollectedByProfile = false;
           
-          if (profileId && profileCollections) {
+          if (profileId && profileCollections && Array.isArray(profileCollections)) {
             // Check for authenticated user collections
             isCollectedByProfile = profileCollections.some((c: any) => c.itemId === item.id && c.photoStatus === 'approved');
           } else {
@@ -303,7 +303,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                   {/* Exclusive Item Badge */}
                   {(item.isExclusive === true) && (() => {
                     const quantityLeft = item.quantityAvailable 
-                      ? Math.max(0, item.quantityAvailable - (allCollections?.filter((c: any) => c.itemId === item.id).length || 0))
+                      ? Math.max(0, item.quantityAvailable - (allCollections && Array.isArray(allCollections) ? allCollections.filter((c: any) => c.itemId === item.id).length : 0))
                       : 0;
                     
                     return (
