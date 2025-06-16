@@ -217,15 +217,8 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
           let address = formatAddress(assignedLocation);
           let mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
           
-          // For scheduled items, check showLocationForScheduled toggle
-          if (isScheduled && !item.showLocationForScheduled) {
-            locationName = "TBD";
-            address = null;
-            mapsUrl = null;
-          }
-          
-          // For mystery mode items that haven't been collected, hide location
-          if (isMysteryMode) {
+          // For both scheduled items and mystery mode items, check showLocationForScheduled toggle
+          if ((isScheduled || isMysteryMode) && !item.showLocationForScheduled) {
             locationName = "TBD";
             address = null;
             mapsUrl = null;

@@ -667,32 +667,15 @@ export default function ManageItems() {
                 </Select>
 
                 {formData.status === "scheduled" && (
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="add-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
-                      <Input
-                        id="add-scheduled-date"
-                        type="datetime-local"
-                        value={formData.scheduledReleaseDate || ""}
-                        onChange={(e) => setFormData({ ...formData, scheduledReleaseDate: e.target.value })}
-                        min={new Date().toISOString().slice(0, 16)}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="add-show-location">Location Display for Scheduled Item</Label>
-                      <Select
-                        value={formData.showLocationForScheduled ? "true" : "false"}
-                        onValueChange={(value) => setFormData({ ...formData, showLocationForScheduled: value === "true" })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="false">Show "TBD" (Mystery Mode)</SelectItem>
-                          <SelectItem value="true">Show Actual Location</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                  <div>
+                    <Label htmlFor="add-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
+                    <Input
+                      id="add-scheduled-date"
+                      type="datetime-local"
+                      value={formData.scheduledReleaseDate || ""}
+                      onChange={(e) => setFormData({ ...formData, scheduledReleaseDate: e.target.value })}
+                      min={new Date().toISOString().slice(0, 16)}
+                    />
                   </div>
                 )}
               </div>
@@ -745,6 +728,24 @@ export default function ManageItems() {
                   </SelectContent>
                 </Select>
               </div>
+
+              {(formData.mysteryMode || formData.status === "scheduled") && (
+                <div>
+                  <Label htmlFor="add-show-location">Location Display for Hidden Items</Label>
+                  <Select
+                    value={formData.showLocationForScheduled ? "true" : "false"}
+                    onValueChange={(value) => setFormData({ ...formData, showLocationForScheduled: value === "true" })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="false">Show "TBD" (Mystery Mode)</SelectItem>
+                      <SelectItem value="true">Show Actual Location</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
               <div className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" onClick={() => setShowAddDialog(false)}>
@@ -884,32 +885,15 @@ export default function ManageItems() {
                 </Select>
 
                 {formData.status === "scheduled" && (
-                  <div className="mt-4 space-y-4">
-                    <div>
-                      <Label htmlFor="edit-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
-                      <Input
-                        id="edit-scheduled-date"
-                        type="datetime-local"
-                        value={formData.scheduledReleaseDate || ""}
-                        onChange={(e) => setFormData({ ...formData, scheduledReleaseDate: e.target.value })}
-                        min={new Date().toISOString().slice(0, 16)}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="edit-show-location">Location Display for Scheduled Item</Label>
-                      <Select
-                        value={formData.showLocationForScheduled ? "true" : "false"}
-                        onValueChange={(value) => setFormData({ ...formData, showLocationForScheduled: value === "true" })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="false">Show "TBD" (Mystery Mode)</SelectItem>
-                          <SelectItem value="true">Show Actual Location</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                  <div className="mt-4">
+                    <Label htmlFor="edit-scheduled-date">Scheduled Release Date & Time (Eastern Time)</Label>
+                    <Input
+                      id="edit-scheduled-date"
+                      type="datetime-local"
+                      value={formData.scheduledReleaseDate || ""}
+                      onChange={(e) => setFormData({ ...formData, scheduledReleaseDate: e.target.value })}
+                      min={new Date().toISOString().slice(0, 16)}
+                    />
                   </div>
                 )}
               </div>
@@ -962,6 +946,24 @@ export default function ManageItems() {
                   </SelectContent>
                 </Select>
               </div>
+
+              {(formData.mysteryMode || formData.status === "scheduled") && (
+                <div>
+                  <Label htmlFor="edit-show-location">Location Display for Hidden Items</Label>
+                  <Select
+                    value={formData.showLocationForScheduled ? "true" : "false"}
+                    onValueChange={(value) => setFormData({ ...formData, showLocationForScheduled: value === "true" })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="false">Show "TBD" (Mystery Mode)</SelectItem>
+                      <SelectItem value="true">Show Actual Location</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
               <div className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" onClick={() => setShowEditDialog(false)}>
