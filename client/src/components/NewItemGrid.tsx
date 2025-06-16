@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Check, Search, Star, MapPin, HelpCircle, Clock } from "lucide-react";
 import toolboxLogo from "@assets/bumpa built toolbox only.png";
@@ -80,7 +80,7 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
   );
 }
 
-// Mystery names for scheduled items
+// Mystery names for scheduled/mystery mode items
 const mysteryNames = [
   "????",
   "????",
@@ -95,6 +95,20 @@ const mysteryNames = [
 ];
 
 export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemGridProps) {
+  // Helper function to format address
+  const formatAddress = (location: any) => {
+    if (!location) return null;
+    const parts = [location.street, location.city, location.state, location.zip].filter(Boolean);
+    return parts.length > 0 ? parts.join(', ') : null;
+  };
+
+  // Helper function to create Google Maps URL
+  const getGoogleMapsUrl = (businessName: string, address: string) => {
+    const searchQuery = `${businessName} ${address}`;
+    const encodedQuery = encodeURIComponent(searchQuery);
+    return `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
+  };
+
   const { data: locations } = useQuery({
     queryKey: ["/api/locations"],
   });
@@ -119,115 +133,23 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
     enabled: !!profileId,
   });
 
-  // Find the active hunt by huntId or fallback to earliest start date that hasn't passed end date
-  const getActiveHunt = () => {
-    if (!hunts || !Array.isArray(hunts)) return null;
-    
-    // If huntId is provided, find that specific hunt
-    if (huntId) {
-      const specificHunt = hunts.find((hunt: any) => hunt.id === huntId);
-      if (specificHunt) return specificHunt;
-    }
-    
-    const now = new Date();
-    const activeHunts = hunts.filter((hunt: any) => {
-      const endDate = new Date(hunt.endDate);
-      return endDate > now;
-    });
-    
-    if (activeHunts.length === 0) return null;
-    
-    // Sort by start date (earliest first)
-    activeHunts.sort((a: any, b: any) => {
-      return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
-    });
-    
-    return activeHunts[0];
-  };
+  // Get current active hunt
+  const activeHunt = hunts && Array.isArray(hunts) ? hunts.find((hunt: any) => hunt.isActive) : undefined;
 
-  const activeHunt = getActiveHunt();
-  
-  // Filter items by active hunt and show active and scheduled items
-  const filteredItems = activeHunt && items 
-    ? items.filter((item: any) => {
-        // Basic filters - include active and scheduled items
-        if (item.huntId !== activeHunt.id || (item.status !== "active" && item.status !== "scheduled")) return false;
-        
-        // For exclusive items, check if out of stock and not collected
-        if (item.isExclusive && item.quantityAvailable) {
-          const collectionsForThisItem = allCollections?.filter((c: any) => c.itemId === item.id && c.photoStatus === 'approved') || [];
-          const quantityLeft = Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
-          
-          // If no quantity left, check if current profile collected it
-          if (quantityLeft === 0) {
-            let isCollectedByCurrentProfile = false;
-            
-            if (profileId && profileCollections) {
-              // Check authenticated user collections
-              isCollectedByCurrentProfile = profileCollections.some((c: any) => c.itemId === item.id && c.photoStatus === 'approved');
-            } else {
-              // Check guest collections in localStorage
-              try {
-                const guestCollections = JSON.parse(localStorage.getItem('guestCollections') || '[]');
-                isCollectedByCurrentProfile = guestCollections.some((gc: any) => gc.itemId === item.id);
-              } catch (error) {
-                console.error('Error parsing guest collections:', error);
-              }
-            }
-            
-            // Hide if out of stock and not collected by current profile
-            if (!isCollectedByCurrentProfile) return false;
-          }
-        }
-        
-        return true;
-      }) 
-    : [];
+  // Filter items based on huntId (if provided) or active hunt
+  const targetHuntId = huntId || activeHunt?.id;
+  const filteredItems = items && Array.isArray(items) ? items.filter((item: any) => item.huntId === targetHuntId && (item.status === "active" || item.mysteryMode)) : [];
 
-  // Get global collection count for an item (deduplicated by profile)
-  const getGlobalCollectionCount = (itemId: number) => {
-    if (!allCollections) return 0;
-    
-    // Get all approved collections for this item
-    const itemCollections = allCollections.filter((c: any) => c.itemId === itemId && c.photoStatus === "approved");
-    
-    // Remove duplicate collections by profileId (keep most recent per profile)
-    const uniqueCollections = itemCollections.reduce((acc: any[], current: any) => {
-      const existing = acc.find(c => c.profileId === current.profileId);
-      if (!existing) {
-        acc.push(current);
-      } else if (new Date(current.submittedAt).getTime() > new Date(existing.submittedAt).getTime()) {
-        // Replace with more recent submission
-        const index = acc.indexOf(existing);
-        acc[index] = current;
-      }
-      return acc;
-    }, []);
-    
-    return uniqueCollections.length;
-  };
-
+  // Helper function to get assigned location for an item
   const getAssignedLocation = (item: any) => {
-    // Return the actual assigned location by locationId text field
-    if (item.locationId && locations && Array.isArray(locations)) {
-      const actualLocation = locations.find((loc: any) => loc.locationId === item.locationId);
-      return actualLocation || null;
-    }
-    
-    return null;
+    if (!locations || !Array.isArray(locations) || !item?.locationId) return null;
+    return locations.find((loc: any) => loc.locationId === item.locationId);
   };
 
-  const formatAddress = (location: any) => {
-    if (!location) return "";
-    const parts = [location.street, location.city, location.state, location.zip].filter(Boolean);
-    return parts.join(", ");
-  };
-
-  const getGoogleMapsUrl = (businessName: string, address: string) => {
-    // Search for the business name + address to get the business listing
-    const searchQuery = `${businessName} ${address}`;
-    const encodedQuery = encodeURIComponent(searchQuery);
-    return `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
+  // Helper function to get global collection count
+  const getGlobalCollectionCount = (itemId: number) => {
+    if (!allCollections || !Array.isArray(allCollections)) return 0;
+    return allCollections.filter((c: any) => c.itemId === itemId).length;
   };
 
   if (!activeHunt) {
@@ -298,14 +220,14 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
           // For scheduled items, check showLocationForScheduled toggle
           if (isScheduled && !item.showLocationForScheduled) {
             locationName = "TBD";
-            address = undefined;
+            address = null;
             mapsUrl = null;
           }
           
           // For mystery mode items that haven't been collected, hide location
           if (isMysteryMode) {
             locationName = "TBD";
-            address = undefined;
+            address = null;
             mapsUrl = null;
           }
           
@@ -380,12 +302,16 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                   
                   {/* Exclusive Item Badge */}
                   {(item.isExclusive === true) && (() => {
-                    const totalCollected = allCollections?.filter(c => c.itemId === item.id && c.photoStatus === 'approved').length || 0;
-                    const remaining = Math.max(0, (item.quantityAvailable || 1) - totalCollected);
+                    const quantityLeft = item.quantityAvailable 
+                      ? Math.max(0, item.quantityAvailable - (allCollections?.filter((c: any) => c.itemId === item.id).length || 0))
+                      : 0;
+                    
                     return (
-                      <div className="absolute top-2 left-2 bg-[#E7A74F] text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-                        <Star className="h-3 w-3 fill-white" />
-                        {remaining} left
+                      <div className="absolute top-2 left-2 bg-yellow-500 text-black rounded-full shadow-lg p-1 flex items-center justify-center">
+                        <Star className="h-4 w-4" />
+                        {item.quantityAvailable && (
+                          <span className="ml-1 text-xs font-bold">{quantityLeft}</span>
+                        )}
                       </div>
                     );
                   })()}
