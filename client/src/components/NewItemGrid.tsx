@@ -300,10 +300,10 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                       : 0;
                     
                     return (
-                      <div className="absolute top-2 left-2 bg-yellow-500 text-black rounded-full shadow-lg p-1 flex items-center justify-center">
-                        <Star className="h-4 w-4" />
+                      <div className="absolute top-2 left-2 bg-yellow-500 text-black rounded-full shadow-lg px-2 py-1 flex items-center justify-center">
+                        <Star className="h-3 w-3" />
                         {item.quantityAvailable && (
-                          <span className="ml-1 text-xs font-bold">{quantityLeft}</span>
+                          <span className="ml-1 text-xs font-bold">{quantityLeft} Remaining</span>
                         )}
                       </div>
                     );

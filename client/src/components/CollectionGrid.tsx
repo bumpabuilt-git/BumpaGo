@@ -387,7 +387,7 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
                     return (
                       <div className="absolute top-2 left-2 bg-[#E7A74F] text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
                         <Star className="h-3 w-3 fill-white" />
-                        {remaining} left
+                        {remaining} Remaining
                       </div>
                     );
                   })()}
