@@ -1147,6 +1147,7 @@ export class FirestoreStorage implements IStorage {
           status: data.status || (data.isActive !== false ? "active" : "inactive"),
           scheduledReleaseDate: data.scheduledReleaseDate || null,
           showLocationForScheduled: data.showLocationForScheduled || false,
+          mysteryMode: data.mysteryMode || false,
         };
         
         console.log("Firestore: Final mapped item:", JSON.stringify(itemWithAllFields, null, 2));
@@ -1281,6 +1282,7 @@ export class FirestoreStorage implements IStorage {
       isExclusive: itemData.isExclusive ?? false,
       quantityAvailable: itemData.quantityAvailable || null,
       showLocationForScheduled: (itemData as any).showLocationForScheduled || false,
+      mysteryMode: (itemData as any).mysteryMode || false,
       createdAt: new Date(),
     };
 
@@ -1323,7 +1325,8 @@ export class FirestoreStorage implements IStorage {
         quantityAvailable: data.quantityAvailable || null,
         scheduledReleaseDate: data.scheduledReleaseDate ? 
           (data.scheduledReleaseDate.toDate ? data.scheduledReleaseDate.toDate() : new Date(data.scheduledReleaseDate)) : null,
-        showLocationForScheduled: data.showLocationForScheduled || false
+        showLocationForScheduled: data.showLocationForScheduled || false,
+        mysteryMode: data.mysteryMode || false
       } as Item;
     } catch (error) {
       console.error(`Error updating item ${id}:`, error);

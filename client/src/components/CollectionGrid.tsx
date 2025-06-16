@@ -255,8 +255,18 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           // Check if item is scheduled and get countdown
           const isScheduled = item.status === "scheduled";
           
+          // Check if item is in mystery mode and not collected
+          const isMysteryMode = item.mysteryMode && !isCollected;
+          
           // For scheduled items, check showLocationForScheduled toggle
           if (isScheduled && !item.showLocationForScheduled) {
+            locationName = "TBD";
+            address = undefined;
+            mapsUrl = null;
+          }
+          
+          // For mystery mode items that haven't been collected, hide location details
+          if (isMysteryMode) {
             locationName = "TBD";
             address = undefined;
             mapsUrl = null;
@@ -275,8 +285,10 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           
           const countdown = useCountdown(scheduledDate);
           
-          // Get mystery name for scheduled items only when location toggle is off
-          const mysteryName = (isScheduled && !item.showLocationForScheduled) ? mysteryNames[index % mysteryNames.length] : item.name;
+          // Get mystery name for scheduled items or mystery mode items that haven't been collected
+          const mysteryName = (
+            (isScheduled && !item.showLocationForScheduled) || isMysteryMode
+          ) ? mysteryNames[index % mysteryNames.length] : item.name;
           
           // Debug logging for scheduled items and Test Schedule specifically
           if (item.name === "Dev Mystery Item" || item.status === "scheduled" || item.name === "Test Schedule") {
