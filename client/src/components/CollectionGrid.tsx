@@ -258,15 +258,8 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
           // Check if item is in mystery mode and not collected
           const isMysteryMode = item.mysteryMode && !isCollected;
           
-          // For scheduled items, check showLocationForScheduled toggle
-          if (isScheduled && !item.showLocationForScheduled) {
-            locationName = "TBD";
-            address = undefined;
-            mapsUrl = null;
-          }
-          
-          // For mystery mode items that haven't been collected, hide location details
-          if (isMysteryMode) {
+          // For both scheduled items and mystery mode items, check showLocationForScheduled toggle
+          if ((isScheduled || isMysteryMode) && !item.showLocationForScheduled) {
             locationName = "TBD";
             address = undefined;
             mapsUrl = null;
