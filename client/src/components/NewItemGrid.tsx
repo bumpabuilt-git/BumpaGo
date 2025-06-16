@@ -269,21 +269,6 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
           // Check if item is scheduled and get countdown
           const isScheduled = item.status === "scheduled";
           
-          // Determine location display based on scheduled status and toggle
-          let locationName = assignedLocation?.name || "Location TBD";
-          let address = formatAddress(assignedLocation);
-          let mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
-          
-          // For scheduled items, check showLocationForScheduled toggle
-          if (isScheduled && !item.showLocationForScheduled) {
-            locationName = "TBD";
-            address = undefined;
-            mapsUrl = null;
-          }
-          
-          // Get mystery name for scheduled items
-          const mysteryName = isScheduled ? mysteryNames[index % mysteryNames.length] : item.name;
-          
           const globalCollectionCount = getGlobalCollectionCount(item.id);
           
           // Check if this item is collected by the selected profile or by guest user
@@ -301,6 +286,31 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
               console.error('Error parsing guest collections:', error);
             }
           }
+          
+          // Check if item is in mystery mode and not collected by current profile
+          const isMysteryMode = item.mysteryMode && !isCollectedByProfile;
+          
+          // Determine location display based on scheduled status and toggle
+          let locationName = assignedLocation?.name || "Location TBD";
+          let address = formatAddress(assignedLocation);
+          let mapsUrl = address && locationName ? getGoogleMapsUrl(locationName, address) : null;
+          
+          // For scheduled items, check showLocationForScheduled toggle
+          if (isScheduled && !item.showLocationForScheduled) {
+            locationName = "TBD";
+            address = undefined;
+            mapsUrl = null;
+          }
+          
+          // For mystery mode items that haven't been collected, hide location
+          if (isMysteryMode) {
+            locationName = "TBD";
+            address = undefined;
+            mapsUrl = null;
+          }
+          
+          // Get mystery name for scheduled or mystery mode items
+          const mysteryName = (isScheduled || isMysteryMode) ? mysteryNames[index % mysteryNames.length] : item.name;
           
           return (
             <Card 
@@ -334,13 +344,15 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                 {/* Item image container */}
                 <div className="w-full aspect-[4/3] mb-2 overflow-hidden relative bg-white">
                   <div className={`w-full h-full ${!isCollectedByProfile ? 'grayscale' : ''}`}>
-                    {isScheduled ? (
-                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-purple-100 to-blue-100 p-4">
-                        <HelpCircle className="w-16 h-16 text-purple-600 mb-2" />
-                        <div className="text-center">
-                          <div className="text-xs font-bold text-purple-800 mb-1">Coming Soon!</div>
-                          <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} />
-                        </div>
+                    {(isScheduled || isMysteryMode) ? (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 p-4">
+                        <HelpCircle className="w-16 h-16 text-gray-400 mb-2" />
+                        {isScheduled && (
+                          <div className="text-center">
+                            <div className="text-xs font-bold text-gray-600 mb-1">Coming Soon!</div>
+                            <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} />
+                          </div>
+                        )}
                       </div>
                     ) : item.imageUrl ? (
                       <img
