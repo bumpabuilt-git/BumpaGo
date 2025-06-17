@@ -497,7 +497,17 @@ export default function CollectionConfirmationModal({
   });
 
   // Find the hunt for this specific item
-  const itemHunt = allHunts.find((hunt: Hunt) => hunt.id === item?.huntId);
+  // Convert both to strings to ensure proper comparison since IDs might be stored differently
+  const itemHunt = allHunts.find((hunt: Hunt) => String(hunt.id) === String(item?.huntId));
+  
+  // Debug logging for hunt lookup
+  console.log('Hunt lookup debug:', {
+    itemHuntId: item?.huntId,
+    itemHuntIdType: typeof item?.huntId,
+    allHuntsIds: allHunts.map(h => ({ id: h.id, type: typeof h.id, name: h.name })),
+    foundHunt: itemHunt,
+    huntName: itemHunt?.name
+  });
 
   // Calculate global collection count for this item
   const globalCollectionCount = item && allCollections.length > 0 ? 
