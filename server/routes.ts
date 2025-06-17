@@ -342,6 +342,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // ALL ADMIN ENDPOINTS - MUST BE FIRST FOR ROUTING PRIORITY
   // Hunt management endpoints
+  // Public hunts endpoint (for frontend components)
+  app.get("/api/hunts", async (req, res) => {
+    try {
+      const hunts = await storage.getAllHunts();
+      res.json(hunts);
+    } catch (error) {
+      console.error("Get hunts error:", error);
+      res.status(500).json({ message: "Failed to fetch hunts" });
+    }
+  });
+
   app.get("/api/admin/hunts", requireAdmin, async (req, res) => {
     try {
       console.log("Hunt API called - fetching hunts...");
