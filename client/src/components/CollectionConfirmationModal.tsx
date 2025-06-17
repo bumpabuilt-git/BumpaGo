@@ -753,14 +753,8 @@ export default function CollectionConfirmationModal({
                     </div>
                   ) : location && (
                     <div className="relative">
-                      <a 
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.name} ${location.street} ${location.city} ${location.state}`)}`}
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="block no-underline"
-                      >
-                        <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200 hover:border-[#173075] transition-colors">
-                          <div className="flex items-center gap-3">
+                      <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200">
+                        <div className="flex items-center gap-3">
                           <div className="flex-shrink-0">
                             {location.logoUrl ? (
                               <img 
@@ -775,18 +769,32 @@ export default function CollectionConfirmationModal({
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-bold text-black text-base leading-tight mb-1">{location.name}</h3>
-                            <p className="text-gray-600 text-xs leading-tight">{location.street}, {location.city}, {location.state}</p>
+                            <a 
+                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.name} ${location.street} ${location.city} ${location.state}`)}`}
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="block no-underline hover:text-[#173075]"
+                            >
+                              <h3 className="font-bold text-black text-base leading-tight mb-1">{location.name}</h3>
+                              <p className="text-gray-600 text-xs leading-tight">{location.street}, {location.city}, {location.state}</p>
+                            </a>
                             {location.phoneNumber && (
                               <p className="text-gray-600 text-xs leading-tight">{location.phoneNumber}</p>
                             )}
                             {location.website && (
-                              <p className="text-[#173075] text-xs leading-tight hover:underline">{location.website.replace(/^https?:\/\//, '')}</p>
+                              <a 
+                                href={location.website.startsWith('http') ? location.website : `https://${location.website}`}
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-[#173075] text-xs leading-tight hover:underline block"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {location.website.replace(/^https?:\/\//, '')}
+                              </a>
                             )}
                           </div>
-                          </div>
                         </div>
-                      </a>
+                      </div>
                     </div>
                   )}
 
