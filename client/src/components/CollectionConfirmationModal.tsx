@@ -496,8 +496,8 @@ export default function CollectionConfirmationModal({
     enabled: !!item
   });
 
-  // Find the active hunt for this item
-  const activeHunt = allHunts.find((hunt: Hunt) => hunt.id === item?.huntId);
+  // Find the hunt for this specific item
+  const itemHunt = allHunts.find((hunt: Hunt) => hunt.id === item?.huntId);
 
   // Calculate global collection count for this item
   const globalCollectionCount = item && allCollections.length > 0 ? 
@@ -789,7 +789,7 @@ export default function CollectionConfirmationModal({
 
                   {/* Hunt Banner */}
                   <div className="bg-[#e7a74f] text-[#173075] text-center py-2 px-4 border border-[#173075] mt-2 font-bold text-lg">
-                    The {activeHunt?.name || "Scoop and Seek"} Collection
+                    The {itemHunt?.name || "Scoop and Seek"} Collection
                   </div>
                 </div>
               </div>
