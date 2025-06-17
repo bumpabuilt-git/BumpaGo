@@ -498,8 +498,15 @@ export default function CollectionConfirmationModal({
   // Find the hunt for this specific item using the item's huntId
   const itemHunt = allHunts.find((hunt: Hunt) => hunt.id === item?.huntId);
   
+  // Debug the hunt lookup to understand the issue
+  console.log('Hunt lookup:', {
+    itemHuntId: item?.huntId,
+    allHunts: allHunts.map(h => ({ id: h.id, name: h.name })),
+    foundHunt: itemHunt
+  });
+  
   // Get the hunt name - use the specific item's hunt, not any "active" hunt
-  const huntName = itemHunt?.name || "Unknown Collection";
+  const huntName = itemHunt?.name || "Unknown";
 
   // Calculate global collection count for this item
   const globalCollectionCount = item && allCollections.length > 0 ? 
