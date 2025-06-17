@@ -492,22 +492,14 @@ export default function CollectionConfirmationModal({
 
   // Get hunt data to show hunt name in banner
   const { data: allHunts = [] } = useQuery<Hunt[]>({
-    queryKey: ['/api/hunts'],
-    enabled: !!item
+    queryKey: ['/api/hunts']
   });
 
-  // Find the hunt for this specific item
-  // Convert both to strings to ensure proper comparison since IDs might be stored differently
-  const itemHunt = allHunts.find((hunt: Hunt) => String(hunt.id) === String(item?.huntId));
+  // Find the hunt for this specific item using the item's huntId
+  const itemHunt = allHunts.find((hunt: Hunt) => hunt.id === item?.huntId);
   
-  // Debug logging for hunt lookup
-  console.log('Hunt lookup debug:', {
-    itemHuntId: item?.huntId,
-    itemHuntIdType: typeof item?.huntId,
-    allHuntsIds: allHunts.map(h => ({ id: h.id, type: typeof h.id, name: h.name })),
-    foundHunt: itemHunt,
-    huntName: itemHunt?.name
-  });
+  // Get the hunt name - use the specific item's hunt, not any "active" hunt
+  const huntName = itemHunt?.name || "Unknown Collection";
 
   // Calculate global collection count for this item
   const globalCollectionCount = item && allCollections.length > 0 ? 
@@ -799,7 +791,7 @@ export default function CollectionConfirmationModal({
 
                   {/* Hunt Banner */}
                   <div className="bg-[#e7a74f] text-[#173075] text-center py-2 px-4 border border-[#173075] mt-2 font-bold text-lg">
-                    The {itemHunt?.name || "Scoop and Seek"} Collection
+                    The {huntName} Collection
                   </div>
                 </div>
               </div>
