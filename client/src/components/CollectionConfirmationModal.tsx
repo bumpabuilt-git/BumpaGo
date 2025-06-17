@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X, Search, User, Plus, Clock, HelpCircle } from "lucide-react";
+import { X, Search, User, Plus, Clock, HelpCircle, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -770,7 +770,7 @@ export default function CollectionConfirmationModal({
                               />
                             ) : (
                               <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
-                                <span className="text-gray-400 text-xs">Logo</span>
+                                <MapPin className="w-6 h-6 text-gray-400" />
                               </div>
                             )}
                           </div>
