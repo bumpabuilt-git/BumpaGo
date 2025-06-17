@@ -490,9 +490,9 @@ export default function CollectionConfirmationModal({
     enabled: !!item
   });
 
-  // Get hunt data to show hunt name in banner
+  // Get hunt data to show hunt name in banner (using same endpoint as dashboard)
   const { data: allHunts = [], isLoading: huntsLoading } = useQuery<Hunt[]>({
-    queryKey: ['/api/hunts']
+    queryKey: ['/api/admin/hunts']
   });
 
   // Find the hunt for this specific item using the item's huntId
