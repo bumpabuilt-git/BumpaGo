@@ -187,6 +187,8 @@ export default function ManageHunts() {
       startDate: hunt.startDate ? new Date(hunt.startDate).toISOString().split('T')[0] : "",
       endDate: hunt.endDate ? new Date(hunt.endDate).toISOString().split('T')[0] : "",
       showNameOnBanner: hunt.showNameOnBanner ?? true,
+      hasGrandPrize: hunt.hasGrandPrize ?? true,
+      grandPrizeDescription: hunt.grandPrizeDescription ?? "",
     });
     setShowEditDialog(true);
   };
@@ -365,6 +367,46 @@ export default function ManageHunts() {
                     )}
                   />
 
+                  <FormField
+                    control={form.control}
+                    name="hasGrandPrize"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">Grand Prize Enabled</FormLabel>
+                          <div className="text-sm text-muted-foreground">
+                            Enable grand prize raffle entries for collection completion
+                          </div>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
+                  {form.watch("hasGrandPrize") && (
+                    <FormField
+                      control={form.control}
+                      name="grandPrizeDescription"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Grand Prize Description</FormLabel>
+                          <FormControl>
+                            <Textarea 
+                              placeholder="Describe the grand prize (required when grand prize is enabled)..." 
+                              {...field} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+
                   <div className="flex justify-end gap-2">
                     <Button
                       type="button"
@@ -464,6 +506,17 @@ export default function ManageHunts() {
                   <div>
                     <span className="font-medium">Created:</span> {new Date(hunt.createdAt).toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
                   </div>
+                  <div>
+                    <span className="font-medium">Grand Prize:</span> 
+                    <span className={hunt.hasGrandPrize ? "text-green-600" : "text-gray-400"}>
+                      {hunt.hasGrandPrize ? " Enabled" : " Disabled"}
+                    </span>
+                  </div>
+                  {hunt.hasGrandPrize && hunt.grandPrizeDescription && (
+                    <div className="text-xs text-gray-600 dark:text-gray-400 italic line-clamp-1">
+                      "{hunt.grandPrizeDescription}"
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
