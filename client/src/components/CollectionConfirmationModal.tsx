@@ -636,13 +636,13 @@ export default function CollectionConfirmationModal({
                         className="object-contain logo-small"
                       />
                       <div>
-                        <h2 className="text-black font-bold leading-tight">
+                        <h2 className="text-black font-bold leading-tight text-sm">
                           {(isScheduled || isMysteryMode) ? "????" : item.name}
                         </h2>
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
-                      <span className="text-black font-bold collection-count">{globalCollectionCount}</span>
+                      <span className="text-black font-bold collection-count text-sm">{globalCollectionCount}</span>
                       <Search className="text-[#173075] icon-small" />
                     </div>
                   </div>
