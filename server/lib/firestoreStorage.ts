@@ -2436,40 +2436,50 @@ export class FirestoreStorage implements IStorage {
       if (referrerData && referrerData.currentHunt) {
         console.log("Firestore: Referrer has currentHunt:", referrerData.currentHunt);
         
-        // Get referrer's profiles and find the first one
-        const profilesSnapshot = await collections.profiles
-          .where('userId', '==', referrerUserId)
-          .get();
+        // Check if the hunt has grand prizes enabled before creating raffle entry
+        const huntDoc = await collections.hunts.doc(referrerData.currentHunt.toString()).get();
+        const huntData = huntDoc.data();
         
-        console.log("Firestore: Profiles query result - empty:", profilesSnapshot.empty, "size:", profilesSnapshot.size);
-        
-        if (!profilesSnapshot.empty) {
-          // Sort profiles by createdAt and get the first one
-          const profiles = profilesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-          profiles.sort((a, b) => a.createdAt.toMillis() - b.createdAt.toMillis());
-          const profileData = profiles[0];
-          console.log("Firestore: First profile data:", profileData);
+        if (huntData && huntData.hasGrandPrize) {
+          console.log("Firestore: Hunt has grand prize enabled, proceeding with raffle entry creation");
           
-          console.log("Firestore: Creating raffle entry with data:", {
-            profileId: profileData.id,
-            huntId: referrerData.currentHunt,
-            entryType: 'referral',
-            validated: true
-          });
+          // Get referrer's profiles and find the first one
+          const profilesSnapshot = await collections.profiles
+            .where('userId', '==', referrerUserId)
+            .get();
           
-          // Create bonus raffle entry with huntId
-          const raffleEntryRef = await collections.raffleEntries.add({
-            profileId: profileData.id,
-            huntId: referrerData.currentHunt,
-            entryType: 'referral',
-            validated: true,
-            timestamp: FieldValue.serverTimestamp()
-          });
+          console.log("Firestore: Profiles query result - empty:", profilesSnapshot.empty, "size:", profilesSnapshot.size);
           
-          console.log("Firestore: Successfully added raffle entry with ID:", raffleEntryRef.id);
-          console.log("Firestore: Added bonus raffle entry for referrer profile:", profileData.id, "in hunt:", referrerData.currentHunt);
+          if (!profilesSnapshot.empty) {
+            // Sort profiles by createdAt and get the first one
+            const profiles = profilesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            profiles.sort((a, b) => a.createdAt.toMillis() - b.createdAt.toMillis());
+            const profileData = profiles[0];
+            console.log("Firestore: First profile data:", profileData);
+            
+            console.log("Firestore: Creating raffle entry with data:", {
+              profileId: profileData.id,
+              huntId: referrerData.currentHunt,
+              entryType: 'referral',
+              validated: true
+            });
+            
+            // Create bonus raffle entry with huntId
+            const raffleEntryRef = await collections.raffleEntries.add({
+              profileId: profileData.id,
+              huntId: referrerData.currentHunt,
+              entryType: 'referral',
+              validated: true,
+              timestamp: FieldValue.serverTimestamp()
+            });
+            
+            console.log("Firestore: Successfully added raffle entry with ID:", raffleEntryRef.id);
+            console.log("Firestore: Added bonus raffle entry for referrer profile:", profileData.id, "in hunt:", referrerData.currentHunt);
+          } else {
+            console.log("Firestore: No profiles found for referrer userId:", referrerUserId);
+          }
         } else {
-          console.log("Firestore: No profiles found for referrer userId:", referrerUserId);
+          console.log("Firestore: Skipping raffle entry creation - Grand prize disabled for hunt:", referrerData.currentHunt);
         }
       } else {
         console.log("Firestore: Referrer has no current hunt, cannot create raffle entry");

@@ -125,6 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 18, 2025: Fixed critical grand prize system bug preventing proper raffle entry control
+  - Identified and resolved raffle entries being created regardless of hunt's hasGrandPrize setting
+  - Added grand prize validation checks in both hunt completion endpoint (/api/hunt/complete) and referral system
+  - Collection completion and referral bonus entries now only created when hunt has grand prizes enabled
+  - System now properly respects admin-controlled grand prize settings for each hunt
+  - Added comprehensive logging to track raffle entry creation decisions based on grand prize status
 - June 18, 2025: Implemented comprehensive hunt date validation for collection prevention
   - Added frontend hunt date checking in CollectionConfirmationModal to prevent collection attempts outside hunt date ranges
   - Collection button now shows "Collection Not Started" or "Collection Ended" with descriptive text instead of allowing failed submissions
