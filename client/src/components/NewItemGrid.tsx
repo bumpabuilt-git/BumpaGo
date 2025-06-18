@@ -18,7 +18,8 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
     minutes: number;
     seconds: number;
     isExpired: boolean;
-  }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
+    totalHoursRemaining: number;
+  }>({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false, totalHoursRemaining: 0 });
 
   useEffect(() => {
     if (!scheduledReleaseDate) return;
@@ -42,7 +43,7 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
       const difference = easternTarget.getTime() - easternNow.getTime();
 
       if (difference <= 0) {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true, totalHoursRemaining: 0 });
         // Use sessionStorage to prevent multiple refreshes
         const refreshKey = `refresh_${scheduledReleaseDate._seconds || targetDate.getTime()}`;
         if (!sessionStorage.getItem(refreshKey)) {
@@ -52,12 +53,13 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
         return;
       }
 
+      const totalHoursRemaining = difference / (1000 * 60 * 60);
       const days = Math.floor(difference / (1000 * 60 * 60 * 24));
       const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
       const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
       const seconds = Math.floor((difference % (1000 * 60)) / 1000);
 
-      setTimeLeft({ days, hours, minutes, seconds, isExpired: false });
+      setTimeLeft({ days, hours, minutes, seconds, isExpired: false, totalHoursRemaining });
     };
 
     calculateTimeLeft();
@@ -70,6 +72,33 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
     return null;
   }
 
+  // If more than 12 hours remaining, show release date/time instead of countdown
+  if (timeLeft.totalHoursRemaining > 12) {
+    // Handle Firebase Timestamp conversion for display
+    let targetDate: Date;
+    if (scheduledReleaseDate._seconds) {
+      targetDate = new Date(scheduledReleaseDate._seconds * 1000);
+    } else {
+      targetDate = new Date(scheduledReleaseDate);
+    }
+
+    const releaseDateTime = targetDate.toLocaleString("en-US", {
+      timeZone: "America/New_York",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true
+    });
+
+    return (
+      <div className="text-xs text-purple-600 font-medium">
+        Releases {releaseDateTime} ET
+      </div>
+    );
+  }
+
+  // Show countdown for 12 hours or less
   return (
     <div className="text-xs text-purple-600 font-medium">
       {timeLeft.days > 0 && `${timeLeft.days}d `}

@@ -125,6 +125,11 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 18, 2025: Enhanced scheduled item display to show release date/time instead of countdown when more than 12 hours remain
+  - Modified CountdownTimer component to calculate total hours remaining
+  - Items with >12 hours show "Releases Jun 22, 4:00 PM ET" format for better user experience
+  - Items with ≤12 hours continue to show familiar countdown timer (days, hours, minutes, seconds)
+  - All time calculations and displays use Eastern Time consistently
 - June 18, 2025: Implemented smart exclusive item visibility filtering in dashboard grid
   - Hidden exclusive items with 0 remaining quantity from profiles that haven't collected them
   - Profiles who collected items before they sold out continue to see them in their collection view
