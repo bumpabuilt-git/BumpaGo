@@ -84,6 +84,7 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
 
     const releaseDateTime = targetDate.toLocaleString("en-US", {
       timeZone: "America/New_York",
+      weekday: "long",
       month: "short",
       day: "numeric",
       hour: "numeric",
@@ -93,7 +94,7 @@ function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any })
 
     return (
       <div className="text-xs text-purple-600 font-medium">
-        Releases {releaseDateTime} ET
+        {releaseDateTime} ET
       </div>
     );
   }
