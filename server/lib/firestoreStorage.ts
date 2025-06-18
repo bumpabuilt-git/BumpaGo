@@ -1084,10 +1084,10 @@ export class FirestoreStorage implements IStorage {
     
     // Handle null values - use FieldValue.delete() to actually remove fields
     if (updates.startDate === null) {
-      firestoreUpdates.startDate = adminDb.FieldValue.delete();
+      firestoreUpdates.startDate = FieldValue.delete();
     }
     if (updates.endDate === null) {
-      firestoreUpdates.endDate = adminDb.FieldValue.delete();
+      firestoreUpdates.endDate = FieldValue.delete();
     }
     
     console.log("Firestore: Prepared updates with null handling:", firestoreUpdates);

@@ -294,7 +294,7 @@ export default function ManageHunts() {
                         <FormItem>
                           <FormLabel>End Date (Optional)</FormLabel>
                           <FormControl>
-                            <Input type="date" {...field} />
+                            <Input type="date" {...field} value={field.value || ""} />
                           </FormControl>
                           <div className="text-sm text-muted-foreground">
                             Leave empty for ongoing collections
@@ -544,7 +544,7 @@ export default function ManageHunts() {
                       <FormItem>
                         <FormLabel>Start Date</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <Input type="date" {...field} value={field.value || ""} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -558,7 +558,7 @@ export default function ManageHunts() {
                       <FormItem>
                         <FormLabel>End Date</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <Input type="date" {...field} value={field.value || ""} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
