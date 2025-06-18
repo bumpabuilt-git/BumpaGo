@@ -273,10 +273,13 @@ export default function ManageHunts() {
                       name="startDate"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Start Date</FormLabel>
+                          <FormLabel>Start Date (Optional)</FormLabel>
                           <FormControl>
                             <Input type="date" {...field} />
                           </FormControl>
+                          <div className="text-sm text-muted-foreground">
+                            Leave empty for ongoing collections
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -287,10 +290,13 @@ export default function ManageHunts() {
                       name="endDate"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>End Date</FormLabel>
+                          <FormLabel>End Date (Optional)</FormLabel>
                           <FormControl>
                             <Input type="date" {...field} />
                           </FormControl>
+                          <div className="text-sm text-muted-foreground">
+                            Leave empty for ongoing collections
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -422,16 +428,21 @@ export default function ManageHunts() {
                 <div className="space-y-2 text-xs text-gray-500">
                   {hunt.startDate && (
                     <div>
-                      <span className="font-medium">Start:</span> {new Date(hunt.startDate).toLocaleDateString('en-US', { timeZone: 'UTC' })}
+                      <span className="font-medium">Start:</span> {new Date(hunt.startDate).toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
                     </div>
                   )}
                   {hunt.endDate && (
                     <div>
-                      <span className="font-medium">End:</span> {new Date(hunt.endDate).toLocaleDateString('en-US', { timeZone: 'UTC' })}
+                      <span className="font-medium">End:</span> {new Date(hunt.endDate).toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
+                    </div>
+                  )}
+                  {!hunt.startDate && !hunt.endDate && (
+                    <div>
+                      <span className="font-medium text-green-600">Ongoing Collection</span>
                     </div>
                   )}
                   <div>
-                    <span className="font-medium">Created:</span> {new Date(hunt.createdAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
+                    <span className="font-medium">Created:</span> {new Date(hunt.createdAt).toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
                   </div>
                 </div>
               </CardContent>
