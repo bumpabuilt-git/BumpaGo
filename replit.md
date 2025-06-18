@@ -125,6 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 18, 2025: Enhanced hunt description display by moving it inside countdown banner below countdown text
+  - Repositioned hunt description from separate section into countdown banner for better integration
+  - Description now appears below countdown text with smaller font and normal weight for visual hierarchy
+  - Maintains same blue background (#b2dcf6) as countdown banner for visual cohesion
+  - Only displays when hunt has description, avoiding empty space in banner
+  - Provides better user experience with consolidated information display
 - June 18, 2025: Implemented ongoing collection completion prevention system
   - Updated frontend completion logic in NewDashboard to skip ongoing collections (hunts without end dates)
   - Modified backend hunt completion endpoint to reject completion requests for ongoing collections

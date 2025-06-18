@@ -525,32 +525,66 @@ export default function NewDashboard() {
     <Layout>
       <NewDashboardBanner huntId={currentHuntId} />
       
-      {/* Hunt Description */}
-      {currentHunt && currentHunt.description && (
-        <div className="bg-white px-4 py-6 border-b border-gray-200">
-          <div className="container mx-auto max-w-4xl">
-            <p className="text-gray-700 text-base leading-relaxed text-center">
-              {currentHunt.description}
-            </p>
-          </div>
-        </div>
-      )}
-      
       {/* Collection Countdown Banner */}
       {currentHunt && (
         <div className="py-3 px-4 text-center font-medium text-gray-800" style={{ backgroundColor: '#b2dcf6' }}>
-          {(() => {
-            const now = new Date();
-            
-            // Handle hunts without dates - show "Ongoing Collection"
-            if (!currentHunt.startDate && !currentHunt.endDate) {
-              return "Ongoing Collection";
-            }
-            
-            // Handle hunts with only start date or only end date
-            if (!currentHunt.startDate && currentHunt.endDate) {
+          <div>
+            {(() => {
+              const now = new Date();
+              
+              // Handle hunts without dates - show "Ongoing Collection"
+              if (!currentHunt.startDate && !currentHunt.endDate) {
+                return "Ongoing Collection";
+              }
+              
+              // Handle hunts with only start date or only end date
+              if (!currentHunt.startDate && currentHunt.endDate) {
+                const endDate = new Date(currentHunt.endDate);
+                if (endDate > now) {
+                  const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                  if (daysLeft === 1) {
+                    return "Last day to collect!";
+                  } else {
+                    return `${daysLeft} days left to collect!`;
+                  }
+                } else {
+                  return `Ended on ${endDate.toLocaleDateString('en-US', { 
+                    timeZone: 'America/New_York',
+                    month: 'long', 
+                    day: 'numeric', 
+                    year: 'numeric' 
+                  })}`;
+                }
+              }
+              
+              if (currentHunt.startDate && !currentHunt.endDate) {
+                const startDate = new Date(currentHunt.startDate);
+                if (startDate > now) {
+                  return `Starts on ${startDate.toLocaleDateString('en-US', { 
+                    timeZone: 'America/New_York',
+                    month: 'long', 
+                    day: 'numeric', 
+                    year: 'numeric' 
+                  })}`;
+                } else {
+                  return "Ongoing Collection";
+                }
+              }
+              
+              // Handle hunts with both start and end dates
+              const startDate = new Date(currentHunt.startDate);
               const endDate = new Date(currentHunt.endDate);
-              if (endDate > now) {
+
+              if (startDate > now) {
+                // Not started yet
+                return `Starts on ${startDate.toLocaleDateString('en-US', { 
+                  timeZone: 'America/New_York',
+                  month: 'long', 
+                  day: 'numeric', 
+                  year: 'numeric' 
+                })}`;
+              } else if (endDate > now) {
+                // Active - show days left
                 const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
                 if (daysLeft === 1) {
                   return "Last day to collect!";
@@ -558,6 +592,7 @@ export default function NewDashboard() {
                   return `${daysLeft} days left to collect!`;
                 }
               } else {
+                // Ended
                 return `Ended on ${endDate.toLocaleDateString('en-US', { 
                   timeZone: 'America/New_York',
                   month: 'long', 
@@ -565,52 +600,15 @@ export default function NewDashboard() {
                   year: 'numeric' 
                 })}`;
               }
-            }
-            
-            if (currentHunt.startDate && !currentHunt.endDate) {
-              const startDate = new Date(currentHunt.startDate);
-              if (startDate > now) {
-                return `Starts on ${startDate.toLocaleDateString('en-US', { 
-                  timeZone: 'America/New_York',
-                  month: 'long', 
-                  day: 'numeric', 
-                  year: 'numeric' 
-                })}`;
-              } else {
-                return "Ongoing Collection";
-              }
-            }
-            
-            // Handle hunts with both start and end dates
-            const startDate = new Date(currentHunt.startDate);
-            const endDate = new Date(currentHunt.endDate);
-
-            if (startDate > now) {
-              // Not started yet
-              return `Starts on ${startDate.toLocaleDateString('en-US', { 
-                timeZone: 'America/New_York',
-                month: 'long', 
-                day: 'numeric', 
-                year: 'numeric' 
-              })}`;
-            } else if (endDate > now) {
-              // Active - show days left
-              const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-              if (daysLeft === 1) {
-                return "Last day to collect!";
-              } else {
-                return `${daysLeft} days left to collect!`;
-              }
-            } else {
-              // Ended
-              return `Ended on ${endDate.toLocaleDateString('en-US', { 
-                timeZone: 'America/New_York',
-                month: 'long', 
-                day: 'numeric', 
-                year: 'numeric' 
-              })}`;
-            }
-          })()}
+            })()}
+          </div>
+          
+          {/* Hunt Description below countdown text */}
+          {currentHunt.description && (
+            <div className="mt-2 text-sm font-normal text-gray-700 max-w-4xl mx-auto">
+              {currentHunt.description}
+            </div>
+          )}
         </div>
       )}
       
