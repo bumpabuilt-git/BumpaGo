@@ -139,13 +139,14 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
               Congratulations! You've completed the {activeHunt?.name || 'collection'} collection!
             </p>
             
-
-            
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
-              <p className="text-blue-800 font-semibold text-sm">
-                Bring your collection to Bumpa Built by {formatEndDate(activeHunt?.endDate)} to enter the Grand Prize drawing!
-              </p>
-            </div>
+            {/* Only show validation section if hunt has grand prize */}
+            {activeHunt?.hasGrandPrize && (
+              <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+                <p className="text-blue-800 font-semibold text-sm">
+                  Bring your collection to Bumpa Built by {formatEndDate(activeHunt?.endDate)} to enter the Grand Prize drawing!
+                </p>
+              </div>
+            )}
             
             <Button
               onClick={onClose}
