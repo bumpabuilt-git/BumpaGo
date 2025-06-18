@@ -21,14 +21,20 @@ export default function NewDashboardBanner({ huntId }: NewDashboardBannerProps) 
     
     const now = new Date();
     const activeHunts = hunts.filter((hunt: any) => {
+      // If hunt has no end date, it's an ongoing collection
+      if (!hunt.endDate) return true;
+      
       const endDate = new Date(hunt.endDate);
       return endDate > now;
     });
     
     if (activeHunts.length === 0) return null;
     
-    // Sort by start date (earliest first)
+    // Sort by start date (earliest first), handle null start dates
     activeHunts.sort((a: any, b: any) => {
+      if (!a.startDate && !b.startDate) return 0;
+      if (!a.startDate) return 1; // No start date goes to end
+      if (!b.startDate) return -1; // No start date goes to end
       return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
     });
     

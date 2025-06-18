@@ -36,8 +36,8 @@ interface HuntFormData {
   name: string;
   description: string;
   isActive: boolean;
-  startDate: string;
-  endDate: string;
+  startDate?: string;
+  endDate?: string;
   bannerImageUrl?: string;
   bannerImagePath?: string;
   showNameOnBanner: boolean;
@@ -47,8 +47,8 @@ const huntFormSchema = z.object({
   name: z.string().min(1, "Hunt name is required"),
   description: z.string().min(1, "Description is required"),
   isActive: z.boolean(),
-  startDate: z.string().min(1, "Start date is required"),
-  endDate: z.string().min(1, "End date is required"),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
   showNameOnBanner: z.boolean(),
 });
 
@@ -143,6 +143,8 @@ export default function ManageHunts() {
   const handleSubmit = (data: HuntFormData) => {
     const huntData = {
       ...data,
+      startDate: data.startDate && data.startDate.trim() !== "" ? data.startDate : undefined,
+      endDate: data.endDate && data.endDate.trim() !== "" ? data.endDate : undefined,
       bannerImageUrl: bannerImageUrl || undefined,
       bannerImagePath: bannerImagePath || undefined,
     };
