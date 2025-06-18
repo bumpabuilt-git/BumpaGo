@@ -125,6 +125,15 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 18, 2025: Applied markdown link parsing to all hunt description displays throughout dashboard
+  - Added markdown link support to "other active collections" section hunt descriptions
+  - Added markdown link support to "past collections" section hunt descriptions  
+  - All hunt description displays now consistently support [Link Text](https://example.com) syntax
+  - Ensures clickable links work everywhere hunt descriptions appear in the app
+- June 18, 2025: Added smooth scroll-to-top functionality when switching collections
+  - Enhanced changeCurrentCollection function to scroll to top of page with smooth animation
+  - Improves user experience when clicking on other collection buttons at bottom of dashboard
+  - Users can immediately see the new collection banner and items after switching
 - June 18, 2025: Enhanced hunt description display by moving it inside countdown banner below countdown text
   - Repositioned hunt description from separate section into countdown banner for better integration
   - Description now appears below countdown text with smaller font and normal weight for visual hierarchy

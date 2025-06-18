@@ -340,6 +340,8 @@ export default function NewDashboard() {
     const newUrl = new URL(window.location.href);
     newUrl.searchParams.set('hunt', huntId.toString());
     window.history.pushState({}, '', newUrl.toString());
+    // Scroll to top of page to show the new collection
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleItemClick = (item: any, location: any) => {
@@ -748,7 +750,7 @@ export default function NewDashboard() {
                       </div>
                       <div>
                         <h4 className="font-medium text-gray-900">{hunt.name}</h4>
-                        <p className="text-sm text-gray-600">{hunt.description}</p>
+                        <p className="text-sm text-gray-600">{parseMarkdownLinks(hunt.description)}</p>
                         {(() => {
                           const now = new Date();
                           
@@ -879,7 +881,7 @@ export default function NewDashboard() {
                       </div>
                       <div>
                         <h4 className="font-medium text-gray-900">{hunt.name}</h4>
-                        <p className="text-sm text-gray-600">{hunt.description}</p>
+                        <p className="text-sm text-gray-600">{parseMarkdownLinks(hunt.description)}</p>
                         <p className="text-xs text-gray-500 font-medium">
                           Ended on {new Date(hunt.endDate).toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
                         </p>
