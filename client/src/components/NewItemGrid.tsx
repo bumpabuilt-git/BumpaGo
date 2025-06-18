@@ -138,7 +138,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
 
   // Filter items based on huntId (if provided) or active hunt
   const targetHuntId = huntId || activeHunt?.id;
-  const filteredItems = items && Array.isArray(items) ? items.filter((item: any) => item.huntId === targetHuntId && (item.status === "active" || item.mysteryMode)) : [];
+  const filteredItems = items && Array.isArray(items) ? items.filter((item: any) => item.huntId === targetHuntId && (item.status === "active" || item.status === "scheduled" || item.mysteryMode)) : [];
 
   // Helper function to get assigned location for an item
   const getAssignedLocation = (item: any) => {
