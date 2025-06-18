@@ -282,14 +282,20 @@ export default function NewDashboard() {
     
     const now = new Date();
     const activeHunts = hunts.filter((hunt: any) => {
+      // If hunt has no end date, it's an ongoing collection
+      if (!hunt.endDate) return true;
+      
       const endDate = new Date(hunt.endDate);
       return endDate > now;
     });
     
     if (activeHunts.length === 0) return null;
     
-    // Sort by start date (earliest first)
+    // Sort by start date (earliest first), handle null start dates
     activeHunts.sort((a: any, b: any) => {
+      if (!a.startDate && !b.startDate) return 0;
+      if (!a.startDate) return 1; // No start date goes to end
+      if (!b.startDate) return -1; // No start date goes to end
       return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
     });
     
@@ -518,13 +524,54 @@ export default function NewDashboard() {
         <div className="py-3 px-4 text-center font-medium text-gray-800" style={{ backgroundColor: '#b2dcf6' }}>
           {(() => {
             const now = new Date();
+            
+            // Handle hunts without dates - show "Ongoing Collection"
+            if (!currentHunt.startDate && !currentHunt.endDate) {
+              return "Ongoing Collection";
+            }
+            
+            // Handle hunts with only start date or only end date
+            if (!currentHunt.startDate && currentHunt.endDate) {
+              const endDate = new Date(currentHunt.endDate);
+              if (endDate > now) {
+                const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                if (daysLeft === 1) {
+                  return "Last day to collect!";
+                } else {
+                  return `${daysLeft} days left to collect!`;
+                }
+              } else {
+                return `Ended on ${endDate.toLocaleDateString('en-US', { 
+                  timeZone: 'America/New_York',
+                  month: 'long', 
+                  day: 'numeric', 
+                  year: 'numeric' 
+                })}`;
+              }
+            }
+            
+            if (currentHunt.startDate && !currentHunt.endDate) {
+              const startDate = new Date(currentHunt.startDate);
+              if (startDate > now) {
+                return `Starts on ${startDate.toLocaleDateString('en-US', { 
+                  timeZone: 'America/New_York',
+                  month: 'long', 
+                  day: 'numeric', 
+                  year: 'numeric' 
+                })}`;
+              } else {
+                return "Ongoing Collection";
+              }
+            }
+            
+            // Handle hunts with both start and end dates
             const startDate = new Date(currentHunt.startDate);
             const endDate = new Date(currentHunt.endDate);
 
             if (startDate > now) {
               // Not started yet
               return `Starts on ${startDate.toLocaleDateString('en-US', { 
-                timeZone: 'UTC',
+                timeZone: 'America/New_York',
                 month: 'long', 
                 day: 'numeric', 
                 year: 'numeric' 
@@ -540,7 +587,7 @@ export default function NewDashboard() {
             } else {
               // Ended
               return `Ended on ${endDate.toLocaleDateString('en-US', { 
-                timeZone: 'UTC',
+                timeZone: 'America/New_York',
                 month: 'long', 
                 day: 'numeric', 
                 year: 'numeric' 
@@ -649,6 +696,9 @@ export default function NewDashboard() {
       {(() => {
         const now = new Date();
         const otherActiveHunts = hunts?.filter((hunt: any) => {
+          // If hunt has no end date, it's an ongoing collection
+          if (!hunt.endDate) return hunt.isActive && hunt.id !== currentHuntId;
+          
           const endDate = new Date(hunt.endDate);
           return hunt.isActive && endDate > now && hunt.id !== currentHuntId;
         }) || [];
@@ -685,6 +735,55 @@ export default function NewDashboard() {
                         <p className="text-sm text-gray-600">{hunt.description}</p>
                         {(() => {
                           const now = new Date();
+                          
+                          // Handle hunts without dates - show "Ongoing"
+                          if (!hunt.startDate && !hunt.endDate) {
+                            return (
+                              <p className="text-xs text-green-600 font-medium">
+                                Ongoing Collection
+                              </p>
+                            );
+                          }
+                          
+                          // Handle hunts with only end date
+                          if (!hunt.startDate && hunt.endDate) {
+                            const endDate = new Date(hunt.endDate);
+                            if (endDate > now) {
+                              const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                              return (
+                                <p className="text-xs text-green-600 font-medium">
+                                  Ends in {daysLeft} day{daysLeft !== 1 ? 's' : ''}
+                                </p>
+                              );
+                            } else {
+                              return (
+                                <p className="text-xs text-gray-500 font-medium">
+                                  Ended on {endDate.toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
+                                </p>
+                              );
+                            }
+                          }
+                          
+                          // Handle hunts with only start date
+                          if (hunt.startDate && !hunt.endDate) {
+                            const startDate = new Date(hunt.startDate);
+                            if (startDate > now) {
+                              const daysUntilStart = Math.ceil((startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                              return (
+                                <p className="text-xs text-blue-600 font-medium">
+                                  Starts in {daysUntilStart} day{daysUntilStart !== 1 ? 's' : ''}
+                                </p>
+                              );
+                            } else {
+                              return (
+                                <p className="text-xs text-green-600 font-medium">
+                                  Ongoing Collection
+                                </p>
+                              );
+                            }
+                          }
+                          
+                          // Handle hunts with both start and end dates
                           const startDate = new Date(hunt.startDate);
                           const endDate = new Date(hunt.endDate);
                           
@@ -708,7 +807,7 @@ export default function NewDashboard() {
                             // Past
                             return (
                               <p className="text-xs text-gray-500 font-medium">
-                                Ended on {endDate.toLocaleDateString('en-US', { timeZone: 'UTC' })}
+                                Ended on {endDate.toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
                               </p>
                             );
                           }
@@ -728,6 +827,9 @@ export default function NewDashboard() {
       {(() => {
         const now = new Date();
         const pastHunts = hunts?.filter((hunt: any) => {
+          // Only show hunts with end dates that have passed
+          if (!hunt.endDate) return false;
+          
           const endDate = new Date(hunt.endDate);
           return hunt.isActive && endDate <= now && hunt.id !== currentHuntId;
         }) || [];
@@ -763,7 +865,7 @@ export default function NewDashboard() {
                         <h4 className="font-medium text-gray-900">{hunt.name}</h4>
                         <p className="text-sm text-gray-600">{hunt.description}</p>
                         <p className="text-xs text-gray-500 font-medium">
-                          Ended on {new Date(hunt.endDate).toLocaleDateString('en-US', { timeZone: 'UTC' })}
+                          Ended on {new Date(hunt.endDate).toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
                         </p>
                       </div>
                     </div>
