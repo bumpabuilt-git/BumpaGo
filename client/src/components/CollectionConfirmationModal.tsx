@@ -510,7 +510,12 @@ export default function CollectionConfirmationModal({
         return {
           isValid: false,
           message: "Collection Not Started",
-          description: `This collection begins on ${startDate.toLocaleDateString()}`
+          description: `This collection begins on ${startDate.toLocaleDateString('en-US', { 
+            timeZone: 'America/New_York',
+            month: 'long', 
+            day: 'numeric', 
+            year: 'numeric' 
+          })}`
         };
       }
     }
@@ -522,7 +527,12 @@ export default function CollectionConfirmationModal({
         return {
           isValid: false,
           message: "Collection Ended",
-          description: `This collection ended on ${endDate.toLocaleDateString()}`
+          description: `This collection ended on ${endDate.toLocaleDateString('en-US', { 
+            timeZone: 'America/New_York',
+            month: 'long', 
+            day: 'numeric', 
+            year: 'numeric' 
+          })}`
         };
       }
     }
