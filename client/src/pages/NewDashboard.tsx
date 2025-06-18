@@ -525,6 +525,17 @@ export default function NewDashboard() {
     <Layout>
       <NewDashboardBanner huntId={currentHuntId} />
       
+      {/* Hunt Description */}
+      {currentHunt && currentHunt.description && (
+        <div className="bg-white px-4 py-6 border-b border-gray-200">
+          <div className="container mx-auto max-w-4xl">
+            <p className="text-gray-700 text-base leading-relaxed text-center">
+              {currentHunt.description}
+            </p>
+          </div>
+        </div>
+      )}
+      
       {/* Collection Countdown Banner */}
       {currentHunt && (
         <div className="py-3 px-4 text-center font-medium text-gray-800" style={{ backgroundColor: '#b2dcf6' }}>
