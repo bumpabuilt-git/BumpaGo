@@ -80,13 +80,13 @@ select[id*="html5-qrcode-select-camera"] option {
 /* Trading Card Responsive Typography */
 .trading-card h2 { 
   font-size: calc(1.1rem + 1.1vw); 
-  max-font-size: 1.3rem;
+  max-font-size: 1.04rem;
   min-font-size: 0.99rem;
 }
 
 .trading-card .collection-count { 
   font-size: calc(0.77rem + 0.88vw); 
-  max-font-size: 1.0rem;
+  max-font-size: 0.8rem;
   min-font-size: 0.77rem;
 }
 
