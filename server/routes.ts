@@ -1571,6 +1571,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "No hunt found" });
       }
       
+      // Skip completion for ongoing collections (hunts without end dates)
+      if (!targetHunt.endDate) {
+        console.log(`Skipping completion for ongoing collection ${targetHunt.id} (${targetHunt.name}) - no completion emails or raffle entries for ongoing hunts`);
+        return res.status(400).json({ 
+          message: "Completion not available for ongoing collections",
+          huntName: targetHunt.name
+        });
+      }
+      
       // Get non-exclusive items for this hunt only
       const huntItems = items.filter(item => item.huntId === targetHunt.id);
       const nonExclusiveItems = huntItems.filter(item => !item.isExclusive);

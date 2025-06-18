@@ -448,6 +448,12 @@ export default function NewDashboard() {
           continue;
         }
         
+        // Skip ongoing collections (hunts without end dates)
+        if (!hunt.endDate) {
+          console.log(`Skipping ongoing collection ${huntId} (${hunt.name}) - no completion modal for ongoing hunts`);
+          continue;
+        }
+        
         // Get approved collections for this hunt
         const huntCollections = profileCollections.filter((collection: any) => {
           if (collection.photoStatus !== 'approved') return false;
