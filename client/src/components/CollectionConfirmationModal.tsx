@@ -1154,11 +1154,11 @@ export default function CollectionConfirmationModal({
                       isLoggingIn ||
                       isSubmittingGuestCollection ||
                       (user && (!profiles || profiles.length === 0)) ||
-                      (!user && !showPasswordCreation && !showPasswordLogin && !showAgeVerification && !showCollectorInfo && !isCollectionEnabled) ||
+                      (!user && !showPasswordCreation && !showPasswordLogin && !showAgeVerification && !showCollectorInfo && !(huntDateStatus.isValid && (user || (guestEmail && validateEmail(guestEmail) && !emailError)))) ||
                       (!user && showPasswordCreation && (!password || !passwordConfirmation || password !== passwordConfirmation)) ||
                       (!user && showPasswordLogin && !password) ||
-                      (!user && showAgeVerification && !showCollectorInfo && !isAgeVerificationEnabled) ||
-                      (!user && showCollectorInfo && !isCollectorInfoEnabled)
+                      (!user && showAgeVerification && !showCollectorInfo && !(birthMonth && birthDay && birthYear && validateAge(birthMonth, birthDay, birthYear))) ||
+                      (!user && showCollectorInfo && !(collectorFirstName.trim() && collectorLastInitial.trim()))
                     }
                     className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
                   >

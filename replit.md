@@ -125,6 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 18, 2025: Implemented comprehensive hunt date validation for collection prevention
+  - Added frontend hunt date checking in CollectionConfirmationModal to prevent collection attempts outside hunt date ranges
+  - Collection button now shows "Collection Not Started" or "Collection Ended" with descriptive text instead of allowing failed submissions
+  - Enhanced user experience by providing clear status messages with start/end dates for better understanding
+  - Backend validation remains in place as additional security layer for API endpoints
+  - Users can no longer attempt to collect items from expired hunts, improving overall app integrity
 - June 16, 2025: Enhanced exclusive item badges with improved "X Remaining" text display
   - Updated NewItemGrid and CollectionGrid components to show "X Remaining" instead of just numbers
   - Enhanced CollectionConfirmationModal exclusive badge to display "Exclusive: X Remaining" with larger font
