@@ -1194,6 +1194,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const profile = await storage.createProfile(profileData);
       console.log("Profile created with ID:", profile.id);
 
+      // Validate hunt dates before creating collection
+      console.log("Checking hunt date validity for guest collection...");
+      const item = await storage.getItem(parseInt(itemId));
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+
+      const hunt = await storage.getHuntById(item.huntId);
+      if (!hunt) {
+        return res.status(404).json({ message: "Hunt not found for this item" });
+      }
+
+      const now = new Date();
+
+      // Check if hunt has started (if startDate exists)
+      if (hunt.startDate) {
+        const startDate = new Date(hunt.startDate);
+        if (now < startDate) {
+          return res.status(400).json({ 
+            message: `This collection hasn't started yet. It begins on ${startDate.toLocaleDateString()}.`,
+            error: "HUNT_NOT_STARTED"
+          });
+        }
+      }
+
+      // Check if hunt has ended (if endDate exists)
+      if (hunt.endDate) {
+        const endDate = new Date(hunt.endDate);
+        if (now > endDate) {
+          return res.status(400).json({ 
+            message: `This collection has ended. It was available until ${endDate.toLocaleDateString()}.`,
+            error: "HUNT_ENDED"
+          });
+        }
+      }
+
+      console.log("Hunt date validation passed for guest collection:", hunt.name);
+
       // Create collection using existing storage interface
       const collectionData = {
         profileId: profile.id,
@@ -1298,6 +1336,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       console.log("Item details:", { id: item.id, name: item.name, isExclusive: item.isExclusive, quantityAvailable: item.quantityAvailable });
+      
+      // Check hunt dates - ensure item can only be collected within hunt's active period
+      console.log("Checking hunt date validity...");
+      const hunt = await storage.getHuntById(item.huntId);
+      if (!hunt) {
+        console.error("Hunt not found for item:", itemId, "huntId:", item.huntId);
+        return res.status(404).json({ message: "Hunt not found for this item" });
+      }
+      
+      const now = new Date();
+      
+      // Check if hunt has started (if startDate exists)
+      if (hunt.startDate) {
+        const startDate = new Date(hunt.startDate);
+        if (now < startDate) {
+          console.log("Hunt has not started yet:", hunt.name, "starts:", startDate);
+          return res.status(400).json({ 
+            message: `This collection hasn't started yet. It begins on ${startDate.toLocaleDateString()}.`,
+            error: "HUNT_NOT_STARTED"
+          });
+        }
+      }
+      
+      // Check if hunt has ended (if endDate exists)
+      if (hunt.endDate) {
+        const endDate = new Date(hunt.endDate);
+        if (now > endDate) {
+          console.log("Hunt has ended:", hunt.name, "ended:", endDate);
+          return res.status(400).json({ 
+            message: `This collection has ended. It was available until ${endDate.toLocaleDateString()}.`,
+            error: "HUNT_ENDED"
+          });
+        }
+      }
+      
+      console.log("Hunt date validation passed for:", hunt.name);
       
       if (item.isExclusive && item.quantityAvailable !== null) {
         // Get all existing collections for this item
