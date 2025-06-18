@@ -582,8 +582,15 @@ export default function ManageHunts() {
                     <FormItem>
                       <FormLabel>Description</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Enter collection description..." {...field} />
+                        <Textarea 
+                          placeholder="Enter collection description..." 
+                          className="min-h-[120px] resize-y"
+                          {...field} 
+                        />
                       </FormControl>
+                      <div className="text-sm text-gray-600 mt-1">
+                        Add links using markdown format: [Link Text](https://example.com)
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}

@@ -13,6 +13,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { parseMarkdownLinks } from "@/lib/markdownUtils";
 import { useAuth } from "@/contexts/AuthContext";
 
 export default function NewDashboard() {
@@ -606,7 +607,7 @@ export default function NewDashboard() {
           {/* Hunt Description below countdown text */}
           {currentHunt.description && (
             <div className="mt-2 text-sm font-normal text-gray-700 max-w-4xl mx-auto">
-              {currentHunt.description}
+              {parseMarkdownLinks(currentHunt.description)}
             </div>
           )}
         </div>
