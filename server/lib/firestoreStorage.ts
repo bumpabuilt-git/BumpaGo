@@ -998,6 +998,8 @@ export class FirestoreStorage implements IStorage {
         bannerImageUrl: data.bannerImageUrl || null,
         bannerImagePath: data.bannerImagePath || null,
         showNameOnBanner: data.showNameOnBanner,
+        hasGrandPrize: data.hasGrandPrize ?? true, // Default to true for existing hunts
+        grandPrizeDescription: data.grandPrizeDescription || null,
         createdAt: data.lastUpdated || data.createdAt || new Date(),
         firestoreDocId: doc.id,
       };
@@ -1028,6 +1030,8 @@ export class FirestoreStorage implements IStorage {
           bannerImageUrl: data.bannerImageUrl || null,
           bannerImagePath: data.bannerImagePath || null,
           showNameOnBanner: data.showNameOnBanner,
+          hasGrandPrize: data.hasGrandPrize ?? true, // Default to true for existing hunts
+          grandPrizeDescription: data.grandPrizeDescription || null,
           createdAt: data.lastUpdated || data.createdAt || new Date(),
           firestoreDocId: doc.id,
         } as Hunt;
@@ -1050,6 +1054,8 @@ export class FirestoreStorage implements IStorage {
       bannerImageUrl: huntData.bannerImageUrl || null,
       bannerImagePath: huntData.bannerImagePath || null,
       showNameOnBanner: huntData.showNameOnBanner ?? true,
+      hasGrandPrize: huntData.hasGrandPrize ?? true,
+      grandPrizeDescription: huntData.grandPrizeDescription || null,
       createdAt: new Date(),
     };
 
@@ -1088,6 +1094,9 @@ export class FirestoreStorage implements IStorage {
     }
     if (updates.endDate === null) {
       firestoreUpdates.endDate = FieldValue.delete();
+    }
+    if (updates.grandPrizeDescription === null) {
+      firestoreUpdates.grandPrizeDescription = FieldValue.delete();
     }
     
     console.log("Firestore: Prepared updates with null handling:", firestoreUpdates);

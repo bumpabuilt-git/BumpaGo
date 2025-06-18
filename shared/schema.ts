@@ -72,6 +72,8 @@ export const hunts = pgTable("hunts", {
   bannerImageUrl: text("banner_image_url"),
   bannerImagePath: text("banner_image_path"),
   showNameOnBanner: boolean("show_name_on_banner").notNull().default(true),
+  hasGrandPrize: boolean("has_grand_prize").notNull().default(true),
+  grandPrizeDescription: text("grand_prize_description"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
