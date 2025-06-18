@@ -125,6 +125,14 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 18, 2025: Implemented smart exclusive item visibility filtering in dashboard grid
+  - Hidden exclusive items with 0 remaining quantity from profiles that haven't collected them
+  - Profiles who collected items before they sold out continue to see them in their collection view
+  - Reduces visual clutter by hiding unavailable exclusive items from new collectors
+  - Maintains visibility for profiles who successfully collected limited items
+- June 18, 2025: Fixed scheduled items not appearing in dashboard item grid
+  - Updated NewItemGrid filtering logic to include items with status "scheduled"
+  - Scheduled items now display with countdown timers and mystery mode as intended
 - June 18, 2025: Applied markdown link parsing to all hunt description displays throughout dashboard
   - Added markdown link support to "other active collections" section hunt descriptions
   - Added markdown link support to "past collections" section hunt descriptions  

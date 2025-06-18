@@ -138,7 +138,43 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
 
   // Filter items based on huntId (if provided) or active hunt
   const targetHuntId = huntId || activeHunt?.id;
-  const filteredItems = items && Array.isArray(items) ? items.filter((item: any) => item.huntId === targetHuntId && (item.status === "active" || item.status === "scheduled" || item.mysteryMode)) : [];
+  const filteredItems = items && Array.isArray(items) ? items.filter((item: any) => {
+    // Basic hunt and status filtering
+    if (item.huntId !== targetHuntId || !(item.status === "active" || item.status === "scheduled" || item.mysteryMode)) {
+      return false;
+    }
+
+    // For exclusive items, check if they're fully collected and if current profile hasn't collected them
+    if (item.isExclusive && item.quantityAvailable) {
+      const collectionsForThisItem = allCollections && Array.isArray(allCollections) ? allCollections.filter((c: any) => c.itemId === item.id) : [];
+      const quantityLeft = Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
+      
+      // If no quantity left, check if current profile has collected it
+      if (quantityLeft === 0) {
+        let isCollectedByProfile = false;
+        
+        if (profileId && profileCollections && Array.isArray(profileCollections)) {
+          // Check for authenticated user collections
+          isCollectedByProfile = profileCollections.some((c: any) => c.itemId === item.id && c.photoStatus === 'approved');
+        } else {
+          // Check for guest collections in localStorage
+          try {
+            const guestCollections = JSON.parse(localStorage.getItem('guestCollections') || '[]');
+            isCollectedByProfile = guestCollections.some((gc: any) => gc.itemId === item.id);
+          } catch (error) {
+            console.error('Error parsing guest collections:', error);
+          }
+        }
+        
+        // Hide item if it's fully collected and current profile hasn't collected it
+        if (!isCollectedByProfile) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  }) : [];
 
   // Helper function to get assigned location for an item
   const getAssignedLocation = (item: any) => {
