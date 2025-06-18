@@ -473,11 +473,6 @@ export default function CollectionConfirmationModal({
     }
   };
 
-  // Check if collection button should be enabled
-  const isCollectionEnabled = user || (guestEmail && validateEmail(guestEmail) && !emailError);
-  const isAgeVerificationEnabled = birthMonth && birthDay && birthYear && validateAge(birthMonth, birthDay, birthYear);
-  const isCollectorInfoEnabled = collectorFirstName.trim() && collectorLastInitial.trim();
-
   // Get all items to calculate global collection count
   const { data: allItems = [] } = useQuery<Item[]>({
     queryKey: ['/api/admin/items'],
@@ -501,6 +496,46 @@ export default function CollectionConfirmationModal({
   // Get the hunt name - use the specific item's hunt, not any "active" hunt
   // Show loading state if hunts are still loading, otherwise show hunt name or fallback
   const huntName = huntsLoading ? "Loading..." : (itemHunt?.name || "Unknown");
+
+  // Check hunt date status
+  const checkHuntDateStatus = () => {
+    if (!itemHunt) return { isValid: true, message: "" };
+    
+    const now = new Date();
+    
+    // Check if hunt has started (if startDate exists)
+    if (itemHunt.startDate) {
+      const startDate = new Date(itemHunt.startDate);
+      if (now < startDate) {
+        return {
+          isValid: false,
+          message: "Collection Not Started",
+          description: `This collection begins on ${startDate.toLocaleDateString()}`
+        };
+      }
+    }
+    
+    // Check if hunt has ended (if endDate exists)
+    if (itemHunt.endDate) {
+      const endDate = new Date(itemHunt.endDate);
+      if (now > endDate) {
+        return {
+          isValid: false,
+          message: "Collection Ended",
+          description: `This collection ended on ${endDate.toLocaleDateString()}`
+        };
+      }
+    }
+    
+    return { isValid: true, message: "" };
+  };
+
+  const huntDateStatus = checkHuntDateStatus();
+
+  // Check if collection button should be enabled - include hunt date validation
+  const isCollectionEnabled = huntDateStatus.isValid && (user || (guestEmail && validateEmail(guestEmail) && !emailError));
+  const isAgeVerificationEnabled = birthMonth && birthDay && birthYear && validateAge(birthMonth, birthDay, birthYear);
+  const isCollectorInfoEnabled = collectorFirstName.trim() && collectorLastInitial.trim();
 
   // Calculate global collection count for this item
   const globalCollectionCount = item && allCollections.length > 0 ? 
@@ -1055,7 +1090,21 @@ export default function CollectionConfirmationModal({
                 )}
 
                 {/* Collection Button */}
-                {isScheduled ? (
+                {!huntDateStatus.isValid ? (
+                  <div className="space-y-2">
+                    <Button
+                      disabled
+                      className="w-full bg-gray-400 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
+                    >
+                      {huntDateStatus.message}
+                    </Button>
+                    {huntDateStatus.description && (
+                      <p className="text-sm text-gray-600 text-center">
+                        {huntDateStatus.description}
+                      </p>
+                    )}
+                  </div>
+                ) : isScheduled ? (
                   <Button
                     disabled
                     className="w-full bg-gray-400 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
