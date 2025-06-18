@@ -29,6 +29,8 @@ interface Hunt {
   bannerImageUrl: string | null;
   bannerImagePath: string | null;
   showNameOnBanner: boolean;
+  hasGrandPrize: boolean;
+  grandPrizeDescription: string | null;
   createdAt: Date;
 }
 
@@ -41,6 +43,8 @@ interface HuntFormData {
   bannerImageUrl?: string;
   bannerImagePath?: string;
   showNameOnBanner: boolean;
+  hasGrandPrize: boolean;
+  grandPrizeDescription?: string;
 }
 
 const huntFormSchema = z.object({
@@ -50,6 +54,16 @@ const huntFormSchema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   showNameOnBanner: z.boolean(),
+  hasGrandPrize: z.boolean(),
+  grandPrizeDescription: z.string().optional(),
+}).refine((data) => {
+  if (data.hasGrandPrize && (!data.grandPrizeDescription || data.grandPrizeDescription.trim() === "")) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Grand prize description is required when grand prize is enabled",
+  path: ["grandPrizeDescription"],
 });
 
 export default function ManageHunts() {
@@ -72,6 +86,8 @@ export default function ManageHunts() {
       startDate: "",
       endDate: "",
       showNameOnBanner: true,
+      hasGrandPrize: true,
+      grandPrizeDescription: "",
     },
   });
 
@@ -83,6 +99,8 @@ export default function ManageHunts() {
       startDate: "",
       endDate: "",
       showNameOnBanner: true,
+      hasGrandPrize: true,
+      grandPrizeDescription: "",
     });
     setBannerImageUrl(null);
     setBannerImagePath(null);
@@ -607,6 +625,46 @@ export default function ManageHunts() {
                     </FormItem>
                   )}
                 />
+
+                <FormField
+                  control={form.control}
+                  name="hasGrandPrize"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">Grand Prize Enabled</FormLabel>
+                        <div className="text-sm text-muted-foreground">
+                          Enable grand prize raffle entries for collection completion
+                        </div>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                {form.watch("hasGrandPrize") && (
+                  <FormField
+                    control={form.control}
+                    name="grandPrizeDescription"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Grand Prize Description</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Describe the grand prize (required when grand prize is enabled)..." 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
 
                 <div className="flex justify-end gap-2">
                   <Button
