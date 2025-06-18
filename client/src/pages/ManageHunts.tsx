@@ -36,8 +36,8 @@ interface HuntFormData {
   name: string;
   description: string;
   isActive: boolean;
-  startDate?: string;
-  endDate?: string;
+  startDate?: string | null;
+  endDate?: string | null;
   bannerImageUrl?: string;
   bannerImagePath?: string;
   showNameOnBanner: boolean;
@@ -143,11 +143,13 @@ export default function ManageHunts() {
   const handleSubmit = (data: HuntFormData) => {
     const huntData = {
       ...data,
-      startDate: data.startDate && data.startDate.trim() !== "" ? data.startDate : undefined,
-      endDate: data.endDate && data.endDate.trim() !== "" ? data.endDate : undefined,
+      startDate: data.startDate && data.startDate.trim() !== "" ? data.startDate : null,
+      endDate: data.endDate && data.endDate.trim() !== "" ? data.endDate : null,
       bannerImageUrl: bannerImageUrl || undefined,
       bannerImagePath: bannerImagePath || undefined,
     };
+    
+    console.log("Form submission data:", huntData);
     
     if (editingHunt) {
       editHuntMutation.mutate(huntData);
@@ -275,7 +277,7 @@ export default function ManageHunts() {
                         <FormItem>
                           <FormLabel>Start Date (Optional)</FormLabel>
                           <FormControl>
-                            <Input type="date" {...field} />
+                            <Input type="date" {...field} value={field.value || ""} />
                           </FormControl>
                           <div className="text-sm text-muted-foreground">
                             Leave empty for ongoing collections

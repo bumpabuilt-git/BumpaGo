@@ -1079,8 +1079,21 @@ export class FirestoreStorage implements IStorage {
     
     console.log("Firestore: Found document ID:", targetDocId);
     
+    // Prepare updates with proper null handling for Firestore
+    const firestoreUpdates: any = { ...updates };
+    
+    // Handle null values - use FieldValue.delete() to actually remove fields
+    if (updates.startDate === null) {
+      firestoreUpdates.startDate = adminDb.FieldValue.delete();
+    }
+    if (updates.endDate === null) {
+      firestoreUpdates.endDate = adminDb.FieldValue.delete();
+    }
+    
+    console.log("Firestore: Prepared updates with null handling:", firestoreUpdates);
+    
     const huntRef = collections.hunts.doc(targetDocId);
-    await huntRef.update(updates);
+    await huntRef.update(firestoreUpdates);
     
     const updatedDoc = await huntRef.get();
     const data = updatedDoc.data();
