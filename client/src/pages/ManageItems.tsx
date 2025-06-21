@@ -497,12 +497,11 @@ export default function ManageItems() {
             <Card key={item.id} className="hover:shadow-lg transition-shadow">
               <CardHeader className="pb-3">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Package className="h-5 w-5 text-blue-600" />
+                  <div>
+                    <CardTitle className="text-lg">
                       {item.name}
                     </CardTitle>
-                    <Badge variant={item.status === "active" ? "default" : item.status === "scheduled" ? "outline" : "secondary"}>
+                    <Badge variant={item.status === "active" ? "default" : item.status === "scheduled" ? "outline" : "secondary"} className="mt-2">
                       {item.status === "active" ? (
                         <>
                           <Eye className="h-3 w-3 mr-1" />
