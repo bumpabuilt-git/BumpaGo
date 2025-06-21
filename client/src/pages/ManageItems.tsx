@@ -549,12 +549,6 @@ export default function ManageItems() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
-                {item.description && (
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    {item.description}
-                  </p>
-                )}
-                
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center gap-2">
                     <QrCode className="h-4 w-4 text-gray-500" />
