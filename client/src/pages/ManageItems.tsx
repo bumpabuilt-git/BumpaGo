@@ -496,32 +496,30 @@ export default function ManageItems() {
           {filteredItems.map((item: Item) => (
             <Card key={item.id} className="hover:shadow-lg transition-shadow">
               <CardHeader className="pb-3">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
                     <CardTitle className="text-lg flex items-center gap-2">
                       <Package className="h-5 w-5 text-blue-600" />
                       {item.name}
                     </CardTitle>
-                    <div className="flex items-center gap-2 mt-2">
-                      <Badge variant={item.status === "active" ? "default" : item.status === "scheduled" ? "outline" : "secondary"}>
-                        {item.status === "active" ? (
-                          <>
-                            <Eye className="h-3 w-3 mr-1" />
-                            Active
-                          </>
-                        ) : item.status === "scheduled" ? (
-                          <>
-                            <Calendar className="h-3 w-3 mr-1" />
-                            Scheduled
-                          </>
-                        ) : (
-                          <>
-                            <EyeOff className="h-3 w-3 mr-1" />
-                            Inactive
-                          </>
-                        )}
-                      </Badge>
-                    </div>
+                    <Badge variant={item.status === "active" ? "default" : item.status === "scheduled" ? "outline" : "secondary"}>
+                      {item.status === "active" ? (
+                        <>
+                          <Eye className="h-3 w-3 mr-1" />
+                          Active
+                        </>
+                      ) : item.status === "scheduled" ? (
+                        <>
+                          <Calendar className="h-3 w-3 mr-1" />
+                          Scheduled
+                        </>
+                      ) : (
+                        <>
+                          <EyeOff className="h-3 w-3 mr-1" />
+                          Inactive
+                        </>
+                      )}
+                    </Badge>
                   </div>
                   <div className="flex gap-2">
                     <Button
