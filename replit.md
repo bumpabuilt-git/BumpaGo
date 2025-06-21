@@ -125,11 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
-- June 21, 2025: Added preview button to admin item management page
+- June 21, 2025: Added preview button to admin item management page with scheduled item preview mode
   - Preview button opens collection confirmation modal for any item (active, scheduled, mystery)
+  - Preview mode shows scheduled items in their released state instead of mystery/coming soon display
   - Mock collection functions prevent actual item collection during preview
-  - Allows admins to see exactly how items appear to users before going live
-  - Works with all item types including scheduled items with countdown timers and mystery mode
+  - Allows admins to see exactly how items appear to users after release
+  - Works with all item types including mystery mode and exclusive items
 - June 18, 2025: Enhanced scheduled item display to show release date/time instead of countdown when more than 12 hours remain
   - Modified CountdownTimer component to calculate total hours remaining
   - Items with >12 hours show "Sunday Jun 22 4:00 PM ET" format with day of week for better user experience

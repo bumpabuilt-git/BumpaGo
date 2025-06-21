@@ -1049,6 +1049,7 @@ export default function ManageItems() {
           onProfileChange={mockProfileChange}
           isCollecting={false}
           fromQRScan={false}
+          isPreviewMode={true}
         />
       </Layout>
     </ModeratorRoute>

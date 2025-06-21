@@ -100,6 +100,7 @@ interface CollectionConfirmationModalProps {
   onProfileChange: (profileId: number) => void;
   isCollecting: boolean;
   fromQRScan?: boolean; // New prop to indicate if modal was opened from QR scan
+  isPreviewMode?: boolean; // New prop to show scheduled items in released state
 }
 
 export default function CollectionConfirmationModal({
@@ -113,7 +114,8 @@ export default function CollectionConfirmationModal({
   onCameraCapture,
   onProfileChange,
   isCollecting,
-  fromQRScan = false
+  fromQRScan = false,
+  isPreviewMode = false
 }: CollectionConfirmationModalProps) {
   const [showCamera, setShowCamera] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
@@ -630,11 +632,11 @@ export default function CollectionConfirmationModal({
 
   if (!item) return null;
 
-  // Check if item is scheduled (has future release date)
-  const isScheduled = item.status === 'scheduled' && item.scheduledReleaseDate;
+  // Check if item is scheduled (has future release date) - but not in preview mode
+  const isScheduled = item.status === 'scheduled' && item.scheduledReleaseDate && !isPreviewMode;
   
-  // Check if item is in mystery mode and not collected by any profile
-  const isMysteryMode = item.mysteryMode && !hasCollectedItem;
+  // Check if item is in mystery mode and not collected by any profile - but not in preview mode
+  const isMysteryMode = item.mysteryMode && !hasCollectedItem && !isPreviewMode;
 
   return (
     <>
