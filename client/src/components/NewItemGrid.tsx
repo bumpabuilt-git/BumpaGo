@@ -362,7 +362,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
                   {/* Exclusive Item Badge */}
                   {(item.isExclusive === true) && (() => {
                     const quantityLeft = item.quantityAvailable 
-                      ? Math.max(0, item.quantityAvailable - (allCollections && Array.isArray(allCollections) ? allCollections.filter((c: any) => c.itemId === item.id).length : 0))
+                      ? Math.max(0, item.quantityAvailable - (allCollections && Array.isArray(allCollections) ? allCollections.filter((c: any) => c.itemId === item.id && c.photoStatus === 'approved').length : 0))
                       : 0;
                     
                     return (
