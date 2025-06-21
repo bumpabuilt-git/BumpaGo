@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { 
   ArrowLeft, Plus, Search, Edit, Trash2, Package, 
-  MapPin, QrCode, Calendar, Eye, EyeOff 
+  MapPin, QrCode, Calendar, Eye, EyeOff, Play
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,8 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import ImageUpload from "@/components/ImageUpload";
 import ModeratorRoute from "@/components/ModeratorRoute";
 import Layout from "@/components/Layout";
+import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface Hunt {
   id: number;
@@ -88,11 +90,15 @@ interface ItemFormData {
 export default function ManageItems() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [previewItem, setPreviewItem] = useState<Item | null>(null);
+  const [previewLocation, setPreviewLocation] = useState<Location | null>(null);
   const [formData, setFormData] = useState<ItemFormData>({
     huntId: null,
     locationId: null,
@@ -142,6 +148,13 @@ export default function ManageItems() {
     queryKey: ["/api/admin/locations"],
   });
 
+  // Get user profiles for preview modal
+  const { data: profiles } = useQuery({
+    queryKey: ["/api/profiles/by-firebase", user?.uid],
+    queryFn: () => fetch(`/api/profiles/by-firebase/${user?.uid}`).then(res => res.json()),
+    enabled: !!user?.uid,
+  });
+
   // Helper functions to get hunt and location names
   const getHuntName = (huntId: number) => {
     const hunt = hunts?.find((h: Hunt) => h.id === huntId);
@@ -151,6 +164,40 @@ export default function ManageItems() {
   const getLocationName = (locationId: string) => {
     const location = locations?.find((l: Location) => l.locationId === locationId);
     return location ? location.name : `Location ${locationId}`;
+  };
+
+  // Preview modal functions
+  const openPreviewModal = (item: Item) => {
+    const itemLocation = locations?.find((l: Location) => l.locationId === item.locationId);
+    setPreviewItem(item);
+    setPreviewLocation(itemLocation || null);
+    setShowPreviewModal(true);
+  };
+
+  const closePreviewModal = () => {
+    setShowPreviewModal(false);
+    setPreviewItem(null);
+    setPreviewLocation(null);
+  };
+
+  // Mock collection functions for preview (no actual collection happens)
+  const mockCollect = () => {
+    toast({
+      title: "Preview Mode",
+      description: "This is a preview - no actual collection was made.",
+    });
+    closePreviewModal();
+  };
+
+  const mockCameraCapture = () => {
+    toast({
+      title: "Preview Mode",
+      description: "Camera capture is disabled in preview mode.",
+    });
+  };
+
+  const mockProfileChange = () => {
+    // No action needed for preview
   };
 
   // Add item mutation
@@ -477,6 +524,14 @@ export default function ManageItems() {
                     </div>
                   </div>
                   <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openPreviewModal(item)}
+                      title="Preview item"
+                    >
+                      <Play className="h-4 w-4" />
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"
@@ -980,6 +1035,21 @@ export default function ManageItems() {
           </DialogContent>
         </Dialog>
         </div>
+
+        {/* Preview Collection Modal */}
+        <CollectionConfirmationModal
+          isOpen={showPreviewModal}
+          onClose={closePreviewModal}
+          item={previewItem}
+          location={previewLocation}
+          profileId={profiles?.[0]?.id || 0}
+          profiles={profiles || []}
+          onCollect={mockCollect}
+          onCameraCapture={mockCameraCapture}
+          onProfileChange={mockProfileChange}
+          isCollecting={false}
+          fromQRScan={false}
+        />
       </Layout>
     </ModeratorRoute>
   );
