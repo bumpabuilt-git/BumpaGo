@@ -414,11 +414,13 @@ function EmailTest() {
                     {selectedTemplate && selectedTemplate !== '' && (
                       <div>
                         <Label htmlFor="template-name">Template Name</Label>
-                        <Input
+                        <input
                           id="template-name"
+                          type="text"
                           value={editingTemplateName}
                           onChange={(e) => setEditingTemplateName(e.target.value)}
                           placeholder="Enter template name (e.g., 'Welcome Email')"
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                         />
                         <p className="text-sm text-gray-500 mt-1">
                           Key will be: {editingTemplateName ? editingTemplateName.toLowerCase().replace(/\s+/g, '-') : 'template-key'}
@@ -429,22 +431,26 @@ function EmailTest() {
                     {/* Subject Line */}
                     <div>
                       <Label htmlFor="email-subject">Subject Line</Label>
-                      <Input
+                      <input
                         id="email-subject"
+                        type="text"
                         value={editingSubject}
                         onChange={(e) => setEditingSubject(e.target.value)}
                         placeholder="Enter email subject"
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                       />
                     </div>
 
                     {/* Preheader */}
                     <div>
                       <Label htmlFor="email-preheader">Preheader Text</Label>
-                      <Input
+                      <input
                         id="email-preheader"
+                        type="text"
                         value={editingPreheader}
                         onChange={(e) => setEditingPreheader(e.target.value)}
                         placeholder="Preview text that appears after subject"
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                       />
                     </div>
 
