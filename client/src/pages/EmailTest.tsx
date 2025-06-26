@@ -526,10 +526,10 @@ function EmailTest() {
                   <CardContent>
                     <div className="space-y-4 text-sm">
                       <div>
-                        <strong>From:</strong> {process.env.FROM_NAME || 'BumpaGo'} &lt;{process.env.FROM_EMAIL || 'noreply@bumpago.com'}&gt;
+                        <strong>From:</strong> BumpaGo &lt;noreply@bumpago.com&gt;
                       </div>
                       <div>
-                        <strong>SMTP:</strong> {process.env.SMTP_HOST || 'Not configured'}
+                        <strong>SMTP:</strong> Configured via server
                       </div>
                     </div>
                   </CardContent>
