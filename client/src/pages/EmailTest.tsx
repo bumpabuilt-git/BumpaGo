@@ -392,6 +392,25 @@ function EmailTest() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    {/* DEBUG: Simple test input */}
+                    <div style={{border: '2px solid red', padding: '10px', margin: '10px 0'}}>
+                      <p style={{color: 'red', fontWeight: 'bold'}}>DEBUG INPUT TEST:</p>
+                      <input 
+                        type="text" 
+                        placeholder="Type here to test input functionality"
+                        style={{
+                          width: '100%',
+                          padding: '8px',
+                          border: '1px solid #ccc',
+                          borderRadius: '4px',
+                          fontSize: '14px'
+                        }}
+                        onFocus={() => console.log('DEBUG: Input focused')}
+                        onChange={(e) => console.log('DEBUG: Input changed:', e.target.value)}
+                        onKeyDown={(e) => console.log('DEBUG: Key pressed:', e.key)}
+                      />
+                    </div>
+
                     {/* Template Selection */}
                     <div>
                       <Label htmlFor="template-select">Load Template</Label>
