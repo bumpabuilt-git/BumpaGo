@@ -15,13 +15,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Clock, Play, Pause, Trash2, Calendar, Users, AlertCircle, CheckCircle2, MousePointer } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
-import { useEditor, EditorContent } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import TextAlign from '@tiptap/extension-text-align';
-import { default as UnderlineExtension } from '@tiptap/extension-underline';
-import TextStyle from '@tiptap/extension-text-style';
-import Color from '@tiptap/extension-color';
-import LinkExtension from '@tiptap/extension-link';
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 import Layout from '@/components/Layout';
 
 export default function EmailTest() {
@@ -47,36 +42,34 @@ export default function EmailTest() {
 
 
 
-  // Initialize WYSIWYG editor - buttons should be added in HTML mode only
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        codeBlock: false,
-      }),
-      TextAlign.configure({
-        types: ['heading', 'paragraph'],
-      }),
-      UnderlineExtension,
-      TextStyle,
-      Color,
-      LinkExtension.configure({
-        openOnClick: false,
-        HTMLAttributes: {
-          target: '_blank',
-          rel: 'noopener noreferrer nofollow',
-        },
-      }),
-    ],
-    content: editingContent,
-    onUpdate: ({ editor }) => {
-      setEditingContent(editor.getHTML());
+  // CKEditor 5 configuration with custom plugins
+  const editorConfig = {
+    toolbar: {
+      items: [
+        'heading', '|',
+        'bold', 'italic', 'underline', 'link', '|',
+        'bulletedList', 'numberedList', '|',
+        'alignment', '|',
+        'insertTable', 'imageUpload', '|',
+        'undo', 'redo', '|',
+        'sourceEditing'
+      ]
     },
-    editorProps: {
-      attributes: {
-        style: 'min-height: 200px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 6px; outline: none;'
-      }
+    image: {
+      toolbar: [
+        'imageTextAlternative', 'imageStyle:inline', 'imageStyle:block', 'imageStyle:side'
+      ]
+    },
+    table: {
+      contentToolbar: [
+        'tableColumn', 'tableRow', 'mergeTableCells'
+      ]
+    },
+    link: {
+      addTargetToExternalLinks: true,
+      defaultProtocol: 'https://'
     }
-  });
+  };
 
 
 
@@ -371,12 +364,10 @@ export default function EmailTest() {
     }
   };
 
-  // Helper functions for editor actions
-  const addLink = () => {
-    const url = window.prompt('Enter the URL:');
-    if (url && editor) {
-      editor.chain().focus().setLink({ href: url }).run();
-    }
+  // CKEditor 5 event handlers
+  const handleEditorChange = (event: any, editor: any) => {
+    const data = editor.getData();
+    setEditingContent(data);
   };
 
   const addButton = () => {
