@@ -15,8 +15,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Clock, Play, Pause, Trash2, Calendar, Users, AlertCircle, CheckCircle2, MousePointer, Tag } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
-import { CKEditor } from '@ckeditor/ckeditor5-react';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+// Using simple HTML textarea with custom toolbar for better compatibility
 import Layout from '@/components/Layout';
 
 interface EmailJob {
@@ -56,39 +55,28 @@ export default function EmailTest() {
   const [activeJobs, setActiveJobs] = useState<{ [key: string]: EmailJob }>({});
   const [templateToDelete, setTemplateToDelete] = useState('');
 
-  // CKEditor 5 configuration
-  const editorConfig = {
-    toolbar: {
-      items: [
-        'heading', '|',
-        'bold', 'italic', 'underline', 'link', '|',
-        'bulletedList', 'numberedList', '|',
-        'alignment', '|',
-        'insertTable', 'imageUpload', '|',
-        'undo', 'redo', '|',
-        'sourceEditing'
-      ]
-    },
-    image: {
-      toolbar: [
-        'imageTextAlternative', 'imageStyle:inline', 'imageStyle:block', 'imageStyle:side'
-      ]
-    },
-    table: {
-      contentToolbar: [
-        'tableColumn', 'tableRow', 'mergeTableCells'
-      ]
-    },
-    link: {
-      addTargetToExternalLinks: true,
-      defaultProtocol: 'https://'
-    }
-  };
+  // Editor state for textarea cursor position
+  const editorRef = useRef<HTMLTextAreaElement>(null);
 
-  // CKEditor 5 event handlers
-  const handleEditorChange = (event: any, editor: any) => {
-    const data = editor.getData();
-    setEditingContent(data);
+  const insertTextAtCursor = (text: string) => {
+    if (editorRef.current) {
+      const start = editorRef.current.selectionStart;
+      const end = editorRef.current.selectionEnd;
+      const currentContent = editingContent;
+      const newContent = currentContent.substring(0, start) + text + currentContent.substring(end);
+      setEditingContent(newContent);
+      
+      // Set cursor position after inserted text
+      setTimeout(() => {
+        if (editorRef.current) {
+          editorRef.current.selectionStart = editorRef.current.selectionEnd = start + text.length;
+          editorRef.current.focus();
+        }
+      }, 0);
+    } else {
+      // Fallback: append to end
+      setEditingContent(editingContent + text);
+    }
   };
 
   const addButton = () => {
@@ -98,13 +86,13 @@ export default function EmailTest() {
     const buttonUrl = window.prompt('Enter button URL:');
     if (!buttonUrl) return;
     
-    const buttonHtml = `<div style="margin: 20px 0; text-align: center;"><a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 15px 30px; font-family: Barlow, Arial, sans-serif; font-size: 16px; font-weight: bold; color: #ffffff !important; text-decoration: none; border-radius: 15px; background-color: #173075; line-height: 1.4; min-width: 200px; text-align: center;">${buttonText}</a></div>`;
+    const buttonHtml = `\n<div style="margin: 20px 0; text-align: center;"><a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 15px 30px; font-family: Barlow, Arial, sans-serif; font-size: 16px; font-weight: bold; color: #ffffff !important; text-decoration: none; border-radius: 15px; background-color: #173075; line-height: 1.4; min-width: 200px; text-align: center;">${buttonText}</a></div>\n`;
     
-    setEditingContent(editingContent + '\n' + buttonHtml);
+    insertTextAtCursor(buttonHtml);
     
     toast({
       title: "Button Added",
-      description: "Button inserted into editor with proper styling.",
+      description: "Button inserted at cursor position with proper styling.",
     });
   };
 
@@ -127,11 +115,11 @@ export default function EmailTest() {
     const tagIndex = parseInt(selectedTag || '0') - 1;
     if (tagIndex >= 0 && tagIndex < tagOptions.length) {
       const tagHtml = `<span style="background-color: #e3f2fd; padding: 2px 6px; border-radius: 4px; font-family: monospace; color: #1976d2;">${tagOptions[tagIndex].value}</span>`;
-      setEditingContent(editingContent + ' ' + tagHtml + ' ');
+      insertTextAtCursor(tagHtml);
       
       toast({
         title: "Tag Added",
-        description: `Added ${tagOptions[tagIndex].label} tag to template.`,
+        description: `Added ${tagOptions[tagIndex].label} tag at cursor position.`,
       });
     }
   };
@@ -465,11 +453,11 @@ export default function EmailTest() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="new">Create New Template</SelectItem>
-                          {templates && Object.keys(templates).map((key) => (
+                          {templates && typeof templates === 'object' ? Object.keys(templates).map((key) => (
                             <SelectItem key={key} value={key}>
-                              {(templates as any)[key].title || key}
+                              {((templates as Record<string, any>)[key])?.title || key}
                             </SelectItem>
-                          ))}
+                          )) : null}
                         </SelectContent>
                       </Select>
                     </div>
@@ -536,13 +524,14 @@ export default function EmailTest() {
                         </Button>
                       </div>
                       
-                      {/* CKEditor 5 */}
+                      {/* HTML Content Editor */}
                       <div className="border rounded-md min-h-[400px]">
-                        <CKEditor
-                          editor={ClassicEditor as any}
-                          config={editorConfig}
-                          data={editingContent}
-                          onChange={handleEditorChange}
+                        <Textarea
+                          ref={editorRef}
+                          value={editingContent}
+                          onChange={(e) => setEditingContent(e.target.value)}
+                          placeholder="Enter your email content here. Use HTML tags for formatting. Click the tools above to insert buttons and database tags."
+                          className="min-h-[400px] font-mono text-sm resize-none border-0 focus:ring-0"
                         />
                       </div>
                     </div>
