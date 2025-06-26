@@ -22,7 +22,6 @@ import { default as UnderlineExtension } from '@tiptap/extension-underline';
 import TextStyle from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
 import LinkExtension from '@tiptap/extension-link';
-import { Node, mergeAttributes } from '@tiptap/core';
 import Layout from '@/components/Layout';
 
 export default function EmailTest() {
@@ -48,16 +47,11 @@ export default function EmailTest() {
 
 
 
-  // Initialize WYSIWYG editor
+  // Initialize WYSIWYG editor with HTML preservation
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
-        // Configure HTML parsing to preserve more attributes
-        paragraph: {
-          HTMLAttributes: {
-            style: null,
-          },
-        },
+        codeBlock: false,
       }),
       TextAlign.configure({
         types: ['heading', 'paragraph'],
@@ -68,19 +62,14 @@ export default function EmailTest() {
       LinkExtension.configure({
         openOnClick: false,
         HTMLAttributes: {
-          style: null,
           target: '_blank',
           rel: 'noopener noreferrer nofollow',
         },
       }),
-      EmailButton,
     ],
     content: editingContent,
     onUpdate: ({ editor }) => {
       setEditingContent(editor.getHTML());
-    },
-    parseOptions: {
-      preserveWhitespace: 'full',
     },
     editorProps: {
       attributes: {
@@ -397,32 +386,21 @@ export default function EmailTest() {
     const buttonUrl = window.prompt('Enter button URL:');
     if (!buttonUrl) return;
     
-    // Generate styled button HTML matching site design with comprehensive email-safe styling
+    // Generate styled button HTML with comprehensive email-safe styling
     const buttonHtml = `
-      <table cellpadding="0" cellspacing="0" border="0" style="margin: 20px auto; text-align: center;">
+    <div style="margin: 20px 0; text-align: center;">
+      <table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto; text-align: center;">
         <tr>
           <td style="border-radius: 6px; background-color: #173075; text-align: center;">
-            <a href="${buttonUrl}" target="_blank" style="
-              display: inline-block;
-              padding: 12px 24px;
-              font-family: Barlow, Arial, sans-serif;
-              font-size: 14px;
-              font-weight: 500;
-              color: #ffffff;
-              text-decoration: none;
-              border-radius: 6px;
-              border: 2px solid #173075;
-              background-color: #173075;
-              line-height: 1.4;
-              mso-padding-alt: 0;
-              mso-text-raise: 3px;
-            ">${buttonText}</a>
+            <a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; font-family: Barlow, Arial, sans-serif; font-size: 14px; font-weight: 500; color: #ffffff !important; text-decoration: none; border-radius: 6px; border: 2px solid #173075; background-color: #173075; line-height: 1.4; mso-padding-alt: 0;">${buttonText}</a>
           </td>
         </tr>
       </table>
-    `;
+    </div>
+    `.trim();
     
     if (editor) {
+      // Insert as raw HTML content
       editor.chain().focus().insertContent(buttonHtml).run();
     }
   };
