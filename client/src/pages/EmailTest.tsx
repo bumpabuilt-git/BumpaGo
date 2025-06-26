@@ -47,7 +47,7 @@ export default function EmailTest() {
 
 
 
-  // Initialize WYSIWYG editor with HTML preservation
+  // Initialize WYSIWYG editor - buttons should be added in HTML mode only
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -386,26 +386,18 @@ export default function EmailTest() {
     const buttonUrl = window.prompt('Enter button URL:');
     if (!buttonUrl) return;
     
-    // Use HTML mode to insert the raw button HTML directly
-    if (editorMode === 'html') {
-      // In HTML mode, insert directly into textarea
-      const buttonHtml = `<div style="margin: 20px 0; text-align: center;"><a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 15px 30px; font-family: Barlow, Arial, sans-serif; font-size: 16px; font-weight: bold; color: #ffffff !important; text-decoration: none; border-radius: 15px; background-color: #173075; line-height: 1.4; min-width: 200px; text-align: center;">${buttonText}</a></div>`;
-      setEditingContent(editingContent + '\n' + buttonHtml);
-    } else {
-      // In visual mode, switch to HTML mode temporarily
-      toast({
-        title: "Button Added",
-        description: "Button has been added. Switch to HTML mode to see the raw HTML with styling preserved.",
-      });
-      
-      const buttonHtml = `<div style="margin: 20px 0; text-align: center;"><a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 15px 30px; font-family: Barlow, Arial, sans-serif; font-size: 16px; font-weight: bold; color: #ffffff !important; text-decoration: none; border-radius: 15px; background-color: #173075; line-height: 1.4; min-width: 200px; text-align: center;">${buttonText}</a></div>`;
-      
-      // Update the content directly and switch to HTML mode
-      const currentContent = editor?.getHTML() || editingContent;
-      const newContent = currentContent + '\n' + buttonHtml;
-      setEditingContent(newContent);
-      setEditorMode('html');
-    }
+    const buttonHtml = `<div style="margin: 20px 0; text-align: center;"><a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 15px 30px; font-family: Barlow, Arial, sans-serif; font-size: 16px; font-weight: bold; color: #ffffff !important; text-decoration: none; border-radius: 15px; background-color: #173075; line-height: 1.4; min-width: 200px; text-align: center;">${buttonText}</a></div>`;
+    
+    // Always switch to HTML mode when adding buttons to preserve styling
+    const currentContent = editor?.getHTML() || editingContent;
+    const newContent = currentContent + '\n' + buttonHtml;
+    setEditingContent(newContent);
+    setEditorMode('html');
+    
+    toast({
+      title: "Button Added in HTML Mode",
+      description: "Switched to HTML mode to preserve button styling. Edit in HTML mode to maintain formatting.",
+    });
   };
 
   const setColor = (color: string) => {
