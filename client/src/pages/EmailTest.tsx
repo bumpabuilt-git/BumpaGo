@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Clock, Play, Pause, Trash2, Calendar, Users, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Clock, Play, Pause, Trash2, Calendar, Users, AlertCircle, CheckCircle2, MousePointer } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -363,6 +363,40 @@ export default function EmailTest() {
     const url = window.prompt('Enter the URL:');
     if (url && editor) {
       editor.chain().focus().setLink({ href: url }).run();
+    }
+  };
+
+  const addButton = () => {
+    const buttonText = window.prompt('Enter button text:');
+    if (!buttonText) return;
+    
+    const buttonUrl = window.prompt('Enter button URL:');
+    if (!buttonUrl) return;
+    
+    // Generate styled button HTML matching site design
+    const buttonHtml = `
+      <div style="margin: 20px 0; text-align: center;">
+        <a href="${buttonUrl}" style="
+          display: inline-block;
+          background-color: #173075;
+          color: white;
+          padding: 12px 24px;
+          text-decoration: none;
+          border-radius: 6px;
+          font-weight: 500;
+          font-size: 14px;
+          font-family: Barlow, sans-serif;
+          transition: background-color 0.2s;
+          border: none;
+          cursor: pointer;
+        " onmouseover="this.style.backgroundColor='#0f2557'" onmouseout="this.style.backgroundColor='#173075'">
+          ${buttonText}
+        </a>
+      </div>
+    `;
+    
+    if (editor) {
+      editor.chain().focus().insertContent(buttonHtml).run();
     }
   };
 
@@ -911,7 +945,7 @@ export default function EmailTest() {
                                         editor?.chain().focus().setParagraph().run();
                                       } else {
                                         const level = parseInt(value.replace('h', ''));
-                                        editor?.chain().focus().toggleHeading({ level }).run();
+                                        editor?.chain().focus().toggleHeading({ level: level as any }).run();
                                       }
                                     }}
                                     className="px-2 py-1 text-sm border border-gray-300 rounded"
@@ -1020,8 +1054,20 @@ export default function EmailTest() {
                                       }
                                     }}
                                     className={editor?.isActive('link') ? 'bg-gray-200' : ''}
+                                    title="Add Link"
                                   >
                                     <LinkIcon className="h-4 w-4" />
+                                  </Button>
+
+                                  {/* Button */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={addButton}
+                                    title="Insert Button"
+                                  >
+                                    <MousePointer className="h-4 w-4" />
                                   </Button>
                                 </div>
 
