@@ -54,12 +54,14 @@ export default function EmailTest() {
   const [jobStatuses, setJobStatuses] = useState<{ [key: string]: string }>({});
   const [activeJobs, setActiveJobs] = useState<{ [key: string]: EmailJob }>({});
   const [templateToDelete, setTemplateToDelete] = useState('');
+  const [editorMode, setEditorMode] = useState<'html' | 'visual'>('visual');
 
-  // Editor state for textarea cursor position
+  // Editor state for textarea and visual editor
   const editorRef = useRef<HTMLTextAreaElement>(null);
+  const visualEditorRef = useRef<HTMLDivElement>(null);
 
   const insertTextAtCursor = (text: string) => {
-    if (editorRef.current) {
+    if (editorMode === 'html' && editorRef.current) {
       const start = editorRef.current.selectionStart;
       const end = editorRef.current.selectionEnd;
       const currentContent = editingContent;
@@ -73,11 +75,45 @@ export default function EmailTest() {
           editorRef.current.focus();
         }
       }, 0);
+    } else if (editorMode === 'visual' && visualEditorRef.current) {
+      // Insert at current cursor position in visual editor
+      const selection = window.getSelection();
+      if (selection && selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0);
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = text;
+        const fragment = document.createDocumentFragment();
+        while (tempDiv.firstChild) {
+          fragment.appendChild(tempDiv.firstChild);
+        }
+        range.deleteContents();
+        range.insertNode(fragment);
+        
+        // Update content state from visual editor
+        setEditingContent(visualEditorRef.current.innerHTML);
+      } else {
+        // Fallback: append to end
+        visualEditorRef.current.innerHTML += text;
+        setEditingContent(visualEditorRef.current.innerHTML);
+      }
     } else {
       // Fallback: append to end
       setEditingContent(editingContent + text);
     }
   };
+
+  const handleVisualEditorChange = () => {
+    if (visualEditorRef.current) {
+      setEditingContent(visualEditorRef.current.innerHTML);
+    }
+  };
+
+  // Sync content when switching between modes
+  useEffect(() => {
+    if (editorMode === 'visual' && visualEditorRef.current) {
+      visualEditorRef.current.innerHTML = editingContent;
+    }
+  }, [editorMode, editingContent]);
 
   const addButton = () => {
     const buttonText = window.prompt('Enter button text:');
@@ -498,41 +534,172 @@ export default function EmailTest() {
 
                     {/* Editor Toolbar */}
                     <div className="border-t pt-4">
-                      <div className="flex items-center gap-2 mb-4">
-                        <span className="text-sm font-medium text-gray-700">Editor Tools:</span>
-                        
-                        {/* Add Button Tool */}
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={addButton}
-                          title="Add Button"
-                        >
-                          <MousePointer className="h-4 w-4" />
-                        </Button>
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-gray-700">Editor Tools:</span>
+                          
+                          {/* Add Button Tool */}
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={addButton}
+                            title="Add Button"
+                          >
+                            <MousePointer className="h-4 w-4" />
+                          </Button>
 
-                        {/* Add Tag Tool */}
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={addTag}
-                          title="Add Database Tag"
-                        >
-                          <Tag className="h-4 w-4" />
-                        </Button>
+                          {/* Add Tag Tool */}
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={addTag}
+                            title="Add Database Tag"
+                          >
+                            <Tag className="h-4 w-4" />
+                          </Button>
+                        </div>
+
+                        {/* Editor Mode Toggle */}
+                        <div className="flex items-center gap-1 bg-gray-100 rounded-md p-1">
+                          <Button
+                            type="button"
+                            variant={editorMode === 'visual' ? 'default' : 'ghost'}
+                            size="sm"
+                            onClick={() => setEditorMode('visual')}
+                            className="h-8 px-3 text-xs"
+                          >
+                            <Eye className="h-3 w-3 mr-1" />
+                            Visual
+                          </Button>
+                          <Button
+                            type="button"
+                            variant={editorMode === 'html' ? 'default' : 'ghost'}
+                            size="sm"
+                            onClick={() => setEditorMode('html')}
+                            className="h-8 px-3 text-xs"
+                          >
+                            <Type className="h-3 w-3 mr-1" />
+                            HTML
+                          </Button>
+                        </div>
                       </div>
+
+                      {/* Visual Editor Formatting Tools */}
+                      {editorMode === 'visual' && (
+                        <div className="flex items-center gap-1 mb-3 p-2 bg-gray-50 rounded-md">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => document.execCommand('bold')}
+                            className="h-8 w-8 p-0"
+                            title="Bold"
+                          >
+                            <Bold className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => document.execCommand('italic')}
+                            className="h-8 w-8 p-0"
+                            title="Italic"
+                          >
+                            <Italic className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => document.execCommand('underline')}
+                            className="h-8 w-8 p-0"
+                            title="Underline"
+                          >
+                            <UnderlineIcon className="h-4 w-4" />
+                          </Button>
+                          <div className="w-px h-6 bg-gray-300 mx-1" />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => document.execCommand('justifyLeft')}
+                            className="h-8 w-8 p-0"
+                            title="Align Left"
+                          >
+                            <AlignLeft className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => document.execCommand('justifyCenter')}
+                            className="h-8 w-8 p-0"
+                            title="Align Center"
+                          >
+                            <AlignCenter className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => document.execCommand('justifyRight')}
+                            className="h-8 w-8 p-0"
+                            title="Align Right"
+                          >
+                            <AlignRight className="h-4 w-4" />
+                          </Button>
+                          <div className="w-px h-6 bg-gray-300 mx-1" />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => document.execCommand('insertUnorderedList')}
+                            className="h-8 w-8 p-0"
+                            title="Bullet List"
+                          >
+                            <List className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => document.execCommand('insertOrderedList')}
+                            className="h-8 w-8 p-0"
+                            title="Numbered List"
+                          >
+                            <ListOrdered className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      )}
                       
-                      {/* HTML Content Editor */}
+                      {/* Dual Mode Editor */}
                       <div className="border rounded-md min-h-[400px]">
-                        <Textarea
-                          ref={editorRef}
-                          value={editingContent}
-                          onChange={(e) => setEditingContent(e.target.value)}
-                          placeholder="Enter your email content here. Use HTML tags for formatting. Click the tools above to insert buttons and database tags."
-                          className="min-h-[400px] font-mono text-sm resize-none border-0 focus:ring-0"
-                        />
+                        {editorMode === 'html' ? (
+                          <Textarea
+                            ref={editorRef}
+                            value={editingContent}
+                            onChange={(e) => setEditingContent(e.target.value)}
+                            placeholder="Enter your email content here. Use HTML tags for formatting. Click the tools above to insert buttons and database tags."
+                            className="min-h-[400px] font-mono text-sm resize-none border-0 focus:ring-0"
+                          />
+                        ) : (
+                          <div
+                            ref={visualEditorRef}
+                            contentEditable
+                            dangerouslySetInnerHTML={{ __html: editingContent }}
+                            onInput={handleVisualEditorChange}
+                            onBlur={handleVisualEditorChange}
+                            className="min-h-[400px] p-3 prose prose-sm max-w-none focus:outline-none"
+                            style={{
+                              fontFamily: 'system-ui, -apple-system, sans-serif',
+                              lineHeight: '1.6',
+                              color: '#333333'
+                            }}
+                            suppressContentEditableWarning={true}
+                          />
+                        )}
                       </div>
                     </div>
 
