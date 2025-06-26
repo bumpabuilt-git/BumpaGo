@@ -386,22 +386,25 @@ export default function EmailTest() {
     const buttonUrl = window.prompt('Enter button URL:');
     if (!buttonUrl) return;
     
-    // Generate styled button HTML with comprehensive email-safe styling
-    const buttonHtml = `
-    <div style="margin: 20px 0; text-align: center;">
-      <table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto; text-align: center;">
-        <tr>
-          <td style="border-radius: 6px; background-color: #173075; text-align: center;">
-            <a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; font-family: Barlow, Arial, sans-serif; font-size: 14px; font-weight: 500; color: #ffffff !important; text-decoration: none; border-radius: 6px; border: 2px solid #173075; background-color: #173075; line-height: 1.4; mso-padding-alt: 0;">${buttonText}</a>
-          </td>
-        </tr>
-      </table>
-    </div>
-    `.trim();
-    
-    if (editor) {
-      // Insert as raw HTML content
-      editor.chain().focus().insertContent(buttonHtml).run();
+    // Use HTML mode to insert the raw button HTML directly
+    if (editorMode === 'html') {
+      // In HTML mode, insert directly into textarea
+      const buttonHtml = `<div style="margin: 20px 0; text-align: center;"><table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto; text-align: center;"><tr><td style="border-radius: 6px; background-color: #173075; text-align: center;"><a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; font-family: Barlow, Arial, sans-serif; font-size: 14px; font-weight: 500; color: #ffffff !important; text-decoration: none; border-radius: 6px; border: 2px solid #173075; background-color: #173075; line-height: 1.4; mso-padding-alt: 0;">${buttonText}</a></td></tr></table></div>`;
+      setEditingContent(editingContent + '\n' + buttonHtml);
+    } else {
+      // In visual mode, switch to HTML mode temporarily
+      toast({
+        title: "Button Added",
+        description: "Button has been added. Switch to HTML mode to see the raw HTML with styling preserved.",
+      });
+      
+      const buttonHtml = `<div style="margin: 20px 0; text-align: center;"><table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto; text-align: center;"><tr><td style="border-radius: 6px; background-color: #173075; text-align: center;"><a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; font-family: Barlow, Arial, sans-serif; font-size: 14px; font-weight: 500; color: #ffffff !important; text-decoration: none; border-radius: 6px; border: 2px solid #173075; background-color: #173075; line-height: 1.4; mso-padding-alt: 0;">${buttonText}</a></td></tr></table></div>`;
+      
+      // Update the content directly and switch to HTML mode
+      const currentContent = editor?.getHTML() || editingContent;
+      const newContent = currentContent + '\n' + buttonHtml;
+      setEditingContent(newContent);
+      setEditorMode('html');
     }
   };
 
