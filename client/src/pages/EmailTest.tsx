@@ -389,7 +389,7 @@ export default function EmailTest() {
     // Use HTML mode to insert the raw button HTML directly
     if (editorMode === 'html') {
       // In HTML mode, insert directly into textarea
-      const buttonHtml = `<div style="margin: 20px 0; text-align: center;"><table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto; text-align: center;"><tr><td style="border-radius: 6px; background-color: #173075; text-align: center;"><a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; font-family: Barlow, Arial, sans-serif; font-size: 14px; font-weight: 500; color: #ffffff !important; text-decoration: none; border-radius: 6px; border: 2px solid #173075; background-color: #173075; line-height: 1.4; mso-padding-alt: 0;">${buttonText}</a></td></tr></table></div>`;
+      const buttonHtml = `<div style="margin: 20px 0; text-align: center;"><table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto; text-align: center;"><tr><td style="border-radius: 15px; background-color: #173075; text-align: center; min-width: 200px;"><a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 15px 30px; font-family: Barlow, Arial, sans-serif; font-size: 16px; font-weight: bold; color: #ffffff !important; text-decoration: none; border-radius: 15px; background-color: #173075; line-height: 1.4; min-width: 140px; text-align: center;">${buttonText}</a></td></tr></table></div>`;
       setEditingContent(editingContent + '\n' + buttonHtml);
     } else {
       // In visual mode, switch to HTML mode temporarily
@@ -398,7 +398,7 @@ export default function EmailTest() {
         description: "Button has been added. Switch to HTML mode to see the raw HTML with styling preserved.",
       });
       
-      const buttonHtml = `<div style="margin: 20px 0; text-align: center;"><table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto; text-align: center;"><tr><td style="border-radius: 6px; background-color: #173075; text-align: center;"><a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; font-family: Barlow, Arial, sans-serif; font-size: 14px; font-weight: 500; color: #ffffff !important; text-decoration: none; border-radius: 6px; border: 2px solid #173075; background-color: #173075; line-height: 1.4; mso-padding-alt: 0;">${buttonText}</a></td></tr></table></div>`;
+      const buttonHtml = `<div style="margin: 20px 0; text-align: center;"><table cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto; text-align: center;"><tr><td style="border-radius: 15px; background-color: #173075; text-align: center; min-width: 200px;"><a href="${buttonUrl}" target="_blank" style="display: inline-block; padding: 15px 30px; font-family: Barlow, Arial, sans-serif; font-size: 16px; font-weight: bold; color: #ffffff !important; text-decoration: none; border-radius: 15px; background-color: #173075; line-height: 1.4; min-width: 140px; text-align: center;">${buttonText}</a></td></tr></table></div>`;
       
       // Update the content directly and switch to HTML mode
       const currentContent = editor?.getHTML() || editingContent;
