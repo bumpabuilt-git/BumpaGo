@@ -150,9 +150,19 @@ function EmailTest() {
   // Sync content when switching between modes
   useEffect(() => {
     if (editorMode === 'visual' && visualEditorRef.current) {
-      visualEditorRef.current.innerHTML = editingContent;
+      visualEditorRef.current.innerHTML = editingContent || '<p>Start typing your email content here...</p>';
+      // Make sure the editor is focusable and editable
+      visualEditorRef.current.setAttribute('contenteditable', 'true');
+      visualEditorRef.current.focus();
     }
-  }, [editorMode, editingContent]);
+  }, [editorMode]);
+
+  // Update visual editor when content changes in HTML mode
+  useEffect(() => {
+    if (editorMode === 'visual' && visualEditorRef.current && visualEditorRef.current.innerHTML !== editingContent) {
+      visualEditorRef.current.innerHTML = editingContent || '<p>Start typing your email content here...</p>';
+    }
+  }, [editingContent]);
 
   // Fetch templates
   const { data: templates = {}, isLoading: templatesLoading } = useQuery({
@@ -695,7 +705,6 @@ function EmailTest() {
                           <div
                             ref={visualEditorRef}
                             contentEditable
-                            dangerouslySetInnerHTML={{ __html: editingContent }}
                             onInput={handleVisualEditorChange}
                             onBlur={handleVisualEditorChange}
                             className="min-h-[400px] p-3 prose prose-sm max-w-none focus:outline-none"
