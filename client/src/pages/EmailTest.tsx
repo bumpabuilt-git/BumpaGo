@@ -673,34 +673,34 @@ export default function EmailTest() {
                           </Button>
                         </div>
                       )}
-                      
-                      {/* Dual Mode Editor */}
-                      <div className="border rounded-md min-h-[400px]">
-                        {editorMode === 'html' ? (
-                          <Textarea
-                            ref={editorRef}
-                            value={editingContent}
-                            onChange={(e) => setEditingContent(e.target.value)}
-                            placeholder="Enter your email content here. Use HTML tags for formatting. Click the tools above to insert buttons and database tags."
-                            className="min-h-[400px] font-mono text-sm resize-none border-0 focus:ring-0"
-                          />
-                        ) : (
-                          <div
-                            ref={visualEditorRef}
-                            contentEditable
-                            dangerouslySetInnerHTML={{ __html: editingContent }}
-                            onInput={handleVisualEditorChange}
-                            onBlur={handleVisualEditorChange}
-                            className="min-h-[400px] p-3 prose prose-sm max-w-none focus:outline-none"
-                            style={{
-                              fontFamily: 'system-ui, -apple-system, sans-serif',
-                              lineHeight: '1.6',
-                              color: '#333333'
-                            }}
-                            suppressContentEditableWarning={true}
-                          />
-                        )}
-                      </div>
+                    </div>
+
+                    {/* Dual Mode Editor */}
+                    <div className="border rounded-md min-h-[400px]">
+                      {editorMode === 'html' ? (
+                        <Textarea
+                          ref={editorRef}
+                          value={editingContent}
+                          onChange={(e) => setEditingContent(e.target.value)}
+                          placeholder="Enter your email content here. Use HTML tags for formatting. Click the tools above to insert buttons and database tags."
+                          className="min-h-[400px] font-mono text-sm resize-none border-0 focus:ring-0"
+                        />
+                      ) : (
+                        <div
+                          ref={visualEditorRef}
+                          contentEditable
+                          dangerouslySetInnerHTML={{ __html: editingContent }}
+                          onInput={handleVisualEditorChange}
+                          onBlur={handleVisualEditorChange}
+                          className="min-h-[400px] p-3 prose prose-sm max-w-none focus:outline-none"
+                          style={{
+                            fontFamily: 'system-ui, -apple-system, sans-serif',
+                            lineHeight: '1.6',
+                            color: '#333333'
+                          }}
+                          suppressContentEditableWarning={true}
+                        />
+                      )}
                     </div>
 
                     {/* Action Buttons */}
