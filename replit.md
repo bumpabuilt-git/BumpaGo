@@ -125,14 +125,14 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
-- June 26, 2025: Completed button insertion tool for email template editor with enhanced styling
+- June 26, 2025: Completed button insertion tool for email template editor with simplified HTML structure
   - Added MousePointer icon button to WYSIWYG editor toolbar next to link tool
   - Dual prompt system for button text and URL input
-  - Enhanced button styling: 16px bold text, 15px corner radius, 30px horizontal padding
-  - Centered button layout (not full width) using email-safe table structure
+  - Enhanced button styling: 16px bold text, 15px corner radius, 15px/30px padding, 200px min-width
+  - Simplified HTML structure using single `<a>` tag (75% less code than table format)
   - Generated buttons use site-consistent navy blue (#173075) background with Barlow font
   - Fixed TipTap inline style preservation by automatically switching to HTML mode
-  - Complete email-safe HTML generation with proper styling for all email clients
+  - Optimized for modern email clients with clean, maintainable code
 - June 21, 2025: Enhanced admin item management page layout and fixed exclusive item badge display
   - Moved status badge below item name and removed package icon for cleaner interface
   - Repositioned action buttons (preview/edit/delete) below item name with better spacing
