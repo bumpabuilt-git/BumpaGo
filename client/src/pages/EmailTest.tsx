@@ -44,6 +44,7 @@ function EmailTest() {
   const [editingContent, setEditingContent] = useState('');
   const [editingSubject, setEditingSubject] = useState('');
   const [editingPreheader, setEditingPreheader] = useState('');
+  const [editingTemplateName, setEditingTemplateName] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState('');
   const [templateToDelete, setTemplateToDelete] = useState('');
   const [activeJobs, setActiveJobs] = useState<{ [key: string]: EmailJob }>({});
@@ -186,23 +187,35 @@ function EmailTest() {
   });
 
   const handleSaveTemplate = () => {
+    if (!editingSubject.trim()) {
+      toast({ title: 'Please enter a subject line', variant: 'destructive' });
+      return;
+    }
+
     if (!editingContent.trim()) {
       toast({ title: 'Please enter email content', variant: 'destructive' });
       return;
     }
 
-    const templateKey = prompt('Enter a unique template key (e.g., "welcome-email"):');
-    if (!templateKey) return;
+    if (selectedTemplate === 'new' && !editingTemplateName.trim()) {
+      toast({ title: 'Please enter a template name', variant: 'destructive' });
+      return;
+    }
 
-    const templateName = prompt('Enter a display name for this template:');
-    if (!templateName) return;
+    // Generate template key from template name for new templates
+    const templateKey = selectedTemplate === 'new' 
+      ? editingTemplateName.toLowerCase().replace(/\s+/g, '-')
+      : selectedTemplate;
+
+    const templateName = selectedTemplate === 'new' 
+      ? editingTemplateName
+      : templatesArray.find(t => t.key === selectedTemplate)?.displayName || selectedTemplate;
 
     saveTemplateMutation.mutate({
-      key: templateKey,
-      name: templateName,
-      subject: editingSubject,
-      preheader: editingPreheader,
-      content: editingContent,
+      templateKey: templateKey,
+      contentTitle: editingSubject,
+      contentPreheader: editingPreheader,
+      contentBody: editingContent,
     });
   };
 
@@ -218,10 +231,12 @@ function EmailTest() {
   useEffect(() => {
     if (selectedTemplate && selectedTemplate !== 'new') {
       loadTemplate(selectedTemplate);
+      setEditingTemplateName(''); // Clear template name when loading existing template
     } else if (selectedTemplate === 'new') {
       setEditingSubject('');
       setEditingPreheader('');
       setEditingContent('');
+      setEditingTemplateName(''); // Clear template name for new template
     }
   }, [selectedTemplate, templatesArray]);
 
@@ -312,6 +327,22 @@ function EmailTest() {
                         </SelectContent>
                       </Select>
                     </div>
+
+                    {/* Template Name - only show for new templates */}
+                    {selectedTemplate === 'new' && (
+                      <div>
+                        <Label htmlFor="template-name">Template Name</Label>
+                        <Input
+                          id="template-name"
+                          value={editingTemplateName}
+                          onChange={(e) => setEditingTemplateName(e.target.value)}
+                          placeholder="Enter template name (e.g., 'Welcome Email')"
+                        />
+                        <p className="text-sm text-gray-500 mt-1">
+                          Key will be: {editingTemplateName ? editingTemplateName.toLowerCase().replace(/\s+/g, '-') : 'template-key'}
+                        </p>
+                      </div>
+                    )}
 
                     {/* Subject Line */}
                     <div>
