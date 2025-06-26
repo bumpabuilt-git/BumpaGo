@@ -167,6 +167,26 @@ function EmailTest() {
     },
   });
 
+  // Update template mutation
+  const updateTemplateMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await fetch(`/api/admin/email/templates/${data.templateKey}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error('Failed to update template');
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({ title: 'Template updated successfully!' });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
+    },
+    onError: (error: any) => {
+      toast({ title: 'Error updating template', description: error.message, variant: 'destructive' });
+    },
+  });
+
   // Delete template mutation
   const deleteTemplateMutation = useMutation({
     mutationFn: async (templateKey: string) => {
@@ -197,26 +217,37 @@ function EmailTest() {
       return;
     }
 
-    if (selectedTemplate === 'new' && !editingTemplateName.trim()) {
+    if (!editingTemplateName.trim()) {
       toast({ title: 'Please enter a template name', variant: 'destructive' });
       return;
     }
 
-    // Generate template key from template name for new templates
+    // For new templates, generate key from name. For existing templates, keep the original key
     const templateKey = selectedTemplate === 'new' 
       ? editingTemplateName.toLowerCase().replace(/\s+/g, '-')
       : selectedTemplate;
 
-    const templateName = selectedTemplate === 'new' 
-      ? editingTemplateName
-      : templatesArray.find(t => t.key === selectedTemplate)?.displayName || selectedTemplate;
-
-    saveTemplateMutation.mutate({
+    // Determine if this is a new template or updating an existing one
+    const isNewTemplate = selectedTemplate === 'new';
+    const mutationData = {
       templateKey: templateKey,
       contentTitle: editingSubject,
       contentPreheader: editingPreheader,
       contentBody: editingContent,
-    });
+    };
+
+    if (isNewTemplate) {
+      // Create new template
+      saveTemplateMutation.mutate(mutationData);
+    } else {
+      // Update existing template - we need to use PUT method
+      updateTemplateMutation.mutate({
+        templateName: editingTemplateName,
+        contentTitle: editingSubject,
+        contentPreheader: editingPreheader,
+        contentBody: editingContent,
+      });
+    }
   };
 
   const loadTemplate = (templateKey: string) => {
@@ -225,18 +256,18 @@ function EmailTest() {
       setEditingSubject(template.subject || '');
       setEditingPreheader(template.preheader || '');
       setEditingContent(template.content || '');
+      setEditingTemplateName(template.displayName || '');
     }
   };
 
   useEffect(() => {
     if (selectedTemplate && selectedTemplate !== 'new') {
       loadTemplate(selectedTemplate);
-      setEditingTemplateName(''); // Clear template name when loading existing template
     } else if (selectedTemplate === 'new') {
       setEditingSubject('');
       setEditingPreheader('');
       setEditingContent('');
-      setEditingTemplateName(''); // Clear template name for new template
+      setEditingTemplateName('');
     }
   }, [selectedTemplate, templatesArray]);
 
@@ -328,8 +359,8 @@ function EmailTest() {
                       </Select>
                     </div>
 
-                    {/* Template Name - only show for new templates */}
-                    {selectedTemplate === 'new' && (
+                    {/* Template Name - show for both new and existing templates */}
+                    {selectedTemplate && selectedTemplate !== '' && (
                       <div>
                         <Label htmlFor="template-name">Template Name</Label>
                         <Input
