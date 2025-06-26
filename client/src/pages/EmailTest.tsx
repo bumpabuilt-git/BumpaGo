@@ -113,7 +113,7 @@ function EmailTest() {
   }, [editorMode, editingContent]);
 
   // Fetch templates
-  const { data: templates = [], isLoading: templatesLoading } = useQuery({
+  const { data: templates = {}, isLoading: templatesLoading } = useQuery({
     queryKey: ['/api/admin/email/templates'],
   });
 
@@ -123,8 +123,16 @@ function EmailTest() {
     refetchInterval: 2000, // Refresh every 2 seconds
   });
 
-  // Type-safe template and email jobs arrays
-  const templatesArray = Array.isArray(templates) ? templates : [];
+  // Convert templates object to array for display
+  const templatesArray = Object.entries(templates as Record<string, any> || {}).map(([key, template]) => ({
+    key,
+    displayName: template?.displayName || key,
+    title: template?.title || '',
+    content: template?.content || '',
+    preheader: template?.preheader || '',
+    subject: template?.title || ''
+  }));
+
   const emailJobsArray = Array.isArray(emailJobs) ? emailJobs : [];
 
   // Update active jobs when email jobs change
@@ -298,7 +306,7 @@ function EmailTest() {
                           <SelectItem value="new">Create New Template</SelectItem>
                           {templatesArray.map((template: any) => (
                             <SelectItem key={template.key} value={template.key}>
-                              {template.name}
+                              {template.displayName}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -601,7 +609,7 @@ function EmailTest() {
                       <div key={template.key} className="border rounded-lg p-4">
                         <div className="flex items-center justify-between">
                           <div>
-                            <h3 className="font-medium">{template.name}</h3>
+                            <h3 className="font-medium">{template.displayName}</h3>
                             <p className="text-sm text-gray-500">Key: {template.key}</p>
                             {template.subject && (
                               <p className="text-sm text-gray-600 mt-1">Subject: {template.subject}</p>
