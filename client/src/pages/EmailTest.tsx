@@ -373,26 +373,29 @@ export default function EmailTest() {
     const buttonUrl = window.prompt('Enter button URL:');
     if (!buttonUrl) return;
     
-    // Generate styled button HTML matching site design
+    // Generate styled button HTML matching site design with comprehensive email-safe styling
     const buttonHtml = `
-      <div style="margin: 20px 0; text-align: center;">
-        <a href="${buttonUrl}" style="
-          display: inline-block;
-          background-color: #173075;
-          color: white;
-          padding: 12px 24px;
-          text-decoration: none;
-          border-radius: 6px;
-          font-weight: 500;
-          font-size: 14px;
-          font-family: Barlow, sans-serif;
-          transition: background-color 0.2s;
-          border: none;
-          cursor: pointer;
-        " onmouseover="this.style.backgroundColor='#0f2557'" onmouseout="this.style.backgroundColor='#173075'">
-          ${buttonText}
-        </a>
-      </div>
+      <table cellpadding="0" cellspacing="0" border="0" style="margin: 20px auto; text-align: center;">
+        <tr>
+          <td style="border-radius: 6px; background-color: #173075; text-align: center;">
+            <a href="${buttonUrl}" target="_blank" style="
+              display: inline-block;
+              padding: 12px 24px;
+              font-family: Barlow, Arial, sans-serif;
+              font-size: 14px;
+              font-weight: 500;
+              color: #ffffff;
+              text-decoration: none;
+              border-radius: 6px;
+              border: 2px solid #173075;
+              background-color: #173075;
+              line-height: 1.4;
+              mso-padding-alt: 0;
+              mso-text-raise: 3px;
+            ">${buttonText}</a>
+          </td>
+        </tr>
+      </table>
     `;
     
     if (editor) {
