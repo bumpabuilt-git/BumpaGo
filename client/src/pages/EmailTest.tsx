@@ -102,9 +102,32 @@ function EmailTest() {
 
   // Format text as heading or paragraph
   const formatText = (tag: string) => {
-    if (editorMode === 'visual') {
-      document.execCommand('formatBlock', false, tag);
-      if (visualEditorRef.current) {
+    if (editorMode === 'visual' && visualEditorRef.current) {
+      const selection = window.getSelection();
+      if (selection && selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0);
+        
+        // If text is selected, wrap it in the new tag
+        if (!range.collapsed) {
+          const selectedText = range.toString();
+          const newElement = document.createElement(tag);
+          newElement.innerHTML = selectedText;
+          
+          // Replace the selected content
+          range.deleteContents();
+          range.insertNode(newElement);
+          
+          // Clear selection and position cursor after the new element
+          selection.removeAllRanges();
+          const newRange = document.createRange();
+          newRange.setStartAfter(newElement);
+          newRange.collapse(true);
+          selection.addRange(newRange);
+        } else {
+          // If no text selected, use formatBlock
+          document.execCommand('formatBlock', false, tag);
+        }
+        
         setEditingContent(visualEditorRef.current.innerHTML);
       }
     }
