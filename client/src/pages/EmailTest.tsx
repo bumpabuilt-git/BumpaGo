@@ -103,55 +103,26 @@ function EmailTest() {
   // Format text as heading or paragraph
   const formatText = (tag: string) => {
     if (editorMode === 'visual' && visualEditorRef.current) {
-      const selection = window.getSelection();
-      if (selection && selection.rangeCount > 0) {
-        const range = selection.getRangeAt(0);
-        
-        // If text is selected, wrap it in the new tag
-        if (!range.collapsed) {
-          const selectedText = range.toString();
-          const newElement = document.createElement(tag);
-          newElement.innerHTML = selectedText;
-          
-          // Replace the selected content
-          range.deleteContents();
-          range.insertNode(newElement);
-          
-          // Clear selection and position cursor after the new element
-          selection.removeAllRanges();
-          const newRange = document.createRange();
-          newRange.setStartAfter(newElement);
-          newRange.collapse(true);
-          selection.addRange(newRange);
-        } else {
-          // If no text selected, use formatBlock
-          document.execCommand('formatBlock', false, tag);
-        }
-        
-        setEditingContent(visualEditorRef.current.innerHTML);
-      }
+      visualEditorRef.current.focus();
+      document.execCommand('formatBlock', false, tag);
     }
   };
 
   // Apply text color
   const applyTextColor = (color: string) => {
-    if (editorMode === 'visual') {
+    if (editorMode === 'visual' && visualEditorRef.current) {
+      visualEditorRef.current.focus();
       document.execCommand('foreColor', false, color);
-      if (visualEditorRef.current) {
-        setEditingContent(visualEditorRef.current.innerHTML);
-      }
     }
   };
 
   // Create hyperlink
   const createLink = () => {
-    if (editorMode === 'visual') {
+    if (editorMode === 'visual' && visualEditorRef.current) {
       const url = prompt('Enter URL:');
       if (url) {
+        visualEditorRef.current.focus();
         document.execCommand('createLink', false, url);
-        if (visualEditorRef.current) {
-          setEditingContent(visualEditorRef.current.innerHTML);
-        }
       }
     }
   };
@@ -544,7 +515,12 @@ function EmailTest() {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => document.execCommand('bold')}
+                            onClick={() => {
+                              if (visualEditorRef.current) {
+                                visualEditorRef.current.focus();
+                                document.execCommand('bold');
+                              }
+                            }}
                             className="h-8 w-8 p-0"
                             title="Bold"
                           >
@@ -554,7 +530,12 @@ function EmailTest() {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => document.execCommand('italic')}
+                            onClick={() => {
+                              if (visualEditorRef.current) {
+                                visualEditorRef.current.focus();
+                                document.execCommand('italic');
+                              }
+                            }}
                             className="h-8 w-8 p-0"
                             title="Italic"
                           >
@@ -564,7 +545,12 @@ function EmailTest() {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => document.execCommand('underline')}
+                            onClick={() => {
+                              if (visualEditorRef.current) {
+                                visualEditorRef.current.focus();
+                                document.execCommand('underline');
+                              }
+                            }}
                             className="h-8 w-8 p-0"
                             title="Underline"
                           >
@@ -617,7 +603,12 @@ function EmailTest() {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => document.execCommand('justifyLeft')}
+                            onClick={() => {
+                              if (visualEditorRef.current) {
+                                visualEditorRef.current.focus();
+                                document.execCommand('justifyLeft');
+                              }
+                            }}
                             className="h-8 w-8 p-0"
                             title="Align Left"
                           >
@@ -627,7 +618,12 @@ function EmailTest() {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => document.execCommand('justifyCenter')}
+                            onClick={() => {
+                              if (visualEditorRef.current) {
+                                visualEditorRef.current.focus();
+                                document.execCommand('justifyCenter');
+                              }
+                            }}
                             className="h-8 w-8 p-0"
                             title="Align Center"
                           >
@@ -637,7 +633,12 @@ function EmailTest() {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => document.execCommand('justifyRight')}
+                            onClick={() => {
+                              if (visualEditorRef.current) {
+                                visualEditorRef.current.focus();
+                                document.execCommand('justifyRight');
+                              }
+                            }}
                             className="h-8 w-8 p-0"
                             title="Align Right"
                           >
@@ -651,7 +652,12 @@ function EmailTest() {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => document.execCommand('insertUnorderedList')}
+                            onClick={() => {
+                              if (visualEditorRef.current) {
+                                visualEditorRef.current.focus();
+                                document.execCommand('insertUnorderedList');
+                              }
+                            }}
                             className="h-8 w-8 p-0"
                             title="Bullet List"
                           >
@@ -661,7 +667,12 @@ function EmailTest() {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => document.execCommand('insertOrderedList')}
+                            onClick={() => {
+                              if (visualEditorRef.current) {
+                                visualEditorRef.current.focus();
+                                document.execCommand('insertOrderedList');
+                              }
+                            }}
                             className="h-8 w-8 p-0"
                             title="Numbered List"
                           >
