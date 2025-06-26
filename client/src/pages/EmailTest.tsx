@@ -129,16 +129,14 @@ function EmailTest() {
 
   // Update active jobs when email jobs change
   useEffect(() => {
-    if (Array.isArray(emailJobs)) {
-      const newActiveJobs: { [key: string]: EmailJob } = {};
-      emailJobs.forEach((job: EmailJob) => {
-        if (job.status === 'processing' || job.status === 'pending') {
-          newActiveJobs[job.id] = job;
-        }
-      });
-      setActiveJobs(newActiveJobs);
-    }
-  }, [emailJobs]);
+    const newActiveJobs: { [key: string]: EmailJob } = {};
+    emailJobsArray.forEach((job: EmailJob) => {
+      if (job.status === 'processing' || job.status === 'pending') {
+        newActiveJobs[job.id] = job;
+      }
+    });
+    setActiveJobs(newActiveJobs);
+  }, [emailJobsArray]);
 
   // Save template mutation
   const saveTemplateMutation = useMutation({
@@ -201,7 +199,7 @@ function EmailTest() {
   };
 
   const loadTemplate = (templateKey: string) => {
-    const template = Array.isArray(templates) ? templates.find((t: any) => t.key === templateKey) : null;
+    const template = templatesArray.find((t: any) => t.key === templateKey);
     if (template) {
       setEditingSubject(template.subject || '');
       setEditingPreheader(template.preheader || '');
@@ -217,7 +215,7 @@ function EmailTest() {
       setEditingPreheader('');
       setEditingContent('');
     }
-  }, [selectedTemplate, templates]);
+  }, [selectedTemplate, templatesArray]);
 
   // Timezone utilities
   const isDaylightSavingTime = (date: Date) => {
@@ -298,7 +296,7 @@ function EmailTest() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="new">Create New Template</SelectItem>
-                          {Array.isArray(templates) && templates.map((template: any) => (
+                          {templatesArray.map((template: any) => (
                             <SelectItem key={template.key} value={template.key}>
                               {template.name}
                             </SelectItem>
@@ -593,13 +591,13 @@ function EmailTest() {
               <CardContent>
                 {templatesLoading ? (
                   <div className="text-center py-8">Loading templates...</div>
-                ) : !Array.isArray(templates) || templates.length === 0 ? (
+                ) : templatesArray.length === 0 ? (
                   <div className="text-center py-8 text-gray-500">
                     No templates saved yet. Create one in the Compose tab.
                   </div>
                 ) : (
                   <div className="grid gap-4">
-                    {templates.map((template: any) => (
+                    {templatesArray.map((template: any) => (
                       <div key={template.key} className="border rounded-lg p-4">
                         <div className="flex items-center justify-between">
                           <div>
@@ -652,13 +650,13 @@ function EmailTest() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {!Array.isArray(emailJobs) || emailJobs.length === 0 ? (
+                {emailJobsArray.length === 0 ? (
                   <div className="text-center py-8 text-gray-500">
                     No email jobs found.
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {emailJobs.map((job: EmailJob) => (
+                    {emailJobsArray.map((job: EmailJob) => (
                       <div key={job.id} className="border rounded-lg p-4">
                         <div className="flex items-center justify-between mb-2">
                           <div>
@@ -746,3 +744,5 @@ function EmailTest() {
     </Layout>
   );
 }
+
+export default EmailTest;
