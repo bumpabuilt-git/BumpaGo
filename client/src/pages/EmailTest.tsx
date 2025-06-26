@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Clock, Play, Pause, Trash2, Calendar, Users, AlertCircle, CheckCircle2, MousePointer, Tag } from 'lucide-react';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Clock, Play, Pause, Trash2, Calendar, Users, AlertCircle, CheckCircle2, MousePointer, Tag, ChevronDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import Layout from '@/components/Layout';
@@ -99,6 +99,53 @@ function EmailTest() {
       insertTextAtCursor(tagHtml);
     }
   };
+
+  // Format text as heading or paragraph
+  const formatText = (tag: string) => {
+    if (editorMode === 'visual') {
+      document.execCommand('formatBlock', false, tag);
+      if (visualEditorRef.current) {
+        setEditingContent(visualEditorRef.current.innerHTML);
+      }
+    }
+  };
+
+  // Apply text color
+  const applyTextColor = (color: string) => {
+    if (editorMode === 'visual') {
+      document.execCommand('foreColor', false, color);
+      if (visualEditorRef.current) {
+        setEditingContent(visualEditorRef.current.innerHTML);
+      }
+    }
+  };
+
+  // Create hyperlink
+  const createLink = () => {
+    if (editorMode === 'visual') {
+      const url = prompt('Enter URL:');
+      if (url) {
+        document.execCommand('createLink', false, url);
+        if (visualEditorRef.current) {
+          setEditingContent(visualEditorRef.current.innerHTML);
+        }
+      }
+    }
+  };
+
+  // Site colors based on Bumpa brand
+  const siteColors = [
+    { name: 'Navy Blue', value: '#173075' },
+    { name: 'Light Blue', value: '#b2dcf6' },
+    { name: 'Dark Gray', value: '#333333' },
+    { name: 'Medium Gray', value: '#666666' },
+    { name: 'Light Gray', value: '#999999' },
+    { name: 'Black', value: '#000000' },
+    { name: 'White', value: '#ffffff' },
+    { name: 'Red', value: '#dc2626' },
+    { name: 'Green', value: '#16a34a' },
+    { name: 'Orange', value: '#ea580c' }
+  ];
 
   const handleVisualEditorChange = () => {
     if (visualEditorRef.current) {
@@ -453,7 +500,23 @@ function EmailTest() {
 
                       {/* Visual Editor Formatting Tools */}
                       {editorMode === 'visual' && (
-                        <div className="flex items-center gap-1 mb-3 p-2 bg-gray-50 rounded-md">
+                        <div className="flex flex-wrap items-center gap-1 mb-3 p-2 bg-gray-50 rounded-md">
+                          {/* Text Format Dropdown */}
+                          <Select onValueChange={formatText}>
+                            <SelectTrigger className="w-24 h-8">
+                              <SelectValue placeholder="Format" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="p">Paragraph</SelectItem>
+                              <SelectItem value="h1">Heading 1</SelectItem>
+                              <SelectItem value="h2">Heading 2</SelectItem>
+                              <SelectItem value="h3">Heading 3</SelectItem>
+                            </SelectContent>
+                          </Select>
+
+                          <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                          {/* Basic Formatting */}
                           <Button
                             type="button"
                             variant="ghost"
@@ -484,7 +547,49 @@ function EmailTest() {
                           >
                             <UnderlineIcon className="h-4 w-4" />
                           </Button>
+
                           <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                          {/* Text Color Dropdown */}
+                          <Select onValueChange={applyTextColor}>
+                            <SelectTrigger className="w-24 h-8">
+                              <div className="flex items-center gap-1">
+                                <Palette className="h-3 w-3" />
+                                <span className="text-xs">Color</span>
+                              </div>
+                            </SelectTrigger>
+                            <SelectContent>
+                              {siteColors.map((color) => (
+                                <SelectItem key={color.value} value={color.value}>
+                                  <div className="flex items-center gap-2">
+                                    <div
+                                      className="w-3 h-3 rounded border"
+                                      style={{ backgroundColor: color.value }}
+                                    />
+                                    <span className="text-xs">{color.name}</span>
+                                  </div>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+
+                          <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                          {/* Hyperlink */}
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={createLink}
+                            className="h-8 w-8 p-0"
+                            title="Add Link"
+                          >
+                            <LinkIcon className="h-4 w-4" />
+                          </Button>
+
+                          <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                          {/* Alignment */}
                           <Button
                             type="button"
                             variant="ghost"
@@ -515,7 +620,10 @@ function EmailTest() {
                           >
                             <AlignRight className="h-4 w-4" />
                           </Button>
+
                           <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                          {/* Lists */}
                           <Button
                             type="button"
                             variant="ghost"
