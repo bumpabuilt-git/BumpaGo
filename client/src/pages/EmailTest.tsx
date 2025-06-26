@@ -22,6 +22,7 @@ import { default as UnderlineExtension } from '@tiptap/extension-underline';
 import TextStyle from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
 import LinkExtension from '@tiptap/extension-link';
+import { Node, mergeAttributes } from '@tiptap/core';
 import Layout from '@/components/Layout';
 
 export default function EmailTest() {
@@ -45,10 +46,19 @@ export default function EmailTest() {
   const [showDeleteTemplateModal, setShowDeleteTemplateModal] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState('');
 
+
+
   // Initialize WYSIWYG editor
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({
+        // Configure HTML parsing to preserve more attributes
+        paragraph: {
+          HTMLAttributes: {
+            style: null,
+          },
+        },
+      }),
       TextAlign.configure({
         types: ['heading', 'paragraph'],
       }),
@@ -57,12 +67,26 @@ export default function EmailTest() {
       Color,
       LinkExtension.configure({
         openOnClick: false,
+        HTMLAttributes: {
+          style: null,
+          target: '_blank',
+          rel: 'noopener noreferrer nofollow',
+        },
       }),
+      EmailButton,
     ],
     content: editingContent,
     onUpdate: ({ editor }) => {
       setEditingContent(editor.getHTML());
     },
+    parseOptions: {
+      preserveWhitespace: 'full',
+    },
+    editorProps: {
+      attributes: {
+        style: 'min-height: 200px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 6px; outline: none;'
+      }
+    }
   });
 
 
