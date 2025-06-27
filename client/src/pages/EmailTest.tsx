@@ -83,7 +83,7 @@ function EmailTest() {
     const buttonUrl = prompt('Enter button URL:');
     if (!buttonUrl) return;
     
-    const buttonHtml = `<a href="${buttonUrl}" style="display: inline-block; background-color: #173075; color: white; padding: 15px 30px; text-decoration: none; border-radius: 15px; font-weight: bold; font-size: 16px; font-family: 'Barlow', sans-serif; min-width: 200px; text-align: center;">${buttonText}</a>`;
+    const buttonHtml = `<div style="text-align: center; margin: 32px 0;"><a href="${buttonUrl}" style="display: inline-block; background-color: #173075; color: white; padding: 15px 30px; text-decoration: none; border-radius: 15px; font-weight: bold; font-size: 16px; font-family: 'Barlow', sans-serif; min-width: 200px; text-align: center;">${buttonText}</a></div>`;
     
     insertTextAtCursor(buttonHtml);
   };
