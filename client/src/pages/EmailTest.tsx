@@ -293,6 +293,7 @@ function EmailTest() {
     } else {
       // Update existing template - we need to use PUT method
       updateTemplateMutation.mutate({
+        templateKey: selectedTemplate, // Pass the selected template key
         templateName: editingTemplateName,
         contentTitle: editingSubject,
         contentPreheader: editingPreheader,
