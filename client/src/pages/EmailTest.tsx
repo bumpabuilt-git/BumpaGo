@@ -250,7 +250,13 @@ function EmailTest() {
     onSuccess: () => {
       toast({ title: 'Template deleted successfully!' });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
+      // Reset form state after deletion
       setTemplateToDelete('');
+      setSelectedTemplate('');
+      setEditingTemplateName('');
+      setEditingSubject('');
+      setEditingPreheader('');
+      setEditingContent('');
     },
     onError: (error: any) => {
       toast({ title: 'Error deleting template', description: error.message, variant: 'destructive' });
@@ -396,19 +402,31 @@ function EmailTest() {
                     {/* Template Selection */}
                     <div>
                       <Label htmlFor="template-select">Load Template</Label>
-                      <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a template or create new" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="new">Create New Template</SelectItem>
-                          {templatesArray.map((template: any) => (
-                            <SelectItem key={template.key} value={template.key}>
-                              {template.displayName}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <div className="flex gap-2">
+                        <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                          <SelectTrigger className="flex-1">
+                            <SelectValue placeholder="Select a template or create new" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="new">Create New Template</SelectItem>
+                            {templatesArray.map((template: any) => (
+                              <SelectItem key={template.key} value={template.key}>
+                                {template.displayName}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {selectedTemplate && selectedTemplate !== 'new' && selectedTemplate !== '' && (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => setTemplateToDelete(selectedTemplate)}
+                            className="px-3"
+                          >
+                            Delete
+                          </Button>
+                        )}
+                      </div>
                     </div>
 
                     {/* Template Name - show for both new and existing templates */}
