@@ -3757,6 +3757,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Global email scheduler trigger endpoint
+  app.post("/api/admin/trigger-email-scheduler", requireAdmin, async (req, res) => {
+    try {
+      console.log('Manual email scheduler trigger requested');
+      await processScheduledJobs();
+      res.json({ success: true, message: 'Email scheduler triggered manually' });
+    } catch (error) {
+      console.error('Error in manual scheduler trigger:', error);
+      res.status(500).json({ error: 'Failed to trigger email scheduler' });
+    }
+  });
+
   // Manual trigger endpoint for email jobs
   app.post("/api/admin/email-jobs/:id/trigger", requireAdmin, async (req, res) => {
     try {
@@ -3942,8 +3954,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Start email job scheduler (runs every minute)
   if (!emailJobScheduler) {
-    emailJobScheduler = setInterval(processScheduledJobs, 60000); // Every minute
-    console.log('Email job scheduler started');
+    // Run initial check immediately
+    processScheduledJobs().catch(error => {
+      console.error('Error in initial email scheduler run:', error);
+    });
+    
+    // Then start the regular interval
+    emailJobScheduler = setInterval(() => {
+      processScheduledJobs().catch(error => {
+        console.error('Error in scheduled email job processor:', error);
+      });
+    }, 60000); // Every minute
+    
+    console.log('📧 Email job scheduler started - running every minute');
   }
 
   return httpServer;
