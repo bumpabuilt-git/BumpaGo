@@ -1294,6 +1294,11 @@ function EmailTest() {
                                 <p className="text-sm text-gray-500">
                                   Scheduled: {formatJobTime(new Date(job.scheduledAt))}
                                 </p>
+                                {job.recipientInfo && (
+                                  <p className="text-sm text-blue-600">
+                                    Recipients: {job.recipientInfo}
+                                  </p>
+                                )}
                               </div>
                               <div className="flex items-center gap-2">
                                 <Badge

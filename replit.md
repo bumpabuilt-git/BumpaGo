@@ -125,6 +125,14 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 28, 2025: Enhanced email campaign system with comprehensive recipient targeting functionality
+  - Added recipient selection with "All Users" and "Single User" options in email scheduling interface
+  - Implemented real-time user search functionality filtering by email, displayName, and name
+  - Enhanced backend API endpoints to support targeted email campaigns with validation
+  - Updated email job creation, modification, and processing to handle single user targeting
+  - Added recipient information display in email jobs list showing "All users (X recipients)" or "Single user: Name (email)"
+  - Enhanced edit functionality to pre-fill recipient settings when modifying scheduled campaigns
+  - Integrated recipient targeting throughout the email job lifecycle from scheduling to delivery
 - June 28, 2025: Fixed timezone handling and streamlined email administration interface
   - Resolved daylight saving time issues in email job scheduling using precise Intl.DateTimeFormat conversion
   - All email job times now consistently display and save in Eastern Time (EDT/EST automatically detected)

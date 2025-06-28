@@ -99,7 +99,7 @@ async function createEmailJob(templateKey: string, templateName: string, schedul
     
     if (targetUser && targetUser.email) {
       eligibleUsers = [targetUser];
-      recipientInfo = `Single user: ${targetUser.displayName || targetUser.name || 'Unknown'} (${targetUser.email})`;
+      recipientInfo = `Single user: ${targetUser.firstName} ${targetUser.lastName} (${targetUser.email})`;
     } else {
       throw new Error('Selected user not found or has no email address');
     }
@@ -3681,7 +3681,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (targetUser && targetUser.email) {
           totalUsers = 1;
-          recipientInfo = `Single user: ${targetUser.displayName || targetUser.name || 'Unknown'} (${targetUser.email})`;
+          recipientInfo = `Single user: ${targetUser.firstName} ${targetUser.lastName} (${targetUser.email})`;
         } else {
           return res.status(400).json({ message: "Selected user not found or has no email address" });
         }
