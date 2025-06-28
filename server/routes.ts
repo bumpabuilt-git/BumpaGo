@@ -310,8 +310,15 @@ async function processScheduledJobs() {
       .where('scheduledAt', '<=', now)
       .get();
 
+    if (scheduledJobsQuery.docs.length > 0) {
+      console.log(`📧 Email scheduler found ${scheduledJobsQuery.docs.length} jobs ready to process at ${now.toLocaleString('en-US', {timeZone: 'America/New_York'})}`);
+    }
+
     for (const doc of scheduledJobsQuery.docs) {
       const jobData = doc.data();
+      const scheduledTime = jobData.scheduledAt.toDate();
+      console.log(`📧 Processing email job: ${jobData.id} (${jobData.templateName}) scheduled for ${scheduledTime.toLocaleString('en-US', {timeZone: 'America/New_York'})}`);
+      
       // Process job asynchronously to avoid blocking the scheduler
       processEmailJob(jobData.id).catch(error => {
         console.error(`Error processing job ${jobData.id}:`, error);

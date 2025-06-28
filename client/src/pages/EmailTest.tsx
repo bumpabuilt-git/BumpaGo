@@ -416,50 +416,45 @@ function EmailTest() {
       return;
     }
 
-    // Simple, reliable Eastern Time conversion using Intl.DateTimeFormat
-    // This approach automatically handles DST transitions
-    
-    // Parse user input as a local date
+    // Convert Eastern Time to UTC using proper timezone handling
     const [year, month, day] = scheduleDate.split('-').map(Number);
     const [hours, minutes] = scheduleTime.split(':').map(Number);
     
-    // Create date components representing Eastern Time
-    // Use a known UTC date and adjust to get Eastern equivalent
-    const utcDate = new Date(Date.UTC(year, month - 1, day, hours, minutes));
+    // Create a date string that represents the exact Eastern Time the user wants
+    const easternTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`;
     
-    // Check what this UTC time displays as in Eastern Time
-    const easternDisplay = utcDate.toLocaleString('en-US', {
+    // Use a temporary date to determine the current timezone offset for Eastern Time
+    const tempDate = new Date();
+    const easternOffset = tempDate.toLocaleString('en-US', {
       timeZone: 'America/New_York',
-      hour12: false,
-      year: 'numeric',
-      month: '2-digit', 
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+      timeZoneName: 'longOffset'
+    }).split('GMT')[1];
     
-    // Parse the displayed Eastern time
-    const [displayedDate, displayedTime] = easternDisplay.split(', ');
-    const [displayedHour, displayedMin] = displayedTime.split(':').map(Number);
+    // Determine if we're in EDT (-04:00) or EST (-05:00)
+    const isDST = tempDate.toLocaleString('en-US', {
+      timeZone: 'America/New_York',
+      timeZoneName: 'short'
+    }).includes('EDT');
     
-    // Calculate adjustment needed to make Eastern display match user input
-    const hourAdjustment = hours - displayedHour;
-    const minuteAdjustment = minutes - displayedMin;
+    // Create date in Eastern Time and convert to UTC
+    const offsetHours = isDST ? -4 : -5; // EDT is UTC-4, EST is UTC-5
+    const easternDate = new Date(`${easternTimeString}${isDST ? '-04:00' : '-05:00'}`);
     
-    // Apply adjustment to get correct UTC time
-    const easternDate = new Date(utcDate.getTime() + 
-      (hourAdjustment * 60 * 60 * 1000) + 
-      (minuteAdjustment * 60 * 1000));
-    
-    console.log("TIMEZONE FINAL:", {
+    console.log("TIMEZONE CONVERSION:", {
       userInput: `${scheduleDate} ${scheduleTime}`,
-      utcDate: utcDate.toISOString(),
-      easternDisplay,
-      hourAdjustment,
-      minuteAdjustment,
+      easternTimeString,
+      isDST,
+      offsetHours,
       finalUTC: easternDate.toISOString(),
-      finalEasternCheck: easternDate.toLocaleString('en-US', {timeZone: 'America/New_York', hour12: false}),
-      shouldMatch: `${month}/${day}/${year}, ${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}`
+      finalEasternVerify: easternDate.toLocaleString('en-US', {
+        timeZone: 'America/New_York',
+        hour12: false,
+        year: 'numeric',
+        month: '2-digit', 
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      })
     });
     
     if (editingJobId) {
