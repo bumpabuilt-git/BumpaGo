@@ -463,11 +463,10 @@ function EmailTest() {
       minute: '2-digit'
     });
     
-    console.log("TIMEZONE CONVERSION FOOLPROOF:", {
+    console.log("TIMEZONE CONVERSION PRODUCTION:", {
       userInput: `${scheduleDate} ${scheduleTime}`,
-      easternTimeString,
-      tempDate: tempDate.toISOString(),
-      easternOffset,
+      easternOffsetHours,
+      calculation: `${hours} + ${easternOffsetHours} = ${utcHours} UTC on ${utcYear}-${utcMonth}-${utcDay}`,
       finalUTC: utcDate.toISOString(),
       verification
     });
