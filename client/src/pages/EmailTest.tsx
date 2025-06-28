@@ -54,6 +54,10 @@ function EmailTest() {
   const [scheduleDate, setScheduleDate] = useState('');
   const [scheduleTime, setScheduleTime] = useState('');
   
+  // Email job editing state
+  const [editingJobId, setEditingJobId] = useState('');
+  const [jobToDelete, setJobToDelete] = useState('');
+  
   // Refs
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const visualEditorRef = useRef<HTMLDivElement>(null);
@@ -292,6 +296,54 @@ function EmailTest() {
     },
   });
 
+  // Update email job mutation
+  const updateEmailJobMutation = useMutation({
+    mutationFn: async (data: { id: string; templateKey: string; templateName: string; scheduledAt: string }) => {
+      const response = await fetch(`/api/admin/email-jobs/${data.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          templateKey: data.templateKey,
+          templateName: data.templateName,
+          scheduledAt: data.scheduledAt
+        }),
+      });
+      if (!response.ok) throw new Error('Failed to update email job');
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({ title: 'Email job updated successfully!' });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
+      // Reset editing state
+      setEditingJobId('');
+      setScheduleTemplate('');
+      setScheduleDate('');
+      setScheduleTime('');
+    },
+    onError: (error: any) => {
+      toast({ title: 'Error updating email job', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Delete email job mutation
+  const deleteEmailJobMutation = useMutation({
+    mutationFn: async (jobId: string) => {
+      const response = await fetch(`/api/admin/email-jobs/${jobId}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) throw new Error('Failed to delete email job');
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({ title: 'Email job deleted successfully!' });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
+      setJobToDelete('');
+    },
+    onError: (error: any) => {
+      toast({ title: 'Error deleting email job', description: error.message, variant: 'destructive' });
+    },
+  });
+
   // Handle email job scheduling
   const handleScheduleEmail = () => {
     if (!scheduleTemplate) {
@@ -315,11 +367,42 @@ function EmailTest() {
     const easternDateTime = `${scheduleDate}T${scheduleTime}:00`;
     const easternDate = new Date(easternDateTime + '-05:00'); // EST/EDT offset
     
-    scheduleEmailMutation.mutate({
-      templateKey: scheduleTemplate,
-      templateName: selectedTemplate.displayName,
-      scheduledAt: easternDate.toISOString()
-    });
+    if (editingJobId) {
+      // Update existing job
+      updateEmailJobMutation.mutate({
+        id: editingJobId,
+        templateKey: scheduleTemplate,
+        templateName: selectedTemplate.displayName,
+        scheduledAt: easternDate.toISOString()
+      });
+    } else {
+      // Create new job
+      scheduleEmailMutation.mutate({
+        templateKey: scheduleTemplate,
+        templateName: selectedTemplate.displayName,
+        scheduledAt: easternDate.toISOString()
+      });
+    }
+  };
+
+  // Handle editing a scheduled job
+  const handleEditJob = (job: EmailJob) => {
+    const scheduledAt = new Date(job.scheduledAt);
+    const easternDate = scheduledAt.toLocaleString('en-CA', { timeZone: 'America/New_York' });
+    const [datePart, timePart] = easternDate.split(', ');
+    
+    setEditingJobId(job.id);
+    setScheduleTemplate(job.templateKey);
+    setScheduleDate(datePart);
+    setScheduleTime(timePart.substring(0, 5)); // Remove seconds
+  };
+
+  // Handle canceling edit
+  const handleCancelEdit = () => {
+    setEditingJobId('');
+    setScheduleTemplate('');
+    setScheduleDate('');
+    setScheduleTime('');
   };
 
   // Format job time in Eastern Time
@@ -951,10 +1034,10 @@ function EmailTest() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Calendar className="h-5 w-5" />
-                    Schedule Email Campaign
+                    {editingJobId ? 'Edit Email Campaign' : 'Schedule Email Campaign'}
                   </CardTitle>
                   <CardDescription>
-                    Schedule a template to be sent to all active users
+                    {editingJobId ? 'Update the scheduled email campaign' : 'Schedule a template to be sent to all active users'}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -998,15 +1081,29 @@ function EmailTest() {
                     />
                   </div>
 
-                  {/* Schedule Button */}
-                  <Button
-                    onClick={handleScheduleEmail}
-                    disabled={scheduleEmailMutation.isPending || !scheduleTemplate || !scheduleDate || !scheduleTime}
-                    className="w-full flex items-center gap-2"
-                  >
-                    <Play className="h-4 w-4" />
-                    {scheduleEmailMutation.isPending ? 'Scheduling...' : 'Schedule Email'}
-                  </Button>
+                  {/* Schedule/Update Button */}
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={handleScheduleEmail}
+                      disabled={(scheduleEmailMutation.isPending || updateEmailJobMutation.isPending) || !scheduleTemplate || !scheduleDate || !scheduleTime}
+                      className="flex-1 flex items-center gap-2"
+                    >
+                      <Play className="h-4 w-4" />
+                      {(scheduleEmailMutation.isPending || updateEmailJobMutation.isPending) ? 
+                        (editingJobId ? 'Updating...' : 'Scheduling...') : 
+                        (editingJobId ? 'Update Email' : 'Schedule Email')
+                      }
+                    </Button>
+                    {editingJobId && (
+                      <Button
+                        onClick={handleCancelEdit}
+                        variant="outline"
+                        className="flex items-center gap-2"
+                      >
+                        Cancel
+                      </Button>
+                    )}
+                  </div>
 
                   {/* Preview Selected Template */}
                   {scheduleTemplate && (
@@ -1056,22 +1153,46 @@ function EmailTest() {
                         {emailJobsArray.slice(0, 10).map((job: EmailJob) => (
                           <div key={job.id} className="border rounded-lg p-4">
                             <div className="flex items-center justify-between mb-2">
-                              <div>
+                              <div className="flex-1">
                                 <h3 className="font-medium">{job.templateName}</h3>
                                 <p className="text-sm text-gray-500">
                                   Scheduled: {formatJobTime(new Date(job.scheduledAt))}
                                 </p>
                               </div>
-                              <Badge
-                                variant={
-                                  job.status === 'completed' ? 'default' :
-                                  job.status === 'failed' ? 'destructive' :
-                                  job.status === 'processing' ? 'secondary' :
-                                  'outline'
-                                }
-                              >
-                                {job.status}
-                              </Badge>
+                              <div className="flex items-center gap-2">
+                                <Badge
+                                  variant={
+                                    job.status === 'completed' ? 'default' :
+                                    job.status === 'failed' ? 'destructive' :
+                                    job.status === 'processing' ? 'secondary' :
+                                    'outline'
+                                  }
+                                >
+                                  {job.status}
+                                </Badge>
+                                {(job.status === 'pending' || job.status === 'scheduled') && (
+                                  <div className="flex gap-1">
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() => handleEditJob(job)}
+                                      className="h-8 w-8 p-0"
+                                      title="Edit job"
+                                    >
+                                      <Edit3 className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() => setJobToDelete(job.id)}
+                                      className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
+                                      title="Delete job"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </div>
+                                )}
+                              </div>
                             </div>
 
                             <div className="grid grid-cols-3 gap-4 text-sm">
