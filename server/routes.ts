@@ -122,8 +122,8 @@ async function createEmailJob(templateKey: string, templateName: string, schedul
     totalUsers: eligibleUsers.length,
     sentCount: 0,
     failedCount: 0,
-    createdAt: new Date(),
-    scheduledAt,
+    createdAt: admin.firestore.Timestamp.now(),
+    scheduledAt: admin.firestore.Timestamp.fromDate(scheduledAt),
     startedAt: null,
     completedAt: null,
     retryOfJobId: null,
@@ -283,8 +283,8 @@ async function scheduleRetryJob(originalJobId: string, failedEmails: string[], t
     totalUsers: failedEmails.length,
     sentCount: 0,
     failedCount: 0,
-    createdAt: new Date(),
-    scheduledAt: retryAt,
+    createdAt: admin.firestore.Timestamp.now(),
+    scheduledAt: admin.firestore.Timestamp.fromDate(retryAt),
     startedAt: null,
     completedAt: null,
     retryOfJobId: originalJobId,
@@ -306,6 +306,30 @@ async function processScheduledJobs() {
     
     console.log(`📧 Email scheduler running at ${now.toISOString()} (${now.toLocaleString('en-US', {timeZone: 'America/New_York'})} ET)`);
     
+    // First, let's check all scheduled jobs regardless of time
+    const allScheduledQuery = await emailJobsCollection
+      .where('status', '==', 'scheduled')
+      .get();
+    
+    console.log(`📧 Total scheduled jobs in database: ${allScheduledQuery.docs.length}`);
+    
+    // Debug each scheduled job
+    for (const doc of allScheduledQuery.docs) {
+      const jobData = doc.data();
+      let scheduledTime;
+      
+      if (jobData.scheduledAt && typeof jobData.scheduledAt.toDate === 'function') {
+        scheduledTime = jobData.scheduledAt.toDate();
+      } else if (typeof jobData.scheduledAt === 'string') {
+        scheduledTime = new Date(jobData.scheduledAt);
+      } else {
+        scheduledTime = new Date(jobData.scheduledAt);
+      }
+      
+      const isDue = scheduledTime <= now;
+      console.log(`📧 Job ${jobData.id}: scheduled for ${scheduledTime.toISOString()} (${scheduledTime.toLocaleString('en-US', {timeZone: 'America/New_York'})} ET), isDue: ${isDue}, now: ${now.toISOString()}`);
+    }
+    
     // Query for scheduled jobs that are due
     const scheduledJobsQuery = await emailJobsCollection
       .where('status', '==', 'scheduled')
@@ -313,10 +337,6 @@ async function processScheduledJobs() {
       .get();
 
     console.log(`📧 Found ${scheduledJobsQuery.docs.length} scheduled jobs due for processing`);
-
-    if (scheduledJobsQuery.docs.length > 0) {
-      console.log(`📧 Email scheduler found ${scheduledJobsQuery.docs.length} jobs ready to process at ${now.toLocaleString('en-US', {timeZone: 'America/New_York'})}`);
-    }
 
     for (const doc of scheduledJobsQuery.docs) {
       const jobData = doc.data();
