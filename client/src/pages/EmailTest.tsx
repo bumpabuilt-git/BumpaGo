@@ -416,42 +416,26 @@ function EmailTest() {
       return;
     }
 
-    // Convert Eastern Time to UTC using the most reliable approach
+    // Simple and reliable Eastern Time to UTC conversion
     const [year, month, day] = scheduleDate.split('-').map(Number);
     const [hours, minutes] = scheduleTime.split(':').map(Number);
     
-    // Create the date as if it were local time, then force it to be interpreted as Eastern Time
-    // This is the most reliable cross-browser method for timezone conversion
-    const localDate = new Date(year, month - 1, day, hours, minutes, 0, 0);
+    // June 28, 2025 is during daylight saving time (EDT = UTC-4)
+    // Use the current date to determine if we're in EDT or EST
+    const now = new Date();
+    const isEDT = now.toLocaleString('en-US', { 
+      timeZone: 'America/New_York', 
+      timeZoneName: 'short' 
+    }).includes('EDT');
     
-    // Get what this date would be in Eastern Time
-    const easternFormatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/New_York',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
-    });
+    // EDT: UTC-4, EST: UTC-5
+    const utcOffsetHours = isEDT ? 4 : 5;
     
-    // Format the local date as if it were in Eastern Time to see the offset
-    const easternParts = easternFormatter.formatToParts(localDate);
-    const easternYear = parseInt(easternParts.find(p => p.type === 'year')?.value || '0');
-    const easternMonth = parseInt(easternParts.find(p => p.type === 'month')?.value || '0');
-    const easternDay = parseInt(easternParts.find(p => p.type === 'day')?.value || '0');
-    const easternHour = parseInt(easternParts.find(p => p.type === 'hour')?.value || '0');
-    const easternMinute = parseInt(easternParts.find(p => p.type === 'minute')?.value || '0');
+    // Create UTC date by adding the offset hours
+    const easternDate = new Date(Date.UTC(year, month - 1, day, hours + utcOffsetHours, minutes, 0));
     
-    // Calculate the difference between what we want and what the browser thinks it is
-    const wantedLocal = new Date(year, month - 1, day, hours, minutes, 0, 0);
-    const actualEastern = new Date(easternYear, easternMonth - 1, easternDay, easternHour, easternMinute, 0, 0);
-    
-    const offsetMs = wantedLocal.getTime() - actualEastern.getTime();
-    const correctedUtc = new Date(localDate.getTime() + offsetMs);
-    
-    // Verification
-    const verification = correctedUtc.toLocaleString('en-US', {
+    // Verify the conversion
+    const verification = easternDate.toLocaleString('en-US', {
       timeZone: 'America/New_York',
       hour12: false,
       year: 'numeric',
@@ -463,14 +447,11 @@ function EmailTest() {
     
     console.log("TIMEZONE CONVERSION:", {
       userInput: `${scheduleDate} ${scheduleTime}`,
-      localDate: localDate.toISOString(),
-      easternDisplay: `${easternMonth}/${easternDay}/${easternYear}, ${easternHour}:${easternMinute.toString().padStart(2, '0')}`,
-      offsetMs,
-      finalUTC: correctedUtc.toISOString(),
+      isEDT,
+      utcOffsetHours,
+      finalUTC: easternDate.toISOString(),
       verification
     });
-    
-    const easternDate = correctedUtc;
     
     if (editingJobId) {
       // Update existing job
