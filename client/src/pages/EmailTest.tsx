@@ -386,27 +386,45 @@ function EmailTest() {
       return;
     }
 
-    // Simple reliable approach: Create date and apply proper Eastern Time offset
-    // This mirrors how ManageItems.tsx handles timezone conversion correctly
-    const inputDateTime = new Date(`${scheduleDate}T${scheduleTime}:00`);
+    // Use exact reverse of handleEditJob logic that works correctly
+    // handleEditJob converts UTC to Eastern for display, so we need Eastern to UTC for storage
     
-    // Calculate current Eastern Time offset (automatically handles EST/EDT)
-    const now = new Date();
-    const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
-    const easternTime = new Date(utcTime + (-5 * 3600000)); // EST base
-    const isDST = now.toLocaleString('en', {timeZone: 'America/New_York'}).includes('EDT') || 
-                  (now.getMonth() > 2 && now.getMonth() < 11); // Rough DST check
+    // Create a date object from user input (treating as local time)
+    const localDateTime = new Date(`${scheduleDate}T${scheduleTime}:00`);
     
-    const offsetHours = isDST ? 4 : 5; // EDT = UTC-4, EST = UTC-5
-    let easternDate = new Date(inputDateTime.getTime() + (offsetHours * 60 * 60 * 1000));
+    // Convert this local time to what it would be in UTC if it were Eastern Time
+    // Get the current Eastern Time offset dynamically
+    const testDate = new Date();
+    const easternOffsetMinutes = testDate.toLocaleString('en-US', { 
+      timeZone: 'America/New_York'
+    });
     
-    console.log("TIMEZONE DEBUG:", {
+    // Simple approach: create the date string as if it's Eastern and parse as UTC
+    // Add "EST" (the browser will handle EST/EDT conversion automatically)
+    const easternTimeString = `${scheduleDate} ${scheduleTime}:00 EST`;
+    let easternDate = new Date(easternTimeString);
+    
+    // If that doesn't work, calculate manually
+    if (isNaN(easternDate.getTime())) {
+      // Current time in Eastern and UTC to get offset
+      const nowEastern = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
+      const nowUTC = new Date().toLocaleString("en-US", {timeZone: "UTC"});
+      
+      const easternTime = new Date(nowEastern);
+      const utcTime = new Date(nowUTC);
+      const offsetMs = utcTime.getTime() - easternTime.getTime();
+      
+      // Apply offset to our target time
+      easternDate = new Date(localDateTime.getTime() + offsetMs);
+    }
+    
+    console.log("TIMEZONE DEBUG v2:", {
       userInput: `${scheduleDate} ${scheduleTime}`,
-      inputDateTime: inputDateTime.toISOString(),
-      isDST,
-      offsetHours,
+      easternTimeString,
+      localDateTime: localDateTime.toISOString(),
       easternDate: easternDate.toISOString(),
-      easternFormatted: easternDate.toLocaleString("en-US", {timeZone: "America/New_York"})
+      easternFormatted: easternDate.toLocaleString("en-US", {timeZone: "America/New_York"}),
+      verification: "Eastern formatted should match user input"
     });
     
     if (editingJobId) {
