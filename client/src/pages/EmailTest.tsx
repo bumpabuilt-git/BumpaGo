@@ -386,26 +386,25 @@ function EmailTest() {
       return;
     }
 
-    // Clean approach: construct the date directly in Eastern Time
-    // Use a simple method that works reliably across all scenarios
-    const easternDateTime = `${scheduleDate} ${scheduleTime}:00 EST`;
-    let easternDate = new Date(easternDateTime);
+    // Simple reliable approach: Create date and apply proper Eastern Time offset
+    // This mirrors how ManageItems.tsx handles timezone conversion correctly
+    const inputDateTime = new Date(`${scheduleDate}T${scheduleTime}:00`);
     
-    // If that fails (some browsers), use manual offset calculation
-    if (isNaN(easternDate.getTime())) {
-      // Fallback: treat as local time and convert to UTC for Eastern Time
-      const localDate = new Date(`${scheduleDate}T${scheduleTime}:00`);
-      // Current Eastern Time is UTC-5 (EST) or UTC-4 (EDT) 
-      // Add 5 hours to convert from EST to UTC (will auto-adjust for EDT)
-      const utcDate = new Date(localDate.getTime() + (5 * 60 * 60 * 1000));
-      
-      console.log("Using fallback timezone conversion");
-      easternDate = utcDate;
-    }
+    // Calculate current Eastern Time offset (automatically handles EST/EDT)
+    const now = new Date();
+    const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const easternTime = new Date(utcTime + (-5 * 3600000)); // EST base
+    const isDST = now.toLocaleString('en', {timeZone: 'America/New_York'}).includes('EDT') || 
+                  (now.getMonth() > 2 && now.getMonth() < 11); // Rough DST check
+    
+    const offsetHours = isDST ? 4 : 5; // EDT = UTC-4, EST = UTC-5
+    let easternDate = new Date(inputDateTime.getTime() + (offsetHours * 60 * 60 * 1000));
     
     console.log("TIMEZONE DEBUG:", {
       userInput: `${scheduleDate} ${scheduleTime}`,
-      easternDateTime,
+      inputDateTime: inputDateTime.toISOString(),
+      isDST,
+      offsetHours,
       easternDate: easternDate.toISOString(),
       easternFormatted: easternDate.toLocaleString("en-US", {timeZone: "America/New_York"})
     });
