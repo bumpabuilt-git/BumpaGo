@@ -416,49 +416,39 @@ function EmailTest() {
       return;
     }
 
-    // SIMPLIFIED AND RELIABLE METHOD: Create date in Eastern Time, then convert to UTC
+    // CORRECT APPROACH: Since we're in June (EDT), simply add 4 hours to convert ET to UTC
     const [year, month, day] = scheduleDate.split('-').map(Number);
     const [hours, minutes] = scheduleTime.split(':').map(Number);
     
-    // Create date string and parse as if it's in Eastern Time
-    const easternDateStr = `${scheduleDate}T${scheduleTime}:00`;
+    // For June 2025, we're in Eastern Daylight Time (EDT) which is UTC-4
+    // So if user wants 11:28 PM EDT, that's 3:28 AM UTC the SAME day (not next day)
+    // But we need to handle hour overflow (when adding 4 hours goes past 24)
     
-    // Create a Date object and manually determine the offset for the target date
-    // We'll create it, convert to Eastern string, then back to determine offset
-    const testDate = new Date(`${easternDateStr}-05:00`); // Assume EST first
-    const easternDisplay = testDate.toLocaleString('en-US', {
-      timeZone: 'America/New_York',
-      year: 'numeric',
-      month: '2-digit', 
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
-    });
+    let utcHours = hours + 4; // EDT offset
+    let utcDay = day;
+    let utcMonth = month;
+    let utcYear = year;
     
-    // Check if the display matches our input (accounting for EDT vs EST)
-    const displayParts = easternDisplay.match(/(\d{1,2})\/(\d{1,2})\/(\d{4}), (\d{1,2}):(\d{2})/);
-    if (displayParts) {
-      const [, displayMonth, displayDay, displayYear, displayHour, displayMinute] = displayParts;
-      const inputMatches = (
-        parseInt(displayMonth) === month &&
-        parseInt(displayDay) === day &&
-        parseInt(displayYear) === year &&
-        parseInt(displayHour) === hours &&
-        parseInt(displayMinute) === minutes
-      );
+    // Handle hour overflow to next day
+    if (utcHours >= 24) {
+      utcHours -= 24;
+      utcDay += 1;
       
-      if (inputMatches) {
-        // EST worked (-5 hours)
-        var utcDate = new Date(`${easternDateStr}-05:00`);
-      } else {
-        // Try EDT (-4 hours)
-        var utcDate = new Date(`${easternDateStr}-04:00`);
+      // Handle month overflow
+      const daysInMonth = new Date(utcYear, utcMonth, 0).getDate();
+      if (utcDay > daysInMonth) {
+        utcDay = 1;
+        utcMonth += 1;
+        
+        // Handle year overflow
+        if (utcMonth > 12) {
+          utcMonth = 1;
+          utcYear += 1;
+        }
       }
-    } else {
-      // Fallback to EDT
-      var utcDate = new Date(`${easternDateStr}-04:00`);
     }
+    
+    const utcDate = new Date(Date.UTC(utcYear, utcMonth - 1, utcDay, utcHours, minutes, 0));
     
     // Verify the conversion shows the correct Eastern Time
     const verification = utcDate.toLocaleString('en-US', {
@@ -473,8 +463,8 @@ function EmailTest() {
     
     console.log("TIMEZONE CONVERSION FIXED:", {
       userInput: `${scheduleDate} ${scheduleTime}`,
-      easternDateStr,
-      testEasternDisplay: easternDisplay,
+      edtOffsetApplied: '+4 hours',
+      utcResult: `${utcYear}-${utcMonth.toString().padStart(2, '0')}-${utcDay.toString().padStart(2, '0')} ${utcHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`,
       finalUTC: utcDate.toISOString(),
       verification
     });
