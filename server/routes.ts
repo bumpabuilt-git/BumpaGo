@@ -107,10 +107,16 @@ async function createEmailJob(templateKey: string, templateName: string, schedul
     // For admin-scheduled email campaigns, include all active and new users regardless of announcement preferences
     // This allows admins to send important communications to all users
     const users = await storage.getAllUsers();
+    console.log(`DEBUG: Total users from storage: ${users.length}`);
+    users.forEach((user, index) => {
+      console.log(`DEBUG: User ${index + 1}: status=${user.status}, email=${user.email}`);
+    });
+    
     eligibleUsers = users.filter(user => 
       (user.status === 'active' || user.status === 'new') && 
       user.email
     );
+    console.log(`DEBUG: Eligible users after filtering: ${eligibleUsers.length}`);
     recipientInfo = `All users (${eligibleUsers.length} recipients)`;
   }
 
