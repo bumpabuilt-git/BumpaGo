@@ -53,6 +53,9 @@ function EmailTest() {
   const [scheduleTemplate, setScheduleTemplate] = useState('');
   const [scheduleDate, setScheduleDate] = useState('');
   const [scheduleTime, setScheduleTime] = useState('');
+  const [recipientType, setRecipientType] = useState<'all' | 'single'>('all');
+  const [selectedUserId, setSelectedUserId] = useState('');
+  const [userSearchQuery, setUserSearchQuery] = useState('');
   
   // Email job editing state
   const [editingJobId, setEditingJobId] = useState('');
@@ -184,6 +187,12 @@ function EmailTest() {
     refetchInterval: 2000, // Refresh every 2 seconds
   });
 
+  // Fetch users for recipient selection
+  const { data: users, isLoading: usersLoading } = useQuery({
+    queryKey: ['/api/admin/users'],
+    enabled: recipientType === 'single',
+  });
+
   // Convert templates object to array for display
   const templatesArray = Object.entries(templates as Record<string, any> || {}).map(([key, template]) => ({
     key,
@@ -195,6 +204,14 @@ function EmailTest() {
   }));
 
   const emailJobsArray = Array.isArray(emailJobs) ? emailJobs : [];
+  const usersArray = Array.isArray(users) ? users : [];
+  
+  // Filter users based on search query
+  const filteredUsers = usersArray.filter((user: any) => 
+    user.email?.toLowerCase().includes(userSearchQuery.toLowerCase()) ||
+    user.displayName?.toLowerCase().includes(userSearchQuery.toLowerCase()) ||
+    user.name?.toLowerCase().includes(userSearchQuery.toLowerCase())
+  );
 
   // Update active jobs when email jobs change
   useEffect(() => {
@@ -274,7 +291,7 @@ function EmailTest() {
 
   // Schedule email job mutation
   const scheduleEmailMutation = useMutation({
-    mutationFn: async (data: { templateKey: string; templateName: string; scheduledAt: string }) => {
+    mutationFn: async (data: { templateKey: string; templateName: string; scheduledAt: string; recipientType: string; selectedUserId: string }) => {
       const response = await fetch('/api/admin/email-jobs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -290,6 +307,9 @@ function EmailTest() {
       setScheduleTemplate('');
       setScheduleDate('');
       setScheduleTime('');
+      setRecipientType('all');
+      setSelectedUserId('');
+      setUserSearchQuery('');
     },
     onError: (error: any) => {
       toast({ title: 'Error scheduling email job', description: error.message, variant: 'destructive' });
@@ -379,6 +399,11 @@ function EmailTest() {
       return;
     }
 
+    if (recipientType === 'single' && !selectedUserId) {
+      toast({ title: 'Please select a user', variant: 'destructive' });
+      return;
+    }
+
     // Combine date and time in Eastern Time
     const selectedTemplate = templatesArray.find(t => t.key === scheduleTemplate);
     if (!selectedTemplate) {
@@ -438,14 +463,18 @@ function EmailTest() {
         id: editingJobId,
         templateKey: scheduleTemplate,
         templateName: selectedTemplate.displayName,
-        scheduledAt: easternDate.toISOString()
+        scheduledAt: easternDate.toISOString(),
+        recipientType: recipientType,
+        selectedUserId: selectedUserId
       });
     } else {
       // Create new job
       scheduleEmailMutation.mutate({
         templateKey: scheduleTemplate,
         templateName: selectedTemplate.displayName,
-        scheduledAt: easternDate.toISOString()
+        scheduledAt: easternDate.toISOString(),
+        recipientType: recipientType,
+        selectedUserId: selectedUserId
       });
     }
   };
