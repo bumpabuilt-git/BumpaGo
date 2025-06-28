@@ -386,9 +386,28 @@ function EmailTest() {
       return;
     }
 
-    // Create datetime string and convert to UTC for server
+    // Create the datetime string and handle Eastern Time conversion properly
     const easternDateTime = `${scheduleDate}T${scheduleTime}:00`;
-    const easternDate = new Date(easternDateTime + '-05:00'); // EST/EDT offset
+    
+    // Create a temporary date to check current timezone offset for Eastern Time
+    const now = new Date();
+    const easternNow = new Date(now.toLocaleString("en-US", {timeZone: "America/New_York"}));
+    const utcNow = new Date(now.toLocaleString("en-US", {timeZone: "UTC"}));
+    const easternOffsetMs = utcNow.getTime() - easternNow.getTime();
+    
+    // Create the date as if it's in local time, then adjust for Eastern Time
+    const localDate = new Date(easternDateTime);
+    const easternDate = new Date(localDate.getTime() + easternOffsetMs);
+    
+    console.log("TIMEZONE DEBUG:", {
+      inputDateTime: easternDateTime,
+      inputDate: scheduleDate,
+      inputTime: scheduleTime,
+      localDate: localDate.toISOString(),
+      easternOffsetMs,
+      easternDate: easternDate.toISOString(),
+      easternDateFormatted: easternDate.toLocaleString("en-US", {timeZone: "America/New_York"})
+    });
     
     if (editingJobId) {
       // Update existing job
