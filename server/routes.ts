@@ -104,12 +104,12 @@ async function createEmailJob(templateKey: string, templateName: string, schedul
       throw new Error('Selected user not found or has no email address');
     }
   } else {
-    // Get all users who have opted in to announcements (active and new status)
+    // For admin-scheduled email campaigns, include all active and new users regardless of announcement preferences
+    // This allows admins to send important communications to all users
     const users = await storage.getAllUsers();
     eligibleUsers = users.filter(user => 
       (user.status === 'active' || user.status === 'new') && 
-      user.email && 
-      user.emailPreferences?.announcements === true
+      user.email
     );
     recipientInfo = `All users (${eligibleUsers.length} recipients)`;
   }
@@ -207,13 +207,12 @@ async function processEmailJob(jobId: string) {
         throw new Error('Target user not found or has no email address');
       }
     } else {
-      // All users job
+      // All users job - include all active and new users for admin campaigns
       console.log(`Processing regular job for all eligible users`);
       
       const eligibleUsers = users.filter(user => 
         (user.status === 'active' || user.status === 'new') && 
-        user.email && 
-        user.emailPreferences?.announcements === true
+        user.email
       );
 
       userEmailData = eligibleUsers.map(user => ({
@@ -3689,8 +3688,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const users = await storage.getAllUsers();
         const eligibleUsers = users.filter(user => 
           (user.status === 'active' || user.status === 'new') && 
-          user.email && 
-          user.emailPreferences?.announcements === true
+          user.email
         );
         totalUsers = eligibleUsers.length;
         recipientInfo = `All users (${totalUsers} recipients)`;
