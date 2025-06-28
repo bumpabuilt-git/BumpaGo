@@ -3606,32 +3606,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid scheduledAt date" });
       }
 
-      // Only allow editing of scheduled jobs
+      // Check if job exists and is still pending
       const jobDoc = await emailJobsCollection.doc(id).get();
       if (!jobDoc.exists) {
         return res.status(404).json({ message: "Email job not found" });
       }
       
       const jobData = jobDoc.data();
-      if (jobData?.status !== 'scheduled') {
-        return res.status(400).json({ message: "Can only edit scheduled jobs" });
+      if (jobData?.status !== 'pending') {
+        return res.status(400).json({ message: "Can only update pending jobs" });
       }
 
       // Update the job
       const updatedJobData = {
-        ...jobData,
         templateKey,
         templateName,
-        scheduledAt: scheduledDate,
-        updatedAt: new Date()
+        scheduledAt: admin.firestore.Timestamp.fromDate(scheduledDate),
+        updatedAt: admin.firestore.Timestamp.now()
       };
 
       await emailJobsCollection.doc(id).update(updatedJobData);
       
-      // Broadcast update to WebSocket clients
-      broadcastEmailJobUpdate({ id, ...updatedJobData });
+      // Get the updated job data
+      const updatedDoc = await emailJobsCollection.doc(id).get();
+      const updatedJob = { id: updatedDoc.id, ...updatedDoc.data() };
       
-      res.json({ success: true, message: "Email job updated successfully", job: updatedJobData });
+      // Broadcast update to WebSocket clients
+      broadcastEmailJobUpdate(updatedJob);
+      
+      res.json(updatedJob);
     } catch (error: any) {
       console.error("Error updating email job:", error);
       res.status(500).json({ message: "Failed to update email job" });
@@ -3643,15 +3646,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       const emailJobsCollection = collections.emailJobs;
       
-      // Only allow deletion of scheduled jobs
+      // Only allow deletion of pending jobs
       const jobDoc = await emailJobsCollection.doc(id).get();
       if (!jobDoc.exists) {
         return res.status(404).json({ message: "Email job not found" });
       }
       
       const jobData = jobDoc.data();
-      if (jobData?.status !== 'scheduled') {
-        return res.status(400).json({ message: "Can only delete scheduled jobs" });
+      if (jobData?.status !== 'pending') {
+        return res.status(400).json({ message: "Can only delete pending jobs" });
       }
 
       await emailJobsCollection.doc(id).delete();

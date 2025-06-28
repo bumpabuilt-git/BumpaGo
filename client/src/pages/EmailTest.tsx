@@ -1170,7 +1170,7 @@ function EmailTest() {
                                 >
                                   {job.status}
                                 </Badge>
-                                {(job.status === 'pending' || job.status === 'scheduled') && (
+                                {job.status === 'pending' && (
                                   <div className="flex gap-1">
                                     <Button
                                       size="sm"
@@ -1261,6 +1261,33 @@ function EmailTest() {
                 disabled={deleteTemplateMutation.isPending}
               >
                 {deleteTemplateMutation.isPending ? 'Deleting...' : 'Delete'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Job Confirmation Dialog */}
+        <Dialog open={!!jobToDelete} onOpenChange={() => setJobToDelete('')}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delete Email Job</DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete this scheduled email job? This action cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setJobToDelete('')}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={() => deleteEmailJobMutation.mutate(jobToDelete)}
+                disabled={deleteEmailJobMutation.isPending}
+              >
+                {deleteEmailJobMutation.isPending ? 'Deleting...' : 'Delete Job'}
               </Button>
             </DialogFooter>
           </DialogContent>
