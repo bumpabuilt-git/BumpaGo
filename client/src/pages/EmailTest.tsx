@@ -416,26 +416,29 @@ function EmailTest() {
       return;
     }
 
-    // Simple and reliable Eastern Time to UTC conversion
+    // FIXED: Proper Eastern Time to UTC conversion
     const [year, month, day] = scheduleDate.split('-').map(Number);
     const [hours, minutes] = scheduleTime.split(':').map(Number);
     
-    // June 28, 2025 is during daylight saving time (EDT = UTC-4)
-    // Use the current date to determine if we're in EDT or EST
-    const now = new Date();
-    const isEDT = now.toLocaleString('en-US', { 
-      timeZone: 'America/New_York', 
-      timeZoneName: 'short' 
-    }).includes('EDT');
+    // Create Eastern Time date first
+    const easternDateString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`;
     
-    // EDT: UTC-4, EST: UTC-5
-    const utcOffsetHours = isEDT ? 4 : 5;
+    // Use Intl.DateTimeFormat to get the correct UTC offset for the specific date
+    const easternDate = new Date(easternDateString);
+    const formatter = new Intl.DateTimeFormat('en', {
+      timeZone: 'America/New_York',
+      timeZoneName: 'longOffset'
+    });
     
-    // Create UTC date by adding the offset hours
-    const easternDate = new Date(Date.UTC(year, month - 1, day, hours + utcOffsetHours, minutes, 0));
+    const offsetString = formatter.formatToParts(easternDate).find(part => part.type === 'timeZoneName')?.value || '';
+    const offsetHours = offsetString.includes('-04:00') ? 4 : 5; // EDT = -04:00, EST = -05:00
     
-    // Verify the conversion
-    const verification = easternDate.toLocaleString('en-US', {
+    // Create the correct UTC date by subtracting the offset (not adding)
+    const utcDate = new Date(Date.UTC(year, month - 1, day, hours, minutes, 0));
+    utcDate.setUTCHours(utcDate.getUTCHours() + offsetHours);
+    
+    // Verify the conversion shows the correct Eastern Time
+    const verification = utcDate.toLocaleString('en-US', {
       timeZone: 'America/New_York',
       hour12: false,
       year: 'numeric',
@@ -445,11 +448,11 @@ function EmailTest() {
       minute: '2-digit'
     });
     
-    console.log("TIMEZONE CONVERSION:", {
+    console.log("TIMEZONE CONVERSION FIXED:", {
       userInput: `${scheduleDate} ${scheduleTime}`,
-      isEDT,
-      utcOffsetHours,
-      finalUTC: easternDate.toISOString(),
+      offsetHours,
+      offsetString,
+      finalUTC: utcDate.toISOString(),
       verification
     });
     
@@ -459,7 +462,7 @@ function EmailTest() {
         id: editingJobId,
         templateKey: scheduleTemplate,
         templateName: selectedTemplate.displayName,
-        scheduledAt: easternDate.toISOString(),
+        scheduledAt: utcDate.toISOString(),
         recipientType: recipientType,
         selectedUserId: selectedUserId
       });
@@ -468,7 +471,7 @@ function EmailTest() {
       scheduleEmailMutation.mutate({
         templateKey: scheduleTemplate,
         templateName: selectedTemplate.displayName,
-        scheduledAt: easternDate.toISOString(),
+        scheduledAt: utcDate.toISOString(),
         recipientType: recipientType,
         selectedUserId: selectedUserId
       });
