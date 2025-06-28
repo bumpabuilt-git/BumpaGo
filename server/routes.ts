@@ -3750,6 +3750,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Manual trigger endpoint for email jobs
+  app.post("/api/admin/email-jobs/:id/trigger", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const emailJobsCollection = collections.emailJobs;
+      
+      const jobDoc = await emailJobsCollection.doc(id).get();
+      if (!jobDoc.exists) {
+        return res.status(404).json({ message: "Email job not found" });
+      }
+      
+      const jobData = jobDoc.data();
+      if (jobData?.status !== 'scheduled') {
+        return res.status(400).json({ message: "Can only trigger scheduled jobs" });
+      }
+
+      // Process the job immediately
+      await processEmailJob(id);
+      
+      res.json({ success: true, message: "Email job triggered successfully" });
+    } catch (error: any) {
+      console.error("Error triggering email job:", error);
+      res.status(500).json({ message: "Failed to trigger email job" });
+    }
+  });
+
   // Referral routes
   app.get("/api/referrals/code/:userId", async (req, res) => {
     try {
