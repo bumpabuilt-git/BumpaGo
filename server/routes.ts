@@ -304,11 +304,15 @@ async function processScheduledJobs() {
     const now = new Date();
     const emailJobsCollection = collections.emailJobs;
     
+    console.log(`📧 Email scheduler running at ${now.toISOString()} (${now.toLocaleString('en-US', {timeZone: 'America/New_York'})} ET)`);
+    
     // Query for scheduled jobs that are due
     const scheduledJobsQuery = await emailJobsCollection
       .where('status', '==', 'scheduled')
       .where('scheduledAt', '<=', now)
       .get();
+
+    console.log(`📧 Found ${scheduledJobsQuery.docs.length} scheduled jobs due for processing`);
 
     if (scheduledJobsQuery.docs.length > 0) {
       console.log(`📧 Email scheduler found ${scheduledJobsQuery.docs.length} jobs ready to process at ${now.toLocaleString('en-US', {timeZone: 'America/New_York'})}`);
@@ -316,8 +320,18 @@ async function processScheduledJobs() {
 
     for (const doc of scheduledJobsQuery.docs) {
       const jobData = doc.data();
-      const scheduledTime = jobData.scheduledAt.toDate();
-      console.log(`📧 Processing email job: ${jobData.id} (${jobData.templateName}) scheduled for ${scheduledTime.toLocaleString('en-US', {timeZone: 'America/New_York'})}`);
+      let scheduledTime;
+      
+      // Handle both Firestore Timestamp and ISO string formats
+      if (jobData.scheduledAt && typeof jobData.scheduledAt.toDate === 'function') {
+        scheduledTime = jobData.scheduledAt.toDate();
+      } else if (typeof jobData.scheduledAt === 'string') {
+        scheduledTime = new Date(jobData.scheduledAt);
+      } else {
+        scheduledTime = new Date(jobData.scheduledAt);
+      }
+      
+      console.log(`📧 Processing email job: ${jobData.id} (${jobData.templateName}) scheduled for ${scheduledTime.toISOString()} (${scheduledTime.toLocaleString('en-US', {timeZone: 'America/New_York'})} ET)`);
       
       // Process job asynchronously to avoid blocking the scheduler
       processEmailJob(jobData.id).catch(error => {
