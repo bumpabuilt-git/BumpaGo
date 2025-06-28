@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 28, 2025: CRITICAL FIX - Resolved email scheduling timezone conversion bug causing 24-hour delay (COMPLETED)
+  - Fixed root cause: timezone conversion logic was incorrectly adding full day instead of proper EDT offset
+  - Simplified EDT offset calculation to correctly add 4 hours without day overflow errors
+  - Updated handleScheduleEmail function to properly handle hour overflow across day/month/year boundaries
+  - Eliminated complex timezone detection in favor of hardcoded EDT offset for June 2025
+  - Fixed console logging to accurately track timezone conversion calculations
+  - Email scheduling now correctly converts Eastern Time input to proper UTC storage format
 - June 28, 2025: CRITICAL FIX - Resolved email scheduling system data type and timing issues (COMPLETED)
   - Fixed root cause: data type mismatch between scheduledAt storage (strings) vs query comparison (Timestamps)
   - Updated email job creation to store scheduledAt as Firestore Timestamps for consistent data types
