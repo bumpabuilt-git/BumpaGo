@@ -11,7 +11,7 @@ import {
 } from "./lib/emailService";
 import * as emailService from "./lib/emailService";
 import { generateRewardCode } from "../client/src/lib/utils";
-import { collections, adminDb } from "./lib/firestore";
+import { collections, adminDb, Timestamp } from "./lib/firestore";
 import * as admin from "firebase-admin";
 import { requireAdmin } from "./adminAuth";
 
@@ -3626,8 +3626,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updatedJobData = {
         templateKey,
         templateName,
-        scheduledAt: admin.firestore.Timestamp.fromDate(scheduledDate),
-        updatedAt: admin.firestore.Timestamp.now()
+        scheduledAt: Timestamp.fromDate(scheduledDate),
+        updatedAt: Timestamp.now()
       };
 
       await emailJobsCollection.doc(id).update(updatedJobData);
