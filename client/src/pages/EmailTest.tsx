@@ -22,7 +22,7 @@ interface EmailJob {
   templateKey: string;
   templateName: string;
   scheduledAt: Date;
-  status: 'pending' | 'processing' | 'completed' | 'failed';
+  status: 'pending' | 'scheduled' | 'processing' | 'completed' | 'failed';
   totalRecipients: number;
   successCount: number;
   failedCount: number;
@@ -1170,7 +1170,7 @@ function EmailTest() {
                                 >
                                   {job.status}
                                 </Badge>
-                                {job.status === 'pending' && (
+                                {(job.status === 'pending' || job.status === 'scheduled') && (
                                   <div className="flex gap-1">
                                     <Button
                                       size="sm"

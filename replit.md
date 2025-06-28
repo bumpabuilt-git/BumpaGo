@@ -125,6 +125,15 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 28, 2025: Enhanced email job scheduling system with complete edit and delete functionality
+  - Added edit and delete buttons for scheduled email jobs with "pending" or "scheduled" status
+  - Implemented comprehensive backend endpoints for updating and deleting email jobs
+  - Edit mode pre-fills form with existing job details including template, date, and time
+  - Form dynamically switches between "Schedule Email Campaign" and "Edit Email Campaign" modes
+  - Added confirmation dialog for job deletion with proper validation
+  - Real-time updates through WebSocket connections for all job state changes
+  - Enhanced EmailJob interface to include "scheduled" status for proper TypeScript support
+  - Backend validation ensures only non-processed jobs can be modified or deleted
 - June 26, 2025: Completed button insertion tool for email template editor with simplified HTML structure
   - Added MousePointer icon button to WYSIWYG editor toolbar next to link tool
   - Dual prompt system for button text and URL input

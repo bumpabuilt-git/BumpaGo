@@ -3613,8 +3613,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const jobData = jobDoc.data();
-      if (jobData?.status !== 'pending') {
-        return res.status(400).json({ message: "Can only update pending jobs" });
+      if (jobData?.status !== 'pending' && jobData?.status !== 'scheduled') {
+        return res.status(400).json({ message: "Can only update pending or scheduled jobs" });
       }
 
       // Update the job
@@ -3653,8 +3653,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const jobData = jobDoc.data();
-      if (jobData?.status !== 'pending') {
-        return res.status(400).json({ message: "Can only delete pending jobs" });
+      if (jobData?.status !== 'pending' && jobData?.status !== 'scheduled') {
+        return res.status(400).json({ message: "Can only delete pending or scheduled jobs" });
       }
 
       await emailJobsCollection.doc(id).delete();
