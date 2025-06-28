@@ -12,8 +12,6 @@ import {
 import * as emailService from "./lib/emailService";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb, Timestamp } from "./lib/firestore";
-import * as admin from "firebase-admin";
-import { Timestamp as FirestoreTimestamp } from "firebase-admin/firestore";
 import { requireAdmin } from "./adminAuth";
 
 // Rate limiting for user creation (in-memory cache)
@@ -123,8 +121,8 @@ async function createEmailJob(templateKey: string, templateName: string, schedul
     totalUsers: eligibleUsers.length,
     sentCount: 0,
     failedCount: 0,
-    createdAt: FirestoreTimestamp.now(),
-    scheduledAt: FirestoreTimestamp.fromDate(scheduledAt),
+    createdAt: Timestamp.now(),
+    scheduledAt: Timestamp.fromDate(scheduledAt),
     startedAt: null,
     completedAt: null,
     retryOfJobId: null,
@@ -303,7 +301,6 @@ async function scheduleRetryJob(originalJobId: string, failedEmails: string[], t
 async function processScheduledJobs() {
   try {
     const now = new Date();
-    const nowTimestamp = FirestoreTimestamp.fromDate(now);
     const emailJobsCollection = collections.emailJobs;
     
     console.log(`📧 Email scheduler running at ${now.toISOString()} (${now.toLocaleString('en-US', {timeZone: 'America/New_York'})} ET)`);
