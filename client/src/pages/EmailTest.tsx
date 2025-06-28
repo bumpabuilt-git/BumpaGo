@@ -416,49 +416,56 @@ function EmailTest() {
       return;
     }
 
-    // Convert Eastern Time to UTC using reliable timezone handling
+    // Convert Eastern Time to UTC using most reliable method
     const [year, month, day] = scheduleDate.split('-').map(Number);
     const [hours, minutes] = scheduleTime.split(':').map(Number);
     
-    // Create date string in Eastern Time format that can be parsed with timezone
-    const easternDateTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`;
+    // Use the most reliable approach: create date in UTC, then check what Eastern Time displays as
+    // This approach automatically handles DST transitions correctly
+    const tempUtcDate = new Date(Date.UTC(year, month - 1, day, hours + 4, minutes, 0)); // Assume EDT (+4 offset)
+    const easternDisplay = tempUtcDate.toLocaleString('en-US', {
+      timeZone: 'America/New_York',
+      hour12: false,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
     
-    // Create a temporary date to determine if we're in DST for the target date
-    const testDate = new Date(year, month - 1, day);
-    const janFirst = new Date(year, 0, 1);
-    const julyFirst = new Date(year, 6, 1);
+    // Parse what it displays and compare to what we want
+    const [displayedDate, displayedTime] = easternDisplay.split(', ');
+    const [displayedMonth, displayedDay, displayedYear] = displayedDate.split('/');
+    const [displayedHour, displayedMinute] = displayedTime.split(':');
     
-    // Get timezone offsets for January and July to determine DST
-    const janOffset = janFirst.getTimezoneOffset();
-    const julyOffset = julyFirst.getTimezoneOffset();
-    const testOffset = testDate.getTimezoneOffset();
+    // Calculate the difference and adjust
+    const targetEasternDate = new Date(year, month - 1, day, hours, minutes, 0);
+    const displayedEasternDate = new Date(parseInt(displayedYear), parseInt(displayedMonth) - 1, parseInt(displayedDay), parseInt(displayedHour), parseInt(displayedMinute), 0);
     
-    // Eastern Time is UTC-5 in winter (EST) and UTC-4 in summer (EDT)
-    // We need to determine what the offset should be for the target date
-    const isDST = testOffset < janOffset; // DST if offset is less than January offset
-    const easternOffsetString = isDST ? '-04:00' : '-05:00';
+    const timeDiffMs = targetEasternDate.getTime() - displayedEasternDate.getTime();
+    const adjustedUtcDate = new Date(tempUtcDate.getTime() + timeDiffMs);
     
-    // Create the final ISO string with the correct Eastern Time offset
-    const isoString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00${easternOffsetString}`;
-    const easternDate = new Date(isoString);
+    // Final verification
+    const finalEasternVerify = adjustedUtcDate.toLocaleString('en-US', {
+      timeZone: 'America/New_York',
+      hour12: false,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
     
     console.log("TIMEZONE CONVERSION:", {
       userInput: `${scheduleDate} ${scheduleTime}`,
-      easternDateTimeString,
-      isDST,
-      easternOffsetString,
-      isoString,
-      finalUTC: easternDate.toISOString(),
-      finalEasternVerify: easternDate.toLocaleString('en-US', {
-        timeZone: 'America/New_York',
-        hour12: false,
-        year: 'numeric',
-        month: '2-digit', 
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-      })
+      tempUtcDate: tempUtcDate.toISOString(),
+      easternDisplay,
+      timeDiffMs,
+      finalUTC: adjustedUtcDate.toISOString(),
+      finalEasternVerify
     });
+    
+    const easternDate = adjustedUtcDate;
     
     if (editingJobId) {
       // Update existing job
