@@ -49,6 +49,11 @@ function EmailTest() {
   const [templateToDelete, setTemplateToDelete] = useState('');
   const [activeJobs, setActiveJobs] = useState<{ [key: string]: EmailJob }>({});
   
+  // Email job scheduling state
+  const [scheduleTemplate, setScheduleTemplate] = useState('');
+  const [scheduleDate, setScheduleDate] = useState('');
+  const [scheduleTime, setScheduleTime] = useState('');
+  
   // Refs
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const visualEditorRef = useRef<HTMLDivElement>(null);
@@ -262,6 +267,60 @@ function EmailTest() {
       toast({ title: 'Error deleting template', description: error.message, variant: 'destructive' });
     },
   });
+
+  // Schedule email job mutation
+  const scheduleEmailMutation = useMutation({
+    mutationFn: async (data: { templateKey: string; templateName: string; scheduledAt: string }) => {
+      const response = await fetch('/api/admin/email-jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error('Failed to schedule email job');
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({ title: 'Email job scheduled successfully!' });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
+      // Reset form
+      setScheduleTemplate('');
+      setScheduleDate('');
+      setScheduleTime('');
+    },
+    onError: (error: any) => {
+      toast({ title: 'Error scheduling email job', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Handle email job scheduling
+  const handleScheduleEmail = () => {
+    if (!scheduleTemplate) {
+      toast({ title: 'Please select a template', variant: 'destructive' });
+      return;
+    }
+
+    if (!scheduleDate || !scheduleTime) {
+      toast({ title: 'Please select a date and time', variant: 'destructive' });
+      return;
+    }
+
+    // Combine date and time in Eastern Time
+    const selectedTemplate = templatesArray.find(t => t.key === scheduleTemplate);
+    if (!selectedTemplate) {
+      toast({ title: 'Selected template not found', variant: 'destructive' });
+      return;
+    }
+
+    // Create datetime string and convert to UTC for server
+    const easternDateTime = `${scheduleDate}T${scheduleTime}:00`;
+    const easternDate = new Date(easternDateTime + '-05:00'); // EST/EDT offset
+    
+    scheduleEmailMutation.mutate({
+      templateKey: scheduleTemplate,
+      templateName: selectedTemplate.displayName,
+      scheduledAt: easternDate.toISOString()
+    });
+  };
 
   const handleSaveTemplate = () => {
     if (!editingSubject.trim()) {
@@ -885,81 +944,179 @@ function EmailTest() {
 
           {/* Email Jobs Tab */}
           <TabsContent value="jobs">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Clock className="h-5 w-5" />
-                  Email Job History
-                </CardTitle>
-                <CardDescription>
-                  View recent email job status and results
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {emailJobsArray.length === 0 ? (
-                  <div className="text-center py-8 text-gray-500">
-                    No email jobs found.
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Schedule Email Form */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Calendar className="h-5 w-5" />
+                    Schedule Email Campaign
+                  </CardTitle>
+                  <CardDescription>
+                    Schedule a template to be sent to all active users
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Template Selection */}
+                  <div>
+                    <Label htmlFor="schedule-template">Select Template</Label>
+                    <Select value={scheduleTemplate} onValueChange={setScheduleTemplate}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose a template to send" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {templatesArray.map((template: any) => (
+                          <SelectItem key={template.key} value={template.key}>
+                            {template.displayName}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                ) : (
-                  <div className="space-y-4">
-                    {emailJobsArray.map((job: EmailJob) => (
-                      <div key={job.id} className="border rounded-lg p-4">
-                        <div className="flex items-center justify-between mb-2">
-                          <div>
-                            <h3 className="font-medium">{job.templateName}</h3>
-                            <p className="text-sm text-gray-500">
-                              Scheduled: {formatJobTime(new Date(job.scheduledAt))}
-                            </p>
-                          </div>
-                          <Badge
-                            variant={
-                              job.status === 'completed' ? 'default' :
-                              job.status === 'failed' ? 'destructive' :
-                              job.status === 'processing' ? 'secondary' : 'outline'
-                            }
-                          >
-                            {job.status}
-                          </Badge>
-                        </div>
-                        
-                        <div className="grid grid-cols-3 gap-4 text-sm">
-                          <div>
-                            <span className="text-gray-500">Total:</span> {job.totalRecipients}
-                          </div>
-                          <div>
-                            <span className="text-gray-500">Sent:</span> {job.successCount}
-                          </div>
-                          <div>
-                            <span className="text-gray-500">Failed:</span> {job.failedCount}
-                          </div>
-                        </div>
 
-                        {job.status === 'processing' && (
-                          <div className="mt-3">
-                            <Progress value={(job.successCount / job.totalRecipients) * 100} />
-                          </div>
-                        )}
+                  {/* Date Selection */}
+                  <div>
+                    <Label htmlFor="schedule-date">Date (Eastern Time)</Label>
+                    <Input
+                      id="schedule-date"
+                      type="date"
+                      value={scheduleDate}
+                      onChange={(e) => setScheduleDate(e.target.value)}
+                      min={new Date().toISOString().split('T')[0]}
+                    />
+                  </div>
 
-                        {job.failedCount > 0 && (
-                          <div className="mt-3">
-                            <details className="text-sm">
-                              <summary className="cursor-pointer text-red-600">
-                                View Failed Emails ({job.failedCount})
-                              </summary>
-                              <div className="mt-2 p-2 bg-red-50 rounded">
-                                {job.failedEmails.map((email, i) => (
-                                  <div key={i} className="text-xs text-red-700">{email}</div>
-                                ))}
+                  {/* Time Selection */}
+                  <div>
+                    <Label htmlFor="schedule-time">Time (Eastern Time)</Label>
+                    <Input
+                      id="schedule-time"
+                      type="time"
+                      value={scheduleTime}
+                      onChange={(e) => setScheduleTime(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Schedule Button */}
+                  <Button
+                    onClick={handleScheduleEmail}
+                    disabled={scheduleEmailMutation.isPending || !scheduleTemplate || !scheduleDate || !scheduleTime}
+                    className="w-full flex items-center gap-2"
+                  >
+                    <Play className="h-4 w-4" />
+                    {scheduleEmailMutation.isPending ? 'Scheduling...' : 'Schedule Email'}
+                  </Button>
+
+                  {/* Preview Selected Template */}
+                  {scheduleTemplate && (
+                    <div className="mt-4 p-3 bg-gray-50 rounded-lg">
+                      <p className="text-sm font-medium">Preview:</p>
+                      <p className="text-sm text-gray-600 mt-1">
+                        Template: {templatesArray.find(t => t.key === scheduleTemplate)?.displayName}
+                      </p>
+                      {scheduleDate && scheduleTime && (
+                        <p className="text-sm text-gray-600">
+                          Will send: {new Date(`${scheduleDate}T${scheduleTime}`).toLocaleString('en-US', {
+                            timeZone: 'America/New_York',
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                            hour: 'numeric',
+                            minute: '2-digit',
+                            timeZoneName: 'short'
+                          })}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Email Job History */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="h-5 w-5" />
+                    Recent Email Jobs
+                  </CardTitle>
+                  <CardDescription>
+                    View recent email job status and results
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {emailJobsArray.length === 0 ? (
+                    <div className="text-center py-8 text-gray-500">
+                      No email jobs found.
+                    </div>
+                  ) : (
+                    <ScrollArea className="h-[600px]">
+                      <div className="space-y-4">
+                        {emailJobsArray.slice(0, 10).map((job: EmailJob) => (
+                          <div key={job.id} className="border rounded-lg p-4">
+                            <div className="flex items-center justify-between mb-2">
+                              <div>
+                                <h3 className="font-medium">{job.templateName}</h3>
+                                <p className="text-sm text-gray-500">
+                                  Scheduled: {formatJobTime(new Date(job.scheduledAt))}
+                                </p>
                               </div>
-                            </details>
+                              <Badge
+                                variant={
+                                  job.status === 'completed' ? 'default' :
+                                  job.status === 'failed' ? 'destructive' :
+                                  job.status === 'processing' ? 'secondary' :
+                                  'outline'
+                                }
+                              >
+                                {job.status}
+                              </Badge>
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-4 text-sm">
+                              <div>
+                                <span className="text-gray-500">Total:</span> {job.totalRecipients}
+                              </div>
+                              <div>
+                                <span className="text-gray-500">Sent:</span> {job.successCount}
+                              </div>
+                              <div>
+                                <span className="text-gray-500">Failed:</span> {job.failedCount}
+                              </div>
+                            </div>
+
+                            {job.status === 'processing' && (
+                              <div className="mt-3">
+                                <div className="flex justify-between text-sm mb-1">
+                                  <span>Progress</span>
+                                  <span>{job.successCount}/{job.totalRecipients}</span>
+                                </div>
+                                <Progress value={(job.successCount / job.totalRecipients) * 100} />
+                              </div>
+                            )}
+
+                            {job.failedCount > 0 && (
+                              <div className="mt-3">
+                                <details className="text-sm">
+                                  <summary className="cursor-pointer text-red-600">
+                                    View Failed Emails ({job.failedCount})
+                                  </summary>
+                                  <div className="mt-2 p-2 bg-red-50 rounded max-h-32 overflow-y-auto">
+                                    {job.failedEmails.map((email, i) => (
+                                      <div key={i} className="text-xs text-red-700">{email}</div>
+                                    ))}
+                                  </div>
+                                </details>
+                              </div>
+                            )}
                           </div>
-                        )}
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                    </ScrollArea>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
 
