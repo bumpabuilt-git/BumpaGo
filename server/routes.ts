@@ -1918,6 +1918,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Email jobs management endpoints
+  app.get('/api/admin/email/jobs', requireAdmin, async (req, res) => {
+    try {
+      console.log('API Request: GET /admin/email/jobs');
+      const emailJobsSnapshot = await adminDb.collection('EmailJobs')
+        .orderBy('createdAt', 'desc')
+        .limit(50)
+        .get();
+      
+      const emailJobs: any[] = [];
+      
+      emailJobsSnapshot.forEach(doc => {
+        const data = doc.data();
+        emailJobs.push({
+          id: doc.id,
+          templateKey: data.templateKey,
+          templateName: data.templateName,
+          scheduledAt: data.scheduledAt?.toDate ? data.scheduledAt.toDate() : new Date(data.scheduledAt),
+          status: data.status || 'pending',
+          totalRecipients: data.totalRecipients || data.totalUsers || 0,
+          successCount: data.successCount || data.sentCount || 0,
+          failedCount: data.failedCount || 0,
+          failedEmails: data.failedEmails || [],
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt),
+          startedAt: data.startedAt?.toDate ? data.startedAt?.toDate() : null,
+          completedAt: data.completedAt?.toDate ? data.completedAt?.toDate() : null,
+          retryJobId: data.retryJobId,
+          isRetryJob: data.isRetryJob || false,
+          originalJobId: data.originalJobId
+        });
+      });
+      
+      console.log(`Found ${emailJobs.length} email jobs`);
+      res.json(emailJobs);
+    } catch (error) {
+      console.error('Error fetching email jobs:', error);
+      res.status(500).json({ error: 'Failed to fetch email jobs' });
+    }
+  });
+
   // Create new email template
   app.post('/api/admin/email/templates', requireAdmin, async (req, res) => {
     try {

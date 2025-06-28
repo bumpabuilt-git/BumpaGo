@@ -322,6 +322,18 @@ function EmailTest() {
     });
   };
 
+  // Format job time in Eastern Time
+  const formatJobTime = (date: Date) => {
+    return date.toLocaleString('en-US', {
+      timeZone: 'America/New_York',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }) + ' ET';
+  };
+
   const handleSaveTemplate = () => {
     if (!editingSubject.trim()) {
       toast({ title: 'Please enter a subject line', variant: 'destructive' });
@@ -394,17 +406,6 @@ function EmailTest() {
     const dstStart = new Date(year, 2, 14 - new Date(year, 2, 1).getDay());
     const dstEnd = new Date(year, 10, 7 - new Date(year, 10, 1).getDay());
     return date >= dstStart && date < dstEnd;
-  };
-
-  const formatJobTime = (date: Date) => {
-    const easternTime = new Date(date.getTime() - (isDaylightSavingTime(date) ? 4 : 5) * 60 * 60 * 1000);
-    return easternTime.toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    }) + ' ET';
   };
 
   return (
