@@ -13,6 +13,7 @@ import * as emailService from "./lib/emailService";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb, Timestamp } from "./lib/firestore";
 import * as admin from "firebase-admin";
+import { Timestamp as FirestoreTimestamp } from "firebase-admin/firestore";
 import { requireAdmin } from "./adminAuth";
 
 // Rate limiting for user creation (in-memory cache)
@@ -122,8 +123,8 @@ async function createEmailJob(templateKey: string, templateName: string, schedul
     totalUsers: eligibleUsers.length,
     sentCount: 0,
     failedCount: 0,
-    createdAt: admin.firestore.Timestamp.now(),
-    scheduledAt: admin.firestore.Timestamp.fromDate(scheduledAt),
+    createdAt: FirestoreTimestamp.now(),
+    scheduledAt: FirestoreTimestamp.fromDate(scheduledAt),
     startedAt: null,
     completedAt: null,
     retryOfJobId: null,
@@ -283,8 +284,8 @@ async function scheduleRetryJob(originalJobId: string, failedEmails: string[], t
     totalUsers: failedEmails.length,
     sentCount: 0,
     failedCount: 0,
-    createdAt: admin.firestore.Timestamp.now(),
-    scheduledAt: admin.firestore.Timestamp.fromDate(retryAt),
+    createdAt: FirestoreTimestamp.now(),
+    scheduledAt: FirestoreTimestamp.fromDate(retryAt),
     startedAt: null,
     completedAt: null,
     retryOfJobId: originalJobId,
@@ -302,56 +303,48 @@ async function scheduleRetryJob(originalJobId: string, failedEmails: string[], t
 async function processScheduledJobs() {
   try {
     const now = new Date();
+    const nowTimestamp = admin.firestore.Timestamp.fromDate(now);
     const emailJobsCollection = collections.emailJobs;
     
     console.log(`📧 Email scheduler running at ${now.toISOString()} (${now.toLocaleString('en-US', {timeZone: 'America/New_York'})} ET)`);
     
-    // First, let's check all scheduled jobs regardless of time
+    // First, get all scheduled jobs and check them manually since we have mixed data types
     const allScheduledQuery = await emailJobsCollection
       .where('status', '==', 'scheduled')
       .get();
     
     console.log(`📧 Total scheduled jobs in database: ${allScheduledQuery.docs.length}`);
     
-    // Debug each scheduled job
+    const jobsToProcess = [];
+    
+    // Check each scheduled job to handle mixed data types (string vs Timestamp)
     for (const doc of allScheduledQuery.docs) {
       const jobData = doc.data();
       let scheduledTime;
       
       if (jobData.scheduledAt && typeof jobData.scheduledAt.toDate === 'function') {
+        // Firestore Timestamp
         scheduledTime = jobData.scheduledAt.toDate();
       } else if (typeof jobData.scheduledAt === 'string') {
+        // ISO string - convert to Date
         scheduledTime = new Date(jobData.scheduledAt);
       } else {
+        // Fallback
         scheduledTime = new Date(jobData.scheduledAt);
       }
       
       const isDue = scheduledTime <= now;
       console.log(`📧 Job ${jobData.id}: scheduled for ${scheduledTime.toISOString()} (${scheduledTime.toLocaleString('en-US', {timeZone: 'America/New_York'})} ET), isDue: ${isDue}, now: ${now.toISOString()}`);
-    }
-    
-    // Query for scheduled jobs that are due
-    const scheduledJobsQuery = await emailJobsCollection
-      .where('status', '==', 'scheduled')
-      .where('scheduledAt', '<=', now)
-      .get();
-
-    console.log(`📧 Found ${scheduledJobsQuery.docs.length} scheduled jobs due for processing`);
-
-    for (const doc of scheduledJobsQuery.docs) {
-      const jobData = doc.data();
-      let scheduledTime;
       
-      // Handle both Firestore Timestamp and ISO string formats
-      if (jobData.scheduledAt && typeof jobData.scheduledAt.toDate === 'function') {
-        scheduledTime = jobData.scheduledAt.toDate();
-      } else if (typeof jobData.scheduledAt === 'string') {
-        scheduledTime = new Date(jobData.scheduledAt);
-      } else {
-        scheduledTime = new Date(jobData.scheduledAt);
+      if (isDue) {
+        jobsToProcess.push(jobData);
       }
-      
-      console.log(`📧 Processing email job: ${jobData.id} (${jobData.templateName}) scheduled for ${scheduledTime.toISOString()} (${scheduledTime.toLocaleString('en-US', {timeZone: 'America/New_York'})} ET)`);
+    }
+
+    console.log(`📧 Found ${jobsToProcess.length} scheduled jobs due for processing`);
+
+    for (const jobData of jobsToProcess) {
+      console.log(`📧 Processing email job: ${jobData.id} (${jobData.templateName})`);
       
       // Process job asynchronously to avoid blocking the scheduler
       processEmailJob(jobData.id).catch(error => {
