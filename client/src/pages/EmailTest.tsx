@@ -299,17 +299,40 @@ function EmailTest() {
   // Update email job mutation
   const updateEmailJobMutation = useMutation({
     mutationFn: async (data: { id: string; templateKey: string; templateName: string; scheduledAt: string }) => {
+      console.log("Frontend updateEmailJobMutation called with:", data);
+      
+      const requestBody = {
+        templateKey: data.templateKey,
+        templateName: data.templateName,
+        scheduledAt: data.scheduledAt
+      };
+      
+      console.log("Frontend sending PUT request:", {
+        url: `/api/admin/email-jobs/${data.id}`,
+        body: requestBody
+      });
+      
       const response = await fetch(`/api/admin/email-jobs/${data.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          templateKey: data.templateKey,
-          templateName: data.templateName,
-          scheduledAt: data.scheduledAt
-        }),
+        body: JSON.stringify(requestBody),
       });
-      if (!response.ok) throw new Error('Failed to update email job');
-      return response.json();
+      
+      console.log("Frontend received response:", {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        console.error("Frontend error response data:", errorData);
+        throw new Error(errorData?.message || 'Failed to update email job');
+      }
+      
+      const result = await response.json();
+      console.log("Frontend successful response:", result);
+      return result;
     },
     onSuccess: () => {
       toast({ title: 'Email job updated successfully!' });

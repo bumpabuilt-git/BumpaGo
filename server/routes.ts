@@ -3597,12 +3597,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { templateKey, templateName, scheduledAt } = req.body;
       const emailJobsCollection = collections.emailJobs;
       
+      console.log("UPDATE EMAIL JOB REQUEST:", { id, templateKey, templateName, scheduledAt });
+      
       if (!templateKey || !templateName || !scheduledAt) {
+        console.log("Missing required fields:", { templateKey, templateName, scheduledAt });
         return res.status(400).json({ message: "templateKey, templateName, and scheduledAt are required" });
       }
 
       const scheduledDate = new Date(scheduledAt);
+      console.log("Parsed scheduled date:", scheduledDate);
       if (isNaN(scheduledDate.getTime())) {
+        console.log("Invalid date:", scheduledAt);
         return res.status(400).json({ message: "Invalid scheduledAt date" });
       }
 
