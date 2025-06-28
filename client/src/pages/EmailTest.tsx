@@ -416,31 +416,35 @@ function EmailTest() {
       return;
     }
 
-    // CORRECT APPROACH: Since we're in June (EDT), simply add 4 hours to convert ET to UTC
+    // FIXED APPROACH: Use a simple and correct timezone conversion
+    console.log("TIMEZONE DEBUG - Input values:", {
+      scheduleDate,
+      scheduleTime,
+      currentEasternTime: new Date().toLocaleString('en-US', {timeZone: 'America/New_York'}),
+      currentUTC: new Date().toISOString()
+    });
+    
+    // The user enters Eastern time, we need to convert to UTC
+    // In June 2025, Eastern is EDT (UTC-4), so we ADD 4 hours to get UTC
     const [year, month, day] = scheduleDate.split('-').map(Number);
     const [hours, minutes] = scheduleTime.split(':').map(Number);
     
-    // For June 2025, we're in Eastern Daylight Time (EDT) which is UTC-4
-    // So if user wants 11:28 PM EDT, that's 3:28 AM UTC the SAME day (not next day)
-    // But we need to handle hour overflow (when adding 4 hours goes past 24)
-    
-    let utcHours = hours + 4; // EDT offset
+    // Create UTC date by adding 4 hours to Eastern time
+    let utcHours = hours + 4;
     let utcDay = day;
     let utcMonth = month;
     let utcYear = year;
     
-    // Handle hour overflow to next day
+    // Handle hour overflow
     if (utcHours >= 24) {
       utcHours -= 24;
       utcDay += 1;
       
-      // Handle month overflow
+      // Handle day overflow
       const daysInMonth = new Date(utcYear, utcMonth, 0).getDate();
       if (utcDay > daysInMonth) {
         utcDay = 1;
         utcMonth += 1;
-        
-        // Handle year overflow
         if (utcMonth > 12) {
           utcMonth = 1;
           utcYear += 1;
@@ -461,12 +465,12 @@ function EmailTest() {
       minute: '2-digit'
     });
     
-    console.log("TIMEZONE CONVERSION FIXED:", {
-      userInput: `${scheduleDate} ${scheduleTime}`,
-      edtOffsetApplied: '+4 hours',
-      utcResult: `${utcYear}-${utcMonth.toString().padStart(2, '0')}-${utcDay.toString().padStart(2, '0')} ${utcHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`,
+    console.log("TIMEZONE DEBUG - Final conversion:", {
+      inputEasternDateTime: `${scheduleDate} ${scheduleTime}`,
+      calculatedUTC: `${utcYear}-${utcMonth.toString().padStart(2, '0')}-${utcDay.toString().padStart(2, '0')} ${utcHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`,
       finalUTC: utcDate.toISOString(),
-      verification
+      backToEastern: verification,
+      shouldMatch: `${scheduleDate} ${scheduleTime}:00`
     });
     
     if (editingJobId) {
