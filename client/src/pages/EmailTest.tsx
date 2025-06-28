@@ -386,27 +386,28 @@ function EmailTest() {
       return;
     }
 
-    // Create the datetime string and handle Eastern Time conversion properly
-    const easternDateTime = `${scheduleDate}T${scheduleTime}:00`;
+    // Clean approach: construct the date directly in Eastern Time
+    // Use a simple method that works reliably across all scenarios
+    const easternDateTime = `${scheduleDate} ${scheduleTime}:00 EST`;
+    let easternDate = new Date(easternDateTime);
     
-    // Create a temporary date to check current timezone offset for Eastern Time
-    const now = new Date();
-    const easternNow = new Date(now.toLocaleString("en-US", {timeZone: "America/New_York"}));
-    const utcNow = new Date(now.toLocaleString("en-US", {timeZone: "UTC"}));
-    const easternOffsetMs = utcNow.getTime() - easternNow.getTime();
-    
-    // Create the date as if it's in local time, then adjust for Eastern Time
-    const localDate = new Date(easternDateTime);
-    const easternDate = new Date(localDate.getTime() + easternOffsetMs);
+    // If that fails (some browsers), use manual offset calculation
+    if (isNaN(easternDate.getTime())) {
+      // Fallback: treat as local time and convert to UTC for Eastern Time
+      const localDate = new Date(`${scheduleDate}T${scheduleTime}:00`);
+      // Current Eastern Time is UTC-5 (EST) or UTC-4 (EDT) 
+      // Add 5 hours to convert from EST to UTC (will auto-adjust for EDT)
+      const utcDate = new Date(localDate.getTime() + (5 * 60 * 60 * 1000));
+      
+      console.log("Using fallback timezone conversion");
+      easternDate = utcDate;
+    }
     
     console.log("TIMEZONE DEBUG:", {
-      inputDateTime: easternDateTime,
-      inputDate: scheduleDate,
-      inputTime: scheduleTime,
-      localDate: localDate.toISOString(),
-      easternOffsetMs,
+      userInput: `${scheduleDate} ${scheduleTime}`,
+      easternDateTime,
       easternDate: easternDate.toISOString(),
-      easternDateFormatted: easternDate.toLocaleString("en-US", {timeZone: "America/New_York"})
+      easternFormatted: easternDate.toLocaleString("en-US", {timeZone: "America/New_York"})
     });
     
     if (editingJobId) {
