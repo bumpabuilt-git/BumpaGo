@@ -125,14 +125,14 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
-- June 28, 2025: CRITICAL FIX - Resolved email scheduling system timezone and timing issues (COMPLETED)
-  - Fixed timezone conversion bug that was scheduling emails for wrong dates (June 29th instead of June 28th)
-  - Synchronized email scheduler to run at precise minute boundaries instead of random intervals
-  - Enhanced scheduler logging with comprehensive debugging information
-  - Fixed Firestore timestamp handling in scheduler queries
-  - Verified email delivery system with successful test email sent to all 3 recipients
-  - Email scheduling system now fully operational with proper Eastern Time to UTC conversion
-  - Added proper daylight saving time handling using EDT/EST detection
+- June 28, 2025: CRITICAL FIX - Resolved email scheduling system data type and timing issues (COMPLETED)
+  - Fixed root cause: data type mismatch between scheduledAt storage (strings) vs query comparison (Timestamps)
+  - Updated email job creation to store scheduledAt as Firestore Timestamps for consistent data types
+  - Enhanced scheduler to handle mixed data types (existing string dates + new Timestamps) for backward compatibility
+  - Replaced Firestore query filtering with manual date comparison to handle data type inconsistencies
+  - Verified automatic email processing with successful test emails sent to all 3 recipients
+  - Email scheduling system now fully operational - no manual intervention required
+  - Scheduler runs every minute and processes due emails automatically at their exact scheduled times
 - June 28, 2025: Enhanced email campaign system with comprehensive recipient targeting functionality
   - Added recipient selection with "All Users" and "Single User" options in email scheduling interface
   - Implemented real-time user search functionality filtering by email, displayName, and name

@@ -303,7 +303,7 @@ async function scheduleRetryJob(originalJobId: string, failedEmails: string[], t
 async function processScheduledJobs() {
   try {
     const now = new Date();
-    const nowTimestamp = admin.firestore.Timestamp.fromDate(now);
+    const nowTimestamp = FirestoreTimestamp.fromDate(now);
     const emailJobsCollection = collections.emailJobs;
     
     console.log(`📧 Email scheduler running at ${now.toISOString()} (${now.toLocaleString('en-US', {timeZone: 'America/New_York'})} ET)`);
