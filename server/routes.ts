@@ -3952,21 +3952,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log(`Scheduled item release scheduler started - will run at :55 seconds of each minute (${millisecondsUntil55}ms until first run)`);
   }
 
-  // Start email job scheduler (runs every minute)
+  // Start email job scheduler (runs every minute at the top of each minute)
   if (!emailJobScheduler) {
-    // Run initial check immediately
-    processScheduledJobs().catch(error => {
-      console.error('Error in initial email scheduler run:', error);
-    });
+    // Calculate time until next minute boundary
+    const now = new Date();
+    const currentSeconds = now.getSeconds();
+    const currentMillis = now.getMilliseconds();
     
-    // Then start the regular interval
-    emailJobScheduler = setInterval(() => {
+    // Calculate milliseconds until next minute starts (0 seconds)
+    const millisecondsUntilNextMinute = (60 - currentSeconds) * 1000 - currentMillis;
+    
+    // Start with initial timeout to sync to the minute boundary
+    setTimeout(() => {
+      // Run the first check at the minute boundary
       processScheduledJobs().catch(error => {
-        console.error('Error in scheduled email job processor:', error);
+        console.error('Error in initial synchronized email scheduler run:', error);
       });
-    }, 60000); // Every minute
+      
+      // Then start the regular interval every 60 seconds
+      emailJobScheduler = setInterval(() => {
+        processScheduledJobs().catch(error => {
+          console.error('Error in scheduled email job processor:', error);
+        });
+      }, 60000);
+    }, millisecondsUntilNextMinute);
     
-    console.log('📧 Email job scheduler started - running every minute');
+    console.log(`📧 Email job scheduler started - will run at the top of each minute (${millisecondsUntilNextMinute}ms until first synchronized run)`);
   }
 
   return httpServer;

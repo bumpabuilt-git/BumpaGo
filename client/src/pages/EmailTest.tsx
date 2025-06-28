@@ -416,35 +416,38 @@ function EmailTest() {
       return;
     }
 
-    // Convert Eastern Time to UTC using proper timezone handling
+    // Convert Eastern Time to UTC using reliable timezone handling
     const [year, month, day] = scheduleDate.split('-').map(Number);
     const [hours, minutes] = scheduleTime.split(':').map(Number);
     
-    // Create a date string that represents the exact Eastern Time the user wants
-    const easternTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`;
+    // Create date string in Eastern Time format that can be parsed with timezone
+    const easternDateTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`;
     
-    // Use a temporary date to determine the current timezone offset for Eastern Time
-    const tempDate = new Date();
-    const easternOffset = tempDate.toLocaleString('en-US', {
-      timeZone: 'America/New_York',
-      timeZoneName: 'longOffset'
-    }).split('GMT')[1];
+    // Create a temporary date to determine if we're in DST for the target date
+    const testDate = new Date(year, month - 1, day);
+    const janFirst = new Date(year, 0, 1);
+    const julyFirst = new Date(year, 6, 1);
     
-    // Determine if we're in EDT (-04:00) or EST (-05:00)
-    const isDST = tempDate.toLocaleString('en-US', {
-      timeZone: 'America/New_York',
-      timeZoneName: 'short'
-    }).includes('EDT');
+    // Get timezone offsets for January and July to determine DST
+    const janOffset = janFirst.getTimezoneOffset();
+    const julyOffset = julyFirst.getTimezoneOffset();
+    const testOffset = testDate.getTimezoneOffset();
     
-    // Create date in Eastern Time and convert to UTC
-    const offsetHours = isDST ? -4 : -5; // EDT is UTC-4, EST is UTC-5
-    const easternDate = new Date(`${easternTimeString}${isDST ? '-04:00' : '-05:00'}`);
+    // Eastern Time is UTC-5 in winter (EST) and UTC-4 in summer (EDT)
+    // We need to determine what the offset should be for the target date
+    const isDST = testOffset < janOffset; // DST if offset is less than January offset
+    const easternOffsetString = isDST ? '-04:00' : '-05:00';
+    
+    // Create the final ISO string with the correct Eastern Time offset
+    const isoString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00${easternOffsetString}`;
+    const easternDate = new Date(isoString);
     
     console.log("TIMEZONE CONVERSION:", {
       userInput: `${scheduleDate} ${scheduleTime}`,
-      easternTimeString,
+      easternDateTimeString,
       isDST,
-      offsetHours,
+      easternOffsetString,
+      isoString,
       finalUTC: easternDate.toISOString(),
       finalEasternVerify: easternDate.toLocaleString('en-US', {
         timeZone: 'America/New_York',
