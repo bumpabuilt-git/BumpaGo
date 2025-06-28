@@ -318,13 +318,15 @@ function EmailTest() {
 
   // Update email job mutation
   const updateEmailJobMutation = useMutation({
-    mutationFn: async (data: { id: string; templateKey: string; templateName: string; scheduledAt: string }) => {
+    mutationFn: async (data: { id: string; templateKey: string; templateName: string; scheduledAt: string; recipientType: string; selectedUserId: string }) => {
       console.log("Frontend updateEmailJobMutation called with:", data);
       
       const requestBody = {
         templateKey: data.templateKey,
         templateName: data.templateName,
-        scheduledAt: data.scheduledAt
+        scheduledAt: data.scheduledAt,
+        recipientType: data.recipientType,
+        selectedUserId: data.selectedUserId
       };
       
       console.log("Frontend sending PUT request:", {
@@ -1100,6 +1102,85 @@ function EmailTest() {
                       </SelectContent>
                     </Select>
                   </div>
+
+                  {/* Recipient Selection */}
+                  <div>
+                    <Label htmlFor="recipient-type">Select Recipients</Label>
+                    <Select value={recipientType} onValueChange={(value: 'all' | 'single') => {
+                      setRecipientType(value);
+                      if (value === 'all') {
+                        setSelectedUserId('');
+                        setUserSearchQuery('');
+                      }
+                    }}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose who will receive the email" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">
+                          <div className="flex items-center gap-2">
+                            <Users className="h-4 w-4" />
+                            All Users
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="single">
+                          <div className="flex items-center gap-2">
+                            <Mail className="h-4 w-4" />
+                            Single User
+                          </div>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Single User Selection */}
+                  {recipientType === 'single' && (
+                    <div>
+                      <Label htmlFor="user-search">Search User</Label>
+                      <div className="space-y-2">
+                        <Input
+                          id="user-search"
+                          type="text"
+                          placeholder="Search by email or name..."
+                          value={userSearchQuery}
+                          onChange={(e) => setUserSearchQuery(e.target.value)}
+                        />
+                        {userSearchQuery && (
+                          <div className="border rounded-lg max-h-40 overflow-y-auto">
+                            {usersLoading ? (
+                              <div className="p-3 text-center text-gray-500">Loading users...</div>
+                            ) : filteredUsers.length === 0 ? (
+                              <div className="p-3 text-center text-gray-500">No users found</div>
+                            ) : (
+                              filteredUsers.slice(0, 10).map((user: any) => (
+                                <div
+                                  key={user.id || user.email}
+                                  className={`p-3 border-b last:border-b-0 cursor-pointer hover:bg-gray-50 ${
+                                    selectedUserId === (user.id || user.email) ? 'bg-blue-50 border-blue-200' : ''
+                                  }`}
+                                  onClick={() => setSelectedUserId(user.id || user.email)}
+                                >
+                                  <div className="font-medium">{user.displayName || user.name || 'No Name'}</div>
+                                  <div className="text-sm text-gray-500">{user.email}</div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        )}
+                        {selectedUserId && (
+                          <div className="p-2 bg-blue-50 border border-blue-200 rounded">
+                            <div className="text-sm font-medium">Selected User:</div>
+                            <div className="text-sm">
+                              {(() => {
+                                const user = usersArray.find((u: any) => (u.id || u.email) === selectedUserId);
+                                return user ? `${user.displayName || user.name || 'No Name'} (${user.email})` : selectedUserId;
+                              })()}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Date Selection */}
                   <div>

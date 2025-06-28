@@ -86,16 +86,33 @@ async function processScheduledItemReleases() {
 }
 
 // Email job management functions
-async function createEmailJob(templateKey: string, templateName: string, scheduledAt: Date) {
+async function createEmailJob(templateKey: string, templateName: string, scheduledAt: Date, recipientType?: string, selectedUserId?: string) {
   const jobId = `job_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   
-  // Get users who have opted in to announcements (active and new status)
-  const users = await storage.getAllUsers();
-  const eligibleUsers = users.filter(user => 
-    (user.status === 'active' || user.status === 'new') && 
-    user.email && 
-    user.emailPreferences?.announcements === true
-  );
+  let eligibleUsers: any[] = [];
+  let recipientInfo = '';
+
+  if (recipientType === 'single' && selectedUserId) {
+    // Get single user
+    const users = await storage.getAllUsers();
+    const targetUser = users.find(user => (user.id || user.email) === selectedUserId);
+    
+    if (targetUser && targetUser.email) {
+      eligibleUsers = [targetUser];
+      recipientInfo = `Single user: ${targetUser.displayName || targetUser.name || 'Unknown'} (${targetUser.email})`;
+    } else {
+      throw new Error('Selected user not found or has no email address');
+    }
+  } else {
+    // Get all users who have opted in to announcements (active and new status)
+    const users = await storage.getAllUsers();
+    eligibleUsers = users.filter(user => 
+      (user.status === 'active' || user.status === 'new') && 
+      user.email && 
+      user.emailPreferences?.announcements === true
+    );
+    recipientInfo = `All users (${eligibleUsers.length} recipients)`;
+  }
 
   const jobData = {
     id: jobId,
@@ -110,7 +127,10 @@ async function createEmailJob(templateKey: string, templateName: string, schedul
     startedAt: null,
     completedAt: null,
     retryOfJobId: null,
-    failedEmails: []
+    failedEmails: [],
+    recipientType: recipientType || 'all',
+    selectedUserId: selectedUserId || null,
+    recipientInfo: recipientInfo
   };
 
   // Save to Firestore
@@ -3572,7 +3592,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/email-jobs", requireAdmin, async (req, res) => {
     try {
-      const { templateKey, templateName, scheduledAt } = req.body;
+      const { templateKey, templateName, scheduledAt, recipientType, selectedUserId } = req.body;
       
       if (!templateKey || !templateName || !scheduledAt) {
         return res.status(400).json({ message: "templateKey, templateName, and scheduledAt are required" });
@@ -3583,7 +3603,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid scheduledAt date" });
       }
 
-      const job = await createEmailJob(templateKey, templateName, scheduledDate);
+      // Validate recipient selection
+      if (recipientType === 'single' && !selectedUserId) {
+        return res.status(400).json({ message: "selectedUserId is required when recipientType is 'single'" });
+      }
+
+      const job = await createEmailJob(templateKey, templateName, scheduledDate, recipientType, selectedUserId);
       res.json(job);
     } catch (error: any) {
       console.error("Error creating email job:", error);
@@ -3594,14 +3619,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/admin/email-jobs/:id", requireAdmin, async (req, res) => {
     try {
       const { id } = req.params;
-      const { templateKey, templateName, scheduledAt } = req.body;
+      const { templateKey, templateName, scheduledAt, recipientType, selectedUserId } = req.body;
       const emailJobsCollection = collections.emailJobs;
       
-      console.log("UPDATE EMAIL JOB REQUEST:", { id, templateKey, templateName, scheduledAt });
+      console.log("UPDATE EMAIL JOB REQUEST:", { id, templateKey, templateName, scheduledAt, recipientType, selectedUserId });
       
       if (!templateKey || !templateName || !scheduledAt) {
         console.log("Missing required fields:", { templateKey, templateName, scheduledAt });
         return res.status(400).json({ message: "templateKey, templateName, and scheduledAt are required" });
+      }
+
+      // Validate recipient selection
+      if (recipientType === 'single' && !selectedUserId) {
+        return res.status(400).json({ message: "selectedUserId is required when recipientType is 'single'" });
       }
 
       const scheduledDate = new Date(scheduledAt);
@@ -3622,11 +3652,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Can only update pending or scheduled jobs" });
       }
 
+      // Calculate recipient info for the update
+      let recipientInfo = '';
+      let totalUsers = 0;
+
+      if (recipientType === 'single' && selectedUserId) {
+        const users = await storage.getAllUsers();
+        const targetUser = users.find(user => (user.id || user.email) === selectedUserId);
+        
+        if (targetUser && targetUser.email) {
+          totalUsers = 1;
+          recipientInfo = `Single user: ${targetUser.displayName || targetUser.name || 'Unknown'} (${targetUser.email})`;
+        } else {
+          return res.status(400).json({ message: "Selected user not found or has no email address" });
+        }
+      } else {
+        const users = await storage.getAllUsers();
+        const eligibleUsers = users.filter(user => 
+          (user.status === 'active' || user.status === 'new') && 
+          user.email && 
+          user.emailPreferences?.announcements === true
+        );
+        totalUsers = eligibleUsers.length;
+        recipientInfo = `All users (${totalUsers} recipients)`;
+      }
+
       // Update the job
       const updatedJobData = {
         templateKey,
         templateName,
         scheduledAt: Timestamp.fromDate(scheduledDate),
+        recipientType: recipientType || 'all',
+        selectedUserId: selectedUserId || null,
+        recipientInfo: recipientInfo,
+        totalUsers: totalUsers,
         updatedAt: Timestamp.now()
       };
 
