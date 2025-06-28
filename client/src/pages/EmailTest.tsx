@@ -590,14 +590,10 @@ function EmailTest() {
         </div>
 
         <Tabs defaultValue="compose" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="compose" className="flex items-center gap-2">
               <Edit3 className="h-4 w-4" />
               Compose
-            </TabsTrigger>
-            <TabsTrigger value="templates" className="flex items-center gap-2">
-              <Save className="h-4 w-4" />
-              Templates
             </TabsTrigger>
             <TabsTrigger value="jobs" className="flex items-center gap-2">
               <Clock className="h-4 w-4" />
@@ -1042,67 +1038,6 @@ function EmailTest() {
                 )}
               </div>
             </div>
-          </TabsContent>
-
-          {/* Templates Tab */}
-          <TabsContent value="templates">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Save className="h-5 w-5" />
-                  Saved Templates
-                </CardTitle>
-                <CardDescription>
-                  Manage your saved email templates
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {templatesLoading ? (
-                  <div className="text-center py-8">Loading templates...</div>
-                ) : templatesArray.length === 0 ? (
-                  <div className="text-center py-8 text-gray-500">
-                    No templates saved yet. Create one in the Compose tab.
-                  </div>
-                ) : (
-                  <div className="grid gap-4">
-                    {templatesArray.map((template: any) => (
-                      <div key={template.key} className="border rounded-lg p-4">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h3 className="font-medium">{template.displayName}</h3>
-                            <p className="text-sm text-gray-500">Key: {template.key}</p>
-                            {template.subject && (
-                              <p className="text-sm text-gray-600 mt-1">Subject: {template.subject}</p>
-                            )}
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setSelectedTemplate(template.key);
-                                // Switch to compose tab
-                                const composeTab = document.querySelector('[value="compose"]') as HTMLElement;
-                                composeTab?.click();
-                              }}
-                            >
-                              <Edit3 className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setTemplateToDelete(template.key)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
           </TabsContent>
 
           {/* Email Jobs Tab */}

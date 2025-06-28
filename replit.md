@@ -125,6 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 28, 2025: Fixed timezone handling and streamlined email administration interface
+  - Resolved daylight saving time issues in email job scheduling using precise Intl.DateTimeFormat conversion
+  - All email job times now consistently display and save in Eastern Time (EDT/EST automatically detected)
+  - Removed redundant Templates tab from email admin page, consolidating interface to Compose and Email Jobs tabs
+  - Enhanced timezone conversion creates UTC date, checks Eastern display, then adjusts to match user input exactly
+  - Fixed AM/PM display issues and hour offset problems in scheduled job editing
 - June 28, 2025: Enhanced email job scheduling system with complete edit and delete functionality
   - Added edit and delete buttons for scheduled email jobs with "pending" or "scheduled" status
   - Implemented comprehensive backend endpoints for updating and deleting email jobs
