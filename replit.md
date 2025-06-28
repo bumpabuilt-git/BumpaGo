@@ -125,7 +125,7 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
-- June 28, 2025: Fixed critical timezone conversion bug in email scheduling system
+- June 28, 2025: CRITICAL FIX - Resolved email scheduling system timezone and timing issues
   - Replaced complex timezone adjustment logic with proper Eastern Time to UTC conversion
   - Fixed daylight saving time detection using EDT/EST timezone short names
   - Email jobs now schedule at correct times instead of being offset by a day

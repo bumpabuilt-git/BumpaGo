@@ -416,37 +416,42 @@ function EmailTest() {
       return;
     }
 
-    // Convert Eastern Time to UTC using most reliable method
+    // Convert Eastern Time to UTC using the most reliable approach
     const [year, month, day] = scheduleDate.split('-').map(Number);
     const [hours, minutes] = scheduleTime.split(':').map(Number);
     
-    // Use the most reliable approach: create date in UTC, then check what Eastern Time displays as
-    // This approach automatically handles DST transitions correctly
-    const tempUtcDate = new Date(Date.UTC(year, month - 1, day, hours + 4, minutes, 0)); // Assume EDT (+4 offset)
-    const easternDisplay = tempUtcDate.toLocaleString('en-US', {
+    // Create the date as if it were local time, then force it to be interpreted as Eastern Time
+    // This is the most reliable cross-browser method for timezone conversion
+    const localDate = new Date(year, month - 1, day, hours, minutes, 0, 0);
+    
+    // Get what this date would be in Eastern Time
+    const easternFormatter = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/New_York',
-      hour12: false,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      hour12: false
     });
     
-    // Parse what it displays and compare to what we want
-    const [displayedDate, displayedTime] = easternDisplay.split(', ');
-    const [displayedMonth, displayedDay, displayedYear] = displayedDate.split('/');
-    const [displayedHour, displayedMinute] = displayedTime.split(':');
+    // Format the local date as if it were in Eastern Time to see the offset
+    const easternParts = easternFormatter.formatToParts(localDate);
+    const easternYear = parseInt(easternParts.find(p => p.type === 'year')?.value || '0');
+    const easternMonth = parseInt(easternParts.find(p => p.type === 'month')?.value || '0');
+    const easternDay = parseInt(easternParts.find(p => p.type === 'day')?.value || '0');
+    const easternHour = parseInt(easternParts.find(p => p.type === 'hour')?.value || '0');
+    const easternMinute = parseInt(easternParts.find(p => p.type === 'minute')?.value || '0');
     
-    // Calculate the difference and adjust
-    const targetEasternDate = new Date(year, month - 1, day, hours, minutes, 0);
-    const displayedEasternDate = new Date(parseInt(displayedYear), parseInt(displayedMonth) - 1, parseInt(displayedDay), parseInt(displayedHour), parseInt(displayedMinute), 0);
+    // Calculate the difference between what we want and what the browser thinks it is
+    const wantedLocal = new Date(year, month - 1, day, hours, minutes, 0, 0);
+    const actualEastern = new Date(easternYear, easternMonth - 1, easternDay, easternHour, easternMinute, 0, 0);
     
-    const timeDiffMs = targetEasternDate.getTime() - displayedEasternDate.getTime();
-    const adjustedUtcDate = new Date(tempUtcDate.getTime() + timeDiffMs);
+    const offsetMs = wantedLocal.getTime() - actualEastern.getTime();
+    const correctedUtc = new Date(localDate.getTime() + offsetMs);
     
-    // Final verification
-    const finalEasternVerify = adjustedUtcDate.toLocaleString('en-US', {
+    // Verification
+    const verification = correctedUtc.toLocaleString('en-US', {
       timeZone: 'America/New_York',
       hour12: false,
       year: 'numeric',
@@ -458,14 +463,14 @@ function EmailTest() {
     
     console.log("TIMEZONE CONVERSION:", {
       userInput: `${scheduleDate} ${scheduleTime}`,
-      tempUtcDate: tempUtcDate.toISOString(),
-      easternDisplay,
-      timeDiffMs,
-      finalUTC: adjustedUtcDate.toISOString(),
-      finalEasternVerify
+      localDate: localDate.toISOString(),
+      easternDisplay: `${easternMonth}/${easternDay}/${easternYear}, ${easternHour}:${easternMinute.toString().padStart(2, '0')}`,
+      offsetMs,
+      finalUTC: correctedUtc.toISOString(),
+      verification
     });
     
-    const easternDate = adjustedUtcDate;
+    const easternDate = correctedUtc;
     
     if (editingJobId) {
       // Update existing job
