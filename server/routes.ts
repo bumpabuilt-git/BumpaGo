@@ -188,22 +188,41 @@ async function processEmailJob(jobId: string) {
     
     console.log(`Found ${userEmailData.length} users to retry from ${jobData.failedEmails.length} failed emails`);
   } else {
-    // Regular job - get all eligible users
-    console.log(`Processing regular job for all eligible users`);
-    
+    // Regular job - check recipient type
     const users = await storage.getAllUsers();
-    const eligibleUsers = users.filter(user => 
-      (user.status === 'active' || user.status === 'new') && 
-      user.email && 
-      user.emailPreferences?.announcements === true
-    );
-
-    userEmailData = eligibleUsers.map(user => ({
-      email: user.email,
-      firstName: user.firstName || 'Friend'
-    }));
     
-    console.log(`Found ${userEmailData.length} eligible users for regular job`);
+    if (jobData.recipientType === 'single' && jobData.selectedUserId) {
+      console.log(`Processing single user job for user: ${jobData.selectedUserId}`);
+      
+      const targetUser = users.find(user => (user.id || user.email) === jobData.selectedUserId);
+      
+      if (targetUser && targetUser.email) {
+        userEmailData = [{
+          email: targetUser.email,
+          firstName: targetUser.firstName || 'Friend'
+        }];
+        console.log(`Found target user: ${targetUser.email}`);
+      } else {
+        console.error(`Target user ${jobData.selectedUserId} not found or has no email`);
+        throw new Error('Target user not found or has no email address');
+      }
+    } else {
+      // All users job
+      console.log(`Processing regular job for all eligible users`);
+      
+      const eligibleUsers = users.filter(user => 
+        (user.status === 'active' || user.status === 'new') && 
+        user.email && 
+        user.emailPreferences?.announcements === true
+      );
+
+      userEmailData = eligibleUsers.map(user => ({
+        email: user.email,
+        firstName: user.firstName || 'Friend'
+      }));
+      
+      console.log(`Found ${userEmailData.length} eligible users for regular job`);
+    }
   }
 
   let sentCount = 0;

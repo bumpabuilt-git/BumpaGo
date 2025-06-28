@@ -33,6 +33,9 @@ interface EmailJob {
   retryJobId?: string;
   isRetryJob?: boolean;
   originalJobId?: string;
+  recipientType?: string;
+  selectedUserId?: string;
+  recipientInfo?: string;
 }
 
 function EmailTest() {
@@ -505,6 +508,12 @@ function EmailTest() {
     setScheduleTemplate(job.templateKey);
     setScheduleDate(formattedDate);
     setScheduleTime(timePart); // Already in HH:MM format
+    
+    // Pre-fill recipient settings
+    const jobRecipientType = job.recipientType === 'single' ? 'single' : 'all';
+    setRecipientType(jobRecipientType);
+    setSelectedUserId(job.selectedUserId || '');
+    setUserSearchQuery('');
   };
 
   // Handle canceling edit
@@ -513,6 +522,9 @@ function EmailTest() {
     setScheduleTemplate('');
     setScheduleDate('');
     setScheduleTime('');
+    setRecipientType('all');
+    setSelectedUserId('');
+    setUserSearchQuery('');
   };
 
   // Format job time in Eastern Time
