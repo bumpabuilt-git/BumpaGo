@@ -388,13 +388,27 @@ function EmailTest() {
   // Handle editing a scheduled job
   const handleEditJob = (job: EmailJob) => {
     const scheduledAt = new Date(job.scheduledAt);
-    const easternDate = scheduledAt.toLocaleString('en-CA', { timeZone: 'America/New_York' });
-    const [datePart, timePart] = easternDate.split(', ');
+    
+    // Convert to Eastern Time and format properly
+    const easternDateTime = scheduledAt.toLocaleString('en-US', { 
+      timeZone: 'America/New_York',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false  // Use 24-hour format to avoid AM/PM issues
+    });
+    
+    // Parse the formatted string: "MM/DD/YYYY, HH:MM"
+    const [datePart, timePart] = easternDateTime.split(', ');
+    const [month, day, year] = datePart.split('/');
+    const formattedDate = `${year}-${month}-${day}`;
     
     setEditingJobId(job.id);
     setScheduleTemplate(job.templateKey);
-    setScheduleDate(datePart);
-    setScheduleTime(timePart.substring(0, 5)); // Remove seconds
+    setScheduleDate(formattedDate);
+    setScheduleTime(timePart); // Already in HH:MM format
   };
 
   // Handle canceling edit
