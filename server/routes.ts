@@ -11,7 +11,8 @@ import {
 } from "./lib/emailService";
 import * as emailService from "./lib/emailService";
 import { generateRewardCode } from "../client/src/lib/utils";
-import { collections, adminDb, Timestamp } from "./lib/firestore";
+import { collections, adminDb } from "./lib/firestore";
+import * as admin from "firebase-admin";
 import { requireAdmin } from "./adminAuth";
 
 // Rate limiting for user creation (in-memory cache)
@@ -85,33 +86,16 @@ async function processScheduledItemReleases() {
 }
 
 // Email job management functions
-async function createEmailJob(templateKey: string, templateName: string, scheduledAt: Date, recipientType?: string, selectedUserId?: string) {
+async function createEmailJob(templateKey: string, templateName: string, scheduledAt: Date) {
   const jobId = `job_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   
-  let eligibleUsers: any[] = [];
-  let recipientInfo = '';
-
-  if (recipientType === 'single' && selectedUserId) {
-    // Get single user
-    const users = await storage.getAllUsers();
-    const targetUser = users.find(user => (user.id || user.email) === selectedUserId);
-    
-    if (targetUser && targetUser.email) {
-      eligibleUsers = [targetUser];
-      recipientInfo = `Single user: ${targetUser.firstName} ${targetUser.lastName} (${targetUser.email})`;
-    } else {
-      throw new Error('Selected user not found or has no email address');
-    }
-  } else {
-    // For admin-scheduled email campaigns, include all active and new users regardless of announcement preferences
-    // This allows admins to send important communications to all users
-    const users = await storage.getAllUsers();
-    eligibleUsers = users.filter(user => 
-      (user.status === 'active' || user.status === 'new') && 
-      user.email
-    );
-    recipientInfo = `All users (${eligibleUsers.length} recipients)`;
-  }
+  // Get users who have opted in to announcements (active and new status)
+  const users = await storage.getAllUsers();
+  const eligibleUsers = users.filter(user => 
+    (user.status === 'active' || user.status === 'new') && 
+    user.email && 
+    user.emailPreferences?.announcements === true
+  );
 
   const jobData = {
     id: jobId,
@@ -121,15 +105,12 @@ async function createEmailJob(templateKey: string, templateName: string, schedul
     totalUsers: eligibleUsers.length,
     sentCount: 0,
     failedCount: 0,
-    createdAt: Timestamp.now(),
-    scheduledAt: Timestamp.fromDate(scheduledAt),
+    createdAt: new Date(),
+    scheduledAt,
     startedAt: null,
     completedAt: null,
     retryOfJobId: null,
-    failedEmails: [],
-    recipientType: recipientType || 'all',
-    selectedUserId: selectedUserId || null,
-    recipientInfo: recipientInfo
+    failedEmails: []
   };
 
   // Save to Firestore
@@ -187,40 +168,22 @@ async function processEmailJob(jobId: string) {
     
     console.log(`Found ${userEmailData.length} users to retry from ${jobData.failedEmails.length} failed emails`);
   } else {
-    // Regular job - check recipient type
-    const users = await storage.getAllUsers();
+    // Regular job - get all eligible users
+    console.log(`Processing regular job for all eligible users`);
     
-    if (jobData.recipientType === 'single' && jobData.selectedUserId) {
-      console.log(`Processing single user job for user: ${jobData.selectedUserId}`);
-      
-      const targetUser = users.find(user => (user.id || user.email) === jobData.selectedUserId);
-      
-      if (targetUser && targetUser.email) {
-        userEmailData = [{
-          email: targetUser.email,
-          firstName: targetUser.firstName || 'Friend'
-        }];
-        console.log(`Found target user: ${targetUser.email}`);
-      } else {
-        console.error(`Target user ${jobData.selectedUserId} not found or has no email`);
-        throw new Error('Target user not found or has no email address');
-      }
-    } else {
-      // All users job - include all active and new users for admin campaigns
-      console.log(`Processing regular job for all eligible users`);
-      
-      const eligibleUsers = users.filter(user => 
-        (user.status === 'active' || user.status === 'new') && 
-        user.email
-      );
+    const users = await storage.getAllUsers();
+    const eligibleUsers = users.filter(user => 
+      (user.status === 'active' || user.status === 'new') && 
+      user.email && 
+      user.emailPreferences?.announcements === true
+    );
 
-      userEmailData = eligibleUsers.map(user => ({
-        email: user.email,
-        firstName: user.firstName || 'Friend'
-      }));
-      
-      console.log(`Found ${userEmailData.length} eligible users for regular job`);
-    }
+    userEmailData = eligibleUsers.map(user => ({
+      email: user.email,
+      firstName: user.firstName || 'Friend'
+    }));
+    
+    console.log(`Found ${userEmailData.length} eligible users for regular job`);
   }
 
   let sentCount = 0;
@@ -282,8 +245,8 @@ async function scheduleRetryJob(originalJobId: string, failedEmails: string[], t
     totalUsers: failedEmails.length,
     sentCount: 0,
     failedCount: 0,
-    createdAt: Timestamp.now(),
-    scheduledAt: Timestamp.fromDate(retryAt),
+    createdAt: new Date(),
+    scheduledAt: retryAt,
     startedAt: null,
     completedAt: null,
     retryOfJobId: originalJobId,
@@ -303,46 +266,14 @@ async function processScheduledJobs() {
     const now = new Date();
     const emailJobsCollection = collections.emailJobs;
     
-    console.log(`📧 Email scheduler running at ${now.toISOString()} (${now.toLocaleString('en-US', {timeZone: 'America/New_York'})} ET)`);
-    
-    // First, get all scheduled jobs and check them manually since we have mixed data types
-    const allScheduledQuery = await emailJobsCollection
+    // Query for scheduled jobs that are due
+    const scheduledJobsQuery = await emailJobsCollection
       .where('status', '==', 'scheduled')
+      .where('scheduledAt', '<=', now)
       .get();
-    
-    console.log(`📧 Total scheduled jobs in database: ${allScheduledQuery.docs.length}`);
-    
-    const jobsToProcess = [];
-    
-    // Check each scheduled job to handle mixed data types (string vs Timestamp)
-    for (const doc of allScheduledQuery.docs) {
+
+    for (const doc of scheduledJobsQuery.docs) {
       const jobData = doc.data();
-      let scheduledTime;
-      
-      if (jobData.scheduledAt && typeof jobData.scheduledAt.toDate === 'function') {
-        // Firestore Timestamp
-        scheduledTime = jobData.scheduledAt.toDate();
-      } else if (typeof jobData.scheduledAt === 'string') {
-        // ISO string - convert to Date
-        scheduledTime = new Date(jobData.scheduledAt);
-      } else {
-        // Fallback
-        scheduledTime = new Date(jobData.scheduledAt);
-      }
-      
-      const isDue = scheduledTime <= now;
-      console.log(`📧 Job ${jobData.id}: scheduled for ${scheduledTime.toISOString()} (${scheduledTime.toLocaleString('en-US', {timeZone: 'America/New_York'})} ET), isDue: ${isDue}, now: ${now.toISOString()}`);
-      
-      if (isDue) {
-        jobsToProcess.push(jobData);
-      }
-    }
-
-    console.log(`📧 Found ${jobsToProcess.length} scheduled jobs due for processing`);
-
-    for (const jobData of jobsToProcess) {
-      console.log(`📧 Processing email job: ${jobData.id} (${jobData.templateName})`);
-      
       // Process job asynchronously to avoid blocking the scheduler
       processEmailJob(jobData.id).catch(error => {
         console.error(`Error processing job ${jobData.id}:`, error);
@@ -1987,46 +1918,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Email jobs management endpoints
-  app.get('/api/admin/email/jobs', requireAdmin, async (req, res) => {
-    try {
-      console.log('API Request: GET /admin/email/jobs');
-      const emailJobsSnapshot = await adminDb.collection('EmailJobs')
-        .orderBy('createdAt', 'desc')
-        .limit(50)
-        .get();
-      
-      const emailJobs: any[] = [];
-      
-      emailJobsSnapshot.forEach(doc => {
-        const data = doc.data();
-        emailJobs.push({
-          id: doc.id,
-          templateKey: data.templateKey,
-          templateName: data.templateName,
-          scheduledAt: data.scheduledAt?.toDate ? data.scheduledAt.toDate() : new Date(data.scheduledAt),
-          status: data.status || 'pending',
-          totalRecipients: data.totalRecipients || data.totalUsers || 0,
-          successCount: data.successCount || data.sentCount || 0,
-          failedCount: data.failedCount || 0,
-          failedEmails: data.failedEmails || [],
-          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt),
-          startedAt: data.startedAt?.toDate ? data.startedAt?.toDate() : null,
-          completedAt: data.completedAt?.toDate ? data.completedAt?.toDate() : null,
-          retryJobId: data.retryJobId,
-          isRetryJob: data.isRetryJob || false,
-          originalJobId: data.originalJobId
-        });
-      });
-      
-      console.log(`Found ${emailJobs.length} email jobs`);
-      res.json(emailJobs);
-    } catch (error) {
-      console.error('Error fetching email jobs:', error);
-      res.status(500).json({ error: 'Failed to fetch email jobs' });
-    }
-  });
-
   // Create new email template
   app.post('/api/admin/email/templates', requireAdmin, async (req, res) => {
     try {
@@ -3641,7 +3532,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/email-jobs", requireAdmin, async (req, res) => {
     try {
-      const { templateKey, templateName, scheduledAt, recipientType, selectedUserId } = req.body;
+      const { templateKey, templateName, scheduledAt } = req.body;
       
       if (!templateKey || !templateName || !scheduledAt) {
         return res.status(400).json({ message: "templateKey, templateName, and scheduledAt are required" });
@@ -3652,12 +3543,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid scheduledAt date" });
       }
 
-      // Validate recipient selection
-      if (recipientType === 'single' && !selectedUserId) {
-        return res.status(400).json({ message: "selectedUserId is required when recipientType is 'single'" });
-      }
-
-      const job = await createEmailJob(templateKey, templateName, scheduledDate, recipientType, selectedUserId);
+      const job = await createEmailJob(templateKey, templateName, scheduledDate);
       res.json(job);
     } catch (error: any) {
       console.error("Error creating email job:", error);
@@ -3668,85 +3554,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/admin/email-jobs/:id", requireAdmin, async (req, res) => {
     try {
       const { id } = req.params;
-      const { templateKey, templateName, scheduledAt, recipientType, selectedUserId } = req.body;
+      const { templateKey, templateName, scheduledAt } = req.body;
       const emailJobsCollection = collections.emailJobs;
       
-      console.log("UPDATE EMAIL JOB REQUEST:", { id, templateKey, templateName, scheduledAt, recipientType, selectedUserId });
-      
       if (!templateKey || !templateName || !scheduledAt) {
-        console.log("Missing required fields:", { templateKey, templateName, scheduledAt });
         return res.status(400).json({ message: "templateKey, templateName, and scheduledAt are required" });
       }
 
-      // Validate recipient selection
-      if (recipientType === 'single' && !selectedUserId) {
-        return res.status(400).json({ message: "selectedUserId is required when recipientType is 'single'" });
-      }
-
       const scheduledDate = new Date(scheduledAt);
-      console.log("Parsed scheduled date:", scheduledDate);
       if (isNaN(scheduledDate.getTime())) {
-        console.log("Invalid date:", scheduledAt);
         return res.status(400).json({ message: "Invalid scheduledAt date" });
       }
 
-      // Check if job exists and is still pending
+      // Only allow editing of scheduled jobs
       const jobDoc = await emailJobsCollection.doc(id).get();
       if (!jobDoc.exists) {
         return res.status(404).json({ message: "Email job not found" });
       }
       
       const jobData = jobDoc.data();
-      if (jobData?.status !== 'pending' && jobData?.status !== 'scheduled') {
-        return res.status(400).json({ message: "Can only update pending or scheduled jobs" });
-      }
-
-      // Calculate recipient info for the update
-      let recipientInfo = '';
-      let totalUsers = 0;
-
-      if (recipientType === 'single' && selectedUserId) {
-        const users = await storage.getAllUsers();
-        const targetUser = users.find(user => (user.id || user.email) === selectedUserId);
-        
-        if (targetUser && targetUser.email) {
-          totalUsers = 1;
-          recipientInfo = `Single user: ${targetUser.firstName} ${targetUser.lastName} (${targetUser.email})`;
-        } else {
-          return res.status(400).json({ message: "Selected user not found or has no email address" });
-        }
-      } else {
-        const users = await storage.getAllUsers();
-        const eligibleUsers = users.filter(user => 
-          (user.status === 'active' || user.status === 'new') && 
-          user.email
-        );
-        totalUsers = eligibleUsers.length;
-        recipientInfo = `All users (${totalUsers} recipients)`;
+      if (jobData?.status !== 'scheduled') {
+        return res.status(400).json({ message: "Can only edit scheduled jobs" });
       }
 
       // Update the job
       const updatedJobData = {
+        ...jobData,
         templateKey,
         templateName,
-        scheduledAt: Timestamp.fromDate(scheduledDate),
-        recipientType: recipientType || 'all',
-        selectedUserId: selectedUserId || null,
-        recipientInfo: recipientInfo,
-        totalUsers: totalUsers,
-        updatedAt: Timestamp.now()
+        scheduledAt: scheduledDate,
+        updatedAt: new Date()
       };
 
       await emailJobsCollection.doc(id).update(updatedJobData);
       
-      // Get the updated job data
-      const updatedDoc = await emailJobsCollection.doc(id).get();
-      const updatedJob = { id: updatedDoc.id, ...updatedDoc.data() };
-      
       // Broadcast update to WebSocket clients
-      broadcastEmailJobUpdate(updatedJob);
+      broadcastEmailJobUpdate({ id, ...updatedJobData });
       
-      res.json(updatedJob);
+      res.json({ success: true, message: "Email job updated successfully", job: updatedJobData });
     } catch (error: any) {
       console.error("Error updating email job:", error);
       res.status(500).json({ message: "Failed to update email job" });
@@ -3758,15 +3603,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       const emailJobsCollection = collections.emailJobs;
       
-      // Only allow deletion of pending jobs
+      // Only allow deletion of scheduled jobs
       const jobDoc = await emailJobsCollection.doc(id).get();
       if (!jobDoc.exists) {
         return res.status(404).json({ message: "Email job not found" });
       }
       
       const jobData = jobDoc.data();
-      if (jobData?.status !== 'pending' && jobData?.status !== 'scheduled') {
-        return res.status(400).json({ message: "Can only delete pending or scheduled jobs" });
+      if (jobData?.status !== 'scheduled') {
+        return res.status(400).json({ message: "Can only delete scheduled jobs" });
       }
 
       await emailJobsCollection.doc(id).delete();
@@ -3778,44 +3623,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error deleting email job:", error);
       res.status(500).json({ message: "Failed to delete email job" });
-    }
-  });
-
-  // Global email scheduler trigger endpoint
-  app.post("/api/admin/trigger-email-scheduler", requireAdmin, async (req, res) => {
-    try {
-      console.log('Manual email scheduler trigger requested');
-      await processScheduledJobs();
-      res.json({ success: true, message: 'Email scheduler triggered manually' });
-    } catch (error) {
-      console.error('Error in manual scheduler trigger:', error);
-      res.status(500).json({ error: 'Failed to trigger email scheduler' });
-    }
-  });
-
-  // Manual trigger endpoint for email jobs
-  app.post("/api/admin/email-jobs/:id/trigger", requireAdmin, async (req, res) => {
-    try {
-      const { id } = req.params;
-      const emailJobsCollection = collections.emailJobs;
-      
-      const jobDoc = await emailJobsCollection.doc(id).get();
-      if (!jobDoc.exists) {
-        return res.status(404).json({ message: "Email job not found" });
-      }
-      
-      const jobData = jobDoc.data();
-      if (jobData?.status !== 'scheduled') {
-        return res.status(400).json({ message: "Can only trigger scheduled jobs" });
-      }
-
-      // Process the job immediately
-      await processEmailJob(id);
-      
-      res.json({ success: true, message: "Email job triggered successfully" });
-    } catch (error: any) {
-      console.error("Error triggering email job:", error);
-      res.status(500).json({ message: "Failed to trigger email job" });
     }
   });
 
@@ -3976,32 +3783,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log(`Scheduled item release scheduler started - will run at :55 seconds of each minute (${millisecondsUntil55}ms until first run)`);
   }
 
-  // Start email job scheduler (runs every minute at the top of each minute)
+  // Start email job scheduler (runs every minute)
   if (!emailJobScheduler) {
-    // Calculate time until next minute boundary
-    const now = new Date();
-    const currentSeconds = now.getSeconds();
-    const currentMillis = now.getMilliseconds();
-    
-    // Calculate milliseconds until next minute starts (0 seconds)
-    const millisecondsUntilNextMinute = (60 - currentSeconds) * 1000 - currentMillis;
-    
-    // Start with initial timeout to sync to the minute boundary
-    setTimeout(() => {
-      // Run the first check at the minute boundary
-      processScheduledJobs().catch(error => {
-        console.error('Error in initial synchronized email scheduler run:', error);
-      });
-      
-      // Then start the regular interval every 60 seconds
-      emailJobScheduler = setInterval(() => {
-        processScheduledJobs().catch(error => {
-          console.error('Error in scheduled email job processor:', error);
-        });
-      }, 60000);
-    }, millisecondsUntilNextMinute);
-    
-    console.log(`📧 Email job scheduler started - will run at the top of each minute (${millisecondsUntilNextMinute}ms until first synchronized run)`);
+    emailJobScheduler = setInterval(processScheduledJobs, 60000); // Every minute
+    console.log('Email job scheduler started');
   }
 
   return httpServer;

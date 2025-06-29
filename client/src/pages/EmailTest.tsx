@@ -12,622 +12,699 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Clock, Play, Pause, Trash2, Calendar, Users, AlertCircle, CheckCircle2, MousePointer, Tag, ChevronDown } from 'lucide-react';
+import { Mail, Send, CheckCircle, ArrowLeft, Shield, Edit3, Save, Eye, Bold, Italic, Underline as UnderlineIcon, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Link as LinkIcon, Plus, Palette, Type, Megaphone, Settings, Clock, Play, Pause, Trash2, Calendar, Users, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
+import { useEditor, EditorContent } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import TextAlign from '@tiptap/extension-text-align';
+import { default as UnderlineExtension } from '@tiptap/extension-underline';
+import TextStyle from '@tiptap/extension-text-style';
+import Color from '@tiptap/extension-color';
+import LinkExtension from '@tiptap/extension-link';
 import Layout from '@/components/Layout';
 
-interface EmailJob {
-  id: string;
-  templateKey: string;
-  templateName: string;
-  scheduledAt: Date;
-  status: 'pending' | 'scheduled' | 'processing' | 'completed' | 'failed';
-  totalRecipients: number;
-  successCount: number;
-  failedCount: number;
-  failedEmails: string[];
-  createdAt: Date;
-  startedAt?: Date;
-  completedAt?: Date;
-  retryJobId?: string;
-  isRetryJob?: boolean;
-  originalJobId?: string;
-  recipientType?: string;
-  selectedUserId?: string;
-  recipientInfo?: string;
-}
-
-function EmailTest() {
-  const [, setLocation] = useLocation();
-  const { toast } = useToast();
-  
-  // Editor state
-  const [editorMode, setEditorMode] = useState<'visual' | 'html'>('html');
+export default function EmailTest() {
+  const [selectedTemplate, setSelectedTemplate] = useState('');
   const [editingContent, setEditingContent] = useState('');
-  const [editingSubject, setEditingSubject] = useState('');
+  const [editingTitle, setEditingTitle] = useState('');
   const [editingPreheader, setEditingPreheader] = useState('');
   const [editingTemplateName, setEditingTemplateName] = useState('');
-  const [selectedTemplate, setSelectedTemplate] = useState('');
+  
+  // Email job queue state
+  const [emailJobs, setEmailJobs] = useState<any[]>([]);
+  const [scheduledTemplate, setScheduledTemplate] = useState('');
+  const [scheduledDateTime, setScheduledDateTime] = useState('');
+  const [showDeleteJobModal, setShowDeleteJobModal] = useState(false);
+  const [jobToDelete, setJobToDelete] = useState<any>(null);
+  const [showEditJobModal, setShowEditJobModal] = useState(false);
+  const [jobToEdit, setJobToEdit] = useState<any>(null);
+  const [editJobTemplate, setEditJobTemplate] = useState('');
+  const [editJobDateTime, setEditJobDateTime] = useState('');
+  const [editorMode, setEditorMode] = useState<'visual' | 'html'>('visual');
+  const [showDeleteTemplateModal, setShowDeleteTemplateModal] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState('');
-  const [activeJobs, setActiveJobs] = useState<{ [key: string]: EmailJob }>({});
+
+  // Initialize WYSIWYG editor
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      TextAlign.configure({
+        types: ['heading', 'paragraph'],
+      }),
+      UnderlineExtension,
+      TextStyle,
+      Color,
+      LinkExtension.configure({
+        openOnClick: false,
+      }),
+    ],
+    content: editingContent,
+    onUpdate: ({ editor }) => {
+      setEditingContent(editor.getHTML());
+    },
+  });
+
+
+
+  // Helper function to determine if a date is in daylight saving time
+  const isDaylightSavingTime = (date: Date) => {
+    const january = new Date(date.getFullYear(), 0, 1);
+    const july = new Date(date.getFullYear(), 6, 1);
+    const std = Math.max(january.getTimezoneOffset(), july.getTimezoneOffset());
+    return date.getTimezoneOffset() < std;
+  };
+  const websocketRef = useRef<WebSocket | null>(null);
   
-  // Email job scheduling state
-  const [scheduleTemplate, setScheduleTemplate] = useState('');
-  const [scheduleDate, setScheduleDate] = useState('');
-  const [scheduleTime, setScheduleTime] = useState('');
-  const [recipientType, setRecipientType] = useState<'all' | 'single'>('all');
-  const [selectedUserId, setSelectedUserId] = useState('');
-  const [userSearchQuery, setUserSearchQuery] = useState('');
-  
-  // Email job editing state
-  const [editingJobId, setEditingJobId] = useState('');
-  const [jobToDelete, setJobToDelete] = useState('');
-  
-  // Refs
-  const editorRef = useRef<HTMLTextAreaElement>(null);
-  const visualEditorRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
-  // Insert text at cursor position
-  const insertTextAtCursor = (text: string) => {
-    if (editorMode === 'html' && editorRef.current) {
-      const textarea = editorRef.current;
-      const start = textarea.selectionStart;
-      const end = textarea.selectionEnd;
-      const currentValue = editingContent;
-      
-      const newValue = currentValue.substring(0, start) + text + currentValue.substring(end);
-      setEditingContent(newValue);
-      
-      // Restore cursor position
-      setTimeout(() => {
-        textarea.focus();
-        textarea.setSelectionRange(start + text.length, start + text.length);
-      }, 0);
-    } else if (editorMode === 'visual' && visualEditorRef.current) {
-      document.execCommand('insertHTML', false, text);
-      setEditingContent(visualEditorRef.current.innerHTML);
-    }
-  };
-
-  // Add button functionality
-  const addButton = () => {
-    const buttonText = prompt('Enter button text:');
-    if (!buttonText) return;
+  // WebSocket connection for real-time email job updates
+  useEffect(() => {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${protocol}//${window.location.host}/ws/email-jobs`;
     
-    const buttonUrl = prompt('Enter button URL:');
-    if (!buttonUrl) return;
-    
-    const buttonHtml = `<div style="text-align: center; margin: 32px 0;"><a href="${buttonUrl}" style="display: inline-block; background-color: #173075; color: white; padding: 15px 30px; text-decoration: none; border-radius: 15px; font-weight: bold; font-size: 16px; font-family: 'Barlow', sans-serif; min-width: 200px; text-align: center;">${buttonText}</a></div>`;
-    
-    insertTextAtCursor(buttonHtml);
-  };
+    const ws = new WebSocket(wsUrl);
+    websocketRef.current = ws;
 
-  // Add tag functionality
-  const addTag = () => {
-    const tags = ['{{user_name}}', '{{user_email}}', '{{hunt_name}}', '{{completion_date}}', '{{reward_code}}'];
-    const selectedTag = prompt(`Select a tag to insert:\n${tags.map((tag, i) => `${i + 1}. ${tag}`).join('\n')}\n\nEnter the number (1-${tags.length}):`);
-    
-    if (selectedTag && selectedTag.match(/^[1-5]$/)) {
-      const tagIndex = parseInt(selectedTag) - 1;
-      const tagHtml = `<span style="background-color: #e3f2fd; color: #1976d2; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em;">${tags[tagIndex]}</span>`;
-      insertTextAtCursor(tagHtml);
-    }
-  };
+    ws.onopen = () => {
+      console.log('Connected to email jobs WebSocket');
+    };
 
-  // Format text as heading or paragraph
-  const formatText = (tag: string) => {
-    if (editorMode === 'visual' && visualEditorRef.current) {
-      visualEditorRef.current.focus();
-      document.execCommand('formatBlock', false, tag);
-    }
-  };
-
-  // Apply text color
-  const applyTextColor = (color: string) => {
-    if (editorMode === 'visual' && visualEditorRef.current) {
-      visualEditorRef.current.focus();
-      document.execCommand('foreColor', false, color);
-    }
-  };
-
-  // Create hyperlink
-  const createLink = () => {
-    if (editorMode === 'visual' && visualEditorRef.current) {
-      const url = prompt('Enter URL:');
-      if (url) {
-        visualEditorRef.current.focus();
-        document.execCommand('createLink', false, url);
+    ws.onmessage = (event) => {
+      try {
+        const message = JSON.parse(event.data);
+        
+        if (message.type === 'initialJobs') {
+          setEmailJobs(message.data || []);
+        } else if (message.type === 'emailJobUpdate') {
+          const jobData = message.data;
+          
+          if (jobData.deleted) {
+            setEmailJobs(prev => prev.filter(job => job.id !== jobData.id));
+          } else {
+            setEmailJobs(prev => {
+              const existingIndex = prev.findIndex(job => job.id === jobData.id);
+              if (existingIndex >= 0) {
+                const updated = [...prev];
+                updated[existingIndex] = jobData;
+                return updated;
+              } else {
+                return [jobData, ...prev];
+              }
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error parsing WebSocket message:', error);
       }
-    }
-  };
+    };
 
-  // Site colors based on Bumpa brand
-  const siteColors = [
-    { name: 'Navy Blue', value: '#173075' },
-    { name: 'Light Blue', value: '#b2dcf6' },
-    { name: 'Dark Gray', value: '#333333' },
-    { name: 'Medium Gray', value: '#666666' },
-    { name: 'Light Gray', value: '#999999' },
-    { name: 'Black', value: '#000000' },
-    { name: 'White', value: '#ffffff' },
-    { name: 'Red', value: '#dc2626' },
-    { name: 'Green', value: '#16a34a' },
-    { name: 'Orange', value: '#ea580c' }
-  ];
+    ws.onclose = () => {
+      console.log('Disconnected from email jobs WebSocket');
+    };
 
-  const handleVisualEditorChange = () => {
-    if (visualEditorRef.current) {
-      setEditingContent(visualEditorRef.current.innerHTML);
-    }
-  };
+    ws.onerror = (error) => {
+      console.error('WebSocket error:', error);
+    };
 
-  // Sync content when switching between modes
-  useEffect(() => {
-    if (editorMode === 'visual' && visualEditorRef.current) {
-      visualEditorRef.current.innerHTML = editingContent || '<p>Start typing your email content here...</p>';
-      // Make sure the editor is focusable and editable
-      visualEditorRef.current.setAttribute('contenteditable', 'true');
-      visualEditorRef.current.focus();
-    }
-  }, [editorMode]);
-
-  // Update visual editor when content changes in HTML mode
-  useEffect(() => {
-    if (editorMode === 'visual' && visualEditorRef.current && visualEditorRef.current.innerHTML !== editingContent) {
-      visualEditorRef.current.innerHTML = editingContent || '<p>Start typing your email content here...</p>';
-    }
-  }, [editingContent]);
-
-  // Fetch templates
-  const { data: templates = {}, isLoading: templatesLoading } = useQuery({
-    queryKey: ['/api/admin/email/templates'],
-  });
-
-  // Fetch email jobs
-  const { data: emailJobs = [] } = useQuery({
-    queryKey: ['/api/admin/email/jobs'],
-    refetchInterval: 2000, // Refresh every 2 seconds
-  });
-
-  // Fetch users for recipient selection
-  const { data: users, isLoading: usersLoading } = useQuery({
-    queryKey: ['/api/admin/users'],
-    enabled: recipientType === 'single',
-  });
-
-  // Convert templates object to array for display
-  const templatesArray = Object.entries(templates as Record<string, any> || {}).map(([key, template]) => ({
-    key,
-    displayName: template?.displayName || key,
-    title: template?.title || '',
-    content: template?.content || '',
-    preheader: template?.preheader || '',
-    subject: template?.title || ''
-  }));
-
-  const emailJobsArray = Array.isArray(emailJobs) ? emailJobs : [];
-  const usersArray = Array.isArray(users) ? users : [];
-  
-  // Filter users based on search query
-  const filteredUsers = usersArray.filter((user: any) => 
-    user.email?.toLowerCase().includes(userSearchQuery.toLowerCase()) ||
-    user.displayName?.toLowerCase().includes(userSearchQuery.toLowerCase()) ||
-    user.name?.toLowerCase().includes(userSearchQuery.toLowerCase())
-  );
-
-  // Update active jobs when email jobs change
-  useEffect(() => {
-    const newActiveJobs: { [key: string]: EmailJob } = {};
-    emailJobsArray.forEach((job: EmailJob) => {
-      if (job.status === 'processing' || job.status === 'pending') {
-        newActiveJobs[job.id] = job;
+    return () => {
+      if (websocketRef.current) {
+        websocketRef.current.close();
       }
-    });
-    setActiveJobs(newActiveJobs);
-  }, [emailJobsArray]);
+    };
+  }, []);
 
-  // Save template mutation
-  const saveTemplateMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await fetch('/api/admin/email/templates', {
+  // Fetch initial email jobs
+  const { data: initialJobs } = useQuery({
+    queryKey: ['/api/admin/email-jobs'],
+    queryFn: () => fetch('/api/admin/email-jobs').then(res => res.json())
+  });
+
+  // Update email jobs when data is fetched
+  useEffect(() => {
+    if (initialJobs) {
+      setEmailJobs(initialJobs);
+    }
+  }, [initialJobs]);
+
+  // Create scheduled email job mutation
+  const createEmailJobMutation = useMutation({
+    mutationFn: ({ templateKey, templateName, scheduledAt }: any) =>
+      fetch('/api/admin/email-jobs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) throw new Error('Failed to save template');
-      return response.json();
-    },
+        body: JSON.stringify({ templateKey, templateName, scheduledAt }),
+      }).then(res => res.json()),
     onSuccess: () => {
-      toast({ title: 'Template saved successfully!' });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
+      toast({
+        title: "Email Job Scheduled",
+        description: "Your email campaign has been scheduled successfully!",
+      });
+      setScheduledTemplate('');
+      setScheduledDateTime('');
     },
     onError: (error: any) => {
-      toast({ title: 'Error saving template', description: error.message, variant: 'destructive' });
-    },
-  });
-
-  // Update template mutation
-  const updateTemplateMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await fetch(`/api/admin/email/templates/${data.templateKey}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+      toast({
+        variant: "destructive",
+        title: "Scheduling Failed",
+        description: error.message || "Failed to schedule email job",
       });
-      if (!response.ok) throw new Error('Failed to update template');
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({ title: 'Template updated successfully!' });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
-    },
-    onError: (error: any) => {
-      toast({ title: 'Error updating template', description: error.message, variant: 'destructive' });
-    },
-  });
-
-  // Delete template mutation
-  const deleteTemplateMutation = useMutation({
-    mutationFn: async (templateKey: string) => {
-      const response = await fetch(`/api/admin/email/templates/${templateKey}`, {
-        method: 'DELETE',
-      });
-      if (!response.ok) throw new Error('Failed to delete template');
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({ title: 'Template deleted successfully!' });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
-      // Reset form state after deletion
-      setTemplateToDelete('');
-      setSelectedTemplate('');
-      setEditingTemplateName('');
-      setEditingSubject('');
-      setEditingPreheader('');
-      setEditingContent('');
-    },
-    onError: (error: any) => {
-      toast({ title: 'Error deleting template', description: error.message, variant: 'destructive' });
-    },
-  });
-
-  // Schedule email job mutation
-  const scheduleEmailMutation = useMutation({
-    mutationFn: async (data: { templateKey: string; templateName: string; scheduledAt: string; recipientType: string; selectedUserId: string }) => {
-      const response = await fetch('/api/admin/email-jobs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) throw new Error('Failed to schedule email job');
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({ title: 'Email job scheduled successfully!' });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
-      // Reset form
-      setScheduleTemplate('');
-      setScheduleDate('');
-      setScheduleTime('');
-      setRecipientType('all');
-      setSelectedUserId('');
-      setUserSearchQuery('');
-    },
-    onError: (error: any) => {
-      toast({ title: 'Error scheduling email job', description: error.message, variant: 'destructive' });
-    },
-  });
-
-  // Update email job mutation
-  const updateEmailJobMutation = useMutation({
-    mutationFn: async (data: { id: string; templateKey: string; templateName: string; scheduledAt: string; recipientType: string; selectedUserId: string }) => {
-      console.log("Frontend updateEmailJobMutation called with:", data);
-      
-      const requestBody = {
-        templateKey: data.templateKey,
-        templateName: data.templateName,
-        scheduledAt: data.scheduledAt,
-        recipientType: data.recipientType,
-        selectedUserId: data.selectedUserId
-      };
-      
-      console.log("Frontend sending PUT request:", {
-        url: `/api/admin/email-jobs/${data.id}`,
-        body: requestBody
-      });
-      
-      const response = await fetch(`/api/admin/email-jobs/${data.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(requestBody),
-      });
-      
-      console.log("Frontend received response:", {
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        console.error("Frontend error response data:", errorData);
-        throw new Error(errorData?.message || 'Failed to update email job');
-      }
-      
-      const result = await response.json();
-      console.log("Frontend successful response:", result);
-      return result;
-    },
-    onSuccess: () => {
-      toast({ title: 'Email job updated successfully!' });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
-      // Reset editing state
-      setEditingJobId('');
-      setScheduleTemplate('');
-      setScheduleDate('');
-      setScheduleTime('');
-    },
-    onError: (error: any) => {
-      toast({ title: 'Error updating email job', description: error.message, variant: 'destructive' });
     },
   });
 
   // Delete email job mutation
   const deleteEmailJobMutation = useMutation({
-    mutationFn: async (jobId: string) => {
-      const response = await fetch(`/api/admin/email-jobs/${jobId}`, {
+    mutationFn: (jobId: string) =>
+      fetch(`/api/admin/email-jobs/${jobId}`, {
         method: 'DELETE',
-      });
-      if (!response.ok) throw new Error('Failed to delete email job');
-      return response.json();
-    },
+      }).then(res => res.json()),
     onSuccess: () => {
-      toast({ title: 'Email job deleted successfully!' });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/jobs'] });
-      setJobToDelete('');
+      toast({
+        title: "Job Deleted",
+        description: "Email job has been deleted successfully",
+      });
     },
     onError: (error: any) => {
-      toast({ title: 'Error deleting email job', description: error.message, variant: 'destructive' });
+      toast({
+        variant: "destructive",
+        title: "Deletion Failed",
+        description: error.message || "Failed to delete email job",
+      });
     },
   });
 
-  // Handle email job scheduling
-  const handleScheduleEmail = () => {
-    if (!scheduleTemplate) {
-      toast({ title: 'Please select a template', variant: 'destructive' });
-      return;
-    }
+  // Edit email job mutation
+  const editEmailJobMutation = useMutation({
+    mutationFn: ({ jobId, templateKey, templateName, scheduledAt }: any) =>
+      fetch(`/api/admin/email-jobs/${jobId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templateKey, templateName, scheduledAt }),
+      }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "Job Updated",
+        description: "Email job has been updated successfully",
+      });
+      setShowEditJobModal(false);
+      setJobToEdit(null);
+      setEditJobTemplate('');
+      setEditJobDateTime('');
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: error.message || "Failed to update email job",
+      });
+    },
+  });
 
-    if (!scheduleDate || !scheduleTime) {
-      toast({ title: 'Please select a date and time', variant: 'destructive' });
-      return;
-    }
-
-    if (recipientType === 'single' && !selectedUserId) {
-      toast({ title: 'Please select a user', variant: 'destructive' });
-      return;
-    }
-
-    // Combine date and time in Eastern Time
-    const selectedTemplate = templatesArray.find(t => t.key === scheduleTemplate);
-    if (!selectedTemplate) {
-      toast({ title: 'Selected template not found', variant: 'destructive' });
-      return;
-    }
-
-    // FIXED APPROACH: Use a simple and correct timezone conversion
-    console.log("TIMEZONE DEBUG - Input values:", {
-      scheduleDate,
-      scheduleTime,
-      currentEasternTime: new Date().toLocaleString('en-US', {timeZone: 'America/New_York'}),
-      currentUTC: new Date().toISOString()
-    });
+  // Format date for Eastern Time display
+  const formatEasternTime = (date: any) => {
+    if (!date) return 'N/A';
     
-    // The user enters Eastern time, we need to convert to UTC
-    // In June 2025, Eastern is EDT (UTC-4), so we ADD 4 hours to get UTC
-    const [year, month, day] = scheduleDate.split('-').map(Number);
-    const [hours, minutes] = scheduleTime.split(':').map(Number);
-    
-    // Create UTC date by adding 4 hours to Eastern time
-    let utcHours = hours + 4;
-    let utcDay = day;
-    let utcMonth = month;
-    let utcYear = year;
-    
-    // Handle hour overflow
-    if (utcHours >= 24) {
-      utcHours -= 24;
-      utcDay += 1;
+    try {
+      let dateObj;
       
-      // Handle day overflow
-      const daysInMonth = new Date(utcYear, utcMonth, 0).getDate();
-      if (utcDay > daysInMonth) {
-        utcDay = 1;
-        utcMonth += 1;
-        if (utcMonth > 12) {
-          utcMonth = 1;
-          utcYear += 1;
-        }
+      // Handle Firestore Timestamp objects
+      if (date && typeof date.toDate === 'function') {
+        dateObj = date.toDate();
       }
-    }
-    
-    const utcDate = new Date(Date.UTC(utcYear, utcMonth - 1, utcDay, utcHours, minutes, 0));
-    
-    // Verify the conversion shows the correct Eastern Time
-    const verification = utcDate.toLocaleString('en-US', {
-      timeZone: 'America/New_York',
-      hour12: false,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-    
-    console.log("TIMEZONE DEBUG - Final conversion:", {
-      inputEasternDateTime: `${scheduleDate} ${scheduleTime}`,
-      calculatedUTC: `${utcYear}-${utcMonth.toString().padStart(2, '0')}-${utcDay.toString().padStart(2, '0')} ${utcHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`,
-      finalUTC: utcDate.toISOString(),
-      backToEastern: verification,
-      shouldMatch: `${scheduleDate} ${scheduleTime}:00`
-    });
-    
-    if (editingJobId) {
-      // Update existing job
-      updateEmailJobMutation.mutate({
-        id: editingJobId,
-        templateKey: scheduleTemplate,
-        templateName: selectedTemplate.displayName,
-        scheduledAt: utcDate.toISOString(),
-        recipientType: recipientType,
-        selectedUserId: selectedUserId
-      });
-    } else {
-      // Create new job
-      scheduleEmailMutation.mutate({
-        templateKey: scheduleTemplate,
-        templateName: selectedTemplate.displayName,
-        scheduledAt: utcDate.toISOString(),
-        recipientType: recipientType,
-        selectedUserId: selectedUserId
-      });
+      // Handle Firestore Timestamp-like objects with _seconds
+      else if (date && typeof date._seconds === 'number') {
+        dateObj = new Date(date._seconds * 1000 + (date._nanoseconds || 0) / 1000000);
+      }
+      // Handle ISO string or timestamp
+      else if (typeof date === 'string' || typeof date === 'number') {
+        dateObj = new Date(date);
+      }
+      // Handle Date objects
+      else if (date instanceof Date) {
+        dateObj = date;
+      }
+      else {
+        console.error('Unknown date format:', date);
+        return 'Invalid Date';
+      }
+      
+      // Validate the date
+      if (isNaN(dateObj.getTime())) {
+        console.error('Invalid date value:', date);
+        return 'Invalid Date';
+      }
+      
+      // Convert UTC time to Eastern Time for display
+      const easternTime = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      }).format(dateObj);
+      
+      return easternTime + ' ET';
+    } catch (error) {
+      console.error('Error formatting date:', error, date);
+      return 'Invalid Date';
     }
   };
 
-  // Handle editing a scheduled job
-  const handleEditJob = (job: EmailJob) => {
-    const scheduledAt = new Date(job.scheduledAt);
-    
-    // Convert to Eastern Time and format properly
-    const easternDateTime = scheduledAt.toLocaleString('en-US', { 
-      timeZone: 'America/New_York',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false  // Use 24-hour format to avoid AM/PM issues
-    });
-    
-    // Parse the formatted string: "MM/DD/YYYY, HH:MM"
-    const [datePart, timePart] = easternDateTime.split(', ');
-    const [month, day, year] = datePart.split('/');
-    const formattedDate = `${year}-${month}-${day}`;
-    
-    setEditingJobId(job.id);
-    setScheduleTemplate(job.templateKey);
-    setScheduleDate(formattedDate);
-    setScheduleTime(timePart); // Already in HH:MM format
-    
-    // Pre-fill recipient settings
-    const jobRecipientType = job.recipientType === 'single' ? 'single' : 'all';
-    setRecipientType(jobRecipientType);
-    setSelectedUserId(job.selectedUserId || '');
-    setUserSearchQuery('');
+  // Get current Eastern Time for datetime-local input
+  const getCurrentEasternTime = () => {
+    try {
+      const now = new Date();
+      // Add 5 minutes to current time
+      const futureTime = new Date(now.getTime() + 5 * 60 * 1000);
+      
+      // Format for datetime-local input (YYYY-MM-DDTHH:MM)
+      const year = futureTime.getFullYear();
+      const month = String(futureTime.getMonth() + 1).padStart(2, '0');
+      const day = String(futureTime.getDate()).padStart(2, '0');
+      const hours = String(futureTime.getHours()).padStart(2, '0');
+      const minutes = String(futureTime.getMinutes()).padStart(2, '0');
+      
+      return `${year}-${month}-${day}T${hours}:${minutes}`;
+    } catch (error) {
+      console.error('Error getting current time:', error);
+      // Fallback to a simple future time
+      const now = new Date();
+      now.setMinutes(now.getMinutes() + 5);
+      return now.toISOString().slice(0, 16);
+    }
   };
 
-  // Handle canceling edit
-  const handleCancelEdit = () => {
-    setEditingJobId('');
-    setScheduleTemplate('');
-    setScheduleDate('');
-    setScheduleTime('');
-    setRecipientType('all');
-    setSelectedUserId('');
-    setUserSearchQuery('');
-  };
-
-  // Format job time in Eastern Time
-  const formatJobTime = (date: Date) => {
-    return date.toLocaleString('en-US', {
-      timeZone: 'America/New_York',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    }) + ' ET';
-  };
-
-  const handleSaveTemplate = () => {
-    if (!editingSubject.trim()) {
-      toast({ title: 'Please enter a subject line', variant: 'destructive' });
+  // Handle scheduling email job
+  const handleScheduleEmailJob = () => {
+    if (!scheduledTemplate || !scheduledDateTime) {
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please select a template and schedule time",
+      });
       return;
     }
 
-    if (!editingContent.trim()) {
-      toast({ title: 'Please enter email content', variant: 'destructive' });
-      return;
-    }
+    // Parse datetime input and treat it as Eastern Time
+    const [datePart, timePart] = scheduledDateTime.split('T');
+    const [year, month, day] = datePart.split('-').map(Number);
+    const [hour, minute] = timePart.split(':').map(Number);
+    
+    // Determine if we're in DST for the scheduled date
+    const scheduledDate = new Date(year, month - 1, day);
+    const isDST = isDaylightSavingTime(scheduledDate);
+    const offset = isDST ? '-04:00' : '-05:00'; // EDT or EST
+    
+    // Create the date in Eastern Time by using the correct timezone offset
+    const easternTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00${offset}`;
+    const utcDate = new Date(easternTimeString);
+    
+    console.log('Scheduling job:', {
+      inputDateTime: scheduledDateTime,
+      easternTimeString,
+      utcDate: utcDate.toISOString(),
+      easternTimeDisplay: new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }).format(utcDate)
+    });
+    
+    const template = templates && (templates as any)[scheduledTemplate];
+    const templateName = template?.contentTitle || getTemplateDisplayName(scheduledTemplate);
 
-    if (!editingTemplateName.trim()) {
-      toast({ title: 'Please enter a template name', variant: 'destructive' });
-      return;
-    }
+    createEmailJobMutation.mutate({
+      templateKey: scheduledTemplate,
+      templateName,
+      scheduledAt: utcDate.toISOString()
+    });
+  };
 
-    // For new templates, generate key from name. For existing templates, keep the original key
-    const templateKey = selectedTemplate === 'new' 
-      ? editingTemplateName.toLowerCase().replace(/\s+/g, '-')
-      : selectedTemplate;
-
-    // Determine if this is a new template or updating an existing one
-    const isNewTemplate = selectedTemplate === 'new';
-    const mutationData = {
-      templateKey: templateKey,
-      contentTitle: editingSubject,
-      contentPreheader: editingPreheader,
-      contentBody: editingContent,
-    };
-
-    if (isNewTemplate) {
-      // Create new template
-      saveTemplateMutation.mutate(mutationData);
-    } else {
-      // Update existing template - we need to use PUT method
-      updateTemplateMutation.mutate({
-        templateKey: selectedTemplate, // Pass the selected template key
-        templateName: editingTemplateName,
-        contentTitle: editingSubject,
-        contentPreheader: editingPreheader,
-        contentBody: editingContent,
-      });
+  // Get status badge variant
+  const getStatusBadgeVariant = (status: string) => {
+    switch (status) {
+      case 'scheduled': return 'secondary';
+      case 'running': return 'default';
+      case 'completed': return 'secondary';
+      case 'failed': return 'destructive';
+      default: return 'secondary';
     }
   };
 
-  const loadTemplate = (templateKey: string) => {
-    const template = templatesArray.find((t: any) => t.key === templateKey);
-    if (template) {
-      setEditingSubject(template.subject || '');
-      setEditingPreheader(template.preheader || '');
-      setEditingContent(template.content || '');
-      setEditingTemplateName(template.displayName || '');
+  // Helper functions for editor actions
+  const addLink = () => {
+    const url = window.prompt('Enter the URL:');
+    if (url && editor) {
+      editor.chain().focus().setLink({ href: url }).run();
+    }
+  };
+
+  const setColor = (color: string) => {
+    if (editor) {
+      editor.chain().focus().setColor(color).run();
     }
   };
 
   useEffect(() => {
-    if (selectedTemplate && selectedTemplate !== 'new' && templatesArray.length > 0) {
-      loadTemplate(selectedTemplate);
+    if (editor && editingContent !== editor.getHTML()) {
+      editor.commands.setContent(editingContent);
+    }
+  }, [editingContent, editor]);
+
+  const {
+    data: templates,
+    isLoading: templatesLoading,
+    refetch: refetchTemplates,
+  } = useQuery({
+    queryKey: ['/api/admin/email/templates'],
+  });
+
+  // Auto-populate template when selected
+  useEffect(() => {
+    if (selectedTemplate && selectedTemplate !== 'new' && templates) {
+      const template = templates[selectedTemplate as keyof typeof templates] as any;
+      console.log('Template selected:', selectedTemplate);
+      console.log('Template data:', template);
+      if (template) {
+        setEditingTemplateName(selectedTemplate);
+        // Use the correct field names from the template data structure
+        setEditingTitle(template.title || template.contentTitle || template.emailTitle || template.subject || '');
+        setEditingPreheader(template.preheader || template.contentPreheader || template.emailPreheader || '');
+        setEditingContent(template.content || template.contentBody || template.emailContent || template.body || '');
+        if (editor) {
+          editor.commands.setContent(template.content || template.contentBody || template.emailContent || template.body || '');
+        }
+      }
     } else if (selectedTemplate === 'new') {
-      setEditingSubject('');
+      setEditingTemplateName('');
+      setEditingTitle('');
       setEditingPreheader('');
       setEditingContent('');
-      setEditingTemplateName('');
+      if (editor) {
+        editor.commands.setContent('');
+      }
     }
-  }, [selectedTemplate]);
+  }, [selectedTemplate, templates, editor]);
 
-  // Timezone utilities
-  const isDaylightSavingTime = (date: Date) => {
-    const year = date.getFullYear();
-    const dstStart = new Date(year, 2, 14 - new Date(year, 2, 1).getDay());
-    const dstEnd = new Date(year, 10, 7 - new Date(year, 10, 1).getDay());
-    return date >= dstStart && date < dstEnd;
+  // Email connection test mutation
+  const testConnectionMutation = useMutation({
+    mutationFn: () => fetch('/api/admin/email/test-connection', { method: 'POST' }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "Connection Successful",
+        description: "Email server connection is working properly",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Connection Failed",
+        description: error.message || "Could not connect to email server",
+      });
+    },
+  });
+
+  // Update guest user preferences mutation
+  const updateGuestPreferencesMutation = useMutation({
+    mutationFn: () => fetch('/api/admin/update-guest-preferences', { method: 'POST' }).then(res => res.json()),
+    onSuccess: (data) => {
+      toast({
+        title: "Update Complete",
+        description: `Updated ${data.updatedCount} guest users with announcements preference`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: error.message || "Could not update guest user preferences",
+      });
+    },
+  });
+
+
+
+  // Update template mutation
+  const updateTemplateMutation = useMutation({
+    mutationFn: () => {
+      const content = editor?.getHTML() || editingContent;
+      return fetch(`/api/admin/email/templates/${editingTemplateName}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contentTitle: editingTitle,
+          contentPreheader: editingPreheader,
+          contentBody: content,
+        }),
+      }).then(res => res.json());
+    },
+    onSuccess: () => {
+      toast({
+        title: "Template Updated",
+        description: "Email template has been saved successfully",
+      });
+      setSelectedTemplate('');
+      setEditingTemplateName('');
+      setEditingTitle('');
+      setEditingPreheader('');
+      setEditingContent('');
+      if (editor) {
+        editor.commands.setContent('');
+      }
+      refetchTemplates();
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: error.message || "Failed to update template",
+      });
+    },
+  });
+
+  // Delete template mutation
+  const deleteTemplateMutation = useMutation({
+    mutationFn: (templateKey: string) => {
+      return fetch(`/api/admin/email/templates/${templateKey}`, {
+        method: 'DELETE',
+      }).then(res => {
+        if (!res.ok) {
+          throw new Error('Failed to delete template');
+        }
+        return res.json();
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Template Deleted",
+        description: "Email template has been deleted successfully",
+      });
+      setSelectedTemplate('');
+      setEditingTemplateName('');
+      setEditingTitle('');
+      setEditingPreheader('');
+      setEditingContent('');
+      if (editor) {
+        editor.commands.setContent('');
+      }
+      setShowDeleteTemplateModal(false);
+      setTemplateToDelete('');
+      refetchTemplates();
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Delete Failed",
+        description: error.message || "Failed to delete template",
+      });
+    },
+  });
+
+  // Create template mutation
+  const createTemplateMutation = useMutation({
+    mutationFn: () => {
+      const content = editor?.getHTML() || editingContent;
+      return fetch('/api/admin/email/templates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          templateKey: editingTemplateName,
+          contentTitle: editingTitle,
+          contentPreheader: editingPreheader,
+          contentBody: content,
+        }),
+      }).then(res => res.json());
+    },
+    onSuccess: () => {
+      toast({
+        title: "Template Created",
+        description: "New email template has been created successfully",
+      });
+      setSelectedTemplate('');
+      setEditingTemplateName('');
+      setEditingTitle('');
+      setEditingPreheader('');
+      setEditingContent('');
+      if (editor) {
+        editor.commands.setContent('');
+      }
+      refetchTemplates();
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/email/templates'] });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Creation Failed",
+        description: error.message || "Failed to create template",
+      });
+    },
+  });
+
+  const getTemplateDisplayName = (key: string) => {
+    switch (key) {
+      case 'item_collection_confirmation':
+        return 'Item Collection Confirmation';
+      case 'collection_completion':
+        return 'Collection Completion';
+      case 'exclusive_item_release':
+        return 'Exclusive Item Release';
+      case 'new_collection_released':
+        return 'New Collection Released';
+      case 'leaderboard_update':
+        return 'Leaderboard Update';
+      case 'test_bumpago_announcement':
+        return 'BumpaGo Announcement';
+      default:
+        return key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    }
+  };
+
+  const handleTestConnection = () => {
+    testConnectionMutation.mutate();
+  };
+
+  const handleUpdateGuestPreferences = () => {
+    updateGuestPreferencesMutation.mutate();
+  };
+
+  const handleDeleteJob = (job: any) => {
+    setJobToDelete(job);
+    setShowDeleteJobModal(true);
+  };
+
+  const confirmDeleteJob = () => {
+    if (jobToDelete) {
+      deleteEmailJobMutation.mutate(jobToDelete.id);
+      setShowDeleteJobModal(false);
+      setJobToDelete(null);
+    }
+  };
+
+  const handleEditJob = (job: any) => {
+    setJobToEdit(job);
+    setEditJobTemplate(job.templateKey);
+    
+    // Convert the scheduled time back to datetime-local format in Eastern Time
+    try {
+      let scheduleDate;
+      if (job.scheduledAt && typeof job.scheduledAt.toDate === 'function') {
+        scheduleDate = job.scheduledAt.toDate();
+      } else if (job.scheduledAt && typeof job.scheduledAt._seconds === 'number') {
+        scheduleDate = new Date(job.scheduledAt._seconds * 1000);
+      } else {
+        scheduleDate = new Date(job.scheduledAt);
+      }
+      
+      // Convert UTC time to Eastern Time for editing
+      const easternDateTime = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(scheduleDate);
+      
+      const year = easternDateTime.find(part => part.type === 'year')?.value;
+      const month = easternDateTime.find(part => part.type === 'month')?.value;
+      const day = easternDateTime.find(part => part.type === 'day')?.value;
+      const hour = easternDateTime.find(part => part.type === 'hour')?.value;
+      const minute = easternDateTime.find(part => part.type === 'minute')?.value;
+      
+      setEditJobDateTime(`${year}-${month}-${day}T${hour}:${minute}`);
+    } catch (error) {
+      console.error('Error parsing schedule date:', error);
+      setEditJobDateTime('');
+    }
+    
+    setShowEditJobModal(true);
+  };
+
+  const handleEditJobSave = () => {
+    if (!editJobTemplate || !editJobDateTime) {
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please select a template and schedule time",
+      });
+      return;
+    }
+
+    // Use the same simplified timezone approach as scheduling
+    const [datePart, timePart] = editJobDateTime.split('T');
+    const [year, month, day] = datePart.split('-').map(Number);
+    const [hour, minute] = timePart.split(':').map(Number);
+    
+    // Determine if we're in DST for the scheduled date
+    const scheduledDate = new Date(year, month - 1, day);
+    const isDST = isDaylightSavingTime(scheduledDate);
+    const offset = isDST ? '-04:00' : '-05:00'; // EDT or EST
+    
+    // Create the date in Eastern Time by using the correct timezone offset
+    const easternTimeString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00${offset}`;
+    const utcDate = new Date(easternTimeString);
+    
+    console.log('Edit job save timezone conversion:', {
+      inputDateTime: editJobDateTime,
+      easternTimeString,
+      utcDate: utcDate.toISOString(),
+      easternTimeDisplay: new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      }).format(utcDate)
+    });
+    
+    const template = templates && (templates as any)[editJobTemplate];
+    const templateName = template?.contentTitle || getTemplateDisplayName(editJobTemplate);
+
+    editEmailJobMutation.mutate({
+      jobId: jobToEdit.id,
+      templateKey: editJobTemplate,
+      templateName,
+      scheduledAt: utcDate.toISOString()
+    });
   };
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
-        <div className="flex items-center gap-4 mb-8">
+      <div className="p-6">
+        {/* Inline Navigation Header */}
+        <div className="flex items-center justify-between mb-6">
           <Button
             variant="ghost"
             size="sm"
@@ -635,811 +712,924 @@ function EmailTest() {
             className="flex items-center gap-2"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Admin
+            Back
           </Button>
-          <div>
-            <h1 className="text-3xl font-bold">Email Testing & Templates</h1>
-            <p className="text-gray-600">Create, test, and manage email templates</p>
-          </div>
         </div>
 
-        <Tabs defaultValue="compose" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="compose" className="flex items-center gap-2">
-              <Edit3 className="h-4 w-4" />
-              Compose
-            </TabsTrigger>
-            <TabsTrigger value="jobs" className="flex items-center gap-2">
-              <Clock className="h-4 w-4" />
-              Email Jobs
-            </TabsTrigger>
+        {/* Email Management Tabs */}
+        <Tabs defaultValue="testing" className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="testing">Email Testing</TabsTrigger>
+            <TabsTrigger value="templates">Template Editor</TabsTrigger>
+            <TabsTrigger value="queue">Email Job Queue</TabsTrigger>
           </TabsList>
-
-          {/* Compose Tab */}
-          <TabsContent value="compose">
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-              {/* Main Composition Area */}
-              <div className="xl:col-span-2 space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Edit3 className="h-5 w-5" />
-                      Email Composition
-                    </CardTitle>
-                    <CardDescription>
-                      Create and edit email templates with visual editor
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {/* Template Selection */}
-                    <div>
-                      <Label htmlFor="template-select">Load Template</Label>
-                      <div className="flex gap-2">
-                        <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-                          <SelectTrigger className="flex-1">
-                            <SelectValue placeholder="Select a template or create new" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="new">Create New Template</SelectItem>
-                            {templatesArray.map((template: any) => (
-                              <SelectItem key={template.key} value={template.key}>
-                                {template.displayName}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        {selectedTemplate && selectedTemplate !== 'new' && selectedTemplate !== '' && (
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => setTemplateToDelete(selectedTemplate)}
-                            className="px-3"
-                          >
-                            Delete
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Template Name - show for both new and existing templates */}
-                    {selectedTemplate && selectedTemplate !== '' && (
-                      <div>
-                        <Label htmlFor="template-name">Template Name</Label>
-                        <input
-                          id="template-name"
-                          type="text"
-                          value={editingTemplateName}
-                          onChange={(e) => setEditingTemplateName(e.target.value)}
-                          placeholder="Enter template name (e.g., 'Welcome Email')"
-                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                        />
-                        <p className="text-sm text-gray-500 mt-1">
-                          Key will be: {editingTemplateName ? editingTemplateName.toLowerCase().replace(/\s+/g, '-') : 'template-key'}
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Subject Line */}
-                    <div>
-                      <Label htmlFor="email-subject">Subject Line</Label>
-                      <input
-                        id="email-subject"
-                        type="text"
-                        value={editingSubject}
-                        onChange={(e) => setEditingSubject(e.target.value)}
-                        placeholder="Enter email subject"
-                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                      />
-                    </div>
-
-                    {/* Preheader */}
-                    <div>
-                      <Label htmlFor="email-preheader">Preheader Text</Label>
-                      <input
-                        id="email-preheader"
-                        type="text"
-                        value={editingPreheader}
-                        onChange={(e) => setEditingPreheader(e.target.value)}
-                        placeholder="Preview text that appears after subject"
-                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                      />
-                    </div>
-
-                    {/* Editor Toolbar */}
-                    <div className="border-t pt-4">
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-gray-700">Editor Tools:</span>
-                          
-                          {/* Add Button Tool */}
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={addButton}
-                            title="Add Button"
-                          >
-                            <MousePointer className="h-4 w-4" />
-                          </Button>
-
-                          {/* Add Tag Tool */}
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={addTag}
-                            title="Add Database Tag"
-                          >
-                            <Tag className="h-4 w-4" />
-                          </Button>
-                        </div>
-
-                        {/* Editor Mode Toggle */}
-                        <div className="flex items-center gap-1 bg-gray-100 rounded-md p-1">
-                          <Button
-                            type="button"
-                            variant={editorMode === 'visual' ? 'default' : 'ghost'}
-                            size="sm"
-                            onClick={() => setEditorMode('visual')}
-                            className="h-8 px-3 text-xs"
-                          >
-                            <Eye className="h-3 w-3 mr-1" />
-                            Visual
-                          </Button>
-                          <Button
-                            type="button"
-                            variant={editorMode === 'html' ? 'default' : 'ghost'}
-                            size="sm"
-                            onClick={() => setEditorMode('html')}
-                            className="h-8 px-3 text-xs"
-                          >
-                            <Type className="h-3 w-3 mr-1" />
-                            HTML
-                          </Button>
-                        </div>
-                      </div>
-
-                      {/* Visual Editor Formatting Tools */}
-                      {editorMode === 'visual' && (
-                        <div className="flex flex-wrap items-center gap-1 mb-3 p-2 bg-gray-50 rounded-md">
-                          {/* Text Format Dropdown */}
-                          <Select onValueChange={formatText}>
-                            <SelectTrigger className="w-24 h-8">
-                              <SelectValue placeholder="Format" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="p">Paragraph</SelectItem>
-                              <SelectItem value="h1">Heading 1</SelectItem>
-                              <SelectItem value="h2">Heading 2</SelectItem>
-                              <SelectItem value="h3">Heading 3</SelectItem>
-                            </SelectContent>
-                          </Select>
-
-                          <div className="w-px h-6 bg-gray-300 mx-1" />
-
-                          {/* Basic Formatting */}
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              if (visualEditorRef.current) {
-                                visualEditorRef.current.focus();
-                                document.execCommand('bold');
-                              }
-                            }}
-                            className="h-8 w-8 p-0"
-                            title="Bold"
-                          >
-                            <Bold className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              if (visualEditorRef.current) {
-                                visualEditorRef.current.focus();
-                                document.execCommand('italic');
-                              }
-                            }}
-                            className="h-8 w-8 p-0"
-                            title="Italic"
-                          >
-                            <Italic className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              if (visualEditorRef.current) {
-                                visualEditorRef.current.focus();
-                                document.execCommand('underline');
-                              }
-                            }}
-                            className="h-8 w-8 p-0"
-                            title="Underline"
-                          >
-                            <UnderlineIcon className="h-4 w-4" />
-                          </Button>
-
-                          <div className="w-px h-6 bg-gray-300 mx-1" />
-
-                          {/* Text Color Dropdown */}
-                          <Select onValueChange={applyTextColor}>
-                            <SelectTrigger className="w-24 h-8">
-                              <div className="flex items-center gap-1">
-                                <Palette className="h-3 w-3" />
-                                <span className="text-xs">Color</span>
-                              </div>
-                            </SelectTrigger>
-                            <SelectContent>
-                              {siteColors.map((color) => (
-                                <SelectItem key={color.value} value={color.value}>
-                                  <div className="flex items-center gap-2">
-                                    <div
-                                      className="w-3 h-3 rounded border"
-                                      style={{ backgroundColor: color.value }}
-                                    />
-                                    <span className="text-xs">{color.name}</span>
-                                  </div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-
-                          <div className="w-px h-6 bg-gray-300 mx-1" />
-
-                          {/* Hyperlink */}
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={createLink}
-                            className="h-8 w-8 p-0"
-                            title="Add Link"
-                          >
-                            <LinkIcon className="h-4 w-4" />
-                          </Button>
-
-                          <div className="w-px h-6 bg-gray-300 mx-1" />
-
-                          {/* Alignment */}
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              if (visualEditorRef.current) {
-                                visualEditorRef.current.focus();
-                                document.execCommand('justifyLeft');
-                              }
-                            }}
-                            className="h-8 w-8 p-0"
-                            title="Align Left"
-                          >
-                            <AlignLeft className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              if (visualEditorRef.current) {
-                                visualEditorRef.current.focus();
-                                document.execCommand('justifyCenter');
-                              }
-                            }}
-                            className="h-8 w-8 p-0"
-                            title="Align Center"
-                          >
-                            <AlignCenter className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              if (visualEditorRef.current) {
-                                visualEditorRef.current.focus();
-                                document.execCommand('justifyRight');
-                              }
-                            }}
-                            className="h-8 w-8 p-0"
-                            title="Align Right"
-                          >
-                            <AlignRight className="h-4 w-4" />
-                          </Button>
-
-                          <div className="w-px h-6 bg-gray-300 mx-1" />
-
-                          {/* Lists */}
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              if (visualEditorRef.current) {
-                                visualEditorRef.current.focus();
-                                document.execCommand('insertUnorderedList');
-                              }
-                            }}
-                            className="h-8 w-8 p-0"
-                            title="Bullet List"
-                          >
-                            <List className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              if (visualEditorRef.current) {
-                                visualEditorRef.current.focus();
-                                document.execCommand('insertOrderedList');
-                              }
-                            }}
-                            className="h-8 w-8 p-0"
-                            title="Numbered List"
-                          >
-                            <ListOrdered className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      )}
-
-                      {/* Dual Mode Editor */}
-                      <div className="border rounded-md min-h-[400px]">
-                        {editorMode === 'html' ? (
-                          <Textarea
-                            ref={editorRef}
-                            value={editingContent}
-                            onChange={(e) => setEditingContent(e.target.value)}
-                            placeholder="Enter your email content here. Use HTML tags for formatting. Click the tools above to insert buttons and database tags."
-                            className="min-h-[400px] font-mono text-sm resize-none border-0 focus:ring-0"
-                          />
-                        ) : (
-                          <div
-                            ref={visualEditorRef}
-                            contentEditable
-                            onInput={handleVisualEditorChange}
-                            onBlur={handleVisualEditorChange}
-                            className="min-h-[400px] p-3 prose prose-sm max-w-none focus:outline-none"
-                            style={{
-                              fontFamily: 'system-ui, -apple-system, sans-serif',
-                              lineHeight: '1.6',
-                              color: '#333333'
-                            }}
-                            suppressContentEditableWarning={true}
-                          />
-                        )}
-                      </div>
-
-                      {/* Action Buttons */}
-                      <div className="flex gap-2 pt-4 border-t">
-                        <Button 
-                          onClick={handleSaveTemplate}
-                          disabled={saveTemplateMutation.isPending}
-                          className="flex items-center gap-2"
-                        >
-                          <Save className="h-4 w-4" />
-                          {saveTemplateMutation.isPending ? 'Saving...' : 'Save Template'}
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Sidebar */}
-              <div className="space-y-6">
-                {/* Email Settings */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Settings className="h-5 w-5" />
-                      Email Settings
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4 text-sm">
-                      <div>
-                        <strong>From:</strong> BumpaGo &lt;noreply@bumpago.com&gt;
-                      </div>
-                      <div>
-                        <strong>SMTP:</strong> Configured via server
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Active Jobs */}
-                {Object.keys(activeJobs).length > 0 && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Clock className="h-5 w-5" />
-                        Active Email Jobs
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        {Object.values(activeJobs).map((job) => (
-                          <div key={job.id} className="p-3 border rounded-lg">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="font-medium">{job.templateName}</span>
-                              <Badge variant={job.status === 'processing' ? 'default' : 'secondary'}>
-                                {job.status}
-                              </Badge>
-                            </div>
-                            {job.status === 'processing' && (
-                              <div className="space-y-1">
-                                <div className="flex justify-between text-sm">
-                                  <span>Progress</span>
-                                  <span>{job.successCount}/{job.totalRecipients}</span>
-                                </div>
-                                <Progress value={(job.successCount / job.totalRecipients) * 100} />
-                              </div>
-                            )}
-                            <div className="text-xs text-gray-500 mt-2">
-                              Scheduled: {formatJobTime(new Date(job.scheduledAt))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* Email Jobs Tab */}
-          <TabsContent value="jobs">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Schedule Email Form */}
+          
+          <TabsContent value="testing" className="space-y-6 mt-6">
+            <div className="grid gap-6">
+              {/* Connection Test */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Calendar className="h-5 w-5" />
-                    {editingJobId ? 'Edit Email Campaign' : 'Schedule Email Campaign'}
+                    <CheckCircle className="h-5 w-5" />
+                    Connection Test
                   </CardTitle>
                   <CardDescription>
-                    {editingJobId ? 'Update the scheduled email campaign' : 'Schedule a template to be sent to all active users'}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {/* Template Selection */}
-                  <div>
-                    <Label htmlFor="schedule-template">Select Template</Label>
-                    <Select value={scheduleTemplate} onValueChange={setScheduleTemplate}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose a template to send" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {templatesArray.map((template: any) => (
-                          <SelectItem key={template.key} value={template.key}>
-                            {template.displayName}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Recipient Selection */}
-                  <div>
-                    <Label htmlFor="recipient-type">Select Recipients</Label>
-                    <Select value={recipientType} onValueChange={(value: 'all' | 'single') => {
-                      setRecipientType(value);
-                      if (value === 'all') {
-                        setSelectedUserId('');
-                        setUserSearchQuery('');
-                      }
-                    }}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose who will receive the email" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">
-                          <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4" />
-                            All Users
-                          </div>
-                        </SelectItem>
-                        <SelectItem value="single">
-                          <div className="flex items-center gap-2">
-                            <Mail className="h-4 w-4" />
-                            Single User
-                          </div>
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Single User Selection */}
-                  {recipientType === 'single' && (
-                    <div>
-                      <Label htmlFor="user-search">Search User</Label>
-                      <div className="space-y-2">
-                        <Input
-                          id="user-search"
-                          type="text"
-                          placeholder="Search by email or name..."
-                          value={userSearchQuery}
-                          onChange={(e) => setUserSearchQuery(e.target.value)}
-                        />
-                        {userSearchQuery && (
-                          <div className="border rounded-lg max-h-40 overflow-y-auto">
-                            {usersLoading ? (
-                              <div className="p-3 text-center text-gray-500">Loading users...</div>
-                            ) : filteredUsers.length === 0 ? (
-                              <div className="p-3 text-center text-gray-500">No users found</div>
-                            ) : (
-                              filteredUsers.slice(0, 10).map((user: any) => (
-                                <div
-                                  key={user.id || user.email}
-                                  className={`p-3 border-b last:border-b-0 cursor-pointer hover:bg-gray-50 ${
-                                    selectedUserId === (user.id || user.email) ? 'bg-blue-50 border-blue-200' : ''
-                                  }`}
-                                  onClick={() => setSelectedUserId(user.id || user.email)}
-                                >
-                                  <div className="font-medium">{user.displayName || user.name || 'No Name'}</div>
-                                  <div className="text-sm text-gray-500">{user.email}</div>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        )}
-                        {selectedUserId && (
-                          <div className="p-2 bg-blue-50 border border-blue-200 rounded">
-                            <div className="text-sm font-medium">Selected User:</div>
-                            <div className="text-sm">
-                              {(() => {
-                                const user = usersArray.find((u: any) => (u.id || u.email) === selectedUserId);
-                                return user ? `${user.displayName || user.name || 'No Name'} (${user.email})` : selectedUserId;
-                              })()}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Date Selection */}
-                  <div>
-                    <Label htmlFor="schedule-date">Date (Eastern Time)</Label>
-                    <Input
-                      id="schedule-date"
-                      type="date"
-                      value={scheduleDate}
-                      onChange={(e) => setScheduleDate(e.target.value)}
-                      min={new Date().toISOString().split('T')[0]}
-                    />
-                  </div>
-
-                  {/* Time Selection */}
-                  <div>
-                    <Label htmlFor="schedule-time">Time (Eastern Time)</Label>
-                    <Input
-                      id="schedule-time"
-                      type="time"
-                      value={scheduleTime}
-                      onChange={(e) => setScheduleTime(e.target.value)}
-                    />
-                  </div>
-
-                  {/* Schedule/Update Button */}
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={handleScheduleEmail}
-                      disabled={(scheduleEmailMutation.isPending || updateEmailJobMutation.isPending) || !scheduleTemplate || !scheduleDate || !scheduleTime}
-                      className="flex-1 flex items-center gap-2"
-                    >
-                      <Play className="h-4 w-4" />
-                      {(scheduleEmailMutation.isPending || updateEmailJobMutation.isPending) ? 
-                        (editingJobId ? 'Updating...' : 'Scheduling...') : 
-                        (editingJobId ? 'Update Email' : 'Schedule Email')
-                      }
-                    </Button>
-                    {editingJobId && (
-                      <Button
-                        onClick={handleCancelEdit}
-                        variant="outline"
-                        className="flex items-center gap-2"
-                      >
-                        Cancel
-                      </Button>
-                    )}
-                  </div>
-
-                  {/* Preview Selected Template */}
-                  {scheduleTemplate && (
-                    <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-                      <p className="text-sm font-medium">Preview:</p>
-                      <p className="text-sm text-gray-600 mt-1">
-                        Template: {templatesArray.find(t => t.key === scheduleTemplate)?.displayName}
-                      </p>
-                      {scheduleDate && scheduleTime && (
-                        <p className="text-sm text-gray-600">
-                          Will send: {new Date(`${scheduleDate}T${scheduleTime}`).toLocaleString('en-US', {
-                            timeZone: 'America/New_York',
-                            weekday: 'long',
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric',
-                            hour: 'numeric',
-                            minute: '2-digit',
-                            timeZoneName: 'short'
-                          })}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Email Job History */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Clock className="h-5 w-5" />
-                    Recent Email Jobs
-                  </CardTitle>
-                  <CardDescription>
-                    View recent email job status and results
+                    Verify that the email server connection is working properly
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  {emailJobsArray.length === 0 ? (
+                  <Button 
+                    onClick={handleTestConnection}
+                    disabled={testConnectionMutation.isPending}
+                    className="w-full sm:w-auto"
+                  >
+                    {testConnectionMutation.isPending ? "Testing..." : "Test Connection"}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Guest User Email Preferences Update */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Settings className="h-5 w-5" />
+                    Update Guest User Email Preferences
+                  </CardTitle>
+                  <CardDescription>
+                    Add "announcements" email preference to existing guest users who don't have it
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <p className="text-sm text-gray-600">
+                      This tool will find all guest users (status "new") who don't have the "announcements" 
+                      email preference and add it with a default value of true.
+                    </p>
+                    <Button 
+                      onClick={handleUpdateGuestPreferences}
+                      disabled={updateGuestPreferencesMutation.isPending}
+                      className="w-full sm:w-auto"
+                    >
+                      {updateGuestPreferencesMutation.isPending ? "Updating..." : "Update Guest User Preferences"}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+
+            </div>
+          </TabsContent>
+
+          <TabsContent value="templates" className="space-y-6 mt-6">
+            {/* Template Selection and Creation */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Edit3 className="h-5 w-5" />
+                  Email Template Editor
+                </CardTitle>
+                <CardDescription>
+                  Create new email templates or edit existing ones with the WYSIWYG editor
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="templateSelect">Select Template to Edit</Label>
+                      <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Choose a template to edit or create new" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="new">Create New Template</SelectItem>
+                          {templatesLoading ? (
+                            <SelectItem value="loading">Loading templates...</SelectItem>
+                          ) : templates ? (
+                            Object.keys(templates).map((key) => (
+                              <SelectItem key={key} value={key}>
+                                {getTemplateDisplayName(key)}
+                              </SelectItem>
+                            ))
+                          ) : (
+                            <SelectItem value="error">Failed to load templates</SelectItem>
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+
+                  </div>
+
+                  {selectedTemplate === 'new' && (
+                    <div className="space-y-2">
+                      <Label htmlFor="newTemplateName">New Template Name</Label>
+                      <Input
+                        id="newTemplateName"
+                        placeholder="Enter template key (e.g., welcome_email)"
+                        value={editingTemplateName}
+                        onChange={(e) => setEditingTemplateName(e.target.value)}
+                      />
+                      <p className="text-xs text-gray-500">
+                        Use lowercase letters, numbers, and underscores only
+                      </p>
+                    </div>
+                  )}
+
+                  {(selectedTemplate === 'new' || editingTemplateName) && (
+                    <>
+                      <div className="space-y-2">
+                        <Label htmlFor="emailTitle">Email Subject Line</Label>
+                        <Input
+                          id="emailTitle"
+                          placeholder="Enter email subject"
+                          value={editingTitle}
+                          onChange={(e) => setEditingTitle(e.target.value)}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="emailPreheader">Email Preheader Text</Label>
+                        <Input
+                          id="emailPreheader"
+                          placeholder="Preview text that appears after subject line"
+                          value={editingPreheader}
+                          onChange={(e) => setEditingPreheader(e.target.value)}
+                        />
+                      </div>
+
+                      {/* Tabbed Editor with Visual, HTML, and Preview modes */}
+                      <div className="space-y-2">
+                        <Label>Email Content</Label>
+                        <div className="border border-gray-300 rounded-lg">
+                          {/* Editor Mode Tabs */}
+                          <div className="border-b border-gray-200 bg-gray-50">
+                            <div className="flex">
+                              <button
+                                type="button"
+                                onClick={() => setEditorMode('visual')}
+                                className={`px-4 py-2 text-sm font-medium border-r border-gray-200 ${
+                                  editorMode === 'visual' 
+                                    ? 'bg-white text-blue-600 border-b-2 border-blue-600' 
+                                    : 'text-gray-600 hover:text-gray-800'
+                                }`}
+                              >
+                                Visual & Preview
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditorMode('html')}
+                                className={`px-4 py-2 text-sm font-medium ${
+                                  editorMode === 'html' 
+                                    ? 'bg-white text-blue-600 border-b-2 border-blue-600' 
+                                    : 'text-gray-600 hover:text-gray-800'
+                                }`}
+                              >
+                                HTML
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Visual Editor with Side-by-Side Preview */}
+                          {editorMode === 'visual' && (
+                            <>
+                              {/* Editor Toolbar */}
+                              <div className="border-b border-gray-200 p-2 space-y-2">
+                                {/* First row - Text formatting and styles */}
+                                <div className="flex flex-wrap gap-1 items-center">
+                                  {/* Header Style Dropdown */}
+                                  <select
+                                    value={
+                                      editor?.isActive('heading', { level: 1 }) ? 'h1' :
+                                      editor?.isActive('heading', { level: 2 }) ? 'h2' :
+                                      editor?.isActive('heading', { level: 3 }) ? 'h3' :
+                                      'p'
+                                    }
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      if (value === 'p') {
+                                        editor?.chain().focus().setParagraph().run();
+                                      } else {
+                                        const level = parseInt(value.replace('h', ''));
+                                        editor?.chain().focus().toggleHeading({ level }).run();
+                                      }
+                                    }}
+                                    className="px-2 py-1 text-sm border border-gray-300 rounded"
+                                  >
+                                    <option value="p">Paragraph</option>
+                                    <option value="h1">Heading 1</option>
+                                    <option value="h2">Heading 2</option>
+                                    <option value="h3">Heading 3</option>
+                                  </select>
+
+                                  <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                                  {/* Text formatting buttons */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().toggleBold().run()}
+                                    className={editor?.isActive('bold') ? 'bg-gray-200' : ''}
+                                  >
+                                    <Bold className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().toggleItalic().run()}
+                                    className={editor?.isActive('italic') ? 'bg-gray-200' : ''}
+                                  >
+                                    <Italic className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().toggleUnderline().run()}
+                                    className={editor?.isActive('underline') ? 'bg-gray-200' : ''}
+                                  >
+                                    <UnderlineIcon className="h-4 w-4" />
+                                  </Button>
+
+                                  <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                                  {/* Text alignment */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().setTextAlign('left').run()}
+                                    className={editor?.isActive({ textAlign: 'left' }) ? 'bg-gray-200' : ''}
+                                  >
+                                    <AlignLeft className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().setTextAlign('center').run()}
+                                    className={editor?.isActive({ textAlign: 'center' }) ? 'bg-gray-200' : ''}
+                                  >
+                                    <AlignCenter className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().setTextAlign('right').run()}
+                                    className={editor?.isActive({ textAlign: 'right' }) ? 'bg-gray-200' : ''}
+                                  >
+                                    <AlignRight className="h-4 w-4" />
+                                  </Button>
+
+                                  <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                                  {/* Lists */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().toggleBulletList().run()}
+                                    className={editor?.isActive('bulletList') ? 'bg-gray-200' : ''}
+                                  >
+                                    <List className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+                                    className={editor?.isActive('orderedList') ? 'bg-gray-200' : ''}
+                                  >
+                                    <ListOrdered className="h-4 w-4" />
+                                  </Button>
+
+                                  <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                                  {/* Link */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                      const url = window.prompt('Enter URL:');
+                                      if (url) {
+                                        editor?.chain().focus().setLink({ href: url }).run();
+                                      }
+                                    }}
+                                    className={editor?.isActive('link') ? 'bg-gray-200' : ''}
+                                  >
+                                    <LinkIcon className="h-4 w-4" />
+                                  </Button>
+                                </div>
+
+                                {/* Second row - Color picker with brand colors */}
+                                <div className="flex flex-wrap gap-2 items-center">
+                                  <span className="text-sm font-medium text-gray-700">Colors:</span>
+                                  
+                                  {/* Brand color swatches */}
+                                  <div className="flex gap-1">
+                                    {/* Navy Blue - Primary brand color */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#173075').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#173075' }}
+                                      title="Navy Blue (Brand)"
+                                    />
+                                    
+                                    {/* Light Blue */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#3B82F6').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#3B82F6' }}
+                                      title="Light Blue"
+                                    />
+                                    
+                                    {/* Orange/Gold accent */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#F59E0B').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#F59E0B' }}
+                                      title="Orange"
+                                    />
+                                    
+                                    {/* Green */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#10B981').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#10B981' }}
+                                      title="Green"
+                                    />
+                                    
+                                    {/* Red */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#EF4444').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#EF4444' }}
+                                      title="Red"
+                                    />
+                                    
+                                    {/* Dark Gray */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#374151').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#374151' }}
+                                      title="Dark Gray"
+                                    />
+                                    
+                                    {/* Black */}
+                                    <button
+                                      type="button"
+                                      onClick={() => editor?.chain().focus().setColor('#000000').run()}
+                                      className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
+                                      style={{ backgroundColor: '#000000' }}
+                                      title="Black"
+                                    />
+                                  </div>
+
+                                  <div className="w-px h-6 bg-gray-300 mx-1" />
+
+                                  {/* Custom color picker */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                      const color = window.prompt('Enter color (hex or name):');
+                                      if (color) {
+                                        editor?.chain().focus().setColor(color).run();
+                                      }
+                                    }}
+                                    title="Custom Color"
+                                  >
+                                    <Palette className="h-4 w-4" />
+                                  </Button>
+
+                                  {/* Remove color */}
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => editor?.chain().focus().unsetColor().run()}
+                                    className="text-xs"
+                                    title="Remove Color"
+                                  >
+                                    Reset
+                                  </Button>
+                                </div>
+                              </div>
+                              
+                              {/* Side-by-Side Editor and Preview */}
+                              <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[400px]">
+                                {/* Visual Editor Content */}
+                                <div className="p-4 border-r border-gray-200">
+                                  <div className="text-sm font-medium text-gray-700 mb-2">Editor</div>
+                                  <EditorContent 
+                                    editor={editor} 
+                                    className="prose prose-sm max-w-none focus:outline-none min-h-[350px]"
+                                  />
+                                </div>
+                                
+                                {/* Live Preview */}
+                                <div className="p-4 bg-gray-50">
+                                  <div className="text-sm font-medium text-gray-700 mb-2">Preview</div>
+                                  <div className="bg-white p-4 rounded-lg shadow-sm min-h-[350px]">
+                                    <div className="border-b pb-3 mb-3">
+                                      <div className="text-sm text-gray-600 mb-1">Subject: {editingTitle || 'No subject'}</div>
+                                      <div className="text-xs text-gray-500">Preheader: {editingPreheader || 'No preheader'}</div>
+                                    </div>
+                                    <div 
+                                      className="prose prose-sm max-w-none"
+                                      dangerouslySetInnerHTML={{ __html: editingContent || '<p>No content to preview</p>' }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          )}
+
+                          {/* HTML Editor Mode */}
+                          {editorMode === 'html' && (
+                            <div className="min-h-[300px] p-4">
+                              <Textarea
+                                value={editingContent}
+                                onChange={(e) => {
+                                  setEditingContent(e.target.value);
+                                  if (editor) {
+                                    editor.commands.setContent(e.target.value);
+                                  }
+                                }}
+                                className="min-h-[280px] font-mono text-sm"
+                                placeholder="Enter HTML content here..."
+                              />
+                            </div>
+                          )}
+
+
+                        </div>
+                        <p className="text-xs text-gray-500">
+                          Use Visual & Preview mode for side-by-side WYSIWYG editing with live preview, or HTML mode for direct code editing.
+                        </p>
+                      </div>
+
+                      <div className="flex gap-2 pt-4">
+                        <Button 
+                          onClick={() => {
+                            if (selectedTemplate === 'new') {
+                              createTemplateMutation.mutate();
+                            } else {
+                              updateTemplateMutation.mutate();
+                            }
+                          }}
+                          disabled={updateTemplateMutation.isPending || createTemplateMutation.isPending || !editingTemplateName || !editingTitle}
+                          className="flex items-center gap-2"
+                        >
+                          <Save className="h-4 w-4" />
+                          {selectedTemplate === 'new' ? 
+                            (createTemplateMutation.isPending ? "Creating..." : "Create Template") :
+                            (updateTemplateMutation.isPending ? "Saving..." : "Save Changes")
+                          }
+                        </Button>
+                        {selectedTemplate && selectedTemplate !== 'new' && (
+                          <Button 
+                            variant="destructive"
+                            onClick={() => {
+                              setTemplateToDelete(selectedTemplate);
+                              setShowDeleteTemplateModal(true);
+                            }}
+                            disabled={deleteTemplateMutation.isPending}
+                            className="flex items-center gap-2"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                            {deleteTemplateMutation.isPending ? "Deleting..." : "Delete Template"}
+                          </Button>
+                        )}
+                        <Button 
+                          variant="outline"
+                          onClick={() => {
+                            setSelectedTemplate('');
+                            setEditingTemplateName('');
+                            setEditingTitle('');
+                            setEditingPreheader('');
+                            setEditingContent('');
+                            if (editor) {
+                              editor.commands.setContent('');
+                            }
+                          }}
+                        >
+                          Clear
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="queue" className="space-y-6 mt-6">
+            {/* Schedule New Email Job */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5" />
+                  Schedule Email Campaign
+                </CardTitle>
+                <CardDescription>
+                  Schedule an email template to be sent to all users with announcements enabled
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="scheduledTemplate">Email Template</Label>
+                      <Select value={scheduledTemplate} onValueChange={setScheduledTemplate}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Choose a template" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {templatesLoading ? (
+                            <SelectItem value="loading">Loading templates...</SelectItem>
+                          ) : templates ? (
+                            Object.keys(templates).map((key) => (
+                              <SelectItem key={key} value={key}>
+                                {getTemplateDisplayName(key)}
+                              </SelectItem>
+                            ))
+                          ) : (
+                            <SelectItem value="error">Failed to load templates</SelectItem>
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="scheduledDateTime">Schedule Time (Eastern Time)</Label>
+                      <Input
+                        id="scheduledDateTime"
+                        type="datetime-local"
+                        value={scheduledDateTime}
+                        onChange={(e) => setScheduledDateTime(e.target.value)}
+                        min={getCurrentEasternTime()}
+                      />
+                      <p className="text-xs text-gray-500">
+                        Times are in Eastern Time (New York). Minimum 5 minutes from now.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div className="flex items-start gap-2">
+                      <Users className="h-5 w-5 text-blue-600 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-medium text-blue-800">
+                          Scheduled Email Information
+                        </p>
+                        <p className="text-sm text-blue-700">
+                          This will send the selected template to all users (active and guest users) who have announcements enabled in their email preferences.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Button 
+                    onClick={handleScheduleEmailJob}
+                    disabled={createEmailJobMutation.isPending || !scheduledTemplate || !scheduledDateTime}
+                    className="w-full sm:w-auto"
+                  >
+                    {createEmailJobMutation.isPending ? "Scheduling..." : "Schedule Email Campaign"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Email Jobs List */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="h-5 w-5" />
+                  Email Job History & Status
+                </CardTitle>
+                <CardDescription>
+                  Track all past, current, and scheduled email campaigns with real-time progress
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ScrollArea className="h-96">
+                  {emailJobs.length === 0 ? (
                     <div className="text-center py-8 text-gray-500">
-                      No email jobs found.
+                      <Clock className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                      <p>No email jobs found</p>
+                      <p className="text-sm">Schedule your first email campaign above</p>
                     </div>
                   ) : (
-                    <ScrollArea className="h-[600px]">
-                      <div className="space-y-4">
-                        {emailJobsArray.slice(0, 10).map((job: EmailJob) => (
-                          <div key={job.id} className="border rounded-lg p-4">
-                            <div className="flex items-center justify-between mb-2">
+                    <div className="space-y-4">
+                      {emailJobs.map((job) => (
+                        <Card key={job.id} className="border">
+                          <CardContent className="p-4">
+                            <div className="flex items-start justify-between mb-3">
                               <div className="flex-1">
-                                <h3 className="font-medium">{job.templateName}</h3>
-                                <p className="text-sm text-gray-500">
-                                  Scheduled: {formatJobTime(new Date(job.scheduledAt))}
-                                </p>
-                                {job.recipientInfo && (
-                                  <p className="text-sm text-blue-600">
-                                    Recipients: {job.recipientInfo}
-                                  </p>
+                                <div className="flex items-center gap-2 mb-2">
+                                  <h4 className="font-medium">{job.templateName}</h4>
+                                  <Badge variant={getStatusBadgeVariant(job.status)}>
+                                    {job.status === 'scheduled' && <Clock className="h-3 w-3 mr-1" />}
+                                    {job.status === 'running' && <Play className="h-3 w-3 mr-1" />}
+                                    {job.status === 'completed' && <CheckCircle2 className="h-3 w-3 mr-1" />}
+                                    {job.status === 'failed' && <AlertCircle className="h-3 w-3 mr-1" />}
+                                    {job.status.charAt(0).toUpperCase() + job.status.slice(1)}
+                                  </Badge>
+                                  {job.retryOfJobId && (
+                                    <Badge variant="outline" className="text-xs">
+                                      Retry
+                                    </Badge>
+                                  )}
+                                </div>
+                                
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm text-gray-600">
+                                  <div>
+                                    <p className="font-medium">Created:</p>
+                                    <p>{formatEasternTime(job.createdAt)}</p>
+                                  </div>
+                                  <div>
+                                    <p className="font-medium">Scheduled:</p>
+                                    <p>{formatEasternTime(job.scheduledAt)}</p>
+                                  </div>
+                                  <div>
+                                    <p className="font-medium">Recipients:</p>
+                                    <p>{job.totalUsers} users</p>
+                                  </div>
+                                  <div>
+                                    <p className="font-medium">Progress:</p>
+                                    <p>{job.sentCount || 0} sent, {job.failedCount || 0} failed</p>
+                                  </div>
+                                </div>
+
+                                {/* Real-time Progress Bar for Running Jobs */}
+                                {job.status === 'running' && job.totalUsers > 0 && (
+                                  <div className="mt-3">
+                                    <div className="flex justify-between text-sm mb-1">
+                                      <span>Sending Progress</span>
+                                      <span>{Math.round(((job.sentCount + job.failedCount) / job.totalUsers) * 100)}%</span>
+                                    </div>
+                                    <Progress 
+                                      value={((job.sentCount + job.failedCount) / job.totalUsers) * 100} 
+                                      className="h-2"
+                                    />
+                                    <p className="text-xs text-gray-500 mt-1">
+                                      {job.sentCount + job.failedCount} of {job.totalUsers} emails processed
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* Completion Summary */}
+                                {job.status === 'completed' && (
+                                  <div className="mt-3 p-2 bg-green-50 border border-green-200 rounded text-sm">
+                                    <p className="text-green-800">
+                                      ✓ Campaign completed: {job.sentCount} emails sent successfully
+                                      {job.failedCount > 0 && `, ${job.failedCount} failed`}
+                                    </p>
+                                    {job.completedAt && (
+                                      <p className="text-green-600 text-xs">
+                                        Finished: {formatEasternTime(job.completedAt)}
+                                      </p>
+                                    )}
+                                  </div>
+                                )}
+
+                                {/* Failure Summary */}
+                                {job.status === 'failed' && (
+                                  <div className="mt-3 p-2 bg-red-50 border border-red-200 rounded text-sm">
+                                    <p className="text-red-800">
+                                      ✗ Campaign failed: {job.failedCount || 0} emails failed to send
+                                    </p>
+                                  </div>
                                 )}
                               </div>
-                              <div className="flex items-center gap-2">
-                                <Badge
-                                  variant={
-                                    job.status === 'completed' ? 'default' :
-                                    job.status === 'failed' ? 'destructive' :
-                                    job.status === 'processing' ? 'secondary' :
-                                    'outline'
-                                  }
-                                >
-                                  {job.status}
-                                </Badge>
-                                {(job.status === 'pending' || job.status === 'scheduled') && (
-                                  <div className="flex gap-1">
+
+                              {/* Action Buttons */}
+                              <div className="flex gap-2">
+                                {job.status === 'scheduled' && (
+                                  <>
                                     <Button
+                                      variant="outline"
                                       size="sm"
-                                      variant="ghost"
                                       onClick={() => handleEditJob(job)}
-                                      className="h-8 w-8 p-0"
-                                      title="Edit job"
+                                      disabled={editEmailJobMutation.isPending}
+                                      className="text-blue-600 hover:text-blue-700"
                                     >
                                       <Edit3 className="h-4 w-4" />
                                     </Button>
                                     <Button
+                                      variant="outline"
                                       size="sm"
-                                      variant="ghost"
-                                      onClick={() => setJobToDelete(job.id)}
-                                      className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
-                                      title="Delete job"
+                                      onClick={() => handleDeleteJob(job)}
+                                      disabled={deleteEmailJobMutation.isPending}
+                                      className="text-red-600 hover:text-red-700"
                                     >
                                       <Trash2 className="h-4 w-4" />
                                     </Button>
-                                  </div>
+                                  </>
                                 )}
                               </div>
                             </div>
-
-                            <div className="grid grid-cols-3 gap-4 text-sm">
-                              <div>
-                                <span className="text-gray-500">Total:</span> {job.totalRecipients}
-                              </div>
-                              <div>
-                                <span className="text-gray-500">Sent:</span> {job.successCount}
-                              </div>
-                              <div>
-                                <span className="text-gray-500">Failed:</span> {job.failedCount}
-                              </div>
-                            </div>
-
-                            {job.status === 'processing' && (
-                              <div className="mt-3">
-                                <div className="flex justify-between text-sm mb-1">
-                                  <span>Progress</span>
-                                  <span>{job.successCount}/{job.totalRecipients}</span>
-                                </div>
-                                <Progress value={(job.successCount / job.totalRecipients) * 100} />
-                              </div>
-                            )}
-
-                            {job.failedCount > 0 && (
-                              <div className="mt-3">
-                                <details className="text-sm">
-                                  <summary className="cursor-pointer text-red-600">
-                                    View Failed Emails ({job.failedCount})
-                                  </summary>
-                                  <div className="mt-2 p-2 bg-red-50 rounded max-h-32 overflow-y-auto">
-                                    {job.failedEmails.map((email, i) => (
-                                      <div key={i} className="text-xs text-red-700">{email}</div>
-                                    ))}
-                                  </div>
-                                </details>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </ScrollArea>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
                   )}
-                </CardContent>
-              </Card>
-            </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
 
-        {/* Delete Template Confirmation */}
-        <Dialog open={!!templateToDelete} onOpenChange={() => setTemplateToDelete('')}>
+
+
+        {/* Delete Email Job Confirmation Modal */}
+        <Dialog open={showDeleteJobModal} onOpenChange={setShowDeleteJobModal}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Delete Template</DialogTitle>
+              <DialogTitle className="flex items-center gap-2">
+                <Trash2 className="h-5 w-5 text-red-600" />
+                Delete Scheduled Email Job
+              </DialogTitle>
               <DialogDescription>
-                Are you sure you want to delete the template "{templateToDelete}"? This action cannot be undone.
+                Are you sure you want to delete this scheduled email campaign?
               </DialogDescription>
             </DialogHeader>
+            
+            {jobToDelete && (
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 my-4">
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-gray-800">
+                    Campaign: {jobToDelete.templateName}
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    Scheduled for: {formatEasternTime(jobToDelete.scheduledAt)} (Eastern Time)
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    Recipients: {jobToDelete.totalUsers} users
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 my-4">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
+                <div>
+                  <p className="text-sm font-medium text-yellow-800">
+                    This action cannot be undone
+                  </p>
+                  <p className="text-sm text-yellow-700">
+                    The scheduled email campaign will be permanently removed and will not be sent to users.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <DialogFooter>
-              <Button variant="outline" onClick={() => setTemplateToDelete('')}>
+              <Button
+                variant="outline"
+                onClick={() => setShowDeleteJobModal(false)}
+                disabled={deleteEmailJobMutation.isPending}
+              >
                 Cancel
               </Button>
-              <Button 
-                variant="destructive" 
-                onClick={() => deleteTemplateMutation.mutate(templateToDelete)}
-                disabled={deleteTemplateMutation.isPending}
+              <Button
+                onClick={confirmDeleteJob}
+                disabled={deleteEmailJobMutation.isPending}
+                className="bg-red-600 hover:bg-red-700"
               >
-                {deleteTemplateMutation.isPending ? 'Deleting...' : 'Delete'}
+                {deleteEmailJobMutation.isPending ? "Deleting..." : "Delete Campaign"}
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
 
-        {/* Delete Job Confirmation Dialog */}
-        <Dialog open={!!jobToDelete} onOpenChange={() => setJobToDelete('')}>
-          <DialogContent>
+        {/* Edit Email Job Modal */}
+        <Dialog open={showEditJobModal} onOpenChange={setShowEditJobModal}>
+          <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Delete Email Job</DialogTitle>
+              <DialogTitle className="flex items-center gap-2">
+                <Edit3 className="h-5 w-5 text-blue-600" />
+                Edit Scheduled Email Campaign
+              </DialogTitle>
               <DialogDescription>
-                Are you sure you want to delete this scheduled email job? This action cannot be undone.
+                Modify the template or schedule time for this email campaign
               </DialogDescription>
             </DialogHeader>
+            
+            {jobToEdit && (
+              <div className="space-y-4">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-blue-800">
+                      Current Campaign: {jobToEdit.templateName}
+                    </p>
+                    <p className="text-sm text-blue-600">
+                      Recipients: {jobToEdit.totalUsers} users
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="editJobTemplate">Email Template</Label>
+                    <Select value={editJobTemplate} onValueChange={setEditJobTemplate}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose a template" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {templatesLoading ? (
+                          <SelectItem value="loading">Loading templates...</SelectItem>
+                        ) : templates ? (
+                          Object.keys(templates).map((key) => (
+                            <SelectItem key={key} value={key}>
+                              {getTemplateDisplayName(key)}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value="error">Failed to load templates</SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="editJobDateTime">Schedule Time (Eastern Time)</Label>
+                    <Input
+                      id="editJobDateTime"
+                      type="datetime-local"
+                      value={editJobDateTime}
+                      onChange={(e) => setEditJobDateTime(e.target.value)}
+                      min={getCurrentEasternTime()}
+                    />
+                    <p className="text-xs text-gray-500">
+                      Times are in Eastern Time (New York). Must be in the future.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <DialogFooter>
               <Button
                 variant="outline"
-                onClick={() => setJobToDelete('')}
+                onClick={() => setShowEditJobModal(false)}
+                disabled={editEmailJobMutation.isPending}
               >
                 Cancel
               </Button>
               <Button
-                variant="destructive"
-                onClick={() => deleteEmailJobMutation.mutate(jobToDelete)}
-                disabled={deleteEmailJobMutation.isPending}
+                onClick={handleEditJobSave}
+                disabled={editEmailJobMutation.isPending || !editJobTemplate || !editJobDateTime}
+                className="bg-blue-600 hover:bg-blue-700"
               >
-                {deleteEmailJobMutation.isPending ? 'Deleting...' : 'Delete Job'}
+                {editEmailJobMutation.isPending ? "Updating..." : "Update Campaign"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Template Confirmation Modal */}
+        <Dialog open={showDeleteTemplateModal} onOpenChange={setShowDeleteTemplateModal}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delete Email Template</DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete the template "{getTemplateDisplayName(templateToDelete)}"? This action cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setShowDeleteTemplateModal(false);
+                  setTemplateToDelete('');
+                }}
+              >
+                Cancel
+              </Button>
+              <Button 
+                variant="destructive" 
+                onClick={() => {
+                  if (templateToDelete) {
+                    deleteTemplateMutation.mutate(templateToDelete);
+                  }
+                }}
+                disabled={deleteTemplateMutation.isPending}
+              >
+                {deleteTemplateMutation.isPending ? "Deleting..." : "Delete Template"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -1448,5 +1638,3 @@ function EmailTest() {
     </Layout>
   );
 }
-
-export default EmailTest;
