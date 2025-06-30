@@ -15,7 +15,7 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { parseMarkdownLinks } from "@/lib/markdownUtils";
 import { useAuth } from "@/contexts/AuthContext";
-import { getEndOfDayET, isDateInFuture, getDaysRemaining } from "@/lib/dateUtils";
+import { isDateInFuture, getNowET, toEasternTime, getEndOfDayET } from "@/lib/dateUtils";
 
 export default function NewDashboard() {
   const [location, setLocation] = useLocation();
@@ -541,43 +541,32 @@ export default function NewDashboard() {
         <div className="py-3 px-4 text-center font-medium text-gray-800" style={{ backgroundColor: '#b2dcf6' }}>
           <div>
             {(() => {
-              const now = new Date();
-              
-
+              const nowET = getNowET();
               
               // Handle hunts without dates - show "Ongoing Collection"
               if (!currentHunt.startDate && !currentHunt.endDate) {
                 return "Ongoing Collection";
               }
               
-              // Debug current hunt date data
-              console.log("Current hunt date debug:", {
-                huntName: currentHunt.name,
-                startDate: currentHunt.startDate,
-                endDate: currentHunt.endDate,
-                startDateType: typeof currentHunt.startDate,
-                endDateType: typeof currentHunt.endDate,
-                currentDate: now.toISOString(),
-                isEndDateInFuture: currentHunt.endDate ? isDateInFuture(currentHunt.endDate) : 'no end date'
-              });
-              
-              // Handle hunts with only start date or only end date
+              // Handle hunts with only end date
               if (!currentHunt.startDate && currentHunt.endDate) {
-                console.log("Hunt with only end date - checking if future:", {
-                  huntName: currentHunt.name,
-                  endDate: currentHunt.endDate,
-                  endDateType: typeof currentHunt.endDate
-                });
                 if (isDateInFuture(currentHunt.endDate)) {
-                  const daysLeft = getDaysRemaining(currentHunt.endDate);
+                  const endDateET = getEndOfDayET(currentHunt.endDate);
+                  if (!endDateET) return "Ongoing Collection";
+                  
+                  const msRemaining = endDateET.getTime() - nowET.getTime();
+                  const daysLeft = Math.ceil(msRemaining / (1000 * 60 * 60 * 24));
+                  
                   if (daysLeft === 1) {
                     return "Last day to collect!";
                   } else {
                     return `${daysLeft} days left to collect!`;
                   }
                 } else {
-                  const endDate = getEndOfDayET(currentHunt.endDate);
-                  return `Ended on ${endDate.toLocaleDateString('en-US', { 
+                  const endDateET = getEndOfDayET(currentHunt.endDate);
+                  if (!endDateET) return "Collection Ended";
+                  
+                  return `Ended on ${endDateET.toLocaleDateString('en-US', { 
                     timeZone: 'America/New_York',
                     month: 'long', 
                     day: 'numeric', 
@@ -586,10 +575,11 @@ export default function NewDashboard() {
                 }
               }
               
+              // Handle hunts with start date but no end date
               if (currentHunt.startDate && !currentHunt.endDate) {
-                const startDate = new Date(currentHunt.startDate);
-                if (startDate > now) {
-                  return `Starts on ${startDate.toLocaleDateString('en-US', { 
+                const startDateET = toEasternTime(currentHunt.startDate);
+                if (startDateET && nowET < startDateET) {
+                  return `Starts on ${startDateET.toLocaleDateString('en-US', { 
                     timeZone: 'America/New_York',
                     month: 'long', 
                     day: 'numeric', 
@@ -601,11 +591,12 @@ export default function NewDashboard() {
               }
               
               // Handle hunts with both start and end dates
-              const startDate = new Date(currentHunt.startDate);
+              const startDateET = toEasternTime(currentHunt.startDate);
+              const endDateET = getEndOfDayET(currentHunt.endDate);
 
-              if (startDate > now) {
+              if (startDateET && nowET < startDateET) {
                 // Not started yet
-                return `Starts on ${startDate.toLocaleDateString('en-US', { 
+                return `Starts on ${startDateET.toLocaleDateString('en-US', { 
                   timeZone: 'America/New_York',
                   month: 'long', 
                   day: 'numeric', 
@@ -613,7 +604,11 @@ export default function NewDashboard() {
                 })}`;
               } else if (isDateInFuture(currentHunt.endDate)) {
                 // Active - show days left
-                const daysLeft = getDaysRemaining(currentHunt.endDate);
+                if (!endDateET) return "Ongoing Collection";
+                
+                const msRemaining = endDateET.getTime() - nowET.getTime();
+                const daysLeft = Math.ceil(msRemaining / (1000 * 60 * 60 * 24));
+                
                 if (daysLeft === 1) {
                   return "Last day to collect!";
                 } else {
@@ -621,8 +616,9 @@ export default function NewDashboard() {
                 }
               } else {
                 // Ended
-                const endDate = getEndOfDayET(currentHunt.endDate);
-                return `Ended on ${endDate.toLocaleDateString('en-US', { 
+                if (!endDateET) return "Collection Ended";
+                
+                return `Ended on ${endDateET.toLocaleDateString('en-US', { 
                   timeZone: 'America/New_York',
                   month: 'long', 
                   day: 'numeric', 

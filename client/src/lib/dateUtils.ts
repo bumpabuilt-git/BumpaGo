@@ -1,104 +1,141 @@
 /**
- * Utility functions for handling hunt date logic on the frontend
+ * Centralized timezone utilities for BumpaGo
+ * All date operations should use Eastern Time for consistency
  */
 
 /**
- * Compares current time to a date treating the date as ending at 11:59 PM Eastern Time
- * @param date - Date string (YYYY-MM-DD format) or Date object
- * @returns true if the current time is before the end of the given date in Eastern Time
+ * Get current time in Eastern Time
  */
-export function isDateInFuture(date: string | Date): boolean {
-  if (!date) return false;
-  
-  // Convert to string if it's a Date object
-  let dateString: string;
-  if (date instanceof Date) {
-    dateString = date.toISOString().split('T')[0]; // Convert to YYYY-MM-DD format
-  } else {
-    dateString = date;
-  }
-  
-  // If it's already an ISO string with time, use it as-is
-  if (dateString.includes('T')) {
-    return new Date() < new Date(dateString);
-  }
-  
-  // Get current Eastern Time
-  const now = new Date();
-  const easternNow = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-  
-  // Create end of day Eastern Time for the target date
-  const targetDate = new Date(dateString);
-  const easternEndOfDay = new Date(targetDate.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-  easternEndOfDay.setHours(23, 59, 59, 999);
-  
-  console.log('Date comparison debug:', {
-    originalInput: date,
-    dateString,
-    now: now.toISOString(),
-    easternNow: easternNow.toISOString(),
-    easternEndOfDay: easternEndOfDay.toISOString(),
-    result: easternNow <= easternEndOfDay
-  });
-  
-  return easternNow <= easternEndOfDay;
+export function getNowET(): Date {
+  return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
 }
 
 /**
- * Simple function to get end of day date for display purposes
- * @param dateString - Date string from database
- * @returns Date object for display
+ * Convert any date input to Eastern Time Date object
+ * @param date - Date string, Date object, or null/undefined
+ * @returns Date object in Eastern Time or null if invalid
  */
-export function getEndOfDayET(dateString: string): Date {
-  if (!dateString) return new Date();
+export function toEasternTime(date: string | Date | null | undefined): Date | null {
+  if (!date) return null;
   
-  // If it's already an ISO string with time, use it as-is
-  if (dateString.includes('T')) {
-    return new Date(dateString);
+  try {
+    let utcDate: Date;
+    
+    if (date instanceof Date) {
+      utcDate = date;
+    } else if (typeof date === 'string') {
+      // Handle ISO strings with time (2025-06-30T00:00:00.000Z)
+      if (date.includes('T')) {
+        utcDate = new Date(date);
+      } else {
+        // Handle date-only strings (2025-06-30)
+        utcDate = new Date(date + 'T00:00:00.000Z');
+      }
+    } else {
+      return null;
+    }
+    
+    if (isNaN(utcDate.getTime())) return null;
+    
+    // Convert to Eastern Time
+    return new Date(utcDate.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  } catch (error) {
+    console.error('Error converting date to Eastern Time:', error);
+    return null;
   }
-  
-  // Just return the date with 23:59:59 for display purposes
-  return new Date(dateString + 'T23:59:59');
 }
 
 /**
- * Checks if a hunt is currently active based on its start and end dates
+ * Check if a date is in the future (Eastern Time)
+ * For hunt end dates, treats the date as ending at 11:59 PM ET
+ * @param date - Date string or Date object
+ * @returns true if the date is in the future
+ */
+export function isDateInFuture(date: string | Date | null | undefined): boolean {
+  const easternDate = toEasternTime(date);
+  if (!easternDate) return false;
+  
+  const nowET = getNowET();
+  
+  // For end dates, extend to end of day (11:59 PM ET)
+  const endOfDayET = new Date(easternDate);
+  endOfDayET.setHours(23, 59, 59, 999);
+  
+  return nowET <= endOfDayET;
+}
+
+/**
+ * Get end of day for a date in Eastern Time (11:59 PM ET)
+ * @param date - Date string or Date object
+ * @returns Date object set to end of day ET, or null if invalid
+ */
+export function getEndOfDayET(date: string | Date | null | undefined): Date | null {
+  const easternDate = toEasternTime(date);
+  if (!easternDate) return null;
+  
+  const endOfDay = new Date(easternDate);
+  endOfDay.setHours(23, 59, 59, 999);
+  return endOfDay;
+}
+
+/**
+ * Check if a hunt is currently active (Eastern Time)
  * @param hunt - Hunt object with startDate and endDate
  * @returns boolean indicating if hunt is active
  */
 export function isHuntActive(hunt: any): boolean {
   if (!hunt) return false;
   
-  const now = new Date();
+  const nowET = getNowET();
   
   // Check start date
   if (hunt.startDate) {
-    const startDate = new Date(hunt.startDate);
-    if (now < startDate) return false;
+    const startDateET = toEasternTime(hunt.startDate);
+    if (startDateET && nowET < startDateET) return false;
   }
   
-  // Check end date - convert to end of day ET
+  // Check end date
   if (hunt.endDate) {
-    const endDate = getEndOfDayET(hunt.endDate);
-    if (now > endDate) return false;
+    const endDateET = getEndOfDayET(hunt.endDate);
+    if (endDateET && nowET > endDateET) return false;
   }
   
   return hunt.isActive || false;
 }
 
 /**
- * Gets days remaining until hunt ends
- * @param endDateString - End date string from database
+ * Get days remaining until hunt ends (Eastern Time)
+ * @param endDate - End date string or Date object
  * @returns Number of days remaining (or 0 if ended)
  */
-export function getDaysRemaining(endDateString: string): number {
-  if (!endDateString) return Infinity;
+export function getDaysRemaining(endDate: string | Date | null | undefined): number {
+  const endDateET = getEndOfDayET(endDate);
+  if (!endDateET) return Infinity;
   
-  const now = new Date();
-  const endDate = getEndOfDayET(endDateString);
+  const nowET = getNowET();
+  if (nowET > endDateET) return 0;
   
-  if (now > endDate) return 0;
-  
-  const msRemaining = endDate.getTime() - now.getTime();
+  const msRemaining = endDateET.getTime() - nowET.getTime();
   return Math.ceil(msRemaining / (1000 * 60 * 60 * 24));
+}
+
+/**
+ * Format date for display in Eastern Time
+ * @param date - Date string or Date object
+ * @param options - Formatting options
+ * @returns Formatted date string or empty string if invalid
+ */
+export function formatDateET(date: string | Date | null | undefined, options?: Intl.DateTimeFormatOptions): string {
+  const easternDate = toEasternTime(date);
+  if (!easternDate) return '';
+  
+  const defaultOptions: Intl.DateTimeFormatOptions = {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    ...options
+  };
+  
+  return easternDate.toLocaleDateString('en-US', defaultOptions);
 }
