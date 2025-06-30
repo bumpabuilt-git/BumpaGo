@@ -370,29 +370,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Hunt creation request:", req.body);
       const huntData = { ...req.body };
       
+      // Import timezone utility functions
+      const { convertToStartOfDayET, convertToEndOfDayET, logTimezoneConversion } = await import('./lib/timezoneUtils');
+      
       // Convert date strings to proper Eastern Time boundaries
       if (huntData.startDate) {
-        // Start date: 12:00 AM ET (beginning of day)
-        // Use proper timezone-aware conversion for Eastern Time
-        const startDateStr = huntData.startDate + 'T00:00:00';
-        const easternDate = new Date(startDateStr);
-        // Convert to UTC by adding Eastern Time offset (4 hours during DST, 5 hours during standard)
-        // For June 2025, we're in EDT (UTC-4)
-        const utcDate = new Date(easternDate.getTime() + (4 * 60 * 60 * 1000));
-        huntData.startDate = utcDate.toISOString();
-        console.log(`Converted start date: ${req.body.startDate} ET -> ${huntData.startDate} UTC`);
+        const originalDate = huntData.startDate;
+        huntData.startDate = convertToStartOfDayET(originalDate);
+        logTimezoneConversion(originalDate, huntData.startDate, 'start');
       }
       
       if (huntData.endDate) {
-        // End date: 11:59:59 PM ET (end of day)
-        // Use proper timezone-aware conversion for Eastern Time
-        const endDateStr = huntData.endDate + 'T23:59:59';
-        const easternDate = new Date(endDateStr);
-        // Convert to UTC by adding Eastern Time offset (4 hours during DST, 5 hours during standard)
-        // For June 2025, we're in EDT (UTC-4)
-        const utcDate = new Date(easternDate.getTime() + (4 * 60 * 60 * 1000));
-        huntData.endDate = utcDate.toISOString();
-        console.log(`Converted end date: ${req.body.endDate} ET -> ${huntData.endDate} UTC`);
+        const originalDate = huntData.endDate;
+        huntData.endDate = convertToEndOfDayET(originalDate);
+        logTimezoneConversion(originalDate, huntData.endDate, 'end');
       }
       
       const hunt = await storage.createHunt(huntData);
@@ -409,29 +400,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       const updates = { ...req.body };
       
+      // Import timezone utility functions
+      const { convertToStartOfDayET, convertToEndOfDayET, logTimezoneConversion } = await import('./lib/timezoneUtils');
+      
       // Convert date strings to proper Eastern Time boundaries
       if (updates.startDate) {
-        // Start date: 12:00 AM ET (beginning of day)
-        // Use proper timezone-aware conversion for Eastern Time
-        const startDateStr = updates.startDate + 'T00:00:00';
-        const easternDate = new Date(startDateStr);
-        // Convert to UTC by adding Eastern Time offset (4 hours during DST, 5 hours during standard)
-        // For June 2025, we're in EDT (UTC-4)
-        const utcDate = new Date(easternDate.getTime() + (4 * 60 * 60 * 1000));
-        updates.startDate = utcDate.toISOString();
-        console.log(`Converted start date: ${req.body.startDate} ET -> ${updates.startDate} UTC`);
+        const originalDate = updates.startDate;
+        updates.startDate = convertToStartOfDayET(originalDate);
+        logTimezoneConversion(originalDate, updates.startDate, 'start');
       }
       
       if (updates.endDate) {
-        // End date: 11:59:59 PM ET (end of day)
-        // Use proper timezone-aware conversion for Eastern Time
-        const endDateStr = updates.endDate + 'T23:59:59';
-        const easternDate = new Date(endDateStr);
-        // Convert to UTC by adding Eastern Time offset (4 hours during DST, 5 hours during standard)
-        // For June 2025, we're in EDT (UTC-4)
-        const utcDate = new Date(easternDate.getTime() + (4 * 60 * 60 * 1000));
-        updates.endDate = utcDate.toISOString();
-        console.log(`Converted end date: ${req.body.endDate} ET -> ${updates.endDate} UTC`);
+        const originalDate = updates.endDate;
+        updates.endDate = convertToEndOfDayET(originalDate);
+        logTimezoneConversion(originalDate, updates.endDate, 'end');
       }
       
       const hunt = await storage.updateHunt(id, updates);
