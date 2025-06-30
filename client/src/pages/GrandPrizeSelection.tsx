@@ -119,6 +119,27 @@ export default function GrandPrizeSelection() {
     },
   });
 
+  // Mutation to clear winner (for testing)
+  const clearWinnerMutation = useMutation({
+    mutationFn: async (huntId: number) => {
+      return apiRequest('DELETE', `/api/admin/grand-prize-winners/${huntId}`, {});
+    },
+    onSuccess: (data: any) => {
+      toast({
+        title: "Winner Cleared",
+        description: data.message || "Winner has been cleared successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/grand-prize-winners?huntId=${selectedHuntId}`] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Clear Failed",
+        description: error.message || "Failed to clear winner. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const startWinnerAnimation = (profiles: any[], finalWinner: any) => {
     setIsSelecting(true);
     setWinnerAnimation({
@@ -177,6 +198,12 @@ export default function GrandPrizeSelection() {
     if (!selectedHuntId) return;
     
     selectWinnerMutation.mutate(Number(selectedHuntId));
+  };
+
+  const handleClearWinner = () => {
+    if (!selectedHuntId) return;
+    
+    clearWinnerMutation.mutate(Number(selectedHuntId));
   };
 
   const selectedHunt = huntsWithGrandPrizes.find(h => h.id.toString() === selectedHuntId);
@@ -267,9 +294,21 @@ export default function GrandPrizeSelection() {
                     </div>
                   </div>
                 </div>
-                <p className="text-sm text-green-600 text-center">
+                <p className="text-sm text-green-600 text-center mb-4">
                   Selected on: {new Date(existingWinners[0].selectionTimestamp).toLocaleDateString()} at {new Date(existingWinners[0].selectionTimestamp).toLocaleTimeString()}
                 </p>
+                
+                {/* Clear Winner Button for Testing */}
+                <div className="flex justify-center">
+                  <Button
+                    onClick={handleClearWinner}
+                    disabled={clearWinnerMutation.isPending}
+                    variant="outline"
+                    className="border-red-300 text-red-600 hover:bg-red-50"
+                  >
+                    {clearWinnerMutation.isPending ? "Clearing..." : "Clear Winner (Testing)"}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           )}
