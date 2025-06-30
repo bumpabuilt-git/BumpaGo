@@ -81,13 +81,30 @@ export default function GrandPrizeSelection() {
     mutationFn: async (huntId: number) => {
       return apiRequest('POST', '/api/admin/grand-prize-winners/select', { huntId });
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
+      console.log("Selection success data:", data);
       const winner = data.winner;
+      
+      if (!winner) {
+        toast({
+          title: "Selection Error",
+          description: "No winner data received from server",
+          variant: "destructive",
+        });
+        return;
+      }
+      
       const winnerProfile = eligibilityData?.profiles.find(p => p.profileId === winner.profileId);
       
       if (winnerProfile) {
         // Start the scrolling animation
         startWinnerAnimation(eligibilityData?.profiles || [], winnerProfile);
+      } else {
+        toast({
+          title: "Profile Error",
+          description: "Cannot find winner profile data",
+          variant: "destructive",
+        });
       }
       
       queryClient.invalidateQueries({ queryKey: [`/api/admin/grand-prize-winners?huntId=${selectedHuntId}`] });
