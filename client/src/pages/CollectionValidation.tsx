@@ -410,15 +410,9 @@ export default function CollectionValidation() {
                                     Completed: {new Date(completion.completedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
                                   </p>
                                 </div>
-                                <Button
-                                  onClick={() => handleAddRaffleEntry(completion.profileId)}
-                                  disabled={addRaffleEntryMutation.isPending}
-                                  variant="outline"
-                                  className="bg-yellow-600 hover:bg-yellow-700 text-white border-yellow-600"
-                                >
-                                  <Circle className="h-4 w-4 mr-2" />
-                                  Add Raffle Entry
-                                </Button>
+                                <div className="text-sm text-gray-500 dark:text-gray-400">
+                                  Collection completed - validation managed through regular raffle entry process
+                                </div>
                               </div>
                             );
                           }

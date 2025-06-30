@@ -31,6 +31,12 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
   const activeHunt = huntId 
     ? hunts?.find?.((hunt: any) => hunt.id === huntId)
     : hunts?.find?.((hunt: any) => hunt.isActive) || hunts?.[0];
+
+  // Check for existing raffle entries for this profile and hunt
+  const { data: existingRaffleEntries } = useQuery({
+    queryKey: [`/api/admin/raffle-entries?huntId=${activeHunt?.id}`],
+    enabled: !!activeHunt?.id,
+  });
   
   // Calculate non-exclusive items count for this specific hunt
   const huntItems = items?.filter?.((item: any) => item.huntId === activeHunt?.id) || [];
@@ -41,10 +47,22 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
   console.log('CompletionModal - activeHunt:', activeHunt);
   console.log('CompletionModal - nonExclusiveCount:', nonExclusiveCount);
 
-  // Hunt completion mutation
+  // Check if this profile already has a raffle entry for this hunt
+  const hasExistingEntry = existingRaffleEntries?.[0]?.entries?.some((entry: any) => 
+    entry.profileId === profileId && entry.entryType === 'collection_complete'
+  );
+
+  // Hunt completion mutation - only create if no existing entry
   const completeHuntMutation = useMutation({
     mutationFn: async () => {
       console.log('mutationFn called with:', { profileId, huntId: activeHunt?.id });
+      
+      // Prevent duplicate raffle entries
+      if (hasExistingEntry) {
+        console.log('Raffle entry already exists for this profile and hunt, skipping creation');
+        return { success: true, message: 'Already completed' };
+      }
+      
       try {
         const response = await apiRequest('POST', '/api/hunt/complete', {
           profileId: profileId,
