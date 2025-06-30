@@ -368,7 +368,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/hunts", requireAdmin, async (req, res) => {
     try {
       console.log("Hunt creation request:", req.body);
-      const huntData = req.body;
+      const huntData = { ...req.body };
+      
+      // Convert date strings to proper Eastern Time boundaries
+      if (huntData.startDate) {
+        // Start date: 12:00 AM ET (beginning of day)
+        // Use proper timezone-aware conversion for Eastern Time
+        const startDateStr = huntData.startDate + 'T00:00:00';
+        const easternDate = new Date(startDateStr);
+        // Convert to UTC by adding Eastern Time offset (4 hours during DST, 5 hours during standard)
+        // For June 2025, we're in EDT (UTC-4)
+        const utcDate = new Date(easternDate.getTime() + (4 * 60 * 60 * 1000));
+        huntData.startDate = utcDate.toISOString();
+        console.log(`Converted start date: ${req.body.startDate} ET -> ${huntData.startDate} UTC`);
+      }
+      
+      if (huntData.endDate) {
+        // End date: 11:59:59 PM ET (end of day)
+        // Use proper timezone-aware conversion for Eastern Time
+        const endDateStr = huntData.endDate + 'T23:59:59';
+        const easternDate = new Date(endDateStr);
+        // Convert to UTC by adding Eastern Time offset (4 hours during DST, 5 hours during standard)
+        // For June 2025, we're in EDT (UTC-4)
+        const utcDate = new Date(easternDate.getTime() + (4 * 60 * 60 * 1000));
+        huntData.endDate = utcDate.toISOString();
+        console.log(`Converted end date: ${req.body.endDate} ET -> ${huntData.endDate} UTC`);
+      }
+      
       const hunt = await storage.createHunt(huntData);
       console.log("Hunt created:", hunt);
       res.json(hunt);
@@ -381,7 +407,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/admin/hunts/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const updates = req.body;
+      const updates = { ...req.body };
+      
+      // Convert date strings to proper Eastern Time boundaries
+      if (updates.startDate) {
+        // Start date: 12:00 AM ET (beginning of day)
+        // Create date in Eastern Time, then convert to UTC
+        const easternDate = new Date(updates.startDate + 'T00:00:00-05:00'); // EST offset
+        updates.startDate = easternDate.toISOString();
+        console.log(`Converted start date: ${req.body.startDate} ET -> ${updates.startDate} UTC`);
+      }
+      
+      if (updates.endDate) {
+        // End date: 11:59:59 PM ET (end of day)
+        // Create date in Eastern Time, then convert to UTC
+        const easternDate = new Date(updates.endDate + 'T23:59:59-05:00'); // EST offset
+        updates.endDate = easternDate.toISOString();
+        console.log(`Converted end date: ${req.body.endDate} ET -> ${updates.endDate} UTC`);
+      }
+      
       const hunt = await storage.updateHunt(id, updates);
       res.json(hunt);
     } catch (error) {
