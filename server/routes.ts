@@ -3361,21 +3361,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             entryType: entry.entryType
           });
           
-          if (!entry.userEmail) {
-            console.log("Skipping raffle entry with no userEmail:", entry.id);
-            continue;
-          }
+          // Don't skip entries without userEmail - show them with placeholder
+          const userEmail = entry.userEmail || 'Unknown Email';
           
-          if (!userGroups.has(entry.userEmail)) {
-            userGroups.set(entry.userEmail, {
-              userEmail: entry.userEmail,
+          if (!userGroups.has(userEmail)) {
+            userGroups.set(userEmail, {
+              userEmail: userEmail,
               userId: entry.userId || 0,
               entries: []
             });
           }
           
           // Add the entry to the user group
-          userGroups.get(entry.userEmail).entries.push({
+          userGroups.get(userEmail).entries.push({
             id: entry.id,
             profileId: entry.profileId,
             profileName: `${entry.profileFirstName || ''} ${entry.profileLastName || ''}`.trim() || 'Unknown Profile',
