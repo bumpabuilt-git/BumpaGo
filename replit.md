@@ -131,6 +131,7 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
   - Fixed Scoop & Seek collection ending at 8:12 PM ET on June 29th instead of 11:59 PM ET on June 30th
   - Collections now properly end at 11:59:59 PM Eastern Time on the specified end date
   - Added EDT (UTC-4) offset handling for June dates during Daylight Saving Time
+  - Updated production database directly to fix deployed collection end time
 - June 30, 2025: Fixed collection validation admin screen duplicate profile display issue
   - Updated filtering logic to check only collection completion raffle entries instead of all raffle entry types
   - Profiles with referral bonus entries no longer incorrectly appear as duplicates
