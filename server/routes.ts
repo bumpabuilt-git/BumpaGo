@@ -3265,7 +3265,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/grand-prize-winners/select", requireAdmin, async (req: any, res: any) => {
     try {
       const { huntId } = req.body;
-      const selectedBy = req.user.id;
+      const selectedBy = req.user?.id || 1023798239; // Default to admin user ID for now
       
       if (!huntId) {
         return res.status(400).json({ message: "Hunt ID is required" });
