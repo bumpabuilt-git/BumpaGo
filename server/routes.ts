@@ -3343,6 +3343,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const raffleEntries = await storage.getRaffleEntriesByHunt(Number(huntId));
       console.log("Found raffle entries for moderation:", raffleEntries.length);
       
+      // Log specific Test 6 entries to debug issue
+      const test6Entries = raffleEntries.filter(entry => 
+        entry.profileFirstName === 'Test' && entry.profileLastName === '6'
+      );
+      console.log("Test 6 entries found in moderation:", test6Entries.length);
+      if (test6Entries.length > 0) {
+        console.log("Test 6 entry details:", test6Entries[0]);
+      }
+      
+      // Log all unique profile names to debug Test 6 issue
+      const uniqueProfiles = new Set();
+      raffleEntries.forEach(entry => {
+        const profileName = `${entry.profileFirstName || 'Unknown'} ${entry.profileLastName || 'Unknown'}`.trim();
+        uniqueProfiles.add(profileName);
+      });
+      console.log("Unique profiles in raffle entries:", Array.from(uniqueProfiles));
+      
       if (raffleEntries.length === 0) {
         console.log("No raffle entries found for hunt", huntId);
         return res.json([]);
