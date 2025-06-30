@@ -1882,7 +1882,8 @@ export class FirestoreStorage implements IStorage {
 
   async deleteRaffleEntry(id: string | number): Promise<void> {
     try {
-      console.log("Attempting to delete raffle entry with ID:", id, "type:", typeof id);
+      console.log("=== DELETE RAFFLE ENTRY ===");
+      console.log("Target ID:", id, "type:", typeof id);
       
       // Try deleting by document ID first (for string IDs)
       if (typeof id === 'string') {
@@ -1890,29 +1891,37 @@ export class FirestoreStorage implements IStorage {
           const docRef = collections.raffleEntries.doc(id);
           const doc = await docRef.get();
           if (doc.exists) {
+            console.log("Found document by ID, deleting:", id);
             await docRef.delete();
-            console.log(`Deleted raffle entry by document ID: ${id}`);
+            console.log(`Successfully deleted raffle entry by document ID: ${id}`);
             return;
+          } else {
+            console.log("Document does not exist with ID:", id);
           }
         } catch (error) {
-          console.log("Failed to delete by document ID, trying by field search");
+          console.log("Failed to delete by document ID, trying by field search", error);
         }
       }
       
       // Fall back to finding by ID field
+      console.log("Attempting field search for ID:", id);
       const raffleEntriesSnapshot = await collections.raffleEntries
         .where('id', '==', id)
         .get();
       
+      console.log("Field search results - empty:", raffleEntriesSnapshot.empty, "size:", raffleEntriesSnapshot.size);
+      
       if (raffleEntriesSnapshot.empty) {
+        console.log("No documents found with ID field:", id);
         throw new Error(`Raffle entry with ID ${id} not found`);
       }
       
       // Delete the document
       const doc = raffleEntriesSnapshot.docs[0];
+      console.log("Found document to delete - doc ID:", doc.id, "data:", doc.data());
       await doc.ref.delete();
       
-      console.log(`Deleted raffle entry by field search: ${id}`);
+      console.log(`Successfully deleted raffle entry by field search: ${id}, document ID: ${doc.id}`);
     } catch (error) {
       console.error("Error deleting raffle entry:", error);
       throw error;

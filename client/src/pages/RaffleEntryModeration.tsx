@@ -103,13 +103,14 @@ export default function RaffleEntryModeration() {
     return new Date(timestamp).toLocaleString();
   };
 
-  const handleDeleteEntry = (entry: { id: number; profileName: string; entryType: string }) => {
+  const handleDeleteEntry = (entry: { id: string; profileName: string; entryType: string }) => {
     setDeleteEntry(entry);
   };
 
   const confirmDelete = () => {
     if (deleteEntry) {
-      deleteEntryMutation.mutate(deleteEntry.id);
+      console.log("Deleting entry with ID:", deleteEntry.id, "type:", typeof deleteEntry.id);
+      deleteEntryMutation.mutate(deleteEntry.id.toString());
     }
   };
 

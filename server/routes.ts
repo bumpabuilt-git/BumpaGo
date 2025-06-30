@@ -3463,15 +3463,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/admin/raffle-entries/:entryId", requireAdmin, async (req, res) => {
     try {
       const { entryId } = req.params;
-      console.log("Deleting raffle entry with ID:", entryId);
+      console.log("=== DELETE RAFFLE ENTRY REQUEST ===");
+      console.log("Entry ID:", entryId);
+      console.log("Entry ID type:", typeof entryId);
       
       await storage.deleteRaffleEntry(entryId);
+      console.log("Delete operation completed successfully");
       
-      res.json({ success: true });
+      res.json({ success: true, message: "Raffle entry deleted successfully" });
       
     } catch (error: any) {
       console.error("Error deleting raffle entry:", error);
-      res.status(500).json({ message: "Failed to delete raffle entry" });
+      console.error("Error stack:", error?.stack);
+      res.status(500).json({ success: false, message: "Failed to delete raffle entry", error: error.message });
     }
   });
 
