@@ -3092,6 +3092,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Collection Validation API Routes
   // NOTE: More specific routes with parameters must come BEFORE general routes
   
+  // Delete raffle entry - MUST come before GET route to avoid conflicts
+  app.delete("/api/admin/raffle-entries/:entryId", requireAdmin, async (req, res) => {
+    try {
+      const { entryId } = req.params;
+      console.log("=== DELETE RAFFLE ENTRY REQUEST ===");
+      console.log("Entry ID:", entryId);
+      console.log("Entry ID type:", typeof entryId);
+      
+      await storage.deleteRaffleEntry(entryId);
+      console.log("Delete operation completed successfully");
+      
+      res.json({ success: true, message: "Raffle entry deleted successfully" });
+      
+    } catch (error: any) {
+      console.error("Error deleting raffle entry:", error);
+      console.error("Error stack:", error?.stack);
+      res.status(500).json({ success: false, message: "Failed to delete raffle entry", error: error.message });
+    }
+  });
+  
   // Get raffle entries for moderation (grouped by user email) - MOVED HERE to take precedence
   app.get("/api/admin/raffle-entries/:huntId", requireAdmin, async (req, res) => {
     try {
@@ -3459,25 +3479,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-  // Delete raffle entry
-  app.delete("/api/admin/raffle-entries/:entryId", requireAdmin, async (req, res) => {
-    try {
-      const { entryId } = req.params;
-      console.log("=== DELETE RAFFLE ENTRY REQUEST ===");
-      console.log("Entry ID:", entryId);
-      console.log("Entry ID type:", typeof entryId);
-      
-      await storage.deleteRaffleEntry(entryId);
-      console.log("Delete operation completed successfully");
-      
-      res.json({ success: true, message: "Raffle entry deleted successfully" });
-      
-    } catch (error: any) {
-      console.error("Error deleting raffle entry:", error);
-      console.error("Error stack:", error?.stack);
-      res.status(500).json({ success: false, message: "Failed to delete raffle entry", error: error.message });
-    }
-  });
+
 
   app.get("/api/admin/grand-prize-eligibility/:huntId", requireAdmin, async (req, res) => {
     try {
