@@ -525,17 +525,18 @@ export default function CollectionConfirmationModal({
     
     // Check if hunt has ended (if endDate exists)
     if (itemHunt.endDate) {
+      // Use the 11:59 PM ET logic from dateUtils
       if (!isDateInFuture(itemHunt.endDate)) {
         const endDate = getEndOfDayET(itemHunt.endDate);
         return {
           isValid: false,
           message: "Collection Ended",
-          description: `This collection ended on ${endDate.toLocaleDateString('en-US', { 
+          description: `This collection ended on ${endDate?.toLocaleDateString('en-US', { 
             timeZone: 'America/New_York',
             month: 'long', 
             day: 'numeric', 
             year: 'numeric' 
-          })}`
+          }) || 'Unknown date'}`
         };
       }
     }

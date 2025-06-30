@@ -27,6 +27,76 @@ let emailJobScheduler: NodeJS.Timeout | null = null;
 // Scheduled item release scheduler - runs every minute during testing
 let itemReleaseScheduler: NodeJS.Timeout | null = null;
 
+// Utility function for Eastern Time hunt date validation
+function getEndOfDayET(date: string | Date): Date | null {
+  if (!date) return null;
+  
+  try {
+    let targetDate: Date;
+    
+    // Handle different date formats
+    if (typeof date === 'string') {
+      if (date.includes('T')) {
+        // ISO string format
+        targetDate = new Date(date);
+      } else {
+        // Simple date format like "2025-06-30"
+        const [year, month, day] = date.split('-');
+        targetDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+      }
+    } else {
+      targetDate = new Date(date);
+    }
+    
+    if (isNaN(targetDate.getTime())) {
+      return null;
+    }
+    
+    // Set to end of day (11:59:59 PM) in Eastern Time
+    const year = targetDate.getFullYear();
+    const month = targetDate.getMonth();
+    const day = targetDate.getDate();
+    
+    // Create end of day in local time, then convert to UTC for comparison
+    const endOfDay = new Date(year, month, day, 23, 59, 59, 999);
+    
+    // Get the timezone offset for Eastern Time on this date
+    const easternDate = new Date(endOfDay.toLocaleString("en-US", {timeZone: "America/New_York"}));
+    const utcDate = new Date(endOfDay.toLocaleString("en-US", {timeZone: "UTC"}));
+    const offset = utcDate.getTime() - easternDate.getTime();
+    
+    // Apply the offset to get the correct UTC time for 11:59 PM ET
+    return new Date(endOfDay.getTime() + offset);
+  } catch (error) {
+    console.error("Error calculating end of day ET:", error);
+    return null;
+  }
+}
+
+function isHuntActive(hunt: any): boolean {
+  if (!hunt) return false;
+  
+  const now = new Date();
+  
+  // Check if hunt has started
+  if (hunt.startDate) {
+    const startDate = new Date(hunt.startDate);
+    if (now < startDate) {
+      return false;
+    }
+  }
+  
+  // Check if hunt has ended using 11:59 PM ET logic
+  if (hunt.endDate) {
+    const endOfDayET = getEndOfDayET(hunt.endDate);
+    if (endOfDayET && now > endOfDayET) {
+      return false;
+    }
+  }
+  
+  return true;
+}
+
 // Scheduled item release function
 async function processScheduledItemReleases() {
   try {
@@ -1221,12 +1291,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Check if hunt has ended (if endDate exists)
+      // Check if hunt has ended using 11:59 PM ET logic
       if (hunt.endDate) {
-        const endDate = new Date(hunt.endDate);
-        if (now > endDate) {
+        const endOfDayET = getEndOfDayET(hunt.endDate);
+        if (endOfDayET && now > endOfDayET) {
           return res.status(400).json({ 
-            message: `This collection has ended. It was available until ${endDate.toLocaleDateString()}.`,
+            message: `This collection has ended. It was available until 11:59 PM ET on ${new Date(hunt.endDate).toLocaleDateString()}.`,
             error: "HUNT_ENDED"
           });
         }
@@ -1361,13 +1431,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Check if hunt has ended (if endDate exists)
+      // Check if hunt has ended using 11:59 PM ET logic
       if (hunt.endDate) {
-        const endDate = new Date(hunt.endDate);
-        if (now > endDate) {
-          console.log("Hunt has ended:", hunt.name, "ended:", endDate);
+        const endOfDayET = getEndOfDayET(hunt.endDate);
+        if (endOfDayET && now > endOfDayET) {
+          console.log("Hunt has ended:", hunt.name, "ended at 11:59 PM ET on:", hunt.endDate);
           return res.status(400).json({ 
-            message: `This collection has ended. It was available until ${endDate.toLocaleDateString()}.`,
+            message: `This collection has ended. It was available until 11:59 PM ET on ${new Date(hunt.endDate).toLocaleDateString()}.`,
             error: "HUNT_ENDED"
           });
         }
