@@ -3090,6 +3090,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Collection Validation API Routes
+  // NOTE: More specific routes with parameters must come BEFORE general routes
+  
+  // Get raffle entries for moderation (grouped by user email) - MOVED HERE to take precedence
+  app.get("/api/admin/raffle-entries/:huntId", requireAdmin, async (req, res) => {
+    try {
+      const { huntId } = req.params;
+      console.log("=== RAFFLE ENTRIES MODERATION API CALLED ===");
+      console.log("Hunt ID from params:", huntId);
+      console.log("Full request URL:", req.url);
+      
+      // Get all raffle entries for this hunt
+      const raffleEntries = await storage.getRaffleEntriesByHunt(Number(huntId));
+      console.log("Found raffle entries for moderation:", raffleEntries.length);
+      
+      // Log specific Test 6 entries to debug issue
+      const test6Entries = raffleEntries.filter(entry => 
+        entry.profileFirstName === 'Test' && entry.profileLastName === '6'
+      );
+      console.log("Test 6 entries found in moderation:", test6Entries.length);
+      if (test6Entries.length > 0) {
+        console.log("Test 6 entry details:", test6Entries[0]);
+      }
+      
+      // Log all unique profile names to debug Test 6 issue
+      const uniqueProfiles = new Set();
+      raffleEntries.forEach(entry => {
+        const profileName = `${entry.profileFirstName || 'Unknown'} ${entry.profileLastName || 'Unknown'}`.trim();
+        uniqueProfiles.add(profileName);
+      });
+      console.log("Unique profiles in raffle entries:", Array.from(uniqueProfiles));
+      
+      if (raffleEntries.length === 0) {
+        console.log("No raffle entries found for hunt", huntId);
+        return res.json([]);
+      }
+      
+      // Group by userEmail since getRaffleEntriesByHunt already includes user and profile data
+      const userGroups = new Map();
+      
+      for (const entry of raffleEntries) {
+        try {
+          console.log("Processing raffle entry:", {
+            id: entry.id,
+            userEmail: entry.userEmail,
+            profileFirstName: entry.profileFirstName,
+            profileLastName: entry.profileLastName,
+            entryType: entry.entryType
+          });
+          
+          // Don't skip entries without userEmail - show them with placeholder
+          const userEmail = entry.userEmail || 'Unknown Email';
+          
+          if (!userGroups.has(userEmail)) {
+            userGroups.set(userEmail, {
+              userEmail: userEmail,
+              userId: entry.userId || 0,
+              entries: []
+            });
+          }
+          
+          // Add the entry to the user group
+          userGroups.get(userEmail).entries.push({
+            id: entry.id,
+            profileId: entry.profileId,
+            profileName: `${entry.profileFirstName || ''} ${entry.profileLastName || ''}`.trim() || 'Unknown Profile',
+            entryType: entry.entryType,
+            validated: entry.validated,
+            timestamp: entry.submittedAt || entry.timestamp
+          });
+        } catch (error: any) {
+          console.error("Error processing raffle entry:", entry.id, error.message);
+          // Continue processing other entries
+          continue;
+        }
+      }
+      
+      // Convert map to array and sort by email
+      const groupedEntries = Array.from(userGroups.values())
+        .sort((a, b) => a.userEmail.localeCompare(b.userEmail));
+      
+      res.json(groupedEntries);
+      
+    } catch (error: any) {
+      console.error("Error getting raffle entries:", error);
+      res.status(500).json({ message: "Failed to get raffle entries" });
+    }
+  });
+
   app.get("/api/admin/raffle-entries", requireAdmin, async (req, res) => {
     try {
       const { huntId } = req.query;
@@ -3333,89 +3421,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get raffle entries for moderation (grouped by user email)
-  app.get("/api/admin/raffle-entries/:huntId", requireAdmin, async (req, res) => {
-    try {
-      const { huntId } = req.params;
-      console.log("Raffle entries moderation request for huntId:", huntId);
-      
-      // Get all raffle entries for this hunt
-      const raffleEntries = await storage.getRaffleEntriesByHunt(Number(huntId));
-      console.log("Found raffle entries for moderation:", raffleEntries.length);
-      
-      // Log specific Test 6 entries to debug issue
-      const test6Entries = raffleEntries.filter(entry => 
-        entry.profileFirstName === 'Test' && entry.profileLastName === '6'
-      );
-      console.log("Test 6 entries found in moderation:", test6Entries.length);
-      if (test6Entries.length > 0) {
-        console.log("Test 6 entry details:", test6Entries[0]);
-      }
-      
-      // Log all unique profile names to debug Test 6 issue
-      const uniqueProfiles = new Set();
-      raffleEntries.forEach(entry => {
-        const profileName = `${entry.profileFirstName || 'Unknown'} ${entry.profileLastName || 'Unknown'}`.trim();
-        uniqueProfiles.add(profileName);
-      });
-      console.log("Unique profiles in raffle entries:", Array.from(uniqueProfiles));
-      
-      if (raffleEntries.length === 0) {
-        console.log("No raffle entries found for hunt", huntId);
-        return res.json([]);
-      }
-      
-      // Group by userEmail since getRaffleEntriesByHunt already includes user and profile data
-      const userGroups = new Map();
-      
-      for (const entry of raffleEntries) {
-        try {
-          console.log("Processing raffle entry:", {
-            id: entry.id,
-            userEmail: entry.userEmail,
-            profileFirstName: entry.profileFirstName,
-            profileLastName: entry.profileLastName,
-            entryType: entry.entryType
-          });
-          
-          // Don't skip entries without userEmail - show them with placeholder
-          const userEmail = entry.userEmail || 'Unknown Email';
-          
-          if (!userGroups.has(userEmail)) {
-            userGroups.set(userEmail, {
-              userEmail: userEmail,
-              userId: entry.userId || 0,
-              entries: []
-            });
-          }
-          
-          // Add the entry to the user group
-          userGroups.get(userEmail).entries.push({
-            id: entry.id,
-            profileId: entry.profileId,
-            profileName: `${entry.profileFirstName || ''} ${entry.profileLastName || ''}`.trim() || 'Unknown Profile',
-            entryType: entry.entryType,
-            validated: entry.validated,
-            timestamp: entry.submittedAt || entry.timestamp
-          });
-        } catch (error: any) {
-          console.error("Error processing raffle entry:", entry.id, error.message);
-          // Continue processing other entries
-          continue;
-        }
-      }
-      
-      // Convert map to array and sort by email
-      const groupedEntries = Array.from(userGroups.values())
-        .sort((a, b) => a.userEmail.localeCompare(b.userEmail));
-      
-      res.json(groupedEntries);
-      
-    } catch (error: any) {
-      console.error("Error getting raffle entries:", error);
-      res.status(500).json({ message: "Failed to get raffle entries" });
-    }
-  });
+
 
   // Delete raffle entry
   app.delete("/api/admin/raffle-entries/:entryId", requireAdmin, async (req, res) => {
