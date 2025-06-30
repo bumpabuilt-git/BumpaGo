@@ -130,59 +130,36 @@ export default function RaffleEntryModeration() {
             <p className="text-gray-600">Manage raffle entries by collection</p>
           </div>
 
-          {/* Hunt Selection and Search */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Ticket className="w-5 h-5" />
-                  Select Collection
-                </CardTitle>
-                <CardDescription>
-                  Choose a collection to view and moderate its raffle entries
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Select
-                  value={selectedHuntId}
-                  onValueChange={setSelectedHuntId}
-                  disabled={huntsLoading}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder={huntsLoading ? "Loading collections..." : "Select a collection"} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {hunts && Array.isArray(hunts) && hunts.map((hunt: any) => (
-                      <SelectItem key={hunt.id} value={hunt.id.toString()}>
-                        {hunt.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Search className="w-5 h-5" />
-                  Search Entries
-                </CardTitle>
-                <CardDescription>
-                  Filter entries by email or participant name
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Input
-                  type="text"
-                  placeholder="Search by email or name..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full"
-                />
-              </CardContent>
-            </Card>
-          </div>
+          {/* Hunt Selection */}
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Ticket className="w-5 h-5" />
+                Select Collection
+              </CardTitle>
+              <CardDescription>
+                Choose a collection to view and moderate its raffle entries
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Select
+                value={selectedHuntId}
+                onValueChange={setSelectedHuntId}
+                disabled={huntsLoading}
+              >
+                <SelectTrigger className="w-full max-w-md">
+                  <SelectValue placeholder={huntsLoading ? "Loading collections..." : "Select a collection"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {hunts && Array.isArray(hunts) && hunts.map((hunt: any) => (
+                    <SelectItem key={hunt.id} value={hunt.id.toString()}>
+                      {hunt.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </CardContent>
+          </Card>
 
       {/* Raffle Entries */}
       {selectedHuntId && (
@@ -202,9 +179,30 @@ export default function RaffleEntryModeration() {
                 <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-4"></div>
                 <p>Loading raffle entries...</p>
               </div>
-            ) : filteredEntries && Array.isArray(filteredEntries) && filteredEntries.length > 0 ? (
-              <div className="space-y-6">
-                {filteredEntries.map((group: GroupedEntry) => (
+            ) : raffleEntries && Array.isArray(raffleEntries) && raffleEntries.length > 0 ? (
+              <>
+                {/* Search Bar */}
+                <div className="mb-6">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                    <Input
+                      type="text"
+                      placeholder="Search by email or participant name..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-10 w-full max-w-md"
+                    />
+                  </div>
+                  {searchTerm && (
+                    <p className="text-sm text-gray-500 mt-2">
+                      {filteredEntries?.length || 0} of {raffleEntries.length} entries shown
+                    </p>
+                  )}
+                </div>
+                
+                {filteredEntries && Array.isArray(filteredEntries) && filteredEntries.length > 0 ? (
+                  <div className="space-y-6">
+                    {filteredEntries.map((group: GroupedEntry) => (
                   <div key={group.userEmail} className="border rounded-lg p-4">
                     <div className="flex items-center gap-2 mb-3">
                       <Users className="h-4 w-4 text-blue-600" />
@@ -253,8 +251,15 @@ export default function RaffleEntryModeration() {
                       ))}
                     </div>
                   </div>
-                ))}
-              </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Ticket className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <p className="text-gray-500">No matching entries found</p>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="text-center py-8">
                 <Ticket className="h-12 w-12 text-gray-400 mx-auto mb-4" />
