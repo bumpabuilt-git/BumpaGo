@@ -53,7 +53,16 @@ export default function GrandPrizeSelection() {
     finalWinner: null as any,
     timestamp: 0
   });
+  const [animationTick, setAnimationTick] = useState(0); // Force re-renders
+  const [displayName, setDisplayName] = useState(""); // Separate state for display
   const { toast } = useToast();
+
+  // Sync displayName with winnerAnimation.currentName to force re-renders
+  useEffect(() => {
+    if (winnerAnimation.isRunning && winnerAnimation.currentName) {
+      setDisplayName(winnerAnimation.currentName);
+    }
+  }, [winnerAnimation.currentName, winnerAnimation.timestamp]);
 
   // Fetch hunts for the dropdown
   const { data: hunts, isLoading: huntsLoading } = useQuery({
@@ -205,6 +214,9 @@ export default function GrandPrizeSelection() {
         finalWinner: null,
         timestamp: Date.now()
       });
+      
+      // Force component re-render
+      setAnimationTick(prev => prev + 1);
       
       setTimeout(animate, currentSpeed);
     };
@@ -397,14 +409,17 @@ export default function GrandPrizeSelection() {
               <CardContent>
                 {/* Winner Animation Display */}
                 {winnerAnimation.isRunning && (
-                  <div key={`animation-${winnerAnimation.currentName}`} className="mb-6 p-8 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg border-2 border-yellow-300">
+                  <div key={`animation-${animationTick}`} className="mb-6 p-8 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg border-2 border-yellow-300">
                     <div className="text-center">
                       <h3 className="text-2xl font-bold text-yellow-800 mb-4">Selecting Winner...</h3>
-                      <div key={winnerAnimation.currentName} className="text-4xl font-bold text-yellow-900 min-h-[3rem] flex items-center justify-center animate-pulse">
-                        {winnerAnimation.currentName}
+                      <div key={`name-${animationTick}`} className="text-4xl font-bold text-yellow-900 min-h-[3rem] flex items-center justify-center animate-pulse bg-white rounded p-2 shadow-md">
+                        {displayName || winnerAnimation.currentName || "Loading..."}
                       </div>
                       <div className="mt-4">
                         <div className="animate-spin h-8 w-8 border-4 border-yellow-600 border-t-transparent rounded-full mx-auto"></div>
+                      </div>
+                      <div className="mt-2 text-sm text-yellow-700">
+                        Animation tick: {animationTick}
                       </div>
                     </div>
                   </div>
