@@ -696,26 +696,37 @@ export default function NewDashboard() {
         </div>
       )}
 
-      {/* Grand Prize Winner Banner */}
-      {currentHunt && currentHunt.hasGrandPrize && grandPrizeWinner && grandPrizeWinner.length > 0 && (
-        <div className="bg-gradient-to-r from-yellow-100 via-yellow-50 to-orange-100 border-2 border-yellow-300 rounded-lg mx-4 mb-4 p-4 shadow-lg">
-          <div className="flex items-center justify-center gap-3">
-            <Trophy className="h-8 w-8 text-yellow-600" />
-            <div className="text-center">
-              <h3 className="text-xl font-bold text-yellow-800 mb-1">
-                🎉 Grand Prize Winner Selected! 🎉
-              </h3>
-              <p className="text-lg text-yellow-700">
-                Congratulations to <span className="font-bold">{grandPrizeWinner[0].profileFirstName} {grandPrizeWinner[0].profileLastName}</span>!
-              </p>
-              <p className="text-sm text-yellow-600 mt-1">
-                Winner selected from {grandPrizeWinner[0].totalEligibleEntries} eligible raffle entries
-              </p>
+      {/* Grand Prize Winner Banner - Only show for the winning user */}
+      {(() => {
+        if (!currentHunt || !currentHunt.hasGrandPrize || !grandPrizeWinner || !grandPrizeWinner.length || !profiles) {
+          return null;
+        }
+        
+        const winner = grandPrizeWinner[0];
+        // Check if any of the current user's profiles is the winner
+        const isWinnerUser = profiles.some((profile: any) => profile.id === winner.profileId);
+        
+        if (!isWinnerUser) {
+          return null;
+        }
+        
+        return (
+          <div className="bg-gradient-to-r from-yellow-100 via-yellow-50 to-orange-100 border-2 border-yellow-300 rounded-lg mx-4 mb-4 p-4 shadow-lg">
+            <div className="flex items-center justify-center gap-3">
+              <Trophy className="h-8 w-8 text-yellow-600" />
+              <div className="text-center">
+                <p className="text-xl font-bold text-yellow-800 mb-1">
+                  🎉 {winner.profileFirstName} {winner.profileLastName} Won the Grand Prize! 🎉
+                </p>
+                <p className="text-sm text-yellow-600 mt-1">
+                  {currentHunt.grandPrizeDescription || "Grand Prize details coming soon!"}
+                </p>
+              </div>
+              <Trophy className="h-8 w-8 text-yellow-600" />
             </div>
-            <Trophy className="h-8 w-8 text-yellow-600" />
           </div>
-        </div>
-      )}
+        );
+      })()}
       
       {/* Navigation Tabs */}
       <Tabs defaultValue="items" className="w-full">
