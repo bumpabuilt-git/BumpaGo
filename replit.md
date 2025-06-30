@@ -148,6 +148,7 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
   - Fixed Scoop & Seek "Ongoing Collection" display issue through improved frontend logic
 - June 30, 2025: Fixed collection validation admin screen duplicate profile display issue
   - Updated filtering logic to check only collection completion raffle entries instead of all raffle entry types
+  - Added deduplication logic to ensure each profile appears only once even with multiple completion entries
   - Profiles with referral bonus entries no longer incorrectly appear as duplicates
   - Each profile now displays only once in validation screen regardless of other raffle entry types
 - June 21, 2025: Enhanced admin item management page layout and fixed exclusive item badge display

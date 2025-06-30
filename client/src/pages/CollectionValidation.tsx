@@ -202,6 +202,7 @@ export default function CollectionValidation() {
   const completedProfiles = getCompletedProfiles();
 
   // Filter entries to show only collection completion entries for the selected hunt
+  // Group by profileId to avoid duplicates from multiple entry types
   const collectionEntries = Array.isArray(raffleEntries) 
     ? raffleEntries.filter((entry: RaffleEntry) => 
         entry.entryType === 'collection_complete' && 
@@ -210,18 +211,35 @@ export default function CollectionValidation() {
       ) 
     : [];
 
+  // Remove duplicate profiles - keep only the most recent collection completion entry per profile
+  const uniqueCollectionEntries = collectionEntries.reduce((acc: RaffleEntry[], current: RaffleEntry) => {
+    const existingIndex = acc.findIndex(entry => entry.profileId === current.profileId);
+    if (existingIndex === -1) {
+      acc.push(current);
+    } else {
+      // Keep the more recent entry
+      const currentTime = new Date(current.submittedAt).getTime();
+      const existingTime = new Date(acc[existingIndex].submittedAt).getTime();
+      if (currentTime > existingTime) {
+        acc[existingIndex] = current;
+      }
+    }
+    return acc;
+  }, []);
+
   // Debug logging
   console.log("Collection Validation - DEBUG: raffleEntries array:", Array.isArray(raffleEntries) ? raffleEntries : "Not an array");
   console.log("Collection Validation - DEBUG: selectedHuntId:", selectedHuntId);
   console.log("Collection Validation - DEBUG: collectionEntries found:", collectionEntries.length);
+  console.log("Collection Validation - DEBUG: uniqueCollectionEntries found:", uniqueCollectionEntries.length);
   if (Array.isArray(raffleEntries) && raffleEntries.length > 0) {
     console.log("Collection Validation - DEBUG: sample raffle entry structure:", raffleEntries[0]);
   }
 
   // Combine completed profiles with existing raffle entries
   const allCompletions = [
-    // Existing raffle entries
-    ...collectionEntries.map((entry: RaffleEntry) => ({
+    // Existing raffle entries (deduplicated by profile)
+    ...uniqueCollectionEntries.map((entry: RaffleEntry) => ({
       type: 'raffle_entry' as const,
       entry,
       profileId: entry.profileId,
@@ -230,7 +248,7 @@ export default function CollectionValidation() {
     })),
     // Completed profiles without raffle entries
     ...completedProfiles
-      .filter((cp) => !collectionEntries.some((entry: RaffleEntry) => entry.profileId === cp.profileId))
+      .filter((cp) => !uniqueCollectionEntries.some((entry: RaffleEntry) => entry.profileId === cp.profileId))
       .map((cp) => ({
         type: 'completed_profile' as const,
         profile: cp.profile,
