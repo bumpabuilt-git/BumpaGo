@@ -3117,6 +3117,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
+      // Get the profile to find the userId
+      const profiles = await storage.getAllProfiles();
+      const profile = profiles.find(p => p.id === Number(profileId));
+      
+      if (!profile) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Profile not found" 
+        });
+      }
+      
       // Check if entry already exists for this profile and hunt with same entry type
       const existingEntries = await storage.getRaffleEntriesByHunt(Number(huntId));
       const existingEntry = existingEntries.find(entry => 
@@ -3135,6 +3146,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const newEntry = await storage.createRaffleEntry({
         profileId: Number(profileId),
         huntId: Number(huntId),
+        userId: profile.userId,
         entryType,
         validated: validated === true
       });

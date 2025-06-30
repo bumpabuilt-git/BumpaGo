@@ -236,18 +236,27 @@ export default function CollectionValidation() {
       ) 
     : [];
 
-  // Remove duplicate profiles - keep only the most recent collection completion entry per profile
+  // Remove duplicate profiles - prioritize unvalidated entries for admin action
   const uniqueCollectionEntries = collectionEntries.reduce((acc: RaffleEntry[], current: RaffleEntry) => {
     const existingIndex = acc.findIndex(entry => entry.profileId === current.profileId);
     if (existingIndex === -1) {
       acc.push(current);
     } else {
-      // Keep the more recent entry
-      const currentTime = new Date(current.submittedAt).getTime();
-      const existingTime = new Date(acc[existingIndex].submittedAt).getTime();
-      if (currentTime > existingTime) {
+      const existing = acc[existingIndex];
+      // Priority: Show unvalidated entries first (they need admin action)
+      // If current is unvalidated and existing is validated, replace with current
+      // If both have same validation status, keep the more recent one
+      if (!current.validated && existing.validated) {
         acc[existingIndex] = current;
+      } else if (current.validated === existing.validated) {
+        // Same validation status, keep more recent
+        const currentTime = new Date(current.submittedAt).getTime();
+        const existingTime = new Date(existing.submittedAt).getTime();
+        if (currentTime > existingTime) {
+          acc[existingIndex] = current;
+        }
       }
+      // If current is validated and existing is unvalidated, keep existing (unvalidated)
     }
     return acc;
   }, []);
