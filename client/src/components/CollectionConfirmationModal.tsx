@@ -14,6 +14,7 @@ import bumpaBuiltLogo from "@assets/bumpa built toolbox only.png";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import ManageHunters from "@/components/ManageHunters";
+import { getEndOfDayET } from "@/lib/dateUtils";
 
 // Countdown component for scheduled items
 function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any }) {
@@ -509,14 +510,11 @@ export default function CollectionConfirmationModal({
     if (itemHunt.startDate) {
       const startDate = new Date(itemHunt.startDate);
       if (now < startDate) {
-        // Format the UTC date as if it were a local date to display correctly
-        const utcDateString = startDate.toISOString().split('T')[0]; // Get YYYY-MM-DD
-        const displayDate = new Date(utcDateString + 'T12:00:00'); // Add noon time to avoid timezone issues
-        
         return {
           isValid: false,
           message: "Collection Not Started",
-          description: `This collection begins on ${displayDate.toLocaleDateString('en-US', { 
+          description: `This collection begins on ${startDate.toLocaleDateString('en-US', { 
+            timeZone: 'America/New_York',
             month: 'long', 
             day: 'numeric', 
             year: 'numeric' 
@@ -527,16 +525,13 @@ export default function CollectionConfirmationModal({
     
     // Check if hunt has ended (if endDate exists)
     if (itemHunt.endDate) {
-      const endDate = new Date(itemHunt.endDate);
+      const endDate = getEndOfDayET(itemHunt.endDate);
       if (now > endDate) {
-        // Format the UTC date as if it were a local date to display correctly
-        const utcDateString = endDate.toISOString().split('T')[0]; // Get YYYY-MM-DD
-        const displayDate = new Date(utcDateString + 'T12:00:00'); // Add noon time to avoid timezone issues
-        
         return {
           isValid: false,
           message: "Collection Ended",
-          description: `This collection ended on ${displayDate.toLocaleDateString('en-US', { 
+          description: `This collection ended on ${endDate.toLocaleDateString('en-US', { 
+            timeZone: 'America/New_York',
             month: 'long', 
             day: 'numeric', 
             year: 'numeric' 
