@@ -50,10 +50,8 @@ export default function RaffleEntryModeration() {
 
   // Delete raffle entry mutation
   const deleteEntryMutation = useMutation({
-    mutationFn: async (entryId: number) => {
-      return apiRequest(`/api/admin/raffle-entries/${entryId}`, {
-        method: "DELETE",
-      });
+    mutationFn: async (entryId: string) => {
+      return apiRequest(`/api/admin/raffle-entries/${entryId}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`] });

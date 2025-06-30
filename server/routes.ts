@@ -3406,8 +3406,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/admin/raffle-entries/:entryId", requireAdmin, async (req, res) => {
     try {
       const { entryId } = req.params;
+      console.log("Deleting raffle entry with ID:", entryId);
       
-      await storage.deleteRaffleEntry(Number(entryId));
+      await storage.deleteRaffleEntry(entryId);
       
       res.json({ success: true });
       

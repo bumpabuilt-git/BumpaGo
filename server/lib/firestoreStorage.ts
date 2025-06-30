@@ -1866,9 +1866,26 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
-  async deleteRaffleEntry(id: number): Promise<void> {
+  async deleteRaffleEntry(id: string | number): Promise<void> {
     try {
-      // Find the raffle entry by ID
+      console.log("Attempting to delete raffle entry with ID:", id, "type:", typeof id);
+      
+      // Try deleting by document ID first (for string IDs)
+      if (typeof id === 'string') {
+        try {
+          const docRef = collections.raffleEntries.doc(id);
+          const doc = await docRef.get();
+          if (doc.exists) {
+            await docRef.delete();
+            console.log(`Deleted raffle entry by document ID: ${id}`);
+            return;
+          }
+        } catch (error) {
+          console.log("Failed to delete by document ID, trying by field search");
+        }
+      }
+      
+      // Fall back to finding by ID field
       const raffleEntriesSnapshot = await collections.raffleEntries
         .where('id', '==', id)
         .get();
@@ -1881,7 +1898,7 @@ export class FirestoreStorage implements IStorage {
       const doc = raffleEntriesSnapshot.docs[0];
       await doc.ref.delete();
       
-      console.log(`Deleted raffle entry ${id}`);
+      console.log(`Deleted raffle entry by field search: ${id}`);
     } catch (error) {
       console.error("Error deleting raffle entry:", error);
       throw error;
