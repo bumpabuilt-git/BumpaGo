@@ -3337,9 +3337,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/admin/raffle-entries/:huntId", requireAdmin, async (req, res) => {
     try {
       const { huntId } = req.params;
+      console.log("Raffle entries moderation request for huntId:", huntId);
       
       // Get all raffle entries for this hunt
       const raffleEntries = await storage.getRaffleEntriesByHunt(Number(huntId));
+      console.log("Found raffle entries for moderation:", raffleEntries.length);
+      
+      if (raffleEntries.length === 0) {
+        console.log("No raffle entries found for hunt", huntId);
+        return res.json([]);
+      }
       
       // Group by userId to get user information
       const userGroups = new Map();
