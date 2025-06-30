@@ -230,7 +230,7 @@ export default function CollectionValidation() {
     })),
     // Completed profiles without raffle entries
     ...completedProfiles
-      .filter((cp) => !Array.isArray(raffleEntries) || !raffleEntries.some((entry: RaffleEntry) => entry.profileId === cp.profileId))
+      .filter((cp) => !collectionEntries.some((entry: RaffleEntry) => entry.profileId === cp.profileId))
       .map((cp) => ({
         type: 'completed_profile' as const,
         profile: cp.profile,
