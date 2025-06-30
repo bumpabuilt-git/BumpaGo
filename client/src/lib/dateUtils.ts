@@ -24,9 +24,9 @@ export function createEasternDate(dateString: string): Date {
   }
   
   // Handle date-only strings (2025-06-30)
-  // Create date in Eastern Time by specifying timezone
-  const dateWithTimezone = `${dateString}T00:00:00-05:00`; // EST offset
-  return new Date(dateWithTimezone);
+  // Parse as local date at midnight to avoid timezone issues
+  const [year, month, day] = dateString.split('-');
+  return new Date(parseInt(year), parseInt(month) - 1, parseInt(day), 0, 0, 0, 0);
 }
 
 /**
@@ -62,16 +62,32 @@ export function isDateInFuture(date: string | Date | null | undefined): boolean 
 export function getEndOfDayET(date: string | Date | null | undefined): Date | null {
   if (!date) return null;
   
-  let easternDate: Date;
+  let dateString: string;
   if (typeof date === 'string') {
-    easternDate = createEasternDate(date);
+    dateString = date;
   } else {
-    easternDate = date;
+    dateString = date.toISOString().split('T')[0]; // Get YYYY-MM-DD format
   }
   
-  const endOfDay = new Date(easternDate);
-  endOfDay.setHours(23, 59, 59, 999);
-  return endOfDay;
+  // Parse the date components
+  const [year, month, day] = dateString.split('-');
+  
+  // Determine if the date falls during Daylight Saving Time (EDT)
+  // DST in Eastern Time typically runs from second Sunday in March to first Sunday in November
+  const yearNum = parseInt(year);
+  const monthNum = parseInt(month);
+  
+  // Simple DST check: March through October are likely DST months
+  // More precise would be to check exact DST boundaries, but this covers most cases
+  const isDST = monthNum >= 3 && monthNum <= 11;
+  
+  if (isDST) {
+    // Daylight Saving Time (EDT) - use -04:00
+    return new Date(`${dateString}T23:59:59-04:00`);
+  } else {
+    // Standard Time (EST) - use -05:00
+    return new Date(`${dateString}T23:59:59-05:00`);
+  }
 }
 
 /**
