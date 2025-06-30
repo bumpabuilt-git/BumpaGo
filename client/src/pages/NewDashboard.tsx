@@ -15,6 +15,7 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { parseMarkdownLinks } from "@/lib/markdownUtils";
 import { useAuth } from "@/contexts/AuthContext";
+import { getEndOfDayET, isHuntActive, getDaysRemaining } from "@/lib/dateUtils";
 
 export default function NewDashboard() {
   const [location, setLocation] = useLocation();
@@ -544,9 +545,9 @@ export default function NewDashboard() {
               
               // Handle hunts with only start date or only end date
               if (!currentHunt.startDate && currentHunt.endDate) {
-                const endDate = new Date(currentHunt.endDate);
+                const endDate = getEndOfDayET(currentHunt.endDate);
                 if (endDate > now) {
-                  const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                  const daysLeft = getDaysRemaining(currentHunt.endDate);
                   if (daysLeft === 1) {
                     return "Last day to collect!";
                   } else {
@@ -578,7 +579,7 @@ export default function NewDashboard() {
               
               // Handle hunts with both start and end dates
               const startDate = new Date(currentHunt.startDate);
-              const endDate = new Date(currentHunt.endDate);
+              const endDate = getEndOfDayET(currentHunt.endDate);
 
               if (startDate > now) {
                 // Not started yet
@@ -590,7 +591,7 @@ export default function NewDashboard() {
                 })}`;
               } else if (endDate > now) {
                 // Active - show days left
-                const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                const daysLeft = getDaysRemaining(currentHunt.endDate);
                 if (daysLeft === 1) {
                   return "Last day to collect!";
                 } else {
@@ -719,7 +720,7 @@ export default function NewDashboard() {
           // If hunt has no end date, it's an ongoing collection
           if (!hunt.endDate) return hunt.isActive && hunt.id !== currentHuntId;
           
-          const endDate = new Date(hunt.endDate);
+          const endDate = getEndOfDayET(hunt.endDate);
           return hunt.isActive && endDate > now && hunt.id !== currentHuntId;
         }) || [];
         
