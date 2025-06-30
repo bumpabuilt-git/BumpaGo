@@ -43,6 +43,17 @@ export default function RaffleEntryModeration() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Fetch hunts for the dropdown
+  const { data: hunts, isLoading: huntsLoading } = useQuery({
+    queryKey: ['/api/admin/hunts'],
+  });
+
+  // Fetch raffle entries for selected hunt
+  const { data: raffleEntries, isLoading: entriesLoading } = useQuery({
+    queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`],
+    enabled: !!selectedHuntId,
+  });
+
   // Filter raffle entries based on search term
   const filteredEntries = useMemo(() => {
     if (!raffleEntries || !searchTerm.trim()) return raffleEntries;
@@ -54,17 +65,6 @@ export default function RaffleEntryModeration() {
       )
     );
   }, [raffleEntries, searchTerm]);
-
-  // Fetch hunts for the dropdown
-  const { data: hunts, isLoading: huntsLoading } = useQuery({
-    queryKey: ['/api/admin/hunts'],
-  });
-
-  // Fetch raffle entries for selected hunt
-  const { data: raffleEntries, isLoading: entriesLoading } = useQuery({
-    queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`],
-    enabled: !!selectedHuntId,
-  });
 
   // Delete raffle entry mutation
   const deleteEntryMutation = useMutation({
@@ -114,39 +114,75 @@ export default function RaffleEntryModeration() {
   };
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold mb-2">Raffle Entry Moderation</h1>
-        <p className="text-gray-600">Manage raffle entries by collection</p>
-      </div>
+    <AdminRoute>
+      <Layout>
+        <div className="container mx-auto p-6">
+          <div className="mb-6">
+            <Button
+              variant="ghost"
+              onClick={() => setLocation("/admin")}
+              className="mb-4"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Admin
+            </Button>
+            <h1 className="text-3xl font-bold mb-2">Raffle Entry Moderation</h1>
+            <p className="text-gray-600">Manage raffle entries by collection</p>
+          </div>
 
-      {/* Hunt Selection */}
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle>Select Collection</CardTitle>
-          <CardDescription>
-            Choose a collection to view and moderate its raffle entries
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Select
-            value={selectedHuntId}
-            onValueChange={setSelectedHuntId}
-            disabled={huntsLoading}
-          >
-            <SelectTrigger className="w-full max-w-md">
-              <SelectValue placeholder={huntsLoading ? "Loading collections..." : "Select a collection"} />
-            </SelectTrigger>
-            <SelectContent>
-              {hunts && Array.isArray(hunts) && hunts.map((hunt: any) => (
-                <SelectItem key={hunt.id} value={hunt.id.toString()}>
-                  {hunt.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </CardContent>
-      </Card>
+          {/* Hunt Selection and Search */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Ticket className="w-5 h-5" />
+                  Select Collection
+                </CardTitle>
+                <CardDescription>
+                  Choose a collection to view and moderate its raffle entries
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Select
+                  value={selectedHuntId}
+                  onValueChange={setSelectedHuntId}
+                  disabled={huntsLoading}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder={huntsLoading ? "Loading collections..." : "Select a collection"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {hunts && Array.isArray(hunts) && hunts.map((hunt: any) => (
+                      <SelectItem key={hunt.id} value={hunt.id.toString()}>
+                        {hunt.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Search className="w-5 h-5" />
+                  Search Entries
+                </CardTitle>
+                <CardDescription>
+                  Filter entries by email or participant name
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Input
+                  type="text"
+                  placeholder="Search by email or name..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full"
+                />
+              </CardContent>
+            </Card>
+          </div>
 
       {/* Raffle Entries */}
       {selectedHuntId && (
@@ -166,9 +202,9 @@ export default function RaffleEntryModeration() {
                 <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-4"></div>
                 <p>Loading raffle entries...</p>
               </div>
-            ) : raffleEntries && Array.isArray(raffleEntries) && raffleEntries.length > 0 ? (
+            ) : filteredEntries && Array.isArray(filteredEntries) && filteredEntries.length > 0 ? (
               <div className="space-y-6">
-                {raffleEntries.map((group: GroupedEntry) => (
+                {filteredEntries.map((group: GroupedEntry) => (
                   <div key={group.userEmail} className="border rounded-lg p-4">
                     <div className="flex items-center gap-2 mb-3">
                       <Users className="h-4 w-4 text-blue-600" />
@@ -267,6 +303,8 @@ export default function RaffleEntryModeration() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+        </div>
+      </Layout>
+    </AdminRoute>
   );
 }
