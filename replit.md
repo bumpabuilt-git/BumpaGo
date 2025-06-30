@@ -136,6 +136,7 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
   - Fixed "Invalid Date" error in countdown banner by improving date string parsing
   - Added proper EDT/EST detection for accurate seasonal timezone calculations
   - Applied consistent 11:59 PM ET logic to "Other Active Collections" and "Past Collections" sections
+  - Fixed collection card text at bottom showing "Ends in X days" and "Ended on" dates to use Eastern Time logic
   - Scoop & Seek collection now correctly shows as active in all sections until end of June 29, 2025
   - Updated getEndOfDayET function to handle both simple dates ("2025-06-29") and ISO strings ("2025-06-29T00:00:00.000Z")
   - Added comprehensive error handling and validation for date processing

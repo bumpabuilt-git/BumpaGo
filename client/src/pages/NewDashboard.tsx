@@ -799,18 +799,19 @@ export default function NewDashboard() {
                           
                           // Handle hunts with only end date
                           if (!hunt.startDate && hunt.endDate) {
-                            const endDate = new Date(hunt.endDate);
-                            if (endDate > now) {
-                              const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                            const endDateET = getEndOfDayET(hunt.endDate);
+                            if (endDateET && endDateET > now) {
+                              const daysLeft = Math.ceil((endDateET.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
                               return (
                                 <p className="text-xs text-green-600 font-medium">
                                   Ends in {daysLeft} day{daysLeft !== 1 ? 's' : ''}
                                 </p>
                               );
                             } else {
+                              const displayDate = new Date(hunt.endDate);
                               return (
                                 <p className="text-xs text-gray-500 font-medium">
-                                  Ended on {endDate.toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
+                                  Ended on {displayDate.toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
                                 </p>
                               );
                             }
@@ -837,7 +838,7 @@ export default function NewDashboard() {
                           
                           // Handle hunts with both start and end dates
                           const startDate = new Date(hunt.startDate);
-                          const endDate = new Date(hunt.endDate);
+                          const endDateET = getEndOfDayET(hunt.endDate);
                           
                           if (startDate > now) {
                             // Upcoming
@@ -847,19 +848,20 @@ export default function NewDashboard() {
                                 Starts in {daysUntilStart} day{daysUntilStart !== 1 ? 's' : ''}
                               </p>
                             );
-                          } else if (endDate > now) {
-                            // Active/Ongoing
-                            const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                          } else if (endDateET && endDateET > now) {
+                            // Active/Ongoing - use Eastern Time end-of-day logic
+                            const daysLeft = Math.ceil((endDateET.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
                             return (
                               <p className="text-xs text-green-600 font-medium">
                                 Ends in {daysLeft} day{daysLeft !== 1 ? 's' : ''}
                               </p>
                             );
                           } else {
-                            // Past
+                            // Past - display original date for consistency
+                            const displayDate = new Date(hunt.endDate);
                             return (
                               <p className="text-xs text-gray-500 font-medium">
-                                Ended on {endDate.toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
+                                Ended on {displayDate.toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
                               </p>
                             );
                           }
