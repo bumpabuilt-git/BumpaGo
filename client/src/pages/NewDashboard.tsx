@@ -715,12 +715,12 @@ export default function NewDashboard() {
         }
         
         return (
-          <div className="bg-gradient-to-r from-yellow-100 via-yellow-50 to-orange-100 border-2 border-yellow-300 rounded-lg mx-4 mb-4 p-4 shadow-lg">
+          <div className="bg-gradient-to-r from-yellow-100 via-yellow-50 to-orange-100 border-2 border-yellow-300 rounded-lg mx-4 mb-4 mt-4 p-4 shadow-lg">
             <div className="flex items-center justify-center gap-3">
               <Trophy className="h-8 w-8 text-yellow-600" />
               <div className="text-center">
                 <p className="text-xl font-bold text-yellow-800 mb-1">
-                  🎉 {winner.profileFirstName} {winner.profileLastName} Won the Grand Prize! 🎉
+                  {winner.profileFirstName} {winner.profileLastName} Won the Grand Prize!
                 </p>
                 <p className="text-sm text-yellow-600 mt-1">
                   {currentHunt.grandPrizeDescription || "Grand Prize details coming soon!"}
