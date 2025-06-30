@@ -106,38 +106,13 @@ export default function CollectionValidation() {
     },
   });
 
-  // Mutation to add raffle entry for completed profiles
-  const addRaffleEntryMutation = useMutation({
-    mutationFn: async (profileId: number) => {
-      return apiRequest('POST', '/api/hunt/complete', {
-        profileId: profileId,
-        huntId: parseInt(selectedHuntId)
-      });
-    },
-    onSuccess: () => {
-      toast({
-        title: "Raffle Entry Added",
-        description: "Collection completion entry has been added to the raffle.",
-      });
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries?huntId=${selectedHuntId}`] });
-    },
-    onError: (error) => {
-      toast({
-        title: "Failed to Add Entry",
-        description: "Failed to add raffle entry. Please try again.",
-        variant: "destructive",
-      });
-      console.error('Add raffle entry error:', error);
-    },
-  });
+
 
   const handleValidateEntry = (entryId: string) => {
     validateEntryMutation.mutate(entryId);
   };
 
-  const handleAddRaffleEntry = (profileId: number) => {
-    addRaffleEntryMutation.mutate(profileId);
-  };
+
 
   // Helper function to detect completed profiles
   const getCompletedProfiles = () => {
