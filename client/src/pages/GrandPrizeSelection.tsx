@@ -379,11 +379,16 @@ export default function GrandPrizeSelection() {
                     <h4 className="font-medium mb-3">Eligible Profiles:</h4>
                     <div className="space-y-2 max-h-32 overflow-y-auto">
                       {eligibilityData.profiles.map((profile) => (
-                        <div key={profile.profileId} className="flex justify-between items-center p-2 bg-white rounded border">
-                          <span className="font-medium">{profile.profileName}</span>
-                          <div className="flex items-center gap-2 text-sm text-gray-600">
-                            <Ticket className="h-4 w-4" />
-                            {profile.entryCount} {profile.entryCount === 1 ? 'entry' : 'entries'}
+                        <div key={profile.profileId} className="p-3 bg-white rounded border">
+                          <div className="flex justify-between items-start">
+                            <span className="font-medium">{profile.profileName}</span>
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <Ticket className="h-4 w-4" />
+                              {profile.entryCount} {profile.entryCount === 1 ? 'entry' : 'entries'}
+                            </div>
+                          </div>
+                          <div className="text-xs text-gray-500 mt-1">
+                            {profile.entryTypeDisplay}
                           </div>
                         </div>
                       ))}

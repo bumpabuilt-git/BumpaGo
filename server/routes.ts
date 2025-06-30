@@ -3365,10 +3365,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Get profile information
           const profile = await storage.getProfile(Number(profileId));
           if (profile) {
+            // Count entry types
+            const entryTypeCounts = entries.reduce((acc, entry) => {
+              acc[entry.entryType] = (acc[entry.entryType] || 0) + 1;
+              return acc;
+            }, {} as Record<string, number>);
+            
+            // Format entry types for display
+            const entryTypeDisplay = Object.entries(entryTypeCounts)
+              .map(([type, count]) => {
+                const displayType = type === 'collection_complete' ? 'Collection Complete' : 
+                                   type === 'referral_bonus' ? 'Referral' : type;
+                return `${count} - ${displayType}`;
+              })
+              .join(', ');
+            
             eligibleProfiles.push({
               profileId: Number(profileId),
               profileName: `${profile.firstName} ${profile.lastName}`,
               entryCount: entries.length,
+              entryTypeDisplay,
               entries: entries
             });
             eligibleEntries.push(...entries);
