@@ -1607,14 +1607,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Only create raffle entry if hunt has grand prize enabled
         let raffleEntry = null;
         if (targetHunt.hasGrandPrize) {
-          raffleEntry = await storage.createRaffleEntry({
-            huntId: targetHunt.id,
-            profileId,
-            userId: profile.userId,
-            entryType: "collection_complete",
-            validated: false,
-          });
-          console.log("Raffle entry created for completion - Grand prize enabled for hunt:", targetHunt.id);
+          // Check for existing raffle entry to prevent duplicates
+          const existingEntries = await storage.getRaffleEntriesByHunt(targetHunt.id);
+          const existingEntry = existingEntries.find(entry => 
+            entry.profileId === profileId && entry.entryType === "collection_complete"
+          );
+          
+          if (existingEntry) {
+            console.log("Raffle entry already exists for profile", profileId, "in hunt", targetHunt.id, "- skipping creation");
+            raffleEntry = existingEntry;
+          } else {
+            raffleEntry = await storage.createRaffleEntry({
+              huntId: targetHunt.id,
+              profileId,
+              userId: profile.userId,
+              entryType: "collection_complete",
+              validated: false,
+            });
+            console.log("Raffle entry created for completion - Grand prize enabled for hunt:", targetHunt.id);
+          }
         } else {
           console.log("Skipping raffle entry creation - Grand prize disabled for hunt:", targetHunt.id);
         }
