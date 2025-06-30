@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -148,6 +148,10 @@ export default function CollectionValidation() {
 
   const handleValidateEntry = (entryId: string) => {
     validateEntryMutation.mutate(entryId);
+  };
+
+  const handleAddRaffleEntry = (profileId: number, huntId: number) => {
+    addRaffleEntryMutation.mutate({ profileId, huntId });
   };
 
 
@@ -448,9 +452,18 @@ export default function CollectionValidation() {
                                     Completed: {new Date(completion.completedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
                                   </p>
                                 </div>
-                                <div className="text-sm text-gray-500 dark:text-gray-400">
-                                  Collection completed - validation managed through regular raffle entry process
-                                </div>
+                                <Button
+                                  onClick={() => handleAddRaffleEntry(completion.profileId, Number(selectedHuntId))}
+                                  disabled={addRaffleEntryMutation.isPending}
+                                  variant="outline"
+                                  className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
+                                >
+                                  {addRaffleEntryMutation.isPending ? (
+                                    "Adding..."
+                                  ) : (
+                                    "Add Raffle Entry"
+                                  )}
+                                </Button>
                               </div>
                             );
                           }

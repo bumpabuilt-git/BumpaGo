@@ -3103,6 +3103,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Collection Validation API Routes
   // NOTE: More specific routes with parameters must come BEFORE general routes
   
+  // Create raffle entry for completed profiles
+  app.post("/api/admin/raffle-entries", requireAdmin, async (req, res) => {
+    try {
+      const { profileId, huntId, entryType, validated } = req.body;
+      
+      console.log("Creating raffle entry:", { profileId, huntId, entryType, validated });
+      
+      if (!profileId || !huntId || !entryType) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Profile ID, Hunt ID, and Entry Type are required" 
+        });
+      }
+      
+      // Check if entry already exists for this profile and hunt with same entry type
+      const existingEntries = await storage.getRaffleEntriesByHunt(Number(huntId));
+      const existingEntry = existingEntries.find(entry => 
+        entry.profileId === Number(profileId) && 
+        entry.entryType === entryType
+      );
+      
+      if (existingEntry) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Raffle entry already exists for this profile and hunt" 
+        });
+      }
+      
+      // Create the raffle entry
+      const newEntry = await storage.createRaffleEntry({
+        profileId: Number(profileId),
+        huntId: Number(huntId),
+        entryType,
+        validated: validated === true
+      });
+      
+      console.log("Raffle entry created successfully:", newEntry);
+      
+      res.json({ 
+        success: true, 
+        message: "Raffle entry created successfully",
+        entry: newEntry 
+      });
+      
+    } catch (error: any) {
+      console.error("Error creating raffle entry:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to create raffle entry", 
+        error: error.message 
+      });
+    }
+  });
+  
   // Delete raffle entry - MUST come before GET route to avoid conflicts
   app.delete("/api/admin/raffle-entries/:entryId", requireAdmin, async (req, res) => {
     try {
