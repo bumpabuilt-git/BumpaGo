@@ -132,10 +132,11 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
   - Modified collection mutation to skip completion checks entirely when exclusive items are collected
   - Ensures completion modal only appears when profile has collected all required regular items regardless of exclusive item collections
 - June 30, 2025: Fixed critical timezone handling bug causing hunt end dates to display incorrectly
-  - Collections now properly end at 11:59 PM Eastern Time as intended
+  - Collections now properly end at 11:59 PM Eastern Time as intended throughout the entire application
   - Fixed "Invalid Date" error in countdown banner by improving date string parsing
   - Added proper EDT/EST detection for accurate seasonal timezone calculations
-  - Scoop & Seek collection now correctly shows as active until end of June 29, 2025
+  - Applied consistent 11:59 PM ET logic to "Other Active Collections" and "Past Collections" sections
+  - Scoop & Seek collection now correctly shows as active in all sections until end of June 29, 2025
   - Updated getEndOfDayET function to handle both simple dates ("2025-06-29") and ISO strings ("2025-06-29T00:00:00.000Z")
   - Added comprehensive error handling and validation for date processing
 - June 30, 2025: Removed automatic timezone conversion logic from hunt end dates at user request

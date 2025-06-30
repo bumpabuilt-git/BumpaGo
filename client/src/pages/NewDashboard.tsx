@@ -748,7 +748,11 @@ export default function NewDashboard() {
           // If hunt has no end date, it's an ongoing collection
           if (!hunt.endDate) return hunt.isActive && hunt.id !== currentHuntId;
           
-          return hunt.isActive && isDateInFuture(hunt.endDate) && hunt.id !== currentHuntId;
+          // Use proper Eastern Time end-of-day logic
+          const endDateET = getEndOfDayET(hunt.endDate);
+          const isStillActive = endDateET ? now < endDateET : false;
+          
+          return hunt.isActive && isStillActive && hunt.id !== currentHuntId;
         }) || [];
         
         return otherActiveHunts.length > 0 && (
@@ -875,11 +879,13 @@ export default function NewDashboard() {
       {(() => {
         const now = new Date();
         const pastHunts = hunts?.filter((hunt: any) => {
-          // Only show hunts with end dates that have passed
+          // Only show hunts with end dates that have passed (using Eastern Time end-of-day logic)
           if (!hunt.endDate) return false;
           
-          const endDate = new Date(hunt.endDate);
-          return hunt.isActive && endDate <= now && hunt.id !== currentHuntId;
+          const endDateET = getEndOfDayET(hunt.endDate);
+          const hasPassed = endDateET ? now >= endDateET : false;
+          
+          return hunt.isActive && hasPassed && hunt.id !== currentHuntId;
         }) || [];
         
         return pastHunts.length > 0 && (
