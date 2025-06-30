@@ -252,6 +252,9 @@ export default function RaffleEntryModeration() {
                                 <p className="text-xs text-gray-500">
                                   {formatDateTime(entry.timestamp)}
                                 </p>
+                                <p className="text-xs text-gray-400 font-mono">
+                                  Doc ID: {entry.id}
+                                </p>
                               </div>
                             </div>
                           </div>
