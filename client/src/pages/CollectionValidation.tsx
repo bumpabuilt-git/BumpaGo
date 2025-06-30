@@ -236,44 +236,22 @@ export default function CollectionValidation() {
       ) 
     : [];
 
-  // Remove duplicate profiles - prioritize unvalidated entries for admin action
-  const uniqueCollectionEntries = collectionEntries.reduce((acc: RaffleEntry[], current: RaffleEntry) => {
-    const existingIndex = acc.findIndex(entry => entry.profileId === current.profileId);
-    if (existingIndex === -1) {
-      acc.push(current);
-    } else {
-      const existing = acc[existingIndex];
-      // Priority: Show unvalidated entries first (they need admin action)
-      // If current is unvalidated and existing is validated, replace with current
-      // If both have same validation status, keep the more recent one
-      if (!current.validated && existing.validated) {
-        acc[existingIndex] = current;
-      } else if (current.validated === existing.validated) {
-        // Same validation status, keep more recent
-        const currentTime = new Date(current.submittedAt).getTime();
-        const existingTime = new Date(existing.submittedAt).getTime();
-        if (currentTime > existingTime) {
-          acc[existingIndex] = current;
-        }
-      }
-      // If current is validated and existing is unvalidated, keep existing (unvalidated)
-    }
-    return acc;
-  }, []);
+  // Show all collection_complete entries without deduplication
+  const allCollectionEntries = collectionEntries;
 
   // Debug logging
   console.log("Collection Validation - DEBUG: raffleEntries array:", Array.isArray(raffleEntries) ? raffleEntries : "Not an array");
   console.log("Collection Validation - DEBUG: selectedHuntId:", selectedHuntId);
   console.log("Collection Validation - DEBUG: collectionEntries found:", collectionEntries.length);
-  console.log("Collection Validation - DEBUG: uniqueCollectionEntries found:", uniqueCollectionEntries.length);
+  console.log("Collection Validation - DEBUG: allCollectionEntries found:", allCollectionEntries.length);
   if (Array.isArray(raffleEntries) && raffleEntries.length > 0) {
     console.log("Collection Validation - DEBUG: sample raffle entry structure:", raffleEntries[0]);
   }
 
   // Combine completed profiles with existing raffle entries
   const allCompletions = [
-    // Existing raffle entries (deduplicated by profile)
-    ...uniqueCollectionEntries.map((entry: RaffleEntry) => ({
+    // All existing raffle entries (no deduplication)
+    ...allCollectionEntries.map((entry: RaffleEntry) => ({
       type: 'raffle_entry' as const,
       entry,
       profileId: entry.profileId,
@@ -282,7 +260,7 @@ export default function CollectionValidation() {
     })),
     // Completed profiles without raffle entries
     ...completedProfiles
-      .filter((cp) => !uniqueCollectionEntries.some((entry: RaffleEntry) => entry.profileId === cp.profileId))
+      .filter((cp) => !allCollectionEntries.some((entry: RaffleEntry) => entry.profileId === cp.profileId))
       .map((cp) => ({
         type: 'completed_profile' as const,
         profile: cp.profile,
