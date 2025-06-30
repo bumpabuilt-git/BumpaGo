@@ -24,6 +24,7 @@ import ContentEditor from "@/pages/ContentEditor";
 import EmailTest from "@/pages/EmailTest";
 import AdminReferrals from "@/pages/AdminReferrals";
 import CollectionValidation from "@/pages/CollectionValidation";
+import GrandPrizeSelection from "@/pages/GrandPrizeSelection";
 import Reports from "@/pages/Reports";
 import DataCleanup from "@/pages/DataCleanup";
 import CollectionModeration from "@/pages/CollectionModeration";
@@ -288,6 +289,11 @@ function Router() {
       <Route path="/admin/collection-validation">
         <ProtectedRoute>
           <CollectionValidation />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/grand-prize-selection">
+        <ProtectedRoute>
+          <GrandPrizeSelection />
         </ProtectedRoute>
       </Route>
       <Route path="/admin/reports">

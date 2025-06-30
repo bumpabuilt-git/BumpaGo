@@ -3244,6 +3244,120 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Grand Prize Winner API Routes
+  app.get("/api/admin/grand-prize-winners", requireAdmin, async (req, res) => {
+    try {
+      const { huntId } = req.query;
+      
+      if (huntId) {
+        const winners = await storage.getGrandPrizeWinnersByHunt(Number(huntId));
+        res.json(winners);
+      } else {
+        const winners = await storage.getAllGrandPrizeWinners();
+        res.json(winners);
+      }
+    } catch (error: any) {
+      console.error("Error fetching grand prize winners:", error);
+      res.status(500).json({ message: "Failed to fetch grand prize winners" });
+    }
+  });
+
+  app.post("/api/admin/grand-prize-winners/select", requireAdmin, async (req: any, res: any) => {
+    try {
+      const { huntId } = req.body;
+      const selectedBy = req.user.id;
+      
+      if (!huntId) {
+        return res.status(400).json({ message: "Hunt ID is required" });
+      }
+      
+      // Check if a winner has already been selected for this hunt
+      const existingWinners = await storage.getGrandPrizeWinnersByHunt(Number(huntId));
+      if (existingWinners.length > 0) {
+        return res.status(400).json({ 
+          message: "A grand prize winner has already been selected for this hunt",
+          existingWinner: existingWinners[0]
+        });
+      }
+      
+      const result = await storage.selectGrandPrizeWinner(Number(huntId), selectedBy);
+      
+      if (!result.winner) {
+        return res.status(400).json({ 
+          message: "No eligible profiles found for grand prize selection",
+          totalEligibleEntries: result.totalEligibleEntries
+        });
+      }
+      
+      res.json({
+        success: true,
+        winner: result.winner,
+        totalEligibleEntries: result.totalEligibleEntries,
+        eligibleEntries: result.eligibleEntries
+      });
+      
+    } catch (error: any) {
+      console.error("Error selecting grand prize winner:", error);
+      res.status(500).json({ message: "Failed to select grand prize winner" });
+    }
+  });
+
+  app.get("/api/admin/grand-prize-eligibility/:huntId", requireAdmin, async (req, res) => {
+    try {
+      const { huntId } = req.params;
+      
+      // Get all raffle entries for this hunt
+      const raffleEntries = await storage.getRaffleEntriesByHunt(Number(huntId));
+      
+      // Filter for validated entries only
+      const validatedEntries = raffleEntries.filter(entry => entry.validated === true);
+      
+      // Group by profileId to determine eligibility
+      const profileEntries = new Map();
+      validatedEntries.forEach(entry => {
+        if (!profileEntries.has(entry.profileId)) {
+          profileEntries.set(entry.profileId, []);
+        }
+        profileEntries.get(entry.profileId).push(entry);
+      });
+      
+      // Find profiles that have validated collection_complete entries (eligible profiles)
+      const eligibleProfiles = [];
+      const eligibleEntries = [];
+      
+      for (const [profileId, entries] of profileEntries) {
+        const hasValidatedCompletion = entries.some(entry => 
+          entry.entryType === 'collection_complete' && entry.validated === true
+        );
+        
+        if (hasValidatedCompletion) {
+          // Get profile information
+          const profile = await storage.getProfile(Number(profileId));
+          if (profile) {
+            eligibleProfiles.push({
+              profileId: Number(profileId),
+              profileName: `${profile.firstName} ${profile.lastName}`,
+              entryCount: entries.length,
+              entries: entries
+            });
+            eligibleEntries.push(...entries);
+          }
+        }
+      }
+      
+      res.json({
+        totalValidatedEntries: validatedEntries.length,
+        eligibleProfiles: eligibleProfiles.length,
+        totalEligibleEntries: eligibleEntries.length,
+        profiles: eligibleProfiles
+      });
+      
+    } catch (error: any) {
+      console.error("Error getting grand prize eligibility:", error);
+      res.status(500).json({ message: "Failed to get eligibility information" });
+    }
+  });
+
   // Data cleanup routes - check only (dry run)
   app.get('/api/admin/cleanup/check-orphaned-collections', requireAdmin, async (req: any, res: any) => {
     try {
