@@ -1396,6 +1396,15 @@ export class FirestoreStorage implements IStorage {
       const snapshot = await collections.raffleEntries.where('huntId', '==', huntId).get();
       console.log("Raffle entries snapshot size for hunt", huntId, ":", snapshot.size);
       
+      // Check specifically for Test 6 entry D4JS56G0UdEqYU8C3bx6
+      const test6EntryExists = snapshot.docs.some(doc => doc.id === "D4JS56G0UdEqYU8C3bx6");
+      console.log("Test 6 entry D4JS56G0UdEqYU8C3bx6 exists in snapshot:", test6EntryExists);
+      
+      if (test6EntryExists) {
+        const test6Doc = snapshot.docs.find(doc => doc.id === "D4JS56G0UdEqYU8C3bx6");
+        console.log("Test 6 entry data:", test6Doc?.data());
+      }
+      
       if (snapshot.empty) {
         console.log("No raffle entries found for huntId:", huntId);
         return [];
