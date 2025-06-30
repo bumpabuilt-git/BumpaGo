@@ -79,6 +79,7 @@ export default function CollectionValidation() {
   // Mutation to validate an entry
   const validateEntryMutation = useMutation({
     mutationFn: async (entryId: string) => {
+      console.log("Validating entry with ID:", entryId);
       return apiRequest('PATCH', `/api/admin/raffle-entries/${entryId}/validate`, { validated: true });
     },
     onSuccess: () => {
@@ -86,7 +87,14 @@ export default function CollectionValidation() {
         title: "Entry Validated",
         description: "Collection completion has been verified successfully.",
       });
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries?huntId=${selectedHuntId}`] });
+      // Invalidate with aggressive cache settings for real-time updates
+      queryClient.invalidateQueries({ 
+        queryKey: [`/api/admin/raffle-entries?huntId=${selectedHuntId}`],
+        refetchType: 'active'
+      });
+      queryClient.refetchQueries({ 
+        queryKey: [`/api/admin/raffle-entries?huntId=${selectedHuntId}`]
+      });
     },
     onError: (error) => {
       toast({
