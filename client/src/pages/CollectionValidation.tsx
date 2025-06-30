@@ -40,6 +40,7 @@ export default function CollectionValidation() {
   const [selectedHuntId, setSelectedHuntId] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   // Fetch hunts for the dropdown
   const { data: hunts, isLoading: huntsLoading } = useQuery({
@@ -50,6 +51,8 @@ export default function CollectionValidation() {
   const { data: raffleEntries, isLoading: entriesLoading } = useQuery({
     queryKey: [`/api/admin/raffle-entries?huntId=${selectedHuntId}`],
     enabled: !!selectedHuntId,
+    staleTime: 0, // Always consider data stale for real-time admin operations
+    gcTime: 0, // Don't cache for admin moderation (garbage collection time)
   });
 
   // Fetch all collections to detect completed profiles without raffle entries
@@ -103,6 +106,41 @@ export default function CollectionValidation() {
         variant: "destructive",
       });
       console.error('Validation error:', error);
+    },
+  });
+
+  // Mutation to add a raffle entry for completed profiles
+  const addRaffleEntryMutation = useMutation({
+    mutationFn: async ({ profileId, huntId }: { profileId: number; huntId: number }) => {
+      console.log("Adding raffle entry for profile:", profileId, "hunt:", huntId);
+      return apiRequest('POST', '/api/admin/raffle-entries', {
+        profileId,
+        huntId,
+        entryType: 'collection_complete',
+        validated: false
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Raffle Entry Added",
+        description: "Collection completion raffle entry has been created successfully.",
+      });
+      // Invalidate cache to refresh the display
+      queryClient.invalidateQueries({ 
+        queryKey: [`/api/admin/raffle-entries?huntId=${selectedHuntId}`],
+        refetchType: 'active'
+      });
+      queryClient.refetchQueries({ 
+        queryKey: [`/api/admin/raffle-entries?huntId=${selectedHuntId}`]
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to Add Entry",
+        description: "Failed to create raffle entry. Please try again.",
+        variant: "destructive",
+      });
+      console.error('Add raffle entry error:', error);
     },
   });
 
