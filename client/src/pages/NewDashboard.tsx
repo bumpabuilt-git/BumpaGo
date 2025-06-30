@@ -61,21 +61,14 @@ export default function NewDashboard() {
     enabled: true,
   });
 
-  // Get current hunt for display
-  const getCurrentHunt = () => {
-    if (!hunts || !Array.isArray(hunts)) return null;
-    if (currentHuntId) {
-      return hunts.find((hunt: any) => hunt.id === currentHuntId);
-    }
-    return getDefaultHunt();
-  };
-
-  const currentHunt = getCurrentHunt();
+  // Get current hunt for grand prize winner query
+  const displayedHunt = hunts && Array.isArray(hunts) && currentHuntId ? 
+    hunts.find((hunt: any) => hunt.id === currentHuntId) : null;
 
   // Query for grand prize winners for the currently displayed hunt
   const { data: grandPrizeWinner } = useQuery({
-    queryKey: [`/api/admin/grand-prize-winners?huntId=${currentHunt?.id}`],
-    enabled: !!currentHunt?.id,
+    queryKey: [`/api/admin/grand-prize-winners?huntId=${displayedHunt?.id || currentHuntId}`],
+    enabled: !!(displayedHunt?.id || currentHuntId),
   });
 
   // Check if there are other profiles that haven't collected this item yet
@@ -591,7 +584,16 @@ export default function NewDashboard() {
     setIsModalOpen(true);
   };
 
-  // Use the current hunt already defined above
+  // Get current hunt for countdown banner
+  const getCurrentHunt = () => {
+    if (!hunts || !Array.isArray(hunts)) return null;
+    if (currentHuntId) {
+      return hunts.find((hunt: any) => hunt.id === currentHuntId);
+    }
+    return getDefaultHunt();
+  };
+
+  const currentHunt = getCurrentHunt();
 
   return (
     <Layout>
