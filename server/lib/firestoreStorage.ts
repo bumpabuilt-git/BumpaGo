@@ -1382,12 +1382,45 @@ export class FirestoreStorage implements IStorage {
 
   // Raffle entry methods
   async createRaffleEntry(entryData: InsertRaffleEntry): Promise<RaffleEntry> {
-    const docRef = await collections.raffleEntries.add({
-      ...entryData,
-      timestamp: new Date(),
+    console.log("=== ATOMIC RAFFLE ENTRY CREATION ===");
+    console.log("Attempting to create raffle entry:", entryData);
+    
+    // Use Firestore transaction to ensure atomic check-and-create
+    const result = await db.runTransaction(async (transaction) => {
+      // Check for existing entries with same huntId, profileId, and entryType
+      const existingQuery = collections.raffleEntries
+        .where('huntId', '==', entryData.huntId)
+        .where('profileId', '==', entryData.profileId)
+        .where('entryType', '==', entryData.entryType);
+      
+      const existingSnapshot = await transaction.get(existingQuery);
+      
+      console.log("Transaction check - existing entries found:", existingSnapshot.size);
+      
+      if (!existingSnapshot.empty) {
+        console.log("Duplicate entry prevention - entry already exists");
+        existingSnapshot.docs.forEach(doc => {
+          console.log("Existing entry:", doc.id, doc.data());
+        });
+        throw new Error(`Raffle entry already exists for profileId ${entryData.profileId}, huntId ${entryData.huntId}, entryType ${entryData.entryType}`);
+      }
+      
+      // Create new entry atomically
+      const docRef = collections.raffleEntries.doc();
+      const newEntry = {
+        ...entryData,
+        timestamp: new Date(),
+      };
+      
+      transaction.set(docRef, newEntry);
+      console.log("Transaction - creating new entry with ID:", docRef.id);
+      
+      return { id: docRef.id, ...newEntry };
     });
-    const doc = await docRef.get();
-    return { id: parseInt(docRef.id), ...doc.data() } as RaffleEntry;
+    
+    console.log("=== ATOMIC CREATION SUCCESS ===");
+    console.log("Created raffle entry:", result.id);
+    return result as RaffleEntry;
   }
 
   async getRaffleEntriesByHunt(huntId: number): Promise<any[]> {
