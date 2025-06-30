@@ -14,7 +14,7 @@ import bumpaBuiltLogo from "@assets/bumpa built toolbox only.png";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import ManageHunters from "@/components/ManageHunters";
-import { getEndOfDayET } from "@/lib/dateUtils";
+import { getEndOfDayET, isDateInFuture } from "@/lib/dateUtils";
 
 // Countdown component for scheduled items
 function CountdownTimer({ scheduledReleaseDate }: { scheduledReleaseDate: any }) {
@@ -525,8 +525,8 @@ export default function CollectionConfirmationModal({
     
     // Check if hunt has ended (if endDate exists)
     if (itemHunt.endDate) {
-      const endDate = getEndOfDayET(itemHunt.endDate);
-      if (now > endDate) {
+      if (!isDateInFuture(itemHunt.endDate)) {
+        const endDate = getEndOfDayET(itemHunt.endDate);
         return {
           isValid: false,
           message: "Collection Ended",

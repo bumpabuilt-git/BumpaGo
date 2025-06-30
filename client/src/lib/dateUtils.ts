@@ -3,9 +3,35 @@
  */
 
 /**
- * Converts a date string (YYYY-MM-DD or ISO string) to end of day Eastern Time
+ * Compares current time to a date string treating the date as ending at 11:59 PM Eastern Time
+ * @param dateString - Date string from database (YYYY-MM-DD format)
+ * @returns true if the current time is before the end of the given date in Eastern Time
+ */
+export function isDateInFuture(dateString: string): boolean {
+  if (!dateString) return false;
+  
+  // If it's already an ISO string with time, use it as-is
+  if (dateString.includes('T')) {
+    return new Date() < new Date(dateString);
+  }
+  
+  // Get current time in Eastern Time
+  const now = new Date();
+  const nowEastern = now.toLocaleString('en-US', { timeZone: 'America/New_York' });
+  const currentEastern = new Date(nowEastern);
+  
+  // Create the end date at 11:59:59 PM Eastern Time
+  const endDate = new Date(dateString + 'T23:59:59');
+  const endEastern = endDate.toLocaleString('en-US', { timeZone: 'America/New_York' });
+  const endDateEastern = new Date(endEastern);
+  
+  return currentEastern <= endDateEastern;
+}
+
+/**
+ * Simple function to get end of day date for display purposes
  * @param dateString - Date string from database
- * @returns Date object representing 11:59:59 PM ET on that date
+ * @returns Date object for display
  */
 export function getEndOfDayET(dateString: string): Date {
   if (!dateString) return new Date();
@@ -15,14 +41,8 @@ export function getEndOfDayET(dateString: string): Date {
     return new Date(dateString);
   }
   
-  // For date strings like "2025-06-30", we need to extend to end of day
-  // The simplest approach: add 24 hours to the start of the next day
-  const dateOnly = new Date(dateString);
-  const nextDay = new Date(dateOnly);
-  nextDay.setDate(nextDay.getDate() + 1);
-  
-  // Subtract 1 second to get 11:59:59 PM of the original date
-  return new Date(nextDay.getTime() - 1000);
+  // Just return the date with 23:59:59 for display purposes
+  return new Date(dateString + 'T23:59:59');
 }
 
 /**
