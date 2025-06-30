@@ -3096,50 +3096,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/admin/raffle-entries/:huntId", requireAdmin, async (req, res) => {
     try {
       const { huntId } = req.params;
-      console.log("=== RAFFLE ENTRIES MODERATION API CALLED ===");
-      console.log("Hunt ID from params:", huntId);
-      console.log("Full request URL:", req.url);
+      console.log("Fetching raffle entries for moderation, hunt ID:", huntId);
       
       // Get all raffle entries for this hunt
       const raffleEntries = await storage.getRaffleEntriesByHunt(Number(huntId));
-      console.log("Found raffle entries for moderation:", raffleEntries.length);
+      console.log("Total raffle entries found:", raffleEntries.length);
       
-      // Log specific Test 6 entries to debug issue
-      const test6Entries = raffleEntries.filter(entry => 
-        entry.profileFirstName === 'Test' && entry.profileLastName === '6'
-      );
-      console.log("Test 6 entries found in moderation:", test6Entries.length);
-      if (test6Entries.length > 0) {
-        console.log("Test 6 entry details:", test6Entries[0]);
-      }
+      // Log validation status breakdown
+      const validatedEntries = raffleEntries.filter(entry => entry.validated === true);
+      const unvalidatedEntries = raffleEntries.filter(entry => entry.validated === false);
+      console.log(`Validation breakdown: ${validatedEntries.length} validated, ${unvalidatedEntries.length} unvalidated`);
       
-      // Log all unique profile names to debug Test 6 issue
+      // Log unique profiles for debugging
       const uniqueProfiles = new Set();
       raffleEntries.forEach(entry => {
         const profileName = `${entry.profileFirstName || 'Unknown'} ${entry.profileLastName || 'Unknown'}`.trim();
         uniqueProfiles.add(profileName);
       });
-      console.log("Unique profiles in raffle entries:", Array.from(uniqueProfiles));
+      console.log("Unique profiles:", Array.from(uniqueProfiles));
       
       if (raffleEntries.length === 0) {
         console.log("No raffle entries found for hunt", huntId);
         return res.json([]);
       }
       
-      // Group by userEmail since getRaffleEntriesByHunt already includes user and profile data
+      // For moderation purposes, prioritize validated entries and show clean summary of unvalidated
+      // Group by profile first to avoid overwhelming display with duplicate unvalidated entries
+      const profileGroups = new Map();
+      
+      raffleEntries.forEach(entry => {
+        const profileKey = `${entry.profileId}`;
+        if (!profileGroups.has(profileKey)) {
+          profileGroups.set(profileKey, {
+            profileId: entry.profileId,
+            profileName: `${entry.profileFirstName || 'Unknown'} ${entry.profileLastName || 'Unknown'}`.trim(),
+            userEmail: entry.userEmail || 'Unknown Email',
+            validatedEntries: [],
+            unvalidatedEntries: []
+          });
+        }
+        
+        const group = profileGroups.get(profileKey);
+        if (entry.validated === true) {
+          group.validatedEntries.push(entry);
+        } else {
+          group.unvalidatedEntries.push(entry);
+        }
+      });
+      
+      // Convert to display entries - show validated entries individually, summarize unvalidated
+      const displayEntries = [];
+      
+      profileGroups.forEach(group => {
+        // Show all validated entries (these are important for moderation)
+        group.validatedEntries.forEach(entry => {
+          displayEntries.push({
+            ...entry,
+            displayType: 'validated',
+            profileName: group.profileName
+          });
+        });
+        
+        // Show unvalidated entries as summary (to avoid clutter)
+        if (group.unvalidatedEntries.length > 0) {
+          const representativeEntry = group.unvalidatedEntries[0];
+          displayEntries.push({
+            ...representativeEntry,
+            displayType: 'unvalidated_summary',
+            profileName: group.profileName,
+            unvalidatedCount: group.unvalidatedEntries.length
+          });
+        }
+      });
+      
+      console.log(`Prepared ${displayEntries.length} display entries (${validatedEntries.length} validated, ${profileGroups.size - validatedEntries.length} unvalidated summaries)`);
+      
+      // Group by userEmail for frontend display
       const userGroups = new Map();
       
-      for (const entry of raffleEntries) {
+      for (const entry of displayEntries) {
         try {
-          console.log("Processing raffle entry:", {
-            id: entry.id,
-            userEmail: entry.userEmail,
-            profileFirstName: entry.profileFirstName,
-            profileLastName: entry.profileLastName,
-            entryType: entry.entryType
-          });
-          
-          // Don't skip entries without userEmail - show them with placeholder
           const userEmail = entry.userEmail || 'Unknown Email';
           
           if (!userGroups.has(userEmail)) {
