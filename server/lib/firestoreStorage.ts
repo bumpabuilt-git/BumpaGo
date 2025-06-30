@@ -1446,6 +1446,11 @@ export class FirestoreStorage implements IStorage {
       const entries = await Promise.all(snapshot.docs.map(async (doc) => {
         const data = doc.data();
         
+        // DEBUG: Log every single raffle entry being processed
+        console.log("=== PROCESSING RAFFLE ENTRY ===");
+        console.log("Entry ID:", doc.id);
+        console.log("Entry data:", JSON.stringify(data, null, 2));
+        
         let profileFirstName = '';
         let profileLastName = '';
         let userFirstName = '';
