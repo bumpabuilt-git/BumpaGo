@@ -79,7 +79,10 @@ export default function RaffleEntryModeration() {
     },
     onSuccess: (data) => {
       console.log("Delete mutation successful:", data);
+      console.log("Invalidating query key:", `/api/admin/raffle-entries/${selectedHuntId}`);
       queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`] });
+      // Also refetch the data immediately to ensure UI updates
+      queryClient.refetchQueries({ queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`] });
       toast({
         title: "Success",
         description: "Raffle entry deleted successfully",
