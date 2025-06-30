@@ -3108,7 +3108,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error deleting raffle entry:", error);
       console.error("Error stack:", error?.stack);
-      res.status(500).json({ success: false, message: "Failed to delete raffle entry", error: error.message });
+      
+      // Handle entry not found as a 404 instead of 500
+      if (error.message && error.message.includes("not found")) {
+        res.status(404).json({ success: false, message: "Raffle entry not found", error: error.message });
+      } else {
+        res.status(500).json({ success: false, message: "Failed to delete raffle entry", error: error.message });
+      }
     }
   });
   
