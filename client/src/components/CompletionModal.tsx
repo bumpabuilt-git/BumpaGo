@@ -17,6 +17,7 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isCompleted, setIsCompleted] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   
   // Get hunt and items data
   const { data: hunts } = useQuery({
@@ -52,16 +53,25 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
     entry.profileId === profileId && entry.entryType === 'collection_complete'
   );
 
-  // Hunt completion mutation - only create if no existing entry
+  // Hunt completion mutation - with comprehensive duplicate prevention
   const completeHuntMutation = useMutation({
     mutationFn: async () => {
       console.log('mutationFn called with:', { profileId, huntId: activeHunt?.id });
+      
+      // Prevent concurrent calls with processing state
+      if (isProcessing) {
+        console.log('Already processing completion, preventing concurrent call');
+        return { success: true, message: 'Already processing' };
+      }
       
       // Prevent duplicate raffle entries
       if (hasExistingEntry) {
         console.log('Raffle entry already exists for this profile and hunt, skipping creation');
         return { success: true, message: 'Already completed' };
       }
+      
+      // Set processing state to prevent concurrent calls
+      setIsProcessing(true);
       
       try {
         const response = await apiRequest('POST', '/api/hunt/complete', {
@@ -73,15 +83,20 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
       } catch (error) {
         console.error('Error in mutationFn:', error);
         throw error;
+      } finally {
+        setIsProcessing(false);
       }
     },
     onSuccess: (data) => {
       console.log('onSuccess called with:', data);
       setIsCompleted(true);
+      // Invalidate all relevant queries to ensure fresh data
       queryClient.invalidateQueries({ queryKey: ["/api/raffle/entries"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries`] });
     },
     onError: (error: any) => {
       console.error('onError called with:', error);
+      setIsProcessing(false);
       toast({
         title: "Error",
         description: error.message || "Failed to complete hunt",
@@ -105,16 +120,17 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
 
   // Auto-trigger hunt completion when modal opens
   useEffect(() => {
-    if (isOpen && !isCompleted && profileId && activeHunt?.id && !completeHuntMutation.isPending) {
+    if (isOpen && !isCompleted && !isProcessing && profileId && activeHunt?.id && !completeHuntMutation.isPending) {
       console.log('Auto-triggering hunt completion - profileId:', profileId, 'huntId:', activeHunt?.id);
       completeHuntMutation.mutate();
     }
-  }, [isOpen, profileId, activeHunt?.id, isCompleted, completeHuntMutation]);
+  }, [isOpen, profileId, activeHunt?.id, isCompleted, isProcessing, completeHuntMutation]);
 
   // Reset state when modal closes
   useEffect(() => {
     if (!isOpen) {
       setIsCompleted(false);
+      setIsProcessing(false);
     }
   }, [isOpen]);
 
