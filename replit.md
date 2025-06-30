@@ -125,6 +125,11 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 30, 2025: Fixed critical "response.json is not a function" error in collection mutations
+  - Added comprehensive error handling around all fetch operations and JSON parsing
+  - Enhanced error messages to provide meaningful feedback instead of empty error objects
+  - Protected against invalid response objects in both success and error scenarios
+  - Collection system now works smoothly without JSON parsing errors or repeated toast notifications
 - June 30, 2025: Implemented complete grand prize winner selection system with animated admin interface
   - Added grand prize winner schema to shared database types with Firebase collection tracking
   - Created backend API endpoints for grand prize selection, eligibility checking, and winner management

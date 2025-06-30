@@ -120,25 +120,43 @@ export default function NewDashboard() {
   // Collection mutation
   const collectMutation = useMutation({
     mutationFn: async ({ profileId, itemId, withPhoto }: { profileId: number; itemId: number; withPhoto: boolean }) => {
-      const response = await fetch('/api/collections', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          profileId,
-          itemId,
-          photoUrl: null,
-          photoStatus: withPhoto ? 'pending' : 'approved'
-        })
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        if (errorData.error === 'ITEM_UNAVAILABLE') {
-          throw new Error(errorData.message || 'This exclusive item has already been claimed by all available collectors');
+      try {
+        const response = await fetch('/api/collections', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            profileId,
+            itemId,
+            photoUrl: null,
+            photoStatus: withPhoto ? 'pending' : 'approved'
+          })
+        });
+        
+        if (!response.ok) {
+          let errorData;
+          try {
+            errorData = await response.json();
+          } catch (jsonError) {
+            console.error('Error parsing error response JSON:', jsonError);
+            throw new Error(`Server error: ${response.status} ${response.statusText}`);
+          }
+          
+          if (errorData.error === 'ITEM_UNAVAILABLE') {
+            throw new Error(errorData.message || 'This exclusive item has already been claimed by all available collectors');
+          }
+          throw new Error(errorData.message || 'Failed to create collection');
         }
-        throw new Error('Failed to create collection');
+        
+        try {
+          return await response.json();
+        } catch (jsonError) {
+          console.error('Error parsing success response JSON:', jsonError);
+          throw new Error('Server returned invalid response');
+        }
+      } catch (error) {
+        console.error('Error in mutationFn:', error);
+        throw error;
       }
-      return response.json();
     },
     onSuccess: async (data, variables) => {
       // Store the collecting profile ID for dashboard selection
@@ -209,9 +227,11 @@ export default function NewDashboard() {
       }, 500);
     },
     onError: (error: any) => {
+      console.error('onError called with:', error);
+      const errorMessage = error?.message || error?.toString() || "Failed to collect item";
       toast({
         title: "Error",
-        description: error.message || "Failed to collect item",
+        description: errorMessage,
         variant: "destructive",
       });
     }
