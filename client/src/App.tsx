@@ -220,6 +220,7 @@ function Router() {
       <Route path="/auth-action" component={AuthAction} />
       <Route path="/preferences" component={Preferences} />
       <Route path="/" component={NewDashboard} />
+      <Route path="/dashboard" component={NewDashboard} />
       <Route path="/collect/:qrCode" component={Collection} />
       <Route path="/moderation">
         <ProtectedRoute>

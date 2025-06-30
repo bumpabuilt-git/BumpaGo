@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 30, 2025: Added grand prize winner banner to dashboard for collections with awarded prizes
+  - Implemented winner banner that displays prominently below hunt description on dashboard
+  - Shows congratulations message with winner's profile name (collector name)
+  - Displays number of total eligible raffle entries in the drawing
+  - Banner only appears for hunts with hasGrandPrize enabled and when winner has been selected
+  - Features golden trophy icons and gradient yellow/orange styling for celebration effect
+  - Automatically queries grand prize winners for current hunt and updates display in real-time
 - June 30, 2025: Fixed critical "response.json is not a function" error in collection mutations
   - Added comprehensive error handling around all fetch operations and JSON parsing
   - Enhanced error messages to provide meaningful feedback instead of empty error objects
