@@ -15,7 +15,7 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { parseMarkdownLinks } from "@/lib/markdownUtils";
 import { useAuth } from "@/contexts/AuthContext";
-import { isDateInFuture, getNowET, toEasternTime, getEndOfDayET } from "@/lib/dateUtils";
+import { isDateInFuture, getNowET, createEasternDate, getEndOfDayET } from "@/lib/dateUtils";
 
 export default function NewDashboard() {
   const [location, setLocation] = useLocation();
@@ -577,8 +577,8 @@ export default function NewDashboard() {
               
               // Handle hunts with start date but no end date
               if (currentHunt.startDate && !currentHunt.endDate) {
-                const startDateET = toEasternTime(currentHunt.startDate);
-                if (startDateET && nowET < startDateET) {
+                const startDateET = createEasternDate(currentHunt.startDate);
+                if (nowET < startDateET) {
                   return `Starts on ${startDateET.toLocaleDateString('en-US', { 
                     timeZone: 'America/New_York',
                     month: 'long', 
@@ -591,10 +591,10 @@ export default function NewDashboard() {
               }
               
               // Handle hunts with both start and end dates
-              const startDateET = toEasternTime(currentHunt.startDate);
+              const startDateET = createEasternDate(currentHunt.startDate);
               const endDateET = getEndOfDayET(currentHunt.endDate);
 
-              if (startDateET && nowET < startDateET) {
+              if (nowET < startDateET) {
                 // Not started yet
                 return `Starts on ${startDateET.toLocaleDateString('en-US', { 
                   timeZone: 'America/New_York',

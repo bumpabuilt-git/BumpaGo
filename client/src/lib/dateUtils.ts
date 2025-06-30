@@ -7,42 +7,30 @@
  * Get current time in Eastern Time
  */
 export function getNowET(): Date {
-  return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  const now = new Date();
+  const easternTime = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  return easternTime;
 }
 
 /**
- * Convert any date input to Eastern Time Date object
- * @param date - Date string, Date object, or null/undefined
- * @returns Date object in Eastern Time or null if invalid
+ * Create a Date object in Eastern Time from a date string
+ * @param dateString - Date string in YYYY-MM-DD format or ISO format
+ * @returns Date object representing the date in Eastern Time
  */
-export function toEasternTime(date: string | Date | null | undefined): Date | null {
-  if (!date) return null;
+export function createEasternDate(dateString: string): Date {
+  if (!dateString) return new Date();
   
-  try {
-    let utcDate: Date;
-    
-    if (date instanceof Date) {
-      utcDate = date;
-    } else if (typeof date === 'string') {
-      // Handle ISO strings with time (2025-06-30T00:00:00.000Z)
-      if (date.includes('T')) {
-        utcDate = new Date(date);
-      } else {
-        // Handle date-only strings (2025-06-30)
-        utcDate = new Date(date + 'T00:00:00.000Z');
-      }
-    } else {
-      return null;
-    }
-    
-    if (isNaN(utcDate.getTime())) return null;
-    
-    // Convert to Eastern Time
+  // Handle ISO strings with time (2025-06-30T00:00:00.000Z)
+  if (dateString.includes('T')) {
+    const utcDate = new Date(dateString);
+    // Convert UTC to Eastern Time
     return new Date(utcDate.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-  } catch (error) {
-    console.error('Error converting date to Eastern Time:', error);
-    return null;
   }
+  
+  // Handle date-only strings (2025-06-30)
+  // Parse as local Eastern Time date at midnight
+  const [year, month, day] = dateString.split('-');
+  return new Date(parseInt(year), parseInt(month) - 1, parseInt(day), 0, 0, 0, 0);
 }
 
 /**
@@ -52,13 +40,19 @@ export function toEasternTime(date: string | Date | null | undefined): Date | nu
  * @returns true if the date is in the future
  */
 export function isDateInFuture(date: string | Date | null | undefined): boolean {
-  const easternDate = toEasternTime(date);
-  if (!easternDate) return false;
+  if (!date) return false;
   
   const nowET = getNowET();
   
+  let targetDate: Date;
+  if (typeof date === 'string') {
+    targetDate = createEasternDate(date);
+  } else {
+    targetDate = date;
+  }
+  
   // For end dates, extend to end of day (11:59 PM ET)
-  const endOfDayET = new Date(easternDate);
+  const endOfDayET = new Date(targetDate);
   endOfDayET.setHours(23, 59, 59, 999);
   
   return nowET <= endOfDayET;
@@ -70,8 +64,14 @@ export function isDateInFuture(date: string | Date | null | undefined): boolean 
  * @returns Date object set to end of day ET, or null if invalid
  */
 export function getEndOfDayET(date: string | Date | null | undefined): Date | null {
-  const easternDate = toEasternTime(date);
-  if (!easternDate) return null;
+  if (!date) return null;
+  
+  let easternDate: Date;
+  if (typeof date === 'string') {
+    easternDate = createEasternDate(date);
+  } else {
+    easternDate = date;
+  }
   
   const endOfDay = new Date(easternDate);
   endOfDay.setHours(23, 59, 59, 999);
@@ -90,8 +90,8 @@ export function isHuntActive(hunt: any): boolean {
   
   // Check start date
   if (hunt.startDate) {
-    const startDateET = toEasternTime(hunt.startDate);
-    if (startDateET && nowET < startDateET) return false;
+    const startDateET = createEasternDate(hunt.startDate);
+    if (nowET < startDateET) return false;
   }
   
   // Check end date
@@ -126,8 +126,14 @@ export function getDaysRemaining(endDate: string | Date | null | undefined): num
  * @returns Formatted date string or empty string if invalid
  */
 export function formatDateET(date: string | Date | null | undefined, options?: Intl.DateTimeFormatOptions): string {
-  const easternDate = toEasternTime(date);
-  if (!easternDate) return '';
+  if (!date) return '';
+  
+  let easternDate: Date;
+  if (typeof date === 'string') {
+    easternDate = createEasternDate(date);
+  } else {
+    easternDate = date;
+  }
   
   const defaultOptions: Intl.DateTimeFormatOptions = {
     timeZone: 'America/New_York',
