@@ -13,7 +13,7 @@ import Layout from "@/components/Layout";
 import { useLocation } from "wouter";
 
 interface RaffleEntry {
-  id: number;
+  id: string;
   profileId: number;
   huntId: number;
   userId: number;
@@ -26,7 +26,7 @@ interface GroupedEntry {
   userEmail: string;
   userId: number;
   entries: Array<{
-    id: number;
+    id: string;
     profileId: number;
     profileName: string;
     entryType: string;
@@ -39,7 +39,7 @@ export default function RaffleEntryModeration() {
   const [, setLocation] = useLocation();
   const [selectedHuntId, setSelectedHuntId] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
-  const [deleteEntry, setDeleteEntry] = useState<{ id: number; profileName: string; entryType: string } | null>(null);
+  const [deleteEntry, setDeleteEntry] = useState<{ id: string; profileName: string; entryType: string } | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -99,7 +99,7 @@ export default function RaffleEntryModeration() {
     }
   };
 
-  const formatDateTime = (timestamp: string) => {
+  const formatDateTime = (timestamp: Date | string) => {
     return new Date(timestamp).toLocaleString();
   };
 
@@ -110,7 +110,7 @@ export default function RaffleEntryModeration() {
   const confirmDelete = () => {
     if (deleteEntry) {
       console.log("Deleting entry with ID:", deleteEntry.id, "type:", typeof deleteEntry.id);
-      deleteEntryMutation.mutate(deleteEntry.id.toString());
+      deleteEntryMutation.mutate(deleteEntry.id);
     }
   };
 
