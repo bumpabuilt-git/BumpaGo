@@ -35,7 +35,7 @@ export default function NewDashboard() {
   const { user } = useAuth();
 
   const { data: hunts } = useQuery({
-    queryKey: ["/api/admin/hunts"],
+    queryKey: ["/api/admin/hunts", Date.now()],
   });
 
   const { data: profiles } = useQuery({
@@ -534,6 +534,22 @@ export default function NewDashboard() {
           <div>
             {(() => {
               const now = new Date();
+              
+              // Debug logging for production
+              if (currentHunt.name === 'Scoop and Seek') {
+                console.log('DEBUG - Scoop & Seek Hunt Data:', {
+                  name: currentHunt.name,
+                  startDate: currentHunt.startDate,
+                  endDate: currentHunt.endDate,
+                  startDateType: typeof currentHunt.startDate,
+                  endDateType: typeof currentHunt.endDate,
+                  hasStartDate: !!currentHunt.startDate,
+                  hasEndDate: !!currentHunt.endDate,
+                  startDateTruthy: currentHunt.startDate ? true : false,
+                  endDateTruthy: currentHunt.endDate ? true : false,
+                  condition3: !!(currentHunt.startDate && !currentHunt.endDate)
+                });
+              }
               
               // Handle hunts without dates - show "Ongoing Collection"
               if (!currentHunt.startDate && !currentHunt.endDate) {
