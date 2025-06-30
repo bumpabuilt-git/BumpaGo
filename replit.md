@@ -129,6 +129,7 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
   - Collection completion now only evaluates regular (non-exclusive) items as intended
   - Fixed bug where profiles collecting exclusive items could trigger completion modal without collecting all regular items
   - Updated checkCollectionCompletion function to filter collections to exclude exclusive items before completion evaluation
+  - Modified collection mutation to skip completion checks entirely when exclusive items are collected
   - Ensures completion modal only appears when profile has collected all required regular items regardless of exclusive item collections
 - June 30, 2025: Fixed critical timezone handling bug causing hunt end dates to display incorrectly
   - Collections now properly end at 11:59 PM Eastern Time as intended

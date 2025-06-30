@@ -189,9 +189,18 @@ export default function NewDashboard() {
         }
       }, 300);
       
-      // Check for collection completion after a brief delay to allow queries to refresh
+      // Check for collection completion only for non-exclusive items
       setTimeout(async () => {
-        await checkCollectionCompletion(variables.profileId, variables.itemId);
+        // Get the item that was just collected
+        const collectedItem = items?.find((item: any) => item.id === variables.itemId);
+        
+        // Only check completion if the collected item is NOT exclusive
+        if (collectedItem && !collectedItem.isExclusive) {
+          console.log(`Checking completion for regular item: ${collectedItem.name}`);
+          await checkCollectionCompletion(variables.profileId, variables.itemId);
+        } else {
+          console.log(`Skipping completion check for exclusive item: ${collectedItem?.name || 'Unknown'}`);
+        }
       }, 500);
     },
     onError: (error: any) => {
