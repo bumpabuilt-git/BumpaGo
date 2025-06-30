@@ -370,22 +370,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Hunt creation request:", req.body);
       const huntData = { ...req.body };
       
-      // Import timezone utility functions
-      const { convertToStartOfDayET, convertToEndOfDayET, logTimezoneConversion } = await import('./lib/timezoneUtils');
-      
-      // Convert date strings to proper Eastern Time boundaries
-      if (huntData.startDate) {
-        const originalDate = huntData.startDate;
-        huntData.startDate = convertToStartOfDayET(originalDate);
-        logTimezoneConversion(originalDate, huntData.startDate, 'start');
-      }
-      
-      if (huntData.endDate) {
-        const originalDate = huntData.endDate;
-        huntData.endDate = convertToEndOfDayET(originalDate);
-        logTimezoneConversion(originalDate, huntData.endDate, 'end');
-      }
-      
       const hunt = await storage.createHunt(huntData);
       console.log("Hunt created:", hunt);
       res.json(hunt);
@@ -399,22 +383,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       const updates = { ...req.body };
-      
-      // Import timezone utility functions
-      const { convertToStartOfDayET, convertToEndOfDayET, logTimezoneConversion } = await import('./lib/timezoneUtils');
-      
-      // Convert date strings to proper Eastern Time boundaries
-      if (updates.startDate) {
-        const originalDate = updates.startDate;
-        updates.startDate = convertToStartOfDayET(originalDate);
-        logTimezoneConversion(originalDate, updates.startDate, 'start');
-      }
-      
-      if (updates.endDate) {
-        const originalDate = updates.endDate;
-        updates.endDate = convertToEndOfDayET(originalDate);
-        logTimezoneConversion(originalDate, updates.endDate, 'end');
-      }
       
       const hunt = await storage.updateHunt(id, updates);
       res.json(hunt);
