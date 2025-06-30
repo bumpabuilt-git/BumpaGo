@@ -125,6 +125,15 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 30, 2025: Completed comprehensive raffle entry moderation system with deletion functionality
+  - Fixed critical API endpoint errors preventing raffle entry data retrieval from Firebase Firestore
+  - Resolved user lookup issues by utilizing pre-computed user and profile data from getRaffleEntriesByHunt method
+  - Enhanced deleteRaffleEntry method to handle both string and numeric IDs with fallback document search
+  - Implemented proper DELETE endpoint for raffle entries with string ID support for Firestore document deletion
+  - Fixed frontend API request format to use correct HTTP method parameter structure
+  - Added comprehensive error handling and logging throughout raffle entry deletion process
+  - Verified successful deletion functionality with Test Draft Collection containing 59 raffle entries
+  - Raffle entry moderation page now displays real data grouped by user email with functional delete operations
 - June 30, 2025: Added personalized grand prize winner banner to dashboard for winning users
   - Implemented winner banner that displays only for users whose profiles won the grand prize
   - Shows "[Collector Name] Won the Grand Prize!" message for winning collectors
