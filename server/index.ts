@@ -41,7 +41,7 @@ app.use((req, res, next) => {
   // Initialize Firestore data on startup
   await initializeFirestoreData();
   
-  // Register API routes FIRST with explicit middleware to ensure they're handled before static files
+  // Register API routes FIRST with explicit middleware to ensure they're handled before static files - Updated June 30, 2025
   app.use('/api', (req, res, next) => {
     console.log(`API Request: ${req.method} ${req.path}`);
     next();
