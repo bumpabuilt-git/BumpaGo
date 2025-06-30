@@ -2669,15 +2669,36 @@ export class FirestoreStorage implements IStorage {
   async getGrandPrizeWinnersByHunt(huntId: number): Promise<GrandPrizeWinner[]> {
     try {
       const snapshot = await collections.grandPrizeWinners.where('huntId', '==', huntId).get();
-      return snapshot.docs.map(doc => {
+      const winners = [];
+      
+      for (const doc of snapshot.docs) {
         const data = doc.data();
-        return { 
+        const winner = { 
           id: data.id || Date.now(), // Use stored ID or generate one
           ...data,
           selectionTimestamp: data.selectionTimestamp?.toDate() || new Date(),
           createdAt: data.createdAt?.toDate() || new Date(),
-        };
-      }) as GrandPrizeWinner[];
+        } as GrandPrizeWinner;
+        
+        // Enrich with profile and user information
+        try {
+          const profile = await this.getProfile(winner.profileId);
+          const user = profile ? await this.getUser(profile.userId) : null;
+          
+          if (profile && user) {
+            (winner as any).profileFirstName = profile.firstName;
+            (winner as any).profileLastName = profile.lastName;
+            (winner as any).userEmail = user.email;
+          }
+        } catch (enrichError) {
+          console.error("Error enriching winner data:", enrichError);
+          // Continue without enrichment
+        }
+        
+        winners.push(winner);
+      }
+      
+      return winners;
     } catch (error) {
       console.error("Error getting grand prize winners by hunt:", error);
       return [];
@@ -2687,15 +2708,36 @@ export class FirestoreStorage implements IStorage {
   async getAllGrandPrizeWinners(): Promise<GrandPrizeWinner[]> {
     try {
       const snapshot = await collections.grandPrizeWinners.get();
-      return snapshot.docs.map(doc => {
+      const winners = [];
+      
+      for (const doc of snapshot.docs) {
         const data = doc.data();
-        return { 
+        const winner = { 
           id: data.id || Date.now(), // Use stored ID or generate one
           ...data,
           selectionTimestamp: data.selectionTimestamp?.toDate() || new Date(),
           createdAt: data.createdAt?.toDate() || new Date(),
-        };
-      }) as GrandPrizeWinner[];
+        } as GrandPrizeWinner;
+        
+        // Enrich with profile and user information
+        try {
+          const profile = await this.getProfile(winner.profileId);
+          const user = profile ? await this.getUser(profile.userId) : null;
+          
+          if (profile && user) {
+            (winner as any).profileFirstName = profile.firstName;
+            (winner as any).profileLastName = profile.lastName;
+            (winner as any).userEmail = user.email;
+          }
+        } catch (enrichError) {
+          console.error("Error enriching winner data:", enrichError);
+          // Continue without enrichment
+        }
+        
+        winners.push(winner);
+      }
+      
+      return winners;
     } catch (error) {
       console.error("Error getting all grand prize winners:", error);
       return [];
