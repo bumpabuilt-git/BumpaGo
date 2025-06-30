@@ -15,17 +15,24 @@ export function isDateInFuture(dateString: string): boolean {
     return new Date() < new Date(dateString);
   }
   
-  // Get current time in Eastern Time
+  // Get current Eastern Time
   const now = new Date();
-  const nowEastern = now.toLocaleString('en-US', { timeZone: 'America/New_York' });
-  const currentEastern = new Date(nowEastern);
+  const easternNow = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
   
-  // Create the end date at 11:59:59 PM Eastern Time
-  const endDate = new Date(dateString + 'T23:59:59');
-  const endEastern = endDate.toLocaleString('en-US', { timeZone: 'America/New_York' });
-  const endDateEastern = new Date(endEastern);
+  // Create end of day Eastern Time for the target date
+  const targetDate = new Date(dateString);
+  const easternEndOfDay = new Date(targetDate.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  easternEndOfDay.setHours(23, 59, 59, 999);
   
-  return currentEastern <= endDateEastern;
+  console.log('Date comparison debug:', {
+    dateString,
+    now: now.toISOString(),
+    easternNow: easternNow.toISOString(),
+    easternEndOfDay: easternEndOfDay.toISOString(),
+    result: easternNow <= easternEndOfDay
+  });
+  
+  return easternNow <= easternEndOfDay;
 }
 
 /**
