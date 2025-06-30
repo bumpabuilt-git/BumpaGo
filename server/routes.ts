@@ -1607,8 +1607,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Only create raffle entry if hunt has grand prize enabled
         let raffleEntry = null;
         if (targetHunt.hasGrandPrize) {
-          try {
-            // Use atomic transaction to create raffle entry - will handle duplicates automatically
+          // Check for existing raffle entry to prevent duplicates
+          const existingEntries = await storage.getRaffleEntriesByHunt(targetHunt.id);
+          const existingEntry = existingEntries.find(entry => 
+            entry.profileId === profileId && entry.entryType === "collection_complete"
+          );
+          
+          if (existingEntry) {
+            console.log("Raffle entry already exists for profile", profileId, "in hunt", targetHunt.id, "- skipping creation");
+            raffleEntry = existingEntry;
+          } else {
             raffleEntry = await storage.createRaffleEntry({
               huntId: targetHunt.id,
               profileId,
@@ -1617,18 +1625,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
               validated: false,
             });
             console.log("Raffle entry created for completion - Grand prize enabled for hunt:", targetHunt.id);
-          } catch (error: any) {
-            if (error.message && error.message.includes("already exists")) {
-              console.log("Raffle entry already exists for profile", profileId, "in hunt", targetHunt.id, "- continuing with existing entry");
-              // Find the existing entry for response
-              const existingEntries = await storage.getRaffleEntriesByHunt(targetHunt.id);
-              raffleEntry = existingEntries.find(entry => 
-                entry.profileId === profileId && entry.entryType === "collection_complete"
-              );
-            } else {
-              console.error("Error creating raffle entry:", error);
-              throw error; // Re-throw non-duplicate errors
-            }
           }
         } else {
           console.log("Skipping raffle entry creation - Grand prize disabled for hunt:", targetHunt.id);

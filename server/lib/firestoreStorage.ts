@@ -1380,99 +1380,14 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
-  // Raffle entry methods with enhanced atomic protection
+  // Raffle entry methods
   async createRaffleEntry(entryData: InsertRaffleEntry): Promise<RaffleEntry> {
-    console.log("=== ENHANCED ATOMIC RAFFLE ENTRY CREATION ===");
-    console.log("Attempting to create raffle entry:", entryData);
-    
-    // Add retry logic for transaction conflicts
-    const maxRetries = 3;
-    let retryCount = 0;
-    
-    while (retryCount < maxRetries) {
-      try {
-        // Use Firestore transaction to ensure atomic check-and-create
-        const result = await db.runTransaction(async (transaction) => {
-          // Check for existing entries with same huntId, profileId, and entryType
-          const existingQuery = collections.raffleEntries
-            .where('huntId', '==', entryData.huntId)
-            .where('profileId', '==', entryData.profileId)
-            .where('entryType', '==', entryData.entryType);
-          
-          const existingSnapshot = await transaction.get(existingQuery);
-          
-          console.log("Transaction check - existing entries found:", existingSnapshot.size);
-          
-          if (!existingSnapshot.empty) {
-            console.log("Duplicate entry prevention - entry already exists");
-            const existingEntry = existingSnapshot.docs[0];
-            console.log("Returning existing entry:", existingEntry.id, existingEntry.data());
-            
-            // Return the existing entry instead of creating a duplicate
-            return { 
-              id: existingEntry.id, 
-              ...existingEntry.data(),
-              timestamp: existingEntry.data().timestamp.toDate()
-            };
-          }
-          
-          // Create new entry atomically
-          const docRef = collections.raffleEntries.doc();
-          const newEntry = {
-            ...entryData,
-            timestamp: new Date(),
-          };
-          
-          transaction.set(docRef, newEntry);
-          console.log("Transaction - creating new entry with ID:", docRef.id);
-          
-          return { id: docRef.id, ...newEntry };
-        });
-        
-        console.log("=== ATOMIC CREATION SUCCESS ===");
-        console.log("Final raffle entry:", result.id);
-        return result as RaffleEntry;
-        
-      } catch (error: any) {
-        retryCount++;
-        console.log(`Transaction attempt ${retryCount} failed:`, error.message);
-        
-        // If it's a duplicate error on final retry, try to find and return existing entry
-        if (retryCount >= maxRetries && error.message?.includes('already exists')) {
-          console.log("Max retries reached, attempting to find existing entry...");
-          
-          try {
-            const existingSnapshot = await collections.raffleEntries
-              .where('huntId', '==', entryData.huntId)
-              .where('profileId', '==', entryData.profileId)
-              .where('entryType', '==', entryData.entryType)
-              .get();
-              
-            if (!existingSnapshot.empty) {
-              const existingEntry = existingSnapshot.docs[0];
-              console.log("Found existing entry after max retries:", existingEntry.id);
-              return { 
-                id: existingEntry.id, 
-                ...existingEntry.data(),
-                timestamp: existingEntry.data().timestamp.toDate()
-              } as RaffleEntry;
-            }
-          } catch (findError) {
-            console.error("Error finding existing entry:", findError);
-          }
-        }
-        
-        // For other errors or if we couldn't find existing entry, throw the error
-        if (retryCount >= maxRetries) {
-          throw error;
-        }
-        
-        // Wait before retry to avoid transaction conflicts
-        await new Promise(resolve => setTimeout(resolve, 100 * retryCount));
-      }
-    }
-    
-    throw new Error("Failed to create raffle entry after maximum retries");
+    const docRef = await collections.raffleEntries.add({
+      ...entryData,
+      timestamp: new Date(),
+    });
+    const doc = await docRef.get();
+    return { id: parseInt(docRef.id), ...doc.data() } as RaffleEntry;
   }
 
   async getRaffleEntriesByHunt(huntId: number): Promise<any[]> {

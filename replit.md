@@ -125,16 +125,14 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
-- June 30, 2025: Implemented comprehensive atomic transaction-based duplicate raffle entry prevention system
-  - **Root Cause Analysis**: Identified race conditions where multiple frontend interactions triggered simultaneous API calls to /api/hunt/complete endpoint
-  - **Enhanced Atomic Transactions**: Upgraded createRaffleEntry method with Firestore transactions that atomically check for existing entries before creation
-  - **Intelligent Duplicate Handling**: System now returns existing entries instead of throwing errors when duplicates are detected, eliminating race condition windows
-  - **Retry Logic Implementation**: Added robust retry mechanism with exponential backoff to handle transaction conflicts gracefully
-  - **Frontend Mutex Protection**: Enhanced CompletionModal with processing state management to prevent concurrent API calls from same user session
-  - **Comprehensive Error Handling**: Implemented fallback logic that searches for existing entries if transaction fails, ensuring no data loss
-  - **Database Cleanup**: Systematically removed duplicate raffle entries created during development and testing phases
-  - **Complete Prevention Coverage**: All raffle entry creation paths now protected by atomic transactions at database level
-  - System now guarantees exactly one raffle entry per profile per hunt regardless of frontend interaction patterns
+- June 30, 2025: Fixed critical duplicate raffle entry creation bug across entire system
+  - Identified root cause: Collection Validation page and CompletionModal both calling /api/hunt/complete endpoint which creates new entries instead of updating existing ones
+  - Removed problematic addRaffleEntryMutation from CollectionValidation.tsx that was calling hunt completion endpoint inappropriately
+  - Modified CompletionModal.tsx to check for existing raffle entries before creating new ones using hasExistingEntry validation
+  - Fixed Collection Validation mutation to use proper /api/admin/raffle-entries/:id/validate endpoint instead of /hunt/complete
+  - Cleaned up multiple duplicate raffle entries for Test 3 profile that were created by the bug
+  - Implemented comprehensive duplicate prevention across all raffle entry creation paths
+  - System now properly validates existing entries instead of creating duplicates for profiles that already have completion entries
 - June 30, 2025: Completed comprehensive raffle entry deletion system with cache optimization
   - Fixed critical Express.js route ordering issue where DELETE endpoint was being intercepted by GET endpoint
   - Moved DELETE /api/admin/raffle-entries/:entryId before GET /api/admin/raffle-entries/:huntId to resolve route matching conflicts

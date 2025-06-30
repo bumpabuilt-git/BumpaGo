@@ -49,13 +49,11 @@ export default function RaffleEntryModeration() {
   });
 
   // Fetch raffle entries for selected hunt
-  const { data: raffleEntries, isLoading: entriesLoading, refetch: refetchEntries } = useQuery({
+  const { data: raffleEntries, isLoading: entriesLoading } = useQuery({
     queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`],
     enabled: !!selectedHuntId,
     staleTime: 0, // Always consider data stale for real-time admin operations
     gcTime: 0, // Don't cache for admin moderation (garbage collection time)
-    refetchOnMount: true,
-    refetchOnWindowFocus: true,
   });
 
   // Filter raffle entries based on search term
@@ -85,21 +83,15 @@ export default function RaffleEntryModeration() {
       console.log("Delete mutation successful:", data);
       console.log("Invalidating query key:", `/api/admin/raffle-entries/${selectedHuntId}`);
       
-      // Remove the entry from cache immediately (optimistic update)
-      queryClient.setQueryData([`/api/admin/raffle-entries/${selectedHuntId}`], (oldData: any) => {
-        if (!oldData) return oldData;
-        return oldData.map((userGroup: any) => ({
-          ...userGroup,
-          entries: userGroup.entries.filter((entry: any) => entry.id !== deleteEntry?.id)
-        })).filter((userGroup: any) => userGroup.entries.length > 0);
+      // Clear all related cache entries
+      await queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/admin/raffle-entries"] });
+      
+      // Force immediate refetch to ensure UI updates
+      await queryClient.refetchQueries({ 
+        queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`],
+        type: 'active'
       });
-      
-      // Clear all cache and force immediate refetch
-      queryClient.removeQueries({ queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`] });
-      queryClient.removeQueries({ queryKey: ["/api/admin/raffle-entries"] });
-      
-      // Force immediate refetch directly
-      await refetchEntries();
       
       toast({
         title: "Success",
