@@ -2631,33 +2631,75 @@ export class FirestoreStorage implements IStorage {
 
   // Grand Prize Winner methods
   async createGrandPrizeWinner(winnerData: InsertGrandPrizeWinner): Promise<GrandPrizeWinner> {
-    const docRef = await collections.grandPrizeWinners.add({
-      ...winnerData,
-      selectionTimestamp: new Date(),
-      createdAt: new Date(),
-    });
-    const doc = await docRef.get();
-    return { id: parseInt(docRef.id), ...doc.data() } as GrandPrizeWinner;
+    try {
+      console.log("Creating grand prize winner with data:", winnerData);
+      
+      // Generate a numeric ID for consistency with our schema
+      const numericId = Date.now();
+      
+      const dataToStore = {
+        ...winnerData,
+        id: numericId, // Store the numeric ID in the document
+        selectionTimestamp: new Date(),
+        createdAt: new Date(),
+      };
+      
+      const docRef = await collections.grandPrizeWinners.add(dataToStore);
+      console.log("Document created with Firestore ID:", docRef.id, "and numeric ID:", numericId);
+      
+      const doc = await docRef.get();
+      const data = doc.data();
+      console.log("Document data:", data);
+      
+      const result = { 
+        id: numericId,
+        ...data,
+        selectionTimestamp: data?.selectionTimestamp?.toDate() || new Date(),
+        createdAt: data?.createdAt?.toDate() || new Date(),
+      } as GrandPrizeWinner;
+      
+      console.log("Returning grand prize winner:", result);
+      return result;
+    } catch (error) {
+      console.error("Error creating grand prize winner:", error);
+      throw error;
+    }
   }
 
   async getGrandPrizeWinnersByHunt(huntId: number): Promise<GrandPrizeWinner[]> {
-    const snapshot = await collections.grandPrizeWinners.where('huntId', '==', huntId).get();
-    return snapshot.docs.map(doc => ({ 
-      id: parseInt(doc.id), 
-      ...doc.data(),
-      selectionTimestamp: doc.data().selectionTimestamp?.toDate() || new Date(),
-      createdAt: doc.data().createdAt?.toDate() || new Date(),
-    })) as GrandPrizeWinner[];
+    try {
+      const snapshot = await collections.grandPrizeWinners.where('huntId', '==', huntId).get();
+      return snapshot.docs.map(doc => {
+        const data = doc.data();
+        return { 
+          id: data.id || Date.now(), // Use stored ID or generate one
+          ...data,
+          selectionTimestamp: data.selectionTimestamp?.toDate() || new Date(),
+          createdAt: data.createdAt?.toDate() || new Date(),
+        };
+      }) as GrandPrizeWinner[];
+    } catch (error) {
+      console.error("Error getting grand prize winners by hunt:", error);
+      return [];
+    }
   }
 
   async getAllGrandPrizeWinners(): Promise<GrandPrizeWinner[]> {
-    const snapshot = await collections.grandPrizeWinners.get();
-    return snapshot.docs.map(doc => ({ 
-      id: parseInt(doc.id), 
-      ...doc.data(),
-      selectionTimestamp: doc.data().selectionTimestamp?.toDate() || new Date(),
-      createdAt: doc.data().createdAt?.toDate() || new Date(),
-    })) as GrandPrizeWinner[];
+    try {
+      const snapshot = await collections.grandPrizeWinners.get();
+      return snapshot.docs.map(doc => {
+        const data = doc.data();
+        return { 
+          id: data.id || Date.now(), // Use stored ID or generate one
+          ...data,
+          selectionTimestamp: data.selectionTimestamp?.toDate() || new Date(),
+          createdAt: data.createdAt?.toDate() || new Date(),
+        };
+      }) as GrandPrizeWinner[];
+    } catch (error) {
+      console.error("Error getting all grand prize winners:", error);
+      return [];
+    }
   }
 
   async selectGrandPrizeWinner(huntId: number, selectedBy: number): Promise<{

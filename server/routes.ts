@@ -3298,7 +3298,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
     } catch (error: any) {
       console.error("Error selecting grand prize winner:", error);
-      res.status(500).json({ message: "Failed to select grand prize winner" });
+      console.error("Error stack:", error?.stack);
+      console.error("Error message:", error?.message);
+      res.status(500).json({ 
+        message: "Failed to select grand prize winner",
+        error: error?.message || "Unknown error",
+        stack: error?.stack || "No stack trace available"
+      });
     }
   });
 
