@@ -51,9 +51,7 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
           huntId: activeHunt?.id
         });
         console.log('API response received:', response);
-        const jsonData = await response.json();
-        console.log('JSON data:', jsonData);
-        return jsonData;
+        return response; // apiRequest already returns parsed JSON
       } catch (error) {
         console.error('Error in mutationFn:', error);
         throw error;
