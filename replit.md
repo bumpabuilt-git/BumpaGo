@@ -125,6 +125,16 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 30, 2025: Implemented complete grand prize winner selection system with animated admin interface
+  - Added grand prize winner schema to shared database types with Firebase collection tracking
+  - Created backend API endpoints for grand prize selection, eligibility checking, and winner management
+  - Implemented animated admin interface with 10-second scrolling winner selection animation
+  - Added eligibility validation requiring profiles to have validated collection_complete raffle entries
+  - Multiple raffle entries per profile increase winning chances while maintaining fair selection
+  - Admin can view eligible profiles, total entries, and individual entry counts before selection
+  - System prevents duplicate winner selection for same hunt and tracks selection timestamp and admin
+  - Integrated grand prize selection navigation into admin dashboard with trophy icon
+  - Added comprehensive error handling and validation throughout selection process
 - June 30, 2025: Fixed collection completion logic incorrectly triggered by exclusive items
   - Collection completion now only evaluates regular (non-exclusive) items as intended
   - Fixed bug where profiles collecting exclusive items could trigger completion modal without collecting all regular items
