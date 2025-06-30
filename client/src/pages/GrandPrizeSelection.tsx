@@ -156,8 +156,8 @@ export default function GrandPrizeSelection() {
     console.log("Initial animation state set, first name:", profiles[0]?.profileName);
 
     const animationDuration = 10000; // 10 seconds
-    const initialSpeed = 50; // Initial interval in ms
-    const finalSpeed = 500; // Final interval in ms
+    const initialSpeed = 100; // Initial interval in ms (slower start)
+    const finalSpeed = 800; // Final interval in ms (slower end)
     let currentSpeed = initialSpeed;
     
     const startTime = Date.now();
@@ -190,15 +190,17 @@ export default function GrandPrizeSelection() {
       const speedProgress = Math.min(progress * 1.5, 1);
       currentSpeed = initialSpeed + (finalSpeed - initialSpeed) * speedProgress;
       
-      // Update current name
+      // Update current name - cycle through all profiles more frequently
       currentIndex = (currentIndex + 1) % profiles.length;
       const newName = profiles[currentIndex].profileName;
       console.log(`Updating to profile: ${newName} (index ${currentIndex})`);
       
-      setWinnerAnimation(prev => ({
-        ...prev,
-        currentName: newName
-      }));
+      // Force state update with complete new object to ensure re-render
+      setWinnerAnimation({
+        isRunning: true,
+        currentName: newName,
+        finalWinner: null
+      });
       
       setTimeout(animate, currentSpeed);
     };
@@ -391,10 +393,10 @@ export default function GrandPrizeSelection() {
               <CardContent>
                 {/* Winner Animation Display */}
                 {winnerAnimation.isRunning && (
-                  <div className="mb-6 p-8 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg border-2 border-yellow-300">
+                  <div key={`animation-${winnerAnimation.currentName}`} className="mb-6 p-8 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg border-2 border-yellow-300">
                     <div className="text-center">
                       <h3 className="text-2xl font-bold text-yellow-800 mb-4">Selecting Winner...</h3>
-                      <div className="text-4xl font-bold text-yellow-900 min-h-[3rem] flex items-center justify-center">
+                      <div key={winnerAnimation.currentName} className="text-4xl font-bold text-yellow-900 min-h-[3rem] flex items-center justify-center animate-pulse">
                         {winnerAnimation.currentName}
                       </div>
                       <div className="mt-4">
