@@ -320,10 +320,17 @@ export default function NewDashboard() {
     
     // Second priority: User's currentHunt field (for logged-in users)
     if (userData?.currentHunt && hunts) {
+      console.log("Hunt selection debug:", {
+        userCurrentHunt: userData.currentHunt,
+        availableHunts: hunts.map(h => ({ id: h.id, name: h.name }))
+      });
       const userCurrentHunt = hunts.find((hunt: any) => hunt.id === userData.currentHunt);
       if (userCurrentHunt) {
+        console.log("Found user's current hunt:", userCurrentHunt.name);
         setCurrentHuntId(userCurrentHunt.id);
         return;
+      } else {
+        console.log("User's current hunt not found in hunts array");
       }
     }
     
