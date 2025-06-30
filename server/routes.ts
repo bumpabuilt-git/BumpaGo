@@ -3262,6 +3262,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Clear winners for testing (admin only)
+  app.delete("/api/admin/grand-prize-winners/:huntId", requireAdmin, async (req, res) => {
+    try {
+      const { huntId } = req.params;
+      const winners = await storage.getGrandPrizeWinnersByHunt(Number(huntId));
+      
+      if (winners.length === 0) {
+        return res.json({ message: "No winners found to clear", cleared: 0 });
+      }
+      
+      // Clear winners from database
+      for (const winner of winners) {
+        await storage.deleteGrandPrizeWinner(winner.id);
+      }
+      
+      res.json({ 
+        message: `Cleared ${winners.length} winner(s) for hunt ${huntId}`,
+        cleared: winners.length 
+      });
+    } catch (error: any) {
+      console.error("Error clearing grand prize winners:", error);
+      res.status(500).json({ message: "Failed to clear grand prize winners" });
+    }
+  });
+
   app.post("/api/admin/grand-prize-winners/select", requireAdmin, async (req: any, res: any) => {
     try {
       const { huntId } = req.body;

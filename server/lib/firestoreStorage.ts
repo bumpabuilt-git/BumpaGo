@@ -2744,6 +2744,28 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
+  async deleteGrandPrizeWinner(winnerId: number): Promise<void> {
+    try {
+      const snapshot = await collections.grandPrizeWinners.where('id', '==', winnerId).get();
+      
+      if (snapshot.empty) {
+        console.log(`No grand prize winner found with ID: ${winnerId}`);
+        return;
+      }
+      
+      const batch = collections.grandPrizeWinners.firestore.batch();
+      snapshot.docs.forEach(doc => {
+        batch.delete(doc.ref);
+      });
+      
+      await batch.commit();
+      console.log(`Successfully deleted grand prize winner with ID: ${winnerId}`);
+    } catch (error) {
+      console.error("Error deleting grand prize winner:", error);
+      throw error;
+    }
+  }
+
   async selectGrandPrizeWinner(huntId: number, selectedBy: number): Promise<{
     winner: GrandPrizeWinner | null;
     eligibleEntries: any[];
