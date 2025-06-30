@@ -5,7 +5,7 @@ import type {
   Hunt, InsertHunt, Item, InsertItem,
   Collection, InsertCollection, HuntCompletion, InsertHuntCompletion,
   RaffleEntry, InsertRaffleEntry, RaffleResult, InsertRaffleResult,
-  Referral, InsertReferral
+  Referral, InsertReferral, GrandPrizeWinner, InsertGrandPrizeWinner
 } from "@shared/schema";
 
 export class FirestoreStorage implements IStorage {
@@ -2627,5 +2627,120 @@ export class FirestoreStorage implements IStorage {
       console.error("Error getting admin referral stats:", error);
       throw error;
     }
+  }
+
+  // Grand Prize Winner methods
+  async createGrandPrizeWinner(winnerData: InsertGrandPrizeWinner): Promise<GrandPrizeWinner> {
+    const docRef = await collections.grandPrizeWinners.add({
+      ...winnerData,
+      selectionTimestamp: new Date(),
+      createdAt: new Date(),
+    });
+    const doc = await docRef.get();
+    return { id: parseInt(docRef.id), ...doc.data() } as GrandPrizeWinner;
+  }
+
+  async getGrandPrizeWinnersByHunt(huntId: number): Promise<GrandPrizeWinner[]> {
+    const snapshot = await collections.grandPrizeWinners.where('huntId', '==', huntId).get();
+    return snapshot.docs.map(doc => ({ 
+      id: parseInt(doc.id), 
+      ...doc.data(),
+      selectionTimestamp: doc.data().selectionTimestamp?.toDate() || new Date(),
+      createdAt: doc.data().createdAt?.toDate() || new Date(),
+    })) as GrandPrizeWinner[];
+  }
+
+  async getAllGrandPrizeWinners(): Promise<GrandPrizeWinner[]> {
+    const snapshot = await collections.grandPrizeWinners.get();
+    return snapshot.docs.map(doc => ({ 
+      id: parseInt(doc.id), 
+      ...doc.data(),
+      selectionTimestamp: doc.data().selectionTimestamp?.toDate() || new Date(),
+      createdAt: doc.data().createdAt?.toDate() || new Date(),
+    })) as GrandPrizeWinner[];
+  }
+
+  async selectGrandPrizeWinner(huntId: number, selectedBy: number): Promise<{
+    winner: GrandPrizeWinner | null;
+    eligibleEntries: any[];
+    totalEligibleEntries: number;
+  }> {
+    console.log("Selecting grand prize winner for hunt:", huntId);
+    
+    // Get all raffle entries for this hunt
+    const raffleEntries = await this.getRaffleEntriesByHunt(huntId);
+    console.log("All raffle entries for hunt:", raffleEntries.length);
+    
+    // Filter for validated entries only
+    const validatedEntries = raffleEntries.filter(entry => entry.validated === true);
+    console.log("Validated raffle entries:", validatedEntries.length);
+    
+    // Group by profileId to determine eligibility
+    const profileEntries = new Map();
+    validatedEntries.forEach(entry => {
+      if (!profileEntries.has(entry.profileId)) {
+        profileEntries.set(entry.profileId, []);
+      }
+      profileEntries.get(entry.profileId).push(entry);
+    });
+    
+    // Find profiles that have validated collection_complete entries (eligible profiles)
+    const eligibleProfiles = new Map();
+    const eligibleEntries = [];
+    
+    for (const [profileId, entries] of profileEntries) {
+      const hasValidatedCompletion = entries.some(entry => 
+        entry.entryType === 'collection_complete' && entry.validated === true
+      );
+      
+      if (hasValidatedCompletion) {
+        eligibleProfiles.set(profileId, entries);
+        // Add ALL validated entries for eligible profiles to the drawing pool
+        eligibleEntries.push(...entries);
+      }
+    }
+    
+    console.log("Eligible profiles:", eligibleProfiles.size);
+    console.log("Total eligible entries in drawing pool:", eligibleEntries.length);
+    
+    if (eligibleEntries.length === 0) {
+      return {
+        winner: null,
+        eligibleEntries: [],
+        totalEligibleEntries: 0
+      };
+    }
+    
+    // Randomly select from eligible entries
+    const randomIndex = Math.floor(Math.random() * eligibleEntries.length);
+    const winningEntry = eligibleEntries[randomIndex];
+    
+    console.log("Winning entry selected:", winningEntry);
+    
+    // Get profile and user information for the winner
+    const winnerProfile = await this.getProfile(winningEntry.profileId);
+    const winnerUser = winnerProfile ? await this.getUser(winnerProfile.userId) : null;
+    
+    if (!winnerProfile || !winnerUser) {
+      throw new Error("Winner profile or user not found");
+    }
+    
+    // Create grand prize winner record
+    const winnerData: InsertGrandPrizeWinner = {
+      huntId,
+      userId: winnerUser.id,
+      profileId: winnerProfile.id,
+      winningRaffleEntryId: winningEntry.id,
+      totalEligibleEntries: eligibleEntries.length,
+      selectedBy
+    };
+    
+    const winner = await this.createGrandPrizeWinner(winnerData);
+    
+    return {
+      winner,
+      eligibleEntries,
+      totalEligibleEntries: eligibleEntries.length
+    };
   }
 }

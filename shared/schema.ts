@@ -145,6 +145,19 @@ export const referrals = pgTable("referrals", {
   expiresAt: timestamp("expires_at").notNull(),
 });
 
+// Grand Prize Winners table to track winners for each hunt 
+export const grandPrizeWinners = pgTable("grand_prize_winners", {
+  id: serial("id").primaryKey(),
+  huntId: integer("hunt_id").notNull().references(() => hunts.id),
+  userId: integer("user_id").notNull().references(() => users.id),
+  profileId: integer("profile_id").notNull().references(() => profiles.id),
+  winningRaffleEntryId: text("winning_raffle_entry_id").notNull(),
+  totalEligibleEntries: integer("total_eligible_entries").notNull(),
+  selectionTimestamp: timestamp("selection_timestamp").defaultNow().notNull(),
+  selectedBy: integer("selected_by").notNull().references(() => users.id), // Admin who selected
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
@@ -196,6 +209,12 @@ export const insertReferralSchema = createInsertSchema(referrals).omit({
   createdAt: true,
 });
 
+export const insertGrandPrizeWinnerSchema = createInsertSchema(grandPrizeWinners).omit({
+  id: true,
+  selectionTimestamp: true,
+  createdAt: true,
+});
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 
@@ -225,3 +244,6 @@ export type InsertRaffleResult = z.infer<typeof insertRaffleResultSchema>;
 
 export type Referral = typeof referrals.$inferSelect;
 export type InsertReferral = z.infer<typeof insertReferralSchema>;
+
+export type GrandPrizeWinner = typeof grandPrizeWinners.$inferSelect;
+export type InsertGrandPrizeWinner = z.infer<typeof insertGrandPrizeWinnerSchema>;
