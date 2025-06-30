@@ -698,13 +698,13 @@ export default function NewDashboard() {
 
       {/* Grand Prize Winner Banner - Only show for the winning user */}
       {(() => {
-        if (!currentHunt || !currentHunt.hasGrandPrize || !grandPrizeWinner || !grandPrizeWinner.length || !profiles) {
+        if (!currentHunt || !currentHunt.hasGrandPrize || !grandPrizeWinner || !grandPrizeWinner.length || !userData) {
           return null;
         }
         
         const winner = grandPrizeWinner[0];
-        // Check if any of the current user's profiles is the winner
-        const isWinnerUser = profiles.some((profile: any) => profile.id === winner.profileId);
+        // Check if the current user's email matches the winning user's email
+        const isWinnerUser = userData.email === winner.userEmail;
         
         if (!isWinnerUser) {
           return null;
