@@ -556,7 +556,9 @@ export default function NewDashboard() {
                 startDate: currentHunt.startDate,
                 endDate: currentHunt.endDate,
                 startDateType: typeof currentHunt.startDate,
-                endDateType: typeof currentHunt.endDate
+                endDateType: typeof currentHunt.endDate,
+                currentDate: now.toISOString(),
+                isEndDateInFuture: currentHunt.endDate ? isDateInFuture(currentHunt.endDate) : 'no end date'
               });
               
               // Handle hunts with only start date or only end date
