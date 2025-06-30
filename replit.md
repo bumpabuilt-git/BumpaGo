@@ -125,6 +125,16 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 30, 2025: Fixed critical timezone handling bug for hunt end dates causing collections to end early
+  - Implemented proper Eastern Time to UTC conversion in hunt creation and update endpoints
+  - Hunt end dates now correctly convert "2025-06-30" to "2025-07-01T04:59:59.000Z" (11:59 PM ET)
+  - Fixed Scoop & Seek collection ending at 8:12 PM ET on June 29th instead of 11:59 PM ET on June 30th
+  - Collections now properly end at 11:59:59 PM Eastern Time on the specified end date
+  - Added EDT (UTC-4) offset handling for June dates during Daylight Saving Time
+- June 30, 2025: Fixed collection validation admin screen duplicate profile display issue
+  - Updated filtering logic to check only collection completion raffle entries instead of all raffle entry types
+  - Profiles with referral bonus entries no longer incorrectly appear as duplicates
+  - Each profile now displays only once in validation screen regardless of other raffle entry types
 - June 21, 2025: Enhanced admin item management page layout and fixed exclusive item badge display
   - Moved status badge below item name and removed package icon for cleaner interface
   - Repositioned action buttons (preview/edit/delete) below item name with better spacing
