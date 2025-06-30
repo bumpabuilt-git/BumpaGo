@@ -69,9 +69,16 @@ export default function RaffleEntryModeration() {
   // Delete raffle entry mutation
   const deleteEntryMutation = useMutation({
     mutationFn: async (entryId: string) => {
-      return apiRequest("DELETE", `/api/admin/raffle-entries/${entryId}`);
+      console.log("=== FRONTEND DELETE MUTATION ===");
+      console.log("Attempting to delete entry ID:", entryId);
+      console.log("API URL:", `/api/admin/raffle-entries/${entryId}`);
+      
+      const response = await apiRequest("DELETE", `/api/admin/raffle-entries/${entryId}`);
+      console.log("Delete API response:", response);
+      return response;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log("Delete mutation successful:", data);
       queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`] });
       toast({
         title: "Success",
@@ -80,6 +87,7 @@ export default function RaffleEntryModeration() {
       setDeleteEntry(null);
     },
     onError: (error: any) => {
+      console.error("Delete mutation failed:", error);
       toast({
         title: "Error",
         description: error.message || "Failed to delete raffle entry",

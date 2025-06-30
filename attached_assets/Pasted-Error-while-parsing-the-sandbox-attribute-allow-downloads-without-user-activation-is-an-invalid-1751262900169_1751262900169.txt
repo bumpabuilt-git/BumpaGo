@@ -1,0 +1,241 @@
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+framework-943d18a826233b26.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-943d18a826233b26.js:1
+(anonymous) @ framework-943d18a826233b26.js:1
+uD @ framework-943d18a826233b26.js:1
+uI @ framework-943d18a826233b26.js:1
+uM @ framework-943d18a826233b26.js:1
+uS @ framework-943d18a826233b26.js:1
+C @ framework-943d18a826233b26.js:1
+z @ framework-943d18a826233b26.js:1Understand this error
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+framework-943d18a826233b26.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-943d18a826233b26.js:1
+(anonymous) @ framework-943d18a826233b26.js:1
+uD @ framework-943d18a826233b26.js:1
+uI @ framework-943d18a826233b26.js:1
+uM @ framework-943d18a826233b26.js:1
+uS @ framework-943d18a826233b26.js:1
+C @ framework-943d18a826233b26.js:1
+z @ framework-943d18a826233b26.js:1Understand this error
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar4es%3A:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar4es%3A:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+5Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+5Unrecognized feature: 'battery'.Understand this warning
+5Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+5Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+5Unrecognized feature: 'layout-animations'.Understand this warning
+5Unrecognized feature: 'legacy-image-formats'.Understand this warning
+5Unrecognized feature: 'navigation-override'.Understand this warning
+5Unrecognized feature: 'oversized-images'.Understand this warning
+5Unrecognized feature: 'publickey-credentials'.Understand this warning
+5Unrecognized feature: 'speaker-selection'.Understand this warning
+5Unrecognized feature: 'unoptimized-images'.Understand this warning
+5Unrecognized feature: 'unsized-media'.Understand this warning
+framework-943d18a826233b26.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-943d18a826233b26.js:1
+(anonymous) @ framework-943d18a826233b26.js:1
+uD @ framework-943d18a826233b26.js:1
+uI @ framework-943d18a826233b26.js:1
+uM @ framework-943d18a826233b26.js:1
+uS @ framework-943d18a826233b26.js:1
+C @ framework-943d18a826233b26.js:1
+z @ framework-943d18a826233b26.js:1Understand this warning
+5Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+5Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+eruda.js:2 WebSocket connection to 'wss://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?token=5Hx6y6fgAq4s' failed: 
+t @ Network.js:227
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+eruda.js:2 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=5Hx6y6fgAq4s' is invalid.
+    at new t (eruda.js:2:218737)
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+t @ Network.js:227
+setupWebSocket @ client:536
+fallback @ client:509
+(anonymous) @ client:555Understand this error
+eruda.js:2 🔧 Using DEVELOPMENT Firebase project (bumpago-dev)
+eruda.js:2 Password reset check - userData: undefined
+eruda.js:2 Requires password reset: undefined
+eruda.js:2 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+eruda.js:2 App.tsx: URL check - QR from URL: null
+eruda.js:2 App.tsx: URL check - verified param: null
+eruda.js:2 App.tsx: URL check - redirect param: null
+eruda.js:2 App: User logged out, clearing QR context
+eruda.js:2 QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+eruda.js:2 Auth state changed: User logged in
+eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 CompletionModal - huntId: null
+eruda.js:2 CompletionModal - activeHunt: undefined
+eruda.js:2 CompletionModal - nonExclusiveCount: 0
+eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+eruda.js:2 QR parameter from URL: null
+eruda.js:2 Items loaded: false count: 0
+eruda.js:2 Locations loaded: false count: 0
+eruda.js:2 Modal currently open: false
+eruda.js:2 QR check skipped - conditions not met
+eruda.js:2 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+eruda.js:2 App.tsx: URL check - QR from URL: null
+eruda.js:2 App.tsx: URL check - verified param: null
+eruda.js:2 App.tsx: URL check - redirect param: null
+3eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 CompletionModal - huntId: null
+eruda.js:2 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+eruda.js:2 CompletionModal - nonExclusiveCount: 0
+eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 CompletionModal - huntId: null
+eruda.js:2 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+eruda.js:2 CompletionModal - nonExclusiveCount: 0
+eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 CompletionModal - huntId: null
+eruda.js:2 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+eruda.js:2 CompletionModal - nonExclusiveCount: 0
+eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 Hunt selection debug: {userCurrentHunt: 1748413012151, availableHunts: Array(5)}
+eruda.js:2 Found user's current hunt: Test Draft Collection
+eruda.js:2 Password reset check - userData: {id: 1023798239, firebaseUid: 'UgOeKql8DBTNKpqITWdQovkexL03', firstName: '', lastName: '', email: 'adamlrivard@gmail.com', …}
+eruda.js:2 Requires password reset: false
+eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 CompletionModal - huntId: null
+eruda.js:2 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+eruda.js:2 CompletionModal - nonExclusiveCount: 0
+eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+eruda.js:2 QR parameter from URL: null
+eruda.js:2 Items loaded: false count: 0
+eruda.js:2 Locations loaded: true count: 24
+eruda.js:2 Modal currently open: false
+eruda.js:2 QR check skipped - conditions not met
+eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 CompletionModal - huntId: null
+eruda.js:2 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+eruda.js:2 CompletionModal - nonExclusiveCount: 7
+eruda.js:2 ManageHunters - profiles data: undefined
+eruda.js:2 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+eruda.js:2 QR parameter from URL: null
+eruda.js:2 Items loaded: true count: 27
+eruda.js:2 Locations loaded: true count: 24
+eruda.js:2 Modal currently open: false
+eruda.js:2 QR check skipped - conditions not met
+eruda.js:2 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+eruda.js:2 CompletionModal - huntId: null
+eruda.js:2 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+eruda.js:2 CompletionModal - nonExclusiveCount: 7
+eruda.js:2 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+eruda.js:2 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+eruda.js:2 CompletionModal - huntId: null
+eruda.js:2 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+eruda.js:2 CompletionModal - nonExclusiveCount: 7
+eruda.js:2 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+eruda.js:2 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+eruda.js:2 CompletionModal - huntId: null
+eruda.js:2 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+eruda.js:2 CompletionModal - nonExclusiveCount: 7
+eruda.js:2 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+eruda.js:2 User info check - needs info: true
+eruda.js:2 Profile check - found profiles: 7
+eruda.js:2 User info incomplete - user can update info on home page
+eruda.js:2 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+eruda.js:2 CompletionModal - huntId: null
+eruda.js:2 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+eruda.js:2 CompletionModal - nonExclusiveCount: 7
+eruda.js:2 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+eruda.js:2 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/
+eruda.js:2 QR parameter from URL: null
+eruda.js:2 Items loaded: true count: 27
+eruda.js:2 Locations loaded: true count: 24
+eruda.js:2 Modal currently open: false
+eruda.js:2 QR check skipped - conditions not met
+eruda.js:2 Hunt selection debug: {userCurrentHunt: 1748413012151, availableHunts: Array(5)}
+eruda.js:2 Found user's current hunt: Test Draft Collection
+eruda.js:2 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+eruda.js:2 CompletionModal - huntId: null
+eruda.js:2 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+eruda.js:2 CompletionModal - nonExclusiveCount: 7
+eruda.js:2 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+client:536 WebSocket connection to 'wss://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?token=-9tYctX89oZZ' failed: 
+t @ Network.js:227
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+ WebSocket connection to 'wss://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?token=-9tYctX89oZZ' failed: 
+t @ f870deae-5897-429c-b…da/3.2.3/eruda.js:2
+setupWebSocket @ f870deae-5897-429c-b…ev/@vite/client:536
+(anonymous) @ f870deae-5897-429c-b…ev/@vite/client:531Understand this error
+Network.js:227 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=-9tYctX89oZZ' is invalid.
+    at new t (Network.js:227:18)
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+t @ Network.js:227
+setupWebSocket @ client:536
+fallback @ client:509
+(anonymous) @ client:555Understand this error
+Console.js:61 🔧 Using DEVELOPMENT Firebase project (bumpago-dev)
+Console.js:61 Password reset check - userData: undefined
+Console.js:61 Requires password reset: undefined
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/admin/raffle-moderation
+Console.js:61 App.tsx: URL check - QR from URL: null
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App.tsx: URL check - redirect param: null
+Console.js:61 App: User logged out, clearing QR context
+Console.js:61 QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+Console.js:61 Auth state changed: User logged in
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/admin/raffle-moderation
+Console.js:61 App.tsx: URL check - QR from URL: null
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App.tsx: URL check - redirect param: null
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Password reset check - userData: {id: 1023798239, firebaseUid: 'UgOeKql8DBTNKpqITWdQovkexL03', firstName: '', lastName: '', email: 'adamlrivard@gmail.com', …}
+Console.js:61 Requires password reset: false
+3Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 User info check - needs info: true
+Console.js:61 Profile check - found profiles: 7
+Console.js:61 User info incomplete - user can update info on home page
+Console.js:61 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 Deleting entry with ID: 3zdGgNHf3i5ED2KJVq8E type: string
+Console.js:61 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+Console.js:61 ManageHunters - profiles data: (7) [{…}, {…}, {…}, {…}, {…}, {…}, {…}]
+client:536 WebSocket connection to 'wss://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?token=-9tYctX89oZZ' failed: 
+t @ Network.js:227
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+Network.js:227 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=-9tYctX89oZZ' is invalid.
+    at new t (Network.js:227:18)
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+t @ Network.js:227
+setupWebSocket @ client:536
+fallback @ client:509
+(anonymous) @ client:555Understand this error
+Console.js:61 🔧 Using DEVELOPMENT Firebase project (bumpago-dev)
+Console.js:61 Password reset check - userData: undefined
+Console.js:61 Requires password reset: undefined
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/admin/raffle-moderation
+Console.js:61 App.tsx: URL check - QR from URL: null
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App.tsx: URL check - redirect param: null
+Console.js:61 App: User logged out, clearing QR context
+Console.js:61 QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+Console.js:61 Auth state changed: User logged in
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/admin/raffle-moderation
+Console.js:61 App.tsx: URL check - QR from URL: null
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App.tsx: URL check - redirect param: null
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Password reset check - userData: {id: 1023798239, firebaseUid: 'UgOeKql8DBTNKpqITWdQovkexL03', firstName: '', lastName: '', email: 'adamlrivard@gmail.com', …}
