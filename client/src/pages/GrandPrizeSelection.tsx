@@ -167,8 +167,8 @@ export default function GrandPrizeSelection() {
     console.log("Initial animation state set, first name:", profiles[0]?.profileName);
 
     const animationDuration = 10000; // 10 seconds
-    const initialSpeed = 100; // Initial interval in ms (slower start)
-    const finalSpeed = 800; // Final interval in ms (slower end)
+    const initialSpeed = 1000; // Initial interval in ms (1 second - much slower start)
+    const finalSpeed = 8000; // Final interval in ms (8 seconds - much slower end)
     let currentSpeed = initialSpeed;
     
     const startTime = Date.now();
