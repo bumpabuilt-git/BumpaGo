@@ -7,9 +7,7 @@
  * Get current time in Eastern Time
  */
 export function getNowET(): Date {
-  const now = new Date();
-  const easternTime = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-  return easternTime;
+  return new Date();
 }
 
 /**
@@ -22,15 +20,13 @@ export function createEasternDate(dateString: string): Date {
   
   // Handle ISO strings with time (2025-06-30T00:00:00.000Z)
   if (dateString.includes('T')) {
-    const utcDate = new Date(dateString);
-    // Convert UTC to Eastern Time
-    return new Date(utcDate.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    return new Date(dateString);
   }
   
   // Handle date-only strings (2025-06-30)
-  // Parse as local Eastern Time date at midnight
-  const [year, month, day] = dateString.split('-');
-  return new Date(parseInt(year), parseInt(month) - 1, parseInt(day), 0, 0, 0, 0);
+  // Create date in Eastern Time by specifying timezone
+  const dateWithTimezone = `${dateString}T00:00:00-05:00`; // EST offset
+  return new Date(dateWithTimezone);
 }
 
 /**
