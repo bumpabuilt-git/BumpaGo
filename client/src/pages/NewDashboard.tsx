@@ -541,7 +541,7 @@ export default function NewDashboard() {
         <div className="py-3 px-4 text-center font-medium text-gray-800" style={{ backgroundColor: '#b2dcf6' }}>
           <div>
             {(() => {
-              const nowET = getNowET();
+              const now = new Date();
               
               // Handle hunts without dates - show "Ongoing Collection"
               if (!currentHunt.startDate && !currentHunt.endDate) {
@@ -554,7 +554,7 @@ export default function NewDashboard() {
                   const endDateET = getEndOfDayET(currentHunt.endDate);
                   if (!endDateET) return "Ongoing Collection";
                   
-                  const msRemaining = endDateET.getTime() - nowET.getTime();
+                  const msRemaining = endDateET.getTime() - now.getTime();
                   const daysLeft = Math.ceil(msRemaining / (1000 * 60 * 60 * 24));
                   
                   if (daysLeft === 1) {
@@ -578,7 +578,7 @@ export default function NewDashboard() {
               // Handle hunts with start date but no end date
               if (currentHunt.startDate && !currentHunt.endDate) {
                 const startDateET = createEasternDate(currentHunt.startDate);
-                if (nowET < startDateET) {
+                if (now < startDateET) {
                   return `Starts on ${startDateET.toLocaleDateString('en-US', { 
                     timeZone: 'America/New_York',
                     month: 'long', 
@@ -594,7 +594,7 @@ export default function NewDashboard() {
               const startDateET = createEasternDate(currentHunt.startDate);
               const endDateET = getEndOfDayET(currentHunt.endDate);
 
-              if (nowET < startDateET) {
+              if (startDateET && now < startDateET) {
                 // Not started yet
                 return `Starts on ${startDateET.toLocaleDateString('en-US', { 
                   timeZone: 'America/New_York',
@@ -606,7 +606,7 @@ export default function NewDashboard() {
                 // Active - show days left
                 if (!endDateET) return "Ongoing Collection";
                 
-                const msRemaining = endDateET.getTime() - nowET.getTime();
+                const msRemaining = endDateET.getTime() - now.getTime();
                 const daysLeft = Math.ceil(msRemaining / (1000 * 60 * 60 * 24));
                 
                 if (daysLeft === 1) {

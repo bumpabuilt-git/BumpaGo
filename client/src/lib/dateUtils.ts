@@ -38,20 +38,12 @@ export function createEasternDate(dateString: string): Date {
 export function isDateInFuture(date: string | Date | null | undefined): boolean {
   if (!date) return false;
   
-  const nowET = getNowET();
+  const now = new Date();
+  const endOfDayET = getEndOfDayET(date);
   
-  let targetDate: Date;
-  if (typeof date === 'string') {
-    targetDate = createEasternDate(date);
-  } else {
-    targetDate = date;
-  }
+  if (!endOfDayET) return false;
   
-  // For end dates, extend to end of day (11:59 PM ET)
-  const endOfDayET = new Date(targetDate);
-  endOfDayET.setHours(23, 59, 59, 999);
-  
-  return nowET <= endOfDayET;
+  return now <= endOfDayET;
 }
 
 /**
