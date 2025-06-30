@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Users, MapPin, Package, Calendar, Mail, Edit3, CheckCircle, Database, Shield, Gift, Trophy } from "lucide-react";
+import { ArrowLeft, Users, MapPin, Package, Calendar, Mail, Edit3, CheckCircle, Database, Shield, Gift, Trophy, Ticket } from "lucide-react";
 import ModeratorRoute from "@/components/ModeratorRoute";
 import Layout from "@/components/Layout";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
@@ -144,6 +144,19 @@ export default function Admin() {
               <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
                 <Trophy className="h-6 w-6 text-blue-600 mr-3" />
                 <CardTitle className="text-lg">Grand Prize Selection</CardTitle>
+              </CardHeader>
+            </Card>
+          )}
+
+          {/* Raffle Entry Moderation Card - Admin Only */}
+          {isAdmin && (
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-shadow" 
+              onClick={() => setLocation('/admin/raffle-moderation')}
+            >
+              <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
+                <Ticket className="h-6 w-6 text-blue-600 mr-3" />
+                <CardTitle className="text-lg">Raffle Entry Moderation</CardTitle>
               </CardHeader>
             </Card>
           )}

@@ -28,6 +28,7 @@ import GrandPrizeSelection from "@/pages/GrandPrizeSelection";
 import Reports from "@/pages/Reports";
 import DataCleanup from "@/pages/DataCleanup";
 import CollectionModeration from "@/pages/CollectionModeration";
+import RaffleEntryModeration from "@/pages/RaffleEntryModeration";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import { Preferences } from "@/pages/Preferences";
@@ -310,6 +311,11 @@ function Router() {
       <Route path="/admin/collection-moderation">
         <ProtectedRoute>
           <CollectionModeration />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/raffle-moderation">
+        <ProtectedRoute>
+          <RaffleEntryModeration />
         </ProtectedRoute>
       </Route>
       <Route path="/terms-of-service" component={TermsOfService} />

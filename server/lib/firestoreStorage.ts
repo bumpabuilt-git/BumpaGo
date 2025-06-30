@@ -1865,6 +1865,28 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
+  async deleteRaffleEntry(id: number): Promise<void> {
+    try {
+      // Find the raffle entry by ID
+      const raffleEntriesSnapshot = await collections.raffleEntries
+        .where('id', '==', id)
+        .get();
+      
+      if (raffleEntriesSnapshot.empty) {
+        throw new Error(`Raffle entry with ID ${id} not found`);
+      }
+      
+      // Delete the document
+      const doc = raffleEntriesSnapshot.docs[0];
+      await doc.ref.delete();
+      
+      console.log(`Deleted raffle entry ${id}`);
+    } catch (error) {
+      console.error("Error deleting raffle entry:", error);
+      throw error;
+    }
+  }
+
   // Analytics methods
   async getDailyCollections(days: number): Promise<any[]> {
     console.log(`=== DAILY COLLECTIONS DEBUG START ===`);

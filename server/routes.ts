@@ -3333,6 +3333,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get raffle entries for moderation (grouped by user email)
+  app.get("/api/admin/raffle-entries/:huntId", requireAdmin, async (req, res) => {
+    try {
+      const { huntId } = req.params;
+      
+      // Get all raffle entries for this hunt
+      const raffleEntries = await storage.getRaffleEntriesByHunt(Number(huntId));
+      
+      // Group by userId to get user information
+      const userGroups = new Map();
+      
+      for (const entry of raffleEntries) {
+        if (!userGroups.has(entry.userId)) {
+          // Get user information
+          const user = await storage.getUser(entry.userId);
+          if (user) {
+            userGroups.set(entry.userId, {
+              userEmail: user.email,
+              userId: entry.userId,
+              entries: []
+            });
+          }
+        }
+        
+        // Get profile information for the entry
+        const profile = await storage.getProfile(entry.profileId);
+        if (profile && userGroups.has(entry.userId)) {
+          userGroups.get(entry.userId).entries.push({
+            id: entry.id,
+            profileId: entry.profileId,
+            profileName: `${profile.firstName} ${profile.lastName}`,
+            entryType: entry.entryType,
+            validated: entry.validated,
+            timestamp: entry.timestamp
+          });
+        }
+      }
+      
+      // Convert map to array and sort by email
+      const groupedEntries = Array.from(userGroups.values())
+        .sort((a, b) => a.userEmail.localeCompare(b.userEmail));
+      
+      res.json(groupedEntries);
+      
+    } catch (error: any) {
+      console.error("Error getting raffle entries:", error);
+      res.status(500).json({ message: "Failed to get raffle entries" });
+    }
+  });
+
+  // Delete raffle entry
+  app.delete("/api/admin/raffle-entries/:entryId", requireAdmin, async (req, res) => {
+    try {
+      const { entryId } = req.params;
+      
+      await storage.deleteRaffleEntry(Number(entryId));
+      
+      res.json({ success: true });
+      
+    } catch (error: any) {
+      console.error("Error deleting raffle entry:", error);
+      res.status(500).json({ message: "Failed to delete raffle entry" });
+    }
+  });
+
   app.get("/api/admin/grand-prize-eligibility/:huntId", requireAdmin, async (req, res) => {
     try {
       const { huntId } = req.params;
