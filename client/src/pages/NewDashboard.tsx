@@ -550,6 +550,15 @@ export default function NewDashboard() {
                 return "Ongoing Collection";
               }
               
+              // Debug current hunt date data
+              console.log("Current hunt date debug:", {
+                huntName: currentHunt.name,
+                startDate: currentHunt.startDate,
+                endDate: currentHunt.endDate,
+                startDateType: typeof currentHunt.startDate,
+                endDateType: typeof currentHunt.endDate
+              });
+              
               // Handle hunts with only start date or only end date
               if (!currentHunt.startDate && currentHunt.endDate) {
                 console.log("Hunt with only end date - checking if future:", {
