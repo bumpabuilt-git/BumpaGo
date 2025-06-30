@@ -545,6 +545,11 @@ export default function NewDashboard() {
               
               // Handle hunts with only start date or only end date
               if (!currentHunt.startDate && currentHunt.endDate) {
+                console.log("Hunt with only end date - checking if future:", {
+                  huntName: currentHunt.name,
+                  endDate: currentHunt.endDate,
+                  endDateType: typeof currentHunt.endDate
+                });
                 if (isDateInFuture(currentHunt.endDate)) {
                   const daysLeft = getDaysRemaining(currentHunt.endDate);
                   if (daysLeft === 1) {

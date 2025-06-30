@@ -3,12 +3,20 @@
  */
 
 /**
- * Compares current time to a date string treating the date as ending at 11:59 PM Eastern Time
- * @param dateString - Date string from database (YYYY-MM-DD format)
+ * Compares current time to a date treating the date as ending at 11:59 PM Eastern Time
+ * @param date - Date string (YYYY-MM-DD format) or Date object
  * @returns true if the current time is before the end of the given date in Eastern Time
  */
-export function isDateInFuture(dateString: string): boolean {
-  if (!dateString) return false;
+export function isDateInFuture(date: string | Date): boolean {
+  if (!date) return false;
+  
+  // Convert to string if it's a Date object
+  let dateString: string;
+  if (date instanceof Date) {
+    dateString = date.toISOString().split('T')[0]; // Convert to YYYY-MM-DD format
+  } else {
+    dateString = date;
+  }
   
   // If it's already an ISO string with time, use it as-is
   if (dateString.includes('T')) {
@@ -25,6 +33,7 @@ export function isDateInFuture(dateString: string): boolean {
   easternEndOfDay.setHours(23, 59, 59, 999);
   
   console.log('Date comparison debug:', {
+    originalInput: date,
     dateString,
     now: now.toISOString(),
     easternNow: easternNow.toISOString(),
