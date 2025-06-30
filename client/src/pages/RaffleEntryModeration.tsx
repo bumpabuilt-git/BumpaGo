@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2, Users, Ticket, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Trash2, Users, Ticket, AlertTriangle, Search } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import AdminRoute from "@/components/AdminRoute";
+import Layout from "@/components/Layout";
+import { useLocation } from "wouter";
 
 interface RaffleEntry {
   id: number;
@@ -32,10 +36,24 @@ interface GroupedEntry {
 }
 
 export default function RaffleEntryModeration() {
+  const [, setLocation] = useLocation();
   const [selectedHuntId, setSelectedHuntId] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState<string>("");
   const [deleteEntry, setDeleteEntry] = useState<{ id: number; profileName: string; entryType: string } | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Filter raffle entries based on search term
+  const filteredEntries = useMemo(() => {
+    if (!raffleEntries || !searchTerm.trim()) return raffleEntries;
+    
+    return raffleEntries.filter((userGroup: any) => 
+      userGroup.userEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      userGroup.entries.some((entry: any) => 
+        `${entry.profileFirstName} ${entry.profileLastName}`.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    );
+  }, [raffleEntries, searchTerm]);
 
   // Fetch hunts for the dropdown
   const { data: hunts, isLoading: huntsLoading } = useQuery({
@@ -51,7 +69,7 @@ export default function RaffleEntryModeration() {
   // Delete raffle entry mutation
   const deleteEntryMutation = useMutation({
     mutationFn: async (entryId: string) => {
-      return apiRequest(`/api/admin/raffle-entries/${entryId}`, "DELETE");
+      return apiRequest("DELETE", `/api/admin/raffle-entries/${entryId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`] });
