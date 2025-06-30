@@ -141,14 +141,20 @@ export default function GrandPrizeSelection() {
   });
 
   const startWinnerAnimation = (profiles: any[], finalWinner: any) => {
+    console.log("Starting winner animation with", profiles.length, "profiles");
     setIsSelecting(true);
+    
+    let currentIndex = 0;
+    
+    // Start animation with first profile name immediately visible
     setWinnerAnimation({
       isRunning: true,
-      currentName: "",
+      currentName: profiles[0]?.profileName || "",
       finalWinner: null
     });
+    
+    console.log("Initial animation state set, first name:", profiles[0]?.profileName);
 
-    let currentIndex = 0;
     const animationDuration = 10000; // 10 seconds
     const initialSpeed = 50; // Initial interval in ms
     const finalSpeed = 500; // Final interval in ms
@@ -160,8 +166,11 @@ export default function GrandPrizeSelection() {
       const elapsed = Date.now() - startTime;
       const progress = elapsed / animationDuration;
       
+      console.log(`Animation progress: ${(progress * 100).toFixed(1)}%`);
+      
       if (progress >= 1) {
         // Animation complete - show final winner
+        console.log("Animation complete, showing final winner:", finalWinner.profileName);
         setWinnerAnimation({
           isRunning: false,
           currentName: finalWinner.profileName,
@@ -183,15 +192,19 @@ export default function GrandPrizeSelection() {
       
       // Update current name
       currentIndex = (currentIndex + 1) % profiles.length;
+      const newName = profiles[currentIndex].profileName;
+      console.log(`Updating to profile: ${newName} (index ${currentIndex})`);
+      
       setWinnerAnimation(prev => ({
         ...prev,
-        currentName: profiles[currentIndex].profileName
+        currentName: newName
       }));
       
       setTimeout(animate, currentSpeed);
     };
     
-    animate();
+    // Start the animation after a brief delay to ensure UI is ready
+    setTimeout(animate, 100);
   };
 
   const handleSelectWinner = () => {
