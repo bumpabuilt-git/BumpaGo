@@ -191,15 +191,20 @@ export default function NewDashboard() {
       
       // Check for collection completion only for non-exclusive items
       setTimeout(async () => {
-        // Get the item that was just collected
-        const collectedItem = items?.find((item: any) => item.id === variables.itemId);
-        
-        // Only check completion if the collected item is NOT exclusive
-        if (collectedItem && !collectedItem.isExclusive) {
-          console.log(`Checking completion for regular item: ${collectedItem.name}`);
-          await checkCollectionCompletion(variables.profileId, variables.itemId);
-        } else {
-          console.log(`Skipping completion check for exclusive item: ${collectedItem?.name || 'Unknown'}`);
+        try {
+          // Get the item that was just collected
+          const collectedItem = items?.find((item: any) => item.id === variables.itemId);
+          
+          // Only check completion if the collected item is NOT exclusive
+          if (collectedItem && !collectedItem.isExclusive) {
+            console.log(`Checking completion for regular item: ${collectedItem.name}`);
+            await checkCollectionCompletion(variables.profileId, variables.itemId);
+          } else {
+            console.log(`Skipping completion check for exclusive item: ${collectedItem?.name || 'Unknown'}`);
+          }
+        } catch (completionError) {
+          console.error('Error in collection completion check:', completionError);
+          // Don't show error to user - this is background processing
         }
       }, 500);
     },
@@ -424,9 +429,28 @@ export default function NewDashboard() {
         return;
       }
       
-      const profileCollections = await collectionsResponse.json();
-      const allItems = await itemsResponse.json();
-      const allHunts = await huntsResponse.json();
+      let profileCollections, allItems, allHunts;
+      
+      try {
+        profileCollections = await collectionsResponse.json();
+      } catch (error) {
+        console.error('Error parsing collections JSON:', error);
+        return;
+      }
+      
+      try {
+        allItems = await itemsResponse.json();
+      } catch (error) {
+        console.error('Error parsing items JSON:', error);
+        return;
+      }
+      
+      try {
+        allHunts = await huntsResponse.json();
+      } catch (error) {
+        console.error('Error parsing hunts JSON:', error);
+        return;
+      }
       
       console.log('Profile collections:', profileCollections.length);
       console.log('All items:', allItems.length);
