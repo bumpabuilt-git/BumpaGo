@@ -465,17 +465,17 @@ export default function NewDashboard() {
           continue;
         }
         
-        // Get approved collections for this hunt
-        const huntCollections = profileCollections.filter((collection: any) => {
-          if (collection.photoStatus !== 'approved') return false;
-          const item = allItems.find((item: any) => item.id === collection.itemId);
-          return item && item.huntId === huntId;
-        });
-        
         // Get non-exclusive items for this hunt
         const huntItems = allItems.filter((item: any) => 
           item.huntId === huntId && !item.isExclusive && item.isActive
         );
+        
+        // Get approved collections for this hunt - ONLY for non-exclusive items
+        const huntCollections = profileCollections.filter((collection: any) => {
+          if (collection.photoStatus !== 'approved') return false;
+          const item = allItems.find((item: any) => item.id === collection.itemId);
+          return item && item.huntId === huntId && !item.isExclusive; // Only include non-exclusive items
+        });
         
         // Remove duplicates from collections (keep most recent per item)
         const uniqueCollections = huntCollections.reduce((acc: any[], current: any) => {
