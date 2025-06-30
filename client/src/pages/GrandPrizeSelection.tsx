@@ -50,7 +50,8 @@ export default function GrandPrizeSelection() {
   const [winnerAnimation, setWinnerAnimation] = useState({
     isRunning: false,
     currentName: "",
-    finalWinner: null as any
+    finalWinner: null as any,
+    timestamp: 0
   });
   const { toast } = useToast();
 
@@ -150,7 +151,8 @@ export default function GrandPrizeSelection() {
     setWinnerAnimation({
       isRunning: true,
       currentName: profiles[0]?.profileName || "",
-      finalWinner: null
+      finalWinner: null,
+      timestamp: Date.now()
     });
     
     console.log("Initial animation state set, first name:", profiles[0]?.profileName);
@@ -174,7 +176,8 @@ export default function GrandPrizeSelection() {
         setWinnerAnimation({
           isRunning: false,
           currentName: finalWinner.profileName,
-          finalWinner: finalWinner
+          finalWinner: finalWinner,
+          timestamp: Date.now()
         });
         setIsSelecting(false);
         
@@ -199,7 +202,8 @@ export default function GrandPrizeSelection() {
       setWinnerAnimation({
         isRunning: true,
         currentName: newName,
-        finalWinner: null
+        finalWinner: null,
+        timestamp: Date.now()
       });
       
       setTimeout(animate, currentSpeed);
