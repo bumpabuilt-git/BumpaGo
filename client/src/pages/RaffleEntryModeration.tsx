@@ -52,6 +52,8 @@ export default function RaffleEntryModeration() {
   const { data: raffleEntries, isLoading: entriesLoading } = useQuery({
     queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`],
     enabled: !!selectedHuntId,
+    staleTime: 0, // Always consider data stale for real-time admin operations
+    gcTime: 0, // Don't cache for admin moderation (garbage collection time)
   });
 
   // Filter raffle entries based on search term
@@ -77,12 +79,20 @@ export default function RaffleEntryModeration() {
       console.log("Delete API response:", response);
       return response;
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       console.log("Delete mutation successful:", data);
       console.log("Invalidating query key:", `/api/admin/raffle-entries/${selectedHuntId}`);
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`] });
-      // Also refetch the data immediately to ensure UI updates
-      queryClient.refetchQueries({ queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`] });
+      
+      // Clear all related cache entries
+      await queryClient.invalidateQueries({ queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/admin/raffle-entries"] });
+      
+      // Force immediate refetch to ensure UI updates
+      await queryClient.refetchQueries({ 
+        queryKey: [`/api/admin/raffle-entries/${selectedHuntId}`],
+        type: 'active'
+      });
+      
       toast({
         title: "Success",
         description: "Raffle entry deleted successfully",
