@@ -2,7 +2,7 @@ import { initializeApp, getApps, cert } from "firebase-admin/app";
 import { getFirestore, FieldValue, Timestamp } from "firebase-admin/firestore";
 
 // Environment detection for server-side
-const isDevelopment = false; // Temporarily force production to investigate dthomacos928 issue
+const isDevelopment = process.env.NODE_ENV === 'development';
 
 // Initialize Firebase Admin if not already initialized
 if (!getApps().length) {

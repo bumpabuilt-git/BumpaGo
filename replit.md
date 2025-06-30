@@ -125,6 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- June 30, 2025: Removed deduplication logic from Collection Validation page to show all raffle entries
+  - Collection Validation page now displays ALL collection_complete raffle entries without filtering duplicates
+  - Previously used deduplication logic that prioritized unvalidated entries and hid validated duplicates
+  - Admin can now see complete history of all collection completion entries for comprehensive tracking
+  - For users like dthomacos928@gmail.com with multiple entries, both validated and unvalidated entries are visible
+  - Change ensures transparent view of all raffle entry data for proper validation workflow
 - June 30, 2025: Fixed critical duplicate raffle entry creation bug across entire system
   - Identified root cause: Collection Validation page and CompletionModal both calling /api/hunt/complete endpoint which creates new entries instead of updating existing ones
   - Removed problematic addRaffleEntryMutation from CollectionValidation.tsx that was calling hunt completion endpoint inappropriately
