@@ -3348,33 +3348,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json([]);
       }
       
-      // Group by userId to get user information
+      // Group by userEmail since getRaffleEntriesByHunt already includes user and profile data
       const userGroups = new Map();
       
       for (const entry of raffleEntries) {
-        if (!userGroups.has(entry.userId)) {
-          // Get user information
-          const user = await storage.getUser(entry.userId);
-          if (user) {
-            userGroups.set(entry.userId, {
-              userEmail: user.email,
-              userId: entry.userId,
+        try {
+          console.log("Processing raffle entry:", {
+            id: entry.id,
+            userEmail: entry.userEmail,
+            profileFirstName: entry.profileFirstName,
+            profileLastName: entry.profileLastName,
+            entryType: entry.entryType
+          });
+          
+          if (!entry.userEmail) {
+            console.log("Skipping raffle entry with no userEmail:", entry.id);
+            continue;
+          }
+          
+          if (!userGroups.has(entry.userEmail)) {
+            userGroups.set(entry.userEmail, {
+              userEmail: entry.userEmail,
+              userId: entry.userId || 0,
               entries: []
             });
           }
-        }
-        
-        // Get profile information for the entry
-        const profile = await storage.getProfile(entry.profileId);
-        if (profile && userGroups.has(entry.userId)) {
-          userGroups.get(entry.userId).entries.push({
+          
+          // Add the entry to the user group
+          userGroups.get(entry.userEmail).entries.push({
             id: entry.id,
             profileId: entry.profileId,
-            profileName: `${profile.firstName} ${profile.lastName}`,
+            profileName: `${entry.profileFirstName || ''} ${entry.profileLastName || ''}`.trim() || 'Unknown Profile',
             entryType: entry.entryType,
             validated: entry.validated,
-            timestamp: entry.timestamp
+            timestamp: entry.submittedAt || entry.timestamp
           });
+        } catch (error: any) {
+          console.error("Error processing raffle entry:", entry.id, error.message);
+          // Continue processing other entries
+          continue;
         }
       }
       

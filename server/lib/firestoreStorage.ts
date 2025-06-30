@@ -12,6 +12,7 @@ export class FirestoreStorage implements IStorage {
   
   // User methods
   async getUser(id: number): Promise<User | undefined> {
+    if (!id) return undefined;
     const doc = await collections.users.doc(id.toString()).get();
     if (!doc.exists) return undefined;
     const data = doc.data();
