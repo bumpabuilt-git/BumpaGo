@@ -166,6 +166,63 @@ export default function RaffleEntryModeration() {
     },
   });
 
+  // Enhanced Collection Moderation Mutations
+  const addCollectionMutation = useMutation({
+    mutationFn: async ({ profileId, itemId, collectionDate }: { profileId: number; itemId: number; collectionDate: string }) => {
+      const response = await fetch(`/api/admin/profiles/${profileId}/collections`, {
+        method: 'POST',
+        body: JSON.stringify({ itemId, collectionDate }),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to add collection');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/profiles', selectedProfileId, 'hunt', selectedCollectionHuntId, 'items'] });
+      toast({ title: "Success", description: "Item added to profile's collection" });
+      setAddItemData(null);
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to add item to collection", variant: "destructive" });
+      setAddItemData(null);
+    },
+  });
+
+  const deleteCollectionMutation = useMutation({
+    mutationFn: async (collectionId: string) => {
+      const response = await fetch(`/api/admin/collections/${collectionId}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to delete collection');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/profiles', selectedProfileId, 'hunt', selectedCollectionHuntId, 'items'] });
+      toast({ title: "Success", description: "Item removed from profile's collection" });
+      setDeleteCollectionData(null);
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to remove item from collection", variant: "destructive" });
+      setDeleteCollectionData(null);
+    },
+  });
+
+  // Filtered users for search
+  const filteredUsers = useMemo(() => {
+    if (!users || !userSearchTerm.trim()) return users;
+    
+    return users.filter((user: User) => 
+      user.email.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
+      `${user.firstName} ${user.lastName}`.toLowerCase().includes(userSearchTerm.toLowerCase())
+    );
+  }, [users, userSearchTerm]);
+
   const formatEntryType = (entryType: string) => {
     switch (entryType) {
       case 'collection_complete':
@@ -351,6 +408,284 @@ export default function RaffleEntryModeration() {
           </CardContent>
         </Card>
       )}
+
+      {/* Enhanced Collection Moderation */}
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Users className="w-5 h-5" />
+            Collection Management
+          </CardTitle>
+          <CardDescription>
+            Add or remove items from user collections
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* Step 1: User Selection */}
+          <div>
+            <Label htmlFor="user-search" className="text-sm font-medium">
+              1. Select User Email
+            </Label>
+            <div className="space-y-2">
+              <Input
+                id="user-search"
+                placeholder="Search by email or name..."
+                value={userSearchTerm}
+                onChange={(e) => setUserSearchTerm(e.target.value)}
+                className="max-w-md"
+              />
+              <Select
+                value={selectedUserId}
+                onValueChange={(value) => {
+                  setSelectedUserId(value);
+                  setSelectedProfileId("");
+                  setSelectedCollectionHuntId("");
+                }}
+                disabled={usersLoading}
+              >
+                <SelectTrigger className="w-full max-w-md">
+                  <SelectValue placeholder={usersLoading ? "Loading users..." : "Select a user"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {filteredUsers && filteredUsers.map((user: User) => (
+                    <SelectItem key={user.id} value={user.id.toString()}>
+                      {user.email} ({user.firstName} {user.lastName})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Step 2: Profile Selection */}
+          {selectedUserId && (
+            <div>
+              <Label className="text-sm font-medium">
+                2. Select Collector
+              </Label>
+              <Select
+                value={selectedProfileId}
+                onValueChange={(value) => {
+                  setSelectedProfileId(value);
+                  setSelectedCollectionHuntId("");
+                }}
+                disabled={profilesLoading}
+              >
+                <SelectTrigger className="w-full max-w-md">
+                  <SelectValue placeholder={profilesLoading ? "Loading collectors..." : "Select a collector"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {userProfiles && userProfiles.map((profile: Profile) => (
+                    <SelectItem key={profile.id} value={profile.id.toString()}>
+                      {profile.firstName} {profile.lastName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {/* Step 3: Collection Selection */}
+          {selectedProfileId && (
+            <div>
+              <Label className="text-sm font-medium">
+                3. Select Collection
+              </Label>
+              <Select
+                value={selectedCollectionHuntId}
+                onValueChange={setSelectedCollectionHuntId}
+                disabled={huntsLoading}
+              >
+                <SelectTrigger className="w-full max-w-md">
+                  <SelectValue placeholder={huntsLoading ? "Loading collections..." : "Select a collection"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {hunts && hunts.map((hunt: any) => (
+                    <SelectItem key={hunt.id} value={hunt.id.toString()}>
+                      {hunt.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {/* Items Management */}
+          {selectedProfileId && selectedCollectionHuntId && (
+            <div>
+              <Label className="text-sm font-medium mb-4 block">
+                4. Manage Items
+              </Label>
+              {itemsLoading ? (
+                <div className="text-center py-4">Loading items...</div>
+              ) : profileItems && profileItems.length > 0 ? (
+                <div className="grid gap-3">
+                  {profileItems.map((item: ItemWithStatus) => (
+                    <div key={item.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div className="flex-1">
+                        <h4 className="font-medium">{item.name}</h4>
+                        {item.isExclusive && (
+                          <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
+                            Exclusive
+                          </span>
+                        )}
+                        {item.isCollected && item.collectionDate && (
+                          <p className="text-sm text-gray-600">
+                            Collected: {new Date(item.collectionDate).toLocaleString()}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {item.isCollected ? (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => setDeleteCollectionData({
+                              collectionId: item.collectionId!,
+                              itemName: item.name,
+                              profileName: userProfiles?.find(p => p.id.toString() === selectedProfileId)?.firstName + " " + userProfiles?.find(p => p.id.toString() === selectedProfileId)?.lastName || "Unknown"
+                            })}
+                            className="flex items-center gap-1"
+                          >
+                            <X className="h-3 w-3" />
+                            Remove
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => setAddItemData({
+                              itemId: item.id,
+                              itemName: item.name,
+                              profileName: userProfiles?.find(p => p.id.toString() === selectedProfileId)?.firstName + " " + userProfiles?.find(p => p.id.toString() === selectedProfileId)?.lastName || "Unknown",
+                              collectionDate: new Date().toISOString().slice(0, 16)
+                            })}
+                            className="flex items-center gap-1 bg-green-600 hover:bg-green-700"
+                          >
+                            <Plus className="h-3 w-3" />
+                            Add
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-4 text-gray-500">
+                  No items found for this collection
+                </div>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Add Item Confirmation Dialog */}
+      <Dialog open={!!addItemData} onOpenChange={() => setAddItemData(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Plus className="h-5 w-5 text-green-600" />
+              Add Item to Collection
+            </DialogTitle>
+            <DialogDescription>
+              Confirm adding this item to the profile's collection
+            </DialogDescription>
+          </DialogHeader>
+          
+          {addItemData && (
+            <div className="space-y-4">
+              <div className="p-3 bg-gray-50 rounded border">
+                <p><strong>Item:</strong> {addItemData.itemName}</p>
+                <p><strong>Collector:</strong> {addItemData.profileName}</p>
+              </div>
+              <div>
+                <Label htmlFor="collection-date" className="text-sm font-medium">
+                  Collection Date & Time
+                </Label>
+                <Input
+                  id="collection-date"
+                  type="datetime-local"
+                  value={addItemData.collectionDate}
+                  onChange={(e) => setAddItemData({
+                    ...addItemData,
+                    collectionDate: e.target.value
+                  })}
+                  className="mt-1"
+                />
+              </div>
+            </div>
+          )}
+          
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setAddItemData(null)}
+              disabled={addCollectionMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (addItemData) {
+                  addCollectionMutation.mutate({
+                    profileId: parseInt(selectedProfileId),
+                    itemId: addItemData.itemId,
+                    collectionDate: addItemData.collectionDate
+                  });
+                }
+              }}
+              disabled={addCollectionMutation.isPending}
+              className="bg-green-600 hover:bg-green-700"
+            >
+              {addCollectionMutation.isPending ? "Adding..." : "Add Item"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Collection Confirmation Dialog */}
+      <Dialog open={!!deleteCollectionData} onOpenChange={() => setDeleteCollectionData(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-red-600" />
+              Remove Item from Collection
+            </DialogTitle>
+            <DialogDescription>
+              Are you sure you want to remove this item from the profile's collection? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          
+          {deleteCollectionData && (
+            <div className="my-4 p-3 bg-gray-50 rounded border">
+              <p><strong>Item:</strong> {deleteCollectionData.itemName}</p>
+              <p><strong>Collector:</strong> {deleteCollectionData.profileName}</p>
+            </div>
+          )}
+          
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteCollectionData(null)}
+              disabled={deleteCollectionMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (deleteCollectionData) {
+                  deleteCollectionMutation.mutate(deleteCollectionData.collectionId);
+                }
+              }}
+              disabled={deleteCollectionMutation.isPending}
+            >
+              {deleteCollectionMutation.isPending ? "Removing..." : "Remove Item"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={!!deleteEntry} onOpenChange={() => setDeleteEntry(null)}>
