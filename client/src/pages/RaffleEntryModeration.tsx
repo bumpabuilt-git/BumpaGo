@@ -71,14 +71,23 @@ export default function RaffleEntryModeration() {
   const [selectedHuntId, setSelectedHuntId] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [deleteEntry, setDeleteEntry] = useState<{ id: string; profileName: string; entryType: string } | null>(null);
-  
-  // Enhanced Collection Moderation States
+
+  // Collection Management State
+  const [userSearchTerm, setUserSearchTerm] = useState<string>("");
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [selectedProfileId, setSelectedProfileId] = useState<string>("");
   const [selectedCollectionHuntId, setSelectedCollectionHuntId] = useState<string>("");
-  const [userSearchTerm, setUserSearchTerm] = useState<string>("");
-  const [addItemData, setAddItemData] = useState<{ itemId: number; itemName: string; profileName: string; collectionDate: string } | null>(null);
-  const [deleteCollectionData, setDeleteCollectionData] = useState<{ collectionId: string; itemName: string; profileName: string } | null>(null);
+  const [addItemData, setAddItemData] = useState<{
+    itemId: number;
+    itemName: string;
+    profileName: string;
+    collectionDate: string;
+  } | null>(null);
+  const [deleteCollectionData, setDeleteCollectionData] = useState<{
+    collectionId: string;
+    itemName: string;
+    profileName: string;
+  } | null>(null);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -115,7 +124,7 @@ export default function RaffleEntryModeration() {
 
   // Filter raffle entries based on search term
   const filteredEntries = useMemo(() => {
-    if (!raffleEntries || !searchTerm.trim()) return raffleEntries;
+    if (!raffleEntries || !Array.isArray(raffleEntries) || !searchTerm.trim()) return raffleEntries;
     
     return raffleEntries.filter((userGroup: any) => 
       userGroup.userEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -215,7 +224,7 @@ export default function RaffleEntryModeration() {
 
   // Filtered users for search
   const filteredUsers = useMemo(() => {
-    if (!users || !userSearchTerm.trim()) return users;
+    if (!users || !Array.isArray(users) || !userSearchTerm.trim()) return users;
     
     return users.filter((user: User) => 
       user.email.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
@@ -447,7 +456,7 @@ export default function RaffleEntryModeration() {
                   <SelectValue placeholder={usersLoading ? "Loading users..." : "Select a user"} />
                 </SelectTrigger>
                 <SelectContent>
-                  {filteredUsers && filteredUsers.map((user: User) => (
+                  {filteredUsers && Array.isArray(filteredUsers) && filteredUsers.map((user: User) => (
                     <SelectItem key={user.id} value={user.id.toString()}>
                       {user.email} ({user.firstName} {user.lastName})
                     </SelectItem>
@@ -475,7 +484,7 @@ export default function RaffleEntryModeration() {
                   <SelectValue placeholder={profilesLoading ? "Loading collectors..." : "Select a collector"} />
                 </SelectTrigger>
                 <SelectContent>
-                  {userProfiles && userProfiles.map((profile: Profile) => (
+                  {userProfiles && Array.isArray(userProfiles) && userProfiles.map((profile: Profile) => (
                     <SelectItem key={profile.id} value={profile.id.toString()}>
                       {profile.firstName} {profile.lastName}
                     </SelectItem>
@@ -500,7 +509,7 @@ export default function RaffleEntryModeration() {
                   <SelectValue placeholder={huntsLoading ? "Loading collections..." : "Select a collection"} />
                 </SelectTrigger>
                 <SelectContent>
-                  {hunts && hunts.map((hunt: any) => (
+                  {hunts && Array.isArray(hunts) && hunts.map((hunt: any) => (
                     <SelectItem key={hunt.id} value={hunt.id.toString()}>
                       {hunt.name}
                     </SelectItem>
@@ -518,7 +527,7 @@ export default function RaffleEntryModeration() {
               </Label>
               {itemsLoading ? (
                 <div className="text-center py-4">Loading items...</div>
-              ) : profileItems && profileItems.length > 0 ? (
+              ) : profileItems && Array.isArray(profileItems) && profileItems.length > 0 ? (
                 <div className="grid gap-3">
                   {profileItems.map((item: ItemWithStatus) => (
                     <div key={item.id} className="flex items-center justify-between p-3 border rounded-lg">
@@ -540,11 +549,14 @@ export default function RaffleEntryModeration() {
                           <Button
                             variant="destructive"
                             size="sm"
-                            onClick={() => setDeleteCollectionData({
-                              collectionId: item.collectionId!,
-                              itemName: item.name,
-                              profileName: userProfiles?.find(p => p.id.toString() === selectedProfileId)?.firstName + " " + userProfiles?.find(p => p.id.toString() === selectedProfileId)?.lastName || "Unknown"
-                            })}
+                            onClick={() => {
+                              const selectedProfile = Array.isArray(userProfiles) ? userProfiles.find(p => p.id.toString() === selectedProfileId) : null;
+                              setDeleteCollectionData({
+                                collectionId: item.collectionId!,
+                                itemName: item.name,
+                                profileName: selectedProfile ? `${selectedProfile.firstName} ${selectedProfile.lastName}` : "Unknown"
+                              });
+                            }}
                             className="flex items-center gap-1"
                           >
                             <X className="h-3 w-3" />
@@ -554,12 +566,15 @@ export default function RaffleEntryModeration() {
                           <Button
                             variant="default"
                             size="sm"
-                            onClick={() => setAddItemData({
-                              itemId: item.id,
-                              itemName: item.name,
-                              profileName: userProfiles?.find(p => p.id.toString() === selectedProfileId)?.firstName + " " + userProfiles?.find(p => p.id.toString() === selectedProfileId)?.lastName || "Unknown",
-                              collectionDate: new Date().toISOString().slice(0, 16)
-                            })}
+                            onClick={() => {
+                              const selectedProfile = Array.isArray(userProfiles) ? userProfiles.find(p => p.id.toString() === selectedProfileId) : null;
+                              setAddItemData({
+                                itemId: item.id,
+                                itemName: item.name,
+                                profileName: selectedProfile ? `${selectedProfile.firstName} ${selectedProfile.lastName}` : "Unknown",
+                                collectionDate: new Date().toISOString().slice(0, 16)
+                              });
+                            }}
                             className="flex items-center gap-1 bg-green-600 hover:bg-green-700"
                           >
                             <Plus className="h-3 w-3" />
