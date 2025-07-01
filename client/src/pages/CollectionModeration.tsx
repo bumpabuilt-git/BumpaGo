@@ -108,8 +108,10 @@ export default function CollectionModeration() {
   });
 
   const { data: userProfiles, isLoading: profilesLoading } = useQuery({
-    queryKey: ['/api/admin/users', selectedUserId, 'profiles'],
+    queryKey: [`/api/admin/users/${selectedUserId}/profiles`],
     enabled: !!selectedUserId,
+    onSuccess: (data) => console.log("Fetched user profiles:", data),
+    onError: (error) => console.error("Error fetching profiles:", error),
   });
 
   const { data: profileItems, isLoading: itemsLoading } = useQuery({
@@ -294,11 +296,14 @@ export default function CollectionModeration() {
                       <SelectValue placeholder={profilesLoading ? "Loading collectors..." : "Select a collector"} />
                     </SelectTrigger>
                     <SelectContent>
-                      {userProfiles && Array.isArray(userProfiles) && userProfiles.map((profile: Profile) => (
-                        <SelectItem key={profile.id} value={profile.id.toString()}>
-                          {profile.firstName} {profile.lastName}
-                        </SelectItem>
-                      ))}
+                      {userProfiles && Array.isArray(userProfiles) && userProfiles.map((profile: Profile) => {
+                        console.log("Rendering profile:", profile);
+                        return (
+                          <SelectItem key={profile.id} value={profile.id.toString()}>
+                            {profile.firstName} {profile.lastName}
+                          </SelectItem>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                 </div>
