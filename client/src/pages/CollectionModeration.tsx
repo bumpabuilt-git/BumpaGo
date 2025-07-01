@@ -161,7 +161,7 @@ export default function CollectionModeration() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/profiles', selectedProfileId, 'hunt', selectedCollectionHuntId, 'items'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/profiles/${selectedProfileId}/hunt/${selectedCollectionHuntId}/items`] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/collections/detailed"] });
       toast({ title: "Success", description: "Item added to profile's collection" });
       setAddItemData(null);
@@ -184,7 +184,7 @@ export default function CollectionModeration() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/profiles', selectedProfileId, 'hunt', selectedCollectionHuntId, 'items'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/profiles/${selectedProfileId}/hunt/${selectedCollectionHuntId}/items`] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/collections/detailed"] });
       toast({ title: "Success", description: "Item removed from profile's collection" });
       setDeleteCollectionData(null);
