@@ -72,22 +72,7 @@ export default function RaffleEntryModeration() {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [deleteEntry, setDeleteEntry] = useState<{ id: string; profileName: string; entryType: string } | null>(null);
 
-  // Collection Management State
-  const [userSearchTerm, setUserSearchTerm] = useState<string>("");
-  const [selectedUserId, setSelectedUserId] = useState<string>("");
-  const [selectedProfileId, setSelectedProfileId] = useState<string>("");
-  const [selectedCollectionHuntId, setSelectedCollectionHuntId] = useState<string>("");
-  const [addItemData, setAddItemData] = useState<{
-    itemId: number;
-    itemName: string;
-    profileName: string;
-    collectionDate: string;
-  } | null>(null);
-  const [deleteCollectionData, setDeleteCollectionData] = useState<{
-    collectionId: string;
-    itemName: string;
-    profileName: string;
-  } | null>(null);
+
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -97,22 +82,7 @@ export default function RaffleEntryModeration() {
     queryKey: ['/api/admin/hunts'],
   });
 
-  // Enhanced Collection Moderation Queries
-  const { data: users, isLoading: usersLoading } = useQuery({
-    queryKey: ['/api/admin/users'],
-  });
 
-  const { data: userProfiles, isLoading: profilesLoading } = useQuery({
-    queryKey: ['/api/admin/users', selectedUserId, 'profiles'],
-    enabled: !!selectedUserId,
-  });
-
-  const { data: profileItems, isLoading: itemsLoading } = useQuery({
-    queryKey: ['/api/admin/profiles', selectedProfileId, 'hunt', selectedCollectionHuntId, 'items'],
-    enabled: !!selectedProfileId && !!selectedCollectionHuntId,
-    staleTime: 0, // Always fetch fresh data for collections
-    gcTime: 0, // Don't cache collection data
-  });
 
   // Fetch raffle entries for selected hunt
   const { data: raffleEntries, isLoading: entriesLoading } = useQuery({
@@ -175,62 +145,7 @@ export default function RaffleEntryModeration() {
     },
   });
 
-  // Enhanced Collection Moderation Mutations
-  const addCollectionMutation = useMutation({
-    mutationFn: async ({ profileId, itemId, collectionDate }: { profileId: number; itemId: number; collectionDate: string }) => {
-      const response = await fetch(`/api/admin/profiles/${profileId}/collections`, {
-        method: 'POST',
-        body: JSON.stringify({ itemId, collectionDate }),
-        headers: { 'Content-Type': 'application/json' },
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Failed to add collection');
-      }
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/profiles', selectedProfileId, 'hunt', selectedCollectionHuntId, 'items'] });
-      toast({ title: "Success", description: "Item added to profile's collection" });
-      setAddItemData(null);
-    },
-    onError: (error: any) => {
-      toast({ title: "Error", description: error.message || "Failed to add item to collection", variant: "destructive" });
-      setAddItemData(null);
-    },
-  });
 
-  const deleteCollectionMutation = useMutation({
-    mutationFn: async (collectionId: string) => {
-      const response = await fetch(`/api/admin/collections/${collectionId}`, {
-        method: 'DELETE',
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Failed to delete collection');
-      }
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/profiles', selectedProfileId, 'hunt', selectedCollectionHuntId, 'items'] });
-      toast({ title: "Success", description: "Item removed from profile's collection" });
-      setDeleteCollectionData(null);
-    },
-    onError: (error: any) => {
-      toast({ title: "Error", description: error.message || "Failed to remove item from collection", variant: "destructive" });
-      setDeleteCollectionData(null);
-    },
-  });
-
-  // Filtered users for search
-  const filteredUsers = useMemo(() => {
-    if (!users || !Array.isArray(users) || !userSearchTerm.trim()) return users;
-    
-    return users.filter((user: User) => 
-      user.email.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
-      `${user.firstName} ${user.lastName}`.toLowerCase().includes(userSearchTerm.toLowerCase())
-    );
-  }, [users, userSearchTerm]);
 
   const formatEntryType = (entryType: string) => {
     switch (entryType) {
