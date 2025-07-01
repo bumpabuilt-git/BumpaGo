@@ -125,6 +125,15 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 1, 2025: Implemented comprehensive collection moderation system with enhanced item management functionality
+  - Moved collection management features from RaffleEntryModeration to proper CollectionModeration page
+  - Cleaned up RaffleEntryModeration to contain only raffle entry management functionality 
+  - Added three-dropdown workflow: user email search → collector selection → collection selection
+  - Implemented add/remove item functionality with datetime picker for retroactive collections
+  - Added confirmation modals for all collection modifications with proper date tracking
+  - Enhanced user search functionality with email and name filtering
+  - Created dedicated backend API endpoints for user management and collection operations
+  - Properly separated raffle entry moderation from collection item management for better admin workflow
 - June 30, 2025: Removed deduplication logic from Collection Validation page to show all raffle entries
   - Collection Validation page now displays ALL collection_complete raffle entries without filtering duplicates
   - Previously used deduplication logic that prioritized unvalidated entries and hid validated duplicates

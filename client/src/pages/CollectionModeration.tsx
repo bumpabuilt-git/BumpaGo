@@ -218,14 +218,190 @@ export default function CollectionModeration() {
   };
 
   return (
-    <Layout>
-      <div className="px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Collection Moderation</h1>
-          <p className="text-gray-600">
-            Manage and moderate user collections. Search and delete collections as needed.
-          </p>
-        </div>
+    <AdminRoute>
+      <Layout>
+        <div className="px-4 py-8">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold mb-2">Collection Moderation</h1>
+            <p className="text-gray-600">
+              Manage and moderate user collections. Add or remove items from profiles.
+            </p>
+          </div>
+
+          {/* Enhanced Collection Management */}
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="w-5 h-5" />
+                Collection Management
+              </CardTitle>
+              <CardDescription>
+                Add or remove items from user collections
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Step 1: User Selection */}
+              <div>
+                <Label htmlFor="user-search" className="text-sm font-medium">
+                  1. Select User Email
+                </Label>
+                <div className="space-y-2">
+                  <Input
+                    id="user-search"
+                    placeholder="Search by email or name..."
+                    value={userSearchTerm}
+                    onChange={(e) => setUserSearchTerm(e.target.value)}
+                    className="max-w-md"
+                  />
+                  <Select
+                    value={selectedUserId}
+                    onValueChange={(value) => {
+                      setSelectedUserId(value);
+                      setSelectedProfileId("");
+                      setSelectedCollectionHuntId("");
+                    }}
+                    disabled={usersLoading}
+                  >
+                    <SelectTrigger className="w-full max-w-md">
+                      <SelectValue placeholder={usersLoading ? "Loading users..." : "Select a user"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {filteredUsers && Array.isArray(filteredUsers) && filteredUsers.map((user: User) => (
+                        <SelectItem key={user.id} value={user.id.toString()}>
+                          {user.email} ({user.firstName} {user.lastName})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Step 2: Profile Selection */}
+              {selectedUserId && (
+                <div>
+                  <Label className="text-sm font-medium">
+                    2. Select Collector
+                  </Label>
+                  <Select
+                    value={selectedProfileId}
+                    onValueChange={(value) => {
+                      setSelectedProfileId(value);
+                      setSelectedCollectionHuntId("");
+                    }}
+                    disabled={profilesLoading}
+                  >
+                    <SelectTrigger className="w-full max-w-md">
+                      <SelectValue placeholder={profilesLoading ? "Loading collectors..." : "Select a collector"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {userProfiles && Array.isArray(userProfiles) && userProfiles.map((profile: Profile) => (
+                        <SelectItem key={profile.id} value={profile.id.toString()}>
+                          {profile.firstName} {profile.lastName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {/* Step 3: Collection Selection */}
+              {selectedProfileId && (
+                <div>
+                  <Label className="text-sm font-medium">
+                    3. Select Collection
+                  </Label>
+                  <Select
+                    value={selectedCollectionHuntId}
+                    onValueChange={setSelectedCollectionHuntId}
+                    disabled={huntsLoading}
+                  >
+                    <SelectTrigger className="w-full max-w-md">
+                      <SelectValue placeholder={huntsLoading ? "Loading collections..." : "Select a collection"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {hunts && Array.isArray(hunts) && hunts.map((hunt: any) => (
+                        <SelectItem key={hunt.id} value={hunt.id.toString()}>
+                          {hunt.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {/* Items Management */}
+              {selectedProfileId && selectedCollectionHuntId && (
+                <div>
+                  <Label className="text-sm font-medium mb-4 block">
+                    4. Manage Items
+                  </Label>
+                  {itemsLoading ? (
+                    <div className="text-center py-4">Loading items...</div>
+                  ) : profileItems && Array.isArray(profileItems) && profileItems.length > 0 ? (
+                    <div className="grid gap-3">
+                      {profileItems.map((item: ItemWithStatus) => (
+                        <div key={item.id} className="flex items-center justify-between p-3 border rounded-lg">
+                          <div className="flex-1">
+                            <h4 className="font-medium">{item.name}</h4>
+                            {item.isExclusive && (
+                              <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
+                                Exclusive
+                              </span>
+                            )}
+                            {item.isCollected && item.collectionDate && (
+                              <p className="text-sm text-gray-600">
+                                Collected: {new Date(item.collectionDate).toLocaleString()}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {item.isCollected ? (
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => {
+                                  const selectedProfile = Array.isArray(userProfiles) ? userProfiles.find(p => p.id.toString() === selectedProfileId) : null;
+                                  setDeleteCollectionData({
+                                    collectionId: item.collectionId!,
+                                    itemName: item.name,
+                                    profileName: selectedProfile ? `${selectedProfile.firstName} ${selectedProfile.lastName}` : "Unknown"
+                                  });
+                                }}
+                                className="flex items-center gap-1"
+                              >
+                                <X className="h-3 w-3" />
+                                Remove
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="default"
+                                size="sm"
+                                onClick={() => {
+                                  const selectedProfile = Array.isArray(userProfiles) ? userProfiles.find(p => p.id.toString() === selectedProfileId) : null;
+                                  setAddItemData({
+                                    itemId: item.id,
+                                    itemName: item.name,
+                                    profileName: selectedProfile ? `${selectedProfile.firstName} ${selectedProfile.lastName}` : "Unknown",
+                                    collectionDate: new Date().toISOString().slice(0, 16)
+                                  });
+                                }}
+                                className="flex items-center gap-1 bg-green-600 hover:bg-green-700"
+                              >
+                                <Plus className="h-3 w-3" />
+                                Add
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-gray-500">No items found for this collection</p>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
         {/* Search Bar */}
         <div className="mb-6">
@@ -328,7 +504,76 @@ export default function CollectionModeration() {
             Showing {filteredCollections.length} of {collections.length} total collections
           </div>
         )}
-      </div>
-    </Layout>
+
+        {/* Add Item Confirmation Modal */}
+        {addItemData && (
+          <AlertDialog open={!!addItemData} onOpenChange={() => setAddItemData(null)}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Add Item to Collection</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Add "{addItemData.itemName}" to {addItemData.profileName}'s collection?
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <div className="space-y-2">
+                <Label htmlFor="collection-date">Collection Date/Time</Label>
+                <Input
+                  id="collection-date"
+                  type="datetime-local"
+                  value={addItemData.collectionDate}
+                  onChange={(e) => setAddItemData(prev => prev ? {...prev, collectionDate: e.target.value} : null)}
+                />
+              </div>
+              <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setAddItemData(null)}>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => {
+                    if (addItemData) {
+                      addCollectionMutation.mutate({
+                        profileId: parseInt(selectedProfileId),
+                        itemId: addItemData.itemId,
+                        collectionDate: addItemData.collectionDate
+                      });
+                    }
+                  }}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  Add Item
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
+
+        {/* Delete Collection Confirmation Modal */}
+        {deleteCollectionData && (
+          <AlertDialog open={!!deleteCollectionData} onOpenChange={() => setDeleteCollectionData(null)}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Remove Item from Collection</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Remove "{deleteCollectionData.itemName}" from {deleteCollectionData.profileName}'s collection?
+                  This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setDeleteCollectionData(null)}>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => {
+                    if (deleteCollectionData) {
+                      deleteCollectionItemMutation.mutate(deleteCollectionData.collectionId);
+                    }
+                  }}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  Remove Item
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
+        </div>
+      </Layout>
+    </AdminRoute>
   );
 }
