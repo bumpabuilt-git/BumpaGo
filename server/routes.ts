@@ -4183,6 +4183,126 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Collection Moderation API endpoints
+  
+  // Get all users with email search
+  app.get('/api/admin/users', requireAdmin, async (req: any, res: any) => {
+    try {
+      const users = await storage.getAllUsers();
+      const userList = users.map(user => ({
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName || '',
+        lastName: user.lastName || ''
+      }));
+      res.json(userList);
+    } catch (error: any) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  // Get profiles for a specific user
+  app.get('/api/admin/users/:userId/profiles', requireAdmin, async (req: any, res: any) => {
+    try {
+      const { userId } = req.params;
+      const profiles = await storage.getProfilesByUser(parseInt(userId));
+      res.json(profiles);
+    } catch (error: any) {
+      console.error("Error fetching user profiles:", error);
+      res.status(500).json({ message: "Failed to fetch user profiles" });
+    }
+  });
+
+  // Get items and collection status for a profile in a specific hunt
+  app.get('/api/admin/profiles/:profileId/hunt/:huntId/items', requireAdmin, async (req: any, res: any) => {
+    try {
+      const { profileId, huntId } = req.params;
+      const profileIdNum = parseInt(profileId);
+      const huntIdNum = parseInt(huntId);
+      
+      // Get all items for this hunt
+      const allItems = await storage.getAllItems();
+      const huntItems = allItems.filter(item => item.huntId === huntIdNum);
+      
+      // Get collections for this profile
+      const profileCollections = await storage.getCollectionsByProfile(profileIdNum);
+      const collectedItemIds = new Set(profileCollections.map(c => c.itemId));
+      
+      // Combine item data with collection status
+      const itemsWithStatus = huntItems.map(item => {
+        const collection = profileCollections.find(c => c.itemId === item.id);
+        return {
+          ...item,
+          isCollected: collectedItemIds.has(item.id),
+          collectionDate: collection?.submittedAt || null,
+          collectionId: collection?.id || null
+        };
+      });
+      
+      res.json(itemsWithStatus);
+    } catch (error: any) {
+      console.error("Error fetching profile items:", error);
+      res.status(500).json({ message: "Failed to fetch profile items" });
+    }
+  });
+
+  // Add collection for a profile
+  app.post('/api/admin/profiles/:profileId/collections', requireAdmin, async (req: any, res: any) => {
+    try {
+      const { profileId } = req.params;
+      const { itemId, collectionDate } = req.body;
+      
+      const profileIdNum = parseInt(profileId);
+      const itemIdNum = parseInt(itemId);
+      
+      // Validate inputs
+      if (!profileIdNum || !itemIdNum || !collectionDate) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+      
+      // Check if collection already exists
+      const existingCollections = await storage.getCollectionsByProfile(profileIdNum);
+      const existingCollection = existingCollections.find(c => c.itemId === itemIdNum);
+      
+      if (existingCollection) {
+        return res.status(400).json({ message: "Collection already exists for this item" });
+      }
+      
+      // Create new collection
+      const collectionData = {
+        profileId: profileIdNum,
+        itemId: itemIdNum,
+        photoUrl: null,
+        photoStatus: "approved" as const,
+        photoSubmissionDate: null,
+        submittedAt: new Date(collectionDate)
+      };
+      
+      const newCollection = await storage.createCollection(collectionData);
+      res.json(newCollection);
+      
+    } catch (error: any) {
+      console.error("Error adding collection:", error);
+      res.status(500).json({ message: "Failed to add collection" });
+    }
+  });
+
+  // Delete collection
+  app.delete('/api/admin/collections/:collectionId', requireAdmin, async (req: any, res: any) => {
+    try {
+      const { collectionId } = req.params;
+      
+      // Delete the collection
+      await storage.deleteCollection(collectionId);
+      res.json({ success: true });
+      
+    } catch (error: any) {
+      console.error("Error deleting collection:", error);
+      res.status(500).json({ message: "Failed to delete collection" });
+    }
+  });
+
   const httpServer = createServer(app);
   
   // Setup WebSocket server on /ws/email-jobs path

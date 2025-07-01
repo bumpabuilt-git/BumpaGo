@@ -5,8 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Trash2, Users, Ticket, AlertTriangle, Search } from "lucide-react";
+import { ArrowLeft, Trash2, Users, Ticket, AlertTriangle, Search, Plus, X } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import AdminRoute from "@/components/AdminRoute";
 import Layout from "@/components/Layout";
@@ -35,17 +36,73 @@ interface GroupedEntry {
   }>;
 }
 
+interface User {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+
+interface Profile {
+  id: number;
+  userId: number;
+  firstName: string;
+  lastName: string;
+  isSelf: boolean;
+  createdAt: string;
+}
+
+interface ItemWithStatus {
+  id: number;
+  name: string;
+  description: string;
+  huntId: number;
+  locationId: string;
+  imageUrl: string | null;
+  isExclusive: boolean;
+  quantityAvailable: number | null;
+  isCollected: boolean;
+  collectionDate: string | null;
+  collectionId: string | null;
+}
+
 export default function RaffleEntryModeration() {
   const [, setLocation] = useLocation();
   const [selectedHuntId, setSelectedHuntId] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [deleteEntry, setDeleteEntry] = useState<{ id: string; profileName: string; entryType: string } | null>(null);
+  
+  // Enhanced Collection Moderation States
+  const [selectedUserId, setSelectedUserId] = useState<string>("");
+  const [selectedProfileId, setSelectedProfileId] = useState<string>("");
+  const [selectedCollectionHuntId, setSelectedCollectionHuntId] = useState<string>("");
+  const [userSearchTerm, setUserSearchTerm] = useState<string>("");
+  const [addItemData, setAddItemData] = useState<{ itemId: number; itemName: string; profileName: string; collectionDate: string } | null>(null);
+  const [deleteCollectionData, setDeleteCollectionData] = useState<{ collectionId: string; itemName: string; profileName: string } | null>(null);
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   // Fetch hunts for the dropdown
   const { data: hunts, isLoading: huntsLoading } = useQuery({
     queryKey: ['/api/admin/hunts'],
+  });
+
+  // Enhanced Collection Moderation Queries
+  const { data: users, isLoading: usersLoading } = useQuery({
+    queryKey: ['/api/admin/users'],
+  });
+
+  const { data: userProfiles, isLoading: profilesLoading } = useQuery({
+    queryKey: ['/api/admin/users', selectedUserId, 'profiles'],
+    enabled: !!selectedUserId,
+  });
+
+  const { data: profileItems, isLoading: itemsLoading } = useQuery({
+    queryKey: ['/api/admin/profiles', selectedProfileId, 'hunt', selectedCollectionHuntId, 'items'],
+    enabled: !!selectedProfileId && !!selectedCollectionHuntId,
+    staleTime: 0, // Always fetch fresh data for collections
+    gcTime: 0, // Don't cache collection data
   });
 
   // Fetch raffle entries for selected hunt
