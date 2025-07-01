@@ -1,69 +1,43 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Trash2, Users, Ticket, AlertTriangle, Search, Plus, X } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
-import AdminRoute from "@/components/AdminRoute";
-import Layout from "@/components/Layout";
+import { ArrowLeft, Trash2, Search, Ticket, Users } from "lucide-react";
 import { useLocation } from "wouter";
+import Layout from "@/components/Layout";
+import AdminRoute from "@/components/AdminRoute";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface RaffleEntry {
   id: string;
-  profileId: number;
-  huntId: number;
-  userId: number;
-  timestamp: Date;
+  profileName: string;
   entryType: string;
   validated: boolean;
+  timestamp: Date | string;
 }
 
 interface GroupedEntry {
   userEmail: string;
-  userId: number;
-  entries: Array<{
-    id: string;
-    profileId: number;
-    profileName: string;
-    entryType: string;
-    validated: boolean;
-    timestamp: Date;
-  }>;
-}
-
-interface User {
-  id: number;
-  email: string;
-  firstName: string;
-  lastName: string;
-}
-
-interface Profile {
-  id: number;
-  userId: number;
-  firstName: string;
-  lastName: string;
-  isSelf: boolean;
-  createdAt: string;
-}
-
-interface ItemWithStatus {
-  id: number;
-  name: string;
-  description: string;
-  huntId: number;
-  locationId: string;
-  imageUrl: string | null;
-  isExclusive: boolean;
-  quantityAvailable: number | null;
-  isCollected: boolean;
-  collectionDate: string | null;
-  collectionId: string | null;
+  entries: RaffleEntry[];
 }
 
 export default function RaffleEntryModeration() {
@@ -72,8 +46,6 @@ export default function RaffleEntryModeration() {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [deleteEntry, setDeleteEntry] = useState<{ id: string; profileName: string; entryType: string } | null>(null);
 
-
-  
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -81,8 +53,6 @@ export default function RaffleEntryModeration() {
   const { data: hunts, isLoading: huntsLoading } = useQuery({
     queryKey: ['/api/admin/hunts'],
   });
-
-
 
   // Fetch raffle entries for selected hunt
   const { data: raffleEntries, isLoading: entriesLoading } = useQuery({
@@ -144,8 +114,6 @@ export default function RaffleEntryModeration() {
       });
     },
   });
-
-
 
   const formatEntryType = (entryType: string) => {
     switch (entryType) {
@@ -221,440 +189,141 @@ export default function RaffleEntryModeration() {
             </CardContent>
           </Card>
 
-      {/* Raffle Entries */}
-      {selectedHuntId && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Ticket className="h-5 w-5" />
-              Raffle Entries
-            </CardTitle>
-            <CardDescription>
-              All raffle entries for the selected collection, grouped by user
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {entriesLoading ? (
-              <div className="text-center py-8">
-                <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-4"></div>
-                <p>Loading raffle entries...</p>
-              </div>
-            ) : raffleEntries && Array.isArray(raffleEntries) && raffleEntries.length > 0 ? (
-              <>
-                {/* Search Bar */}
-                <div className="mb-6">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                    <Input
-                      type="text"
-                      placeholder="Search by email or participant name..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 w-full max-w-md"
-                    />
+          {/* Raffle Entries */}
+          {selectedHuntId && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Ticket className="h-5 w-5" />
+                  Raffle Entries
+                </CardTitle>
+                <CardDescription>
+                  All raffle entries for the selected collection, grouped by user
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {entriesLoading ? (
+                  <div className="text-center py-8">
+                    <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-4"></div>
+                    <p>Loading raffle entries...</p>
                   </div>
-                  {searchTerm && (
-                    <p className="text-sm text-gray-500 mt-2">
-                      {filteredEntries?.length || 0} of {raffleEntries.length} entries shown
-                    </p>
-                  )}
-                </div>
-                
-                {filteredEntries && Array.isArray(filteredEntries) && filteredEntries.length > 0 ? (
-                  <div className="space-y-6">
-                    {filteredEntries.map((group: GroupedEntry) => (
-                  <div key={group.userEmail} className="border rounded-lg p-4">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Users className="h-4 w-4 text-blue-600" />
-                      <h3 className="font-semibold text-lg">{group.userEmail}</h3>
-                      <span className="text-sm text-gray-500">
-                        ({group.entries.length} {group.entries.length === 1 ? 'entry' : 'entries'})
-                      </span>
+                ) : raffleEntries && Array.isArray(raffleEntries) && raffleEntries.length > 0 ? (
+                  <>
+                    {/* Search Bar */}
+                    <div className="mb-6">
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                        <Input
+                          type="text"
+                          placeholder="Search by email or participant name..."
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          className="pl-10 w-full max-w-md"
+                        />
+                      </div>
+                      {searchTerm && (
+                        <p className="text-sm text-gray-500 mt-2">
+                          {filteredEntries?.length || 0} of {raffleEntries.length} entries shown
+                        </p>
+                      )}
                     </div>
                     
-                    <div className="grid gap-3">
-                      {group.entries.map((entry) => (
-                        <div key={entry.id} className="flex items-center justify-between p-3 bg-gray-50 rounded border">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-4">
-                              <div>
-                                <p className="font-medium">{entry.profileName}</p>
-                                <p className="text-sm text-gray-600">
-                                  {formatEntryType(entry.entryType)}
-                                  {entry.validated ? (
-                                    <span className="ml-2 text-green-600 text-xs">✓ Validated</span>
-                                  ) : (
-                                    <span className="ml-2 text-yellow-600 text-xs">⚠ Pending</span>
-                                  )}
-                                </p>
-                                <p className="text-xs text-gray-500">
-                                  {formatDateTime(entry.timestamp)}
-                                </p>
-                                <p className="text-xs text-gray-400 font-mono">
-                                  Doc ID: {entry.id}
-                                </p>
-                              </div>
+                    {filteredEntries && Array.isArray(filteredEntries) && filteredEntries.length > 0 ? (
+                      <div className="space-y-6">
+                        {filteredEntries.map((group: GroupedEntry) => (
+                          <div key={group.userEmail} className="border rounded-lg p-4">
+                            <div className="flex items-center gap-2 mb-3">
+                              <Users className="h-4 w-4 text-blue-600" />
+                              <h3 className="font-semibold text-lg">{group.userEmail}</h3>
+                              <span className="text-sm text-gray-500">
+                                ({group.entries.length} {group.entries.length === 1 ? 'entry' : 'entries'})
+                              </span>
+                            </div>
+                            
+                            <div className="grid gap-3">
+                              {group.entries.map((entry) => (
+                                <div key={entry.id} className="flex items-center justify-between p-3 bg-gray-50 rounded border">
+                                  <div className="flex-1">
+                                    <div className="flex items-center gap-4">
+                                      <div>
+                                        <p className="font-medium">{entry.profileName}</p>
+                                        <p className="text-sm text-gray-600">
+                                          {formatEntryType(entry.entryType)}
+                                          {entry.validated ? (
+                                            <span className="ml-2 text-green-600 text-xs">✓ Validated</span>
+                                          ) : (
+                                            <span className="ml-2 text-yellow-600 text-xs">⚠ Pending</span>
+                                          )}
+                                        </p>
+                                        <p className="text-xs text-gray-500">
+                                          {formatDateTime(entry.timestamp)}
+                                        </p>
+                                        <p className="text-xs text-gray-400 font-mono">
+                                          Doc ID: {entry.id}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                  <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    onClick={() => handleDeleteEntry({
+                                      id: entry.id,
+                                      profileName: entry.profileName,
+                                      entryType: formatEntryType(entry.entryType)
+                                    })}
+                                    className="flex items-center gap-2"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                    Delete
+                                  </Button>
+                                </div>
+                              ))}
                             </div>
                           </div>
-                          
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => handleDeleteEntry({
-                              id: entry.id,
-                              profileName: entry.profileName,
-                              entryType: formatEntryType(entry.entryType)
-                            })}
-                            className="flex items-center gap-2"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                            Delete
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                    ))}
-                  </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-8">
+                        <Ticket className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                        <p className="text-gray-500">No matching entries found</p>
+                      </div>
+                    )}
+                  </>
                 ) : (
                   <div className="text-center py-8">
                     <Ticket className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-500">No matching entries found</p>
+                    <p className="text-gray-500">No raffle entries found for this collection</p>
                   </div>
                 )}
-              </>
-            ) : (
-              <div className="text-center py-8">
-                <Ticket className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">No raffle entries found for this collection</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Enhanced Collection Moderation */}
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Users className="w-5 h-5" />
-            Collection Management
-          </CardTitle>
-          <CardDescription>
-            Add or remove items from user collections
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Step 1: User Selection */}
-          <div>
-            <Label htmlFor="user-search" className="text-sm font-medium">
-              1. Select User Email
-            </Label>
-            <div className="space-y-2">
-              <Input
-                id="user-search"
-                placeholder="Search by email or name..."
-                value={userSearchTerm}
-                onChange={(e) => setUserSearchTerm(e.target.value)}
-                className="max-w-md"
-              />
-              <Select
-                value={selectedUserId}
-                onValueChange={(value) => {
-                  setSelectedUserId(value);
-                  setSelectedProfileId("");
-                  setSelectedCollectionHuntId("");
-                }}
-                disabled={usersLoading}
-              >
-                <SelectTrigger className="w-full max-w-md">
-                  <SelectValue placeholder={usersLoading ? "Loading users..." : "Select a user"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {filteredUsers && Array.isArray(filteredUsers) && filteredUsers.map((user: User) => (
-                    <SelectItem key={user.id} value={user.id.toString()}>
-                      {user.email} ({user.firstName} {user.lastName})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Step 2: Profile Selection */}
-          {selectedUserId && (
-            <div>
-              <Label className="text-sm font-medium">
-                2. Select Collector
-              </Label>
-              <Select
-                value={selectedProfileId}
-                onValueChange={(value) => {
-                  setSelectedProfileId(value);
-                  setSelectedCollectionHuntId("");
-                }}
-                disabled={profilesLoading}
-              >
-                <SelectTrigger className="w-full max-w-md">
-                  <SelectValue placeholder={profilesLoading ? "Loading collectors..." : "Select a collector"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {userProfiles && Array.isArray(userProfiles) && userProfiles.map((profile: Profile) => (
-                    <SelectItem key={profile.id} value={profile.id.toString()}>
-                      {profile.firstName} {profile.lastName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+              </CardContent>
+            </Card>
           )}
 
-          {/* Step 3: Collection Selection */}
-          {selectedProfileId && (
-            <div>
-              <Label className="text-sm font-medium">
-                3. Select Collection
-              </Label>
-              <Select
-                value={selectedCollectionHuntId}
-                onValueChange={setSelectedCollectionHuntId}
-                disabled={huntsLoading}
-              >
-                <SelectTrigger className="w-full max-w-md">
-                  <SelectValue placeholder={huntsLoading ? "Loading collections..." : "Select a collection"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {hunts && Array.isArray(hunts) && hunts.map((hunt: any) => (
-                    <SelectItem key={hunt.id} value={hunt.id.toString()}>
-                      {hunt.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          {/* Items Management */}
-          {selectedProfileId && selectedCollectionHuntId && (
-            <div>
-              <Label className="text-sm font-medium mb-4 block">
-                4. Manage Items
-              </Label>
-              {itemsLoading ? (
-                <div className="text-center py-4">Loading items...</div>
-              ) : profileItems && Array.isArray(profileItems) && profileItems.length > 0 ? (
-                <div className="grid gap-3">
-                  {profileItems.map((item: ItemWithStatus) => (
-                    <div key={item.id} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div className="flex-1">
-                        <h4 className="font-medium">{item.name}</h4>
-                        {item.isExclusive && (
-                          <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
-                            Exclusive
-                          </span>
-                        )}
-                        {item.isCollected && item.collectionDate && (
-                          <p className="text-sm text-gray-600">
-                            Collected: {new Date(item.collectionDate).toLocaleString()}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {item.isCollected ? (
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => {
-                              const selectedProfile = Array.isArray(userProfiles) ? userProfiles.find(p => p.id.toString() === selectedProfileId) : null;
-                              setDeleteCollectionData({
-                                collectionId: item.collectionId!,
-                                itemName: item.name,
-                                profileName: selectedProfile ? `${selectedProfile.firstName} ${selectedProfile.lastName}` : "Unknown"
-                              });
-                            }}
-                            className="flex items-center gap-1"
-                          >
-                            <X className="h-3 w-3" />
-                            Remove
-                          </Button>
-                        ) : (
-                          <Button
-                            variant="default"
-                            size="sm"
-                            onClick={() => {
-                              const selectedProfile = Array.isArray(userProfiles) ? userProfiles.find(p => p.id.toString() === selectedProfileId) : null;
-                              setAddItemData({
-                                itemId: item.id,
-                                itemName: item.name,
-                                profileName: selectedProfile ? `${selectedProfile.firstName} ${selectedProfile.lastName}` : "Unknown",
-                                collectionDate: new Date().toISOString().slice(0, 16)
-                              });
-                            }}
-                            className="flex items-center gap-1 bg-green-600 hover:bg-green-700"
-                          >
-                            <Plus className="h-3 w-3" />
-                            Add
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-4 text-gray-500">
-                  No items found for this collection
-                </div>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Add Item Confirmation Dialog */}
-      <Dialog open={!!addItemData} onOpenChange={() => setAddItemData(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Plus className="h-5 w-5 text-green-600" />
-              Add Item to Collection
-            </DialogTitle>
-            <DialogDescription>
-              Confirm adding this item to the profile's collection
-            </DialogDescription>
-          </DialogHeader>
-          
-          {addItemData && (
-            <div className="space-y-4">
-              <div className="p-3 bg-gray-50 rounded border">
-                <p><strong>Item:</strong> {addItemData.itemName}</p>
-                <p><strong>Collector:</strong> {addItemData.profileName}</p>
-              </div>
-              <div>
-                <Label htmlFor="collection-date" className="text-sm font-medium">
-                  Collection Date & Time
-                </Label>
-                <Input
-                  id="collection-date"
-                  type="datetime-local"
-                  value={addItemData.collectionDate}
-                  onChange={(e) => setAddItemData({
-                    ...addItemData,
-                    collectionDate: e.target.value
-                  })}
-                  className="mt-1"
-                />
-              </div>
-            </div>
-          )}
-          
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setAddItemData(null)}
-              disabled={addCollectionMutation.isPending}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={() => {
-                if (addItemData) {
-                  addCollectionMutation.mutate({
-                    profileId: parseInt(selectedProfileId),
-                    itemId: addItemData.itemId,
-                    collectionDate: addItemData.collectionDate
-                  });
-                }
-              }}
-              disabled={addCollectionMutation.isPending}
-              className="bg-green-600 hover:bg-green-700"
-            >
-              {addCollectionMutation.isPending ? "Adding..." : "Add Item"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete Collection Confirmation Dialog */}
-      <Dialog open={!!deleteCollectionData} onOpenChange={() => setDeleteCollectionData(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-red-600" />
-              Remove Item from Collection
-            </DialogTitle>
-            <DialogDescription>
-              Are you sure you want to remove this item from the profile's collection? This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          
-          {deleteCollectionData && (
-            <div className="my-4 p-3 bg-gray-50 rounded border">
-              <p><strong>Item:</strong> {deleteCollectionData.itemName}</p>
-              <p><strong>Collector:</strong> {deleteCollectionData.profileName}</p>
-            </div>
-          )}
-          
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleteCollectionData(null)}
-              disabled={deleteCollectionMutation.isPending}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                if (deleteCollectionData) {
-                  deleteCollectionMutation.mutate(deleteCollectionData.collectionId);
-                }
-              }}
-              disabled={deleteCollectionMutation.isPending}
-            >
-              {deleteCollectionMutation.isPending ? "Removing..." : "Remove Item"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={!!deleteEntry} onOpenChange={() => setDeleteEntry(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-red-600" />
-              Confirm Deletion
-            </DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete this raffle entry? This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          
+          {/* Delete Confirmation Modal */}
           {deleteEntry && (
-            <div className="my-4 p-3 bg-gray-50 rounded border">
-              <p><strong>Collector:</strong> {deleteEntry.profileName}</p>
-              <p><strong>Entry Type:</strong> {deleteEntry.entryType}</p>
-            </div>
+            <AlertDialog open={!!deleteEntry} onOpenChange={() => setDeleteEntry(null)}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete Raffle Entry</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Are you sure you want to delete the {deleteEntry.entryType} entry for {deleteEntry.profileName}?
+                    This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel onClick={() => setDeleteEntry(null)}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={confirmDelete}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    Delete Entry
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           )}
-          
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleteEntry(null)}
-              disabled={deleteEntryMutation.isPending}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmDelete}
-              disabled={deleteEntryMutation.isPending}
-            >
-              {deleteEntryMutation.isPending ? "Deleting..." : "Delete Entry"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
         </div>
       </Layout>
     </AdminRoute>
