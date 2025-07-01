@@ -356,12 +356,17 @@ export default function CollectionModeration() {
                             {item.isCollected && item.collectionDate && (
                               <p className="text-sm text-gray-600">
                                 Collected: {(() => {
-                                  console.log("Collection date:", item.collectionDate, typeof item.collectionDate);
                                   try {
+                                    // Handle Firebase Timestamp format
+                                    if (item.collectionDate && typeof item.collectionDate === 'object' && '_seconds' in item.collectionDate) {
+                                      const date = new Date(item.collectionDate._seconds * 1000);
+                                      return date.toLocaleString();
+                                    }
+                                    // Handle regular date string/ISO format
                                     const date = new Date(item.collectionDate);
-                                    return isNaN(date.getTime()) ? item.collectionDate : date.toLocaleString();
+                                    return isNaN(date.getTime()) ? 'Invalid Date' : date.toLocaleString();
                                   } catch {
-                                    return item.collectionDate;
+                                    return 'Invalid Date';
                                   }
                                 })()}
                               </p>
