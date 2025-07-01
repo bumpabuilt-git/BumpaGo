@@ -110,12 +110,10 @@ export default function CollectionModeration() {
   const { data: userProfiles, isLoading: profilesLoading } = useQuery({
     queryKey: [`/api/admin/users/${selectedUserId}/profiles`],
     enabled: !!selectedUserId,
-    onSuccess: (data) => console.log("Fetched user profiles:", data),
-    onError: (error) => console.error("Error fetching profiles:", error),
   });
 
   const { data: profileItems, isLoading: itemsLoading } = useQuery({
-    queryKey: ['/api/admin/profiles', selectedProfileId, 'hunt', selectedCollectionHuntId, 'items'],
+    queryKey: [`/api/admin/profiles/${selectedProfileId}/hunt/${selectedCollectionHuntId}/items`],
     enabled: !!selectedProfileId && !!selectedCollectionHuntId,
     staleTime: 0,
     gcTime: 0,
@@ -344,10 +342,12 @@ export default function CollectionModeration() {
                     <div className="text-center py-4">Loading items...</div>
                   ) : profileItems && Array.isArray(profileItems) && profileItems.length > 0 ? (
                     <div className="grid gap-3">
-                      {profileItems.map((item: ItemWithStatus) => (
-                        <div key={item.id} className="flex items-center justify-between p-3 border rounded-lg">
-                          <div className="flex-1">
-                            <h4 className="font-medium">{item.name}</h4>
+                      {profileItems.map((item: ItemWithStatus) => {
+                        console.log("Rendering item:", item);
+                        return (
+                          <div key={item.id} className="flex items-center justify-between p-3 border rounded-lg">
+                            <div className="flex-1">
+                              <h4 className="font-medium">{item.name || "Unnamed Item"}</h4>
                             {item.isExclusive && (
                               <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
                                 Exclusive
@@ -398,7 +398,8 @@ export default function CollectionModeration() {
                             )}
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   ) : (
                     <p className="text-gray-500">No items found for this collection</p>
