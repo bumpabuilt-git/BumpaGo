@@ -355,7 +355,15 @@ export default function CollectionModeration() {
                             )}
                             {item.isCollected && item.collectionDate && (
                               <p className="text-sm text-gray-600">
-                                Collected: {new Date(item.collectionDate).toLocaleString()}
+                                Collected: {(() => {
+                                  console.log("Collection date:", item.collectionDate, typeof item.collectionDate);
+                                  try {
+                                    const date = new Date(item.collectionDate);
+                                    return isNaN(date.getTime()) ? item.collectionDate : date.toLocaleString();
+                                  } catch {
+                                    return item.collectionDate;
+                                  }
+                                })()}
                               </p>
                             )}
                           </div>
