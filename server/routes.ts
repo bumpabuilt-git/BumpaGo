@@ -2848,6 +2848,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all user-profile combinations for collection moderation
+  app.get("/api/admin/user-profiles", requireAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      const profiles = await storage.getAllProfiles();
+      
+      const userProfiles = [];
+      
+      for (const profile of profiles) {
+        const user = users.find(u => u.id === profile.userId);
+        if (user) {
+          userProfiles.push({
+            profileId: profile.id,
+            userId: user.id,
+            userEmail: user.email,
+            profileName: `${profile.firstName} ${profile.lastName}`,
+            displayName: `${user.email} - ${profile.firstName} ${profile.lastName}`,
+            firstName: profile.firstName,
+            lastName: profile.lastName,
+            createdAt: profile.createdAt
+          });
+        }
+      }
+      
+      // Sort by user email, then by profile name
+      userProfiles.sort((a, b) => {
+        const emailCompare = a.userEmail.localeCompare(b.userEmail);
+        if (emailCompare !== 0) return emailCompare;
+        return a.profileName.localeCompare(b.profileName);
+      });
+      
+      res.json(userProfiles);
+    } catch (error: any) {
+      console.error("Error fetching user-profiles:", error);
+      res.status(500).json({ message: "Failed to fetch user-profile combinations" });
+    }
+  });
+
   // Reports API Routes
   app.get("/api/admin/user-stats", requireAdmin, async (req, res) => {
     try {

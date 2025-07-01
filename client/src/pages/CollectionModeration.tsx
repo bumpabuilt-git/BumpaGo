@@ -74,8 +74,7 @@ export default function CollectionModeration() {
   const [searchTerm, setSearchTerm] = useState("");
   
   // Enhanced Collection Management State
-  const [userSearchTerm, setUserSearchTerm] = useState<string>("");
-  const [selectedUserId, setSelectedUserId] = useState<string>("");
+  const [profileSearchTerm, setProfileSearchTerm] = useState<string>("");
   const [selectedProfileId, setSelectedProfileId] = useState<string>("");
   const [selectedCollectionHuntId, setSelectedCollectionHuntId] = useState<string>("");
   const [addItemData, setAddItemData] = useState<{
@@ -108,8 +107,7 @@ export default function CollectionModeration() {
   });
 
   const { data: userProfiles, isLoading: profilesLoading } = useQuery({
-    queryKey: [`/api/admin/users/${selectedUserId}/profiles`],
-    enabled: !!selectedUserId,
+    queryKey: ['/api/admin/user-profiles'],
   });
 
   const { data: profileItems, isLoading: itemsLoading } = useQuery({
@@ -203,15 +201,16 @@ export default function CollectionModeration() {
     collection.locationName.toLowerCase().includes(searchTerm.toLowerCase())
   ) || [];
 
-  // Filtered users for enhanced collection management search
-  const filteredUsers = useMemo(() => {
-    if (!users || !Array.isArray(users) || !userSearchTerm.trim()) return users;
+  // Filter user-profiles for search
+  const filteredUserProfiles = useMemo(() => {
+    if (!userProfiles || !Array.isArray(userProfiles) || !profileSearchTerm.trim()) return userProfiles;
     
-    return users.filter((user: User) => 
-      user.email.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
-      `${user.firstName} ${user.lastName}`.toLowerCase().includes(userSearchTerm.toLowerCase())
+    return userProfiles.filter((up: any) => 
+      up.displayName.toLowerCase().includes(profileSearchTerm.toLowerCase()) ||
+      up.userEmail.toLowerCase().includes(profileSearchTerm.toLowerCase()) ||
+      up.profileName.toLowerCase().includes(profileSearchTerm.toLowerCase())
     );
-  }, [users, userSearchTerm]);
+  }, [userProfiles, profileSearchTerm]);
 
   const handleDeleteCollection = (collectionId: number) => {
     deleteCollectionMutation.mutate(collectionId);
@@ -240,48 +239,19 @@ export default function CollectionModeration() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Step 1: User Selection */}
+              {/* Step 1: User-Profile Selection */}
               <div>
-                <Label htmlFor="user-search" className="text-sm font-medium">
-                  1. Select User Email
+                <Label htmlFor="profile-search" className="text-sm font-medium">
+                  1. Select User & Collector
                 </Label>
                 <div className="space-y-2">
                   <Input
-                    id="user-search"
-                    placeholder="Search by email or name..."
-                    value={userSearchTerm}
-                    onChange={(e) => setUserSearchTerm(e.target.value)}
+                    id="profile-search"
+                    placeholder="Search by email or collector name..."
+                    value={profileSearchTerm}
+                    onChange={(e) => setProfileSearchTerm(e.target.value)}
                     className="max-w-md"
                   />
-                  <Select
-                    value={selectedUserId}
-                    onValueChange={(value) => {
-                      setSelectedUserId(value);
-                      setSelectedProfileId("");
-                      setSelectedCollectionHuntId("");
-                    }}
-                    disabled={usersLoading}
-                  >
-                    <SelectTrigger className="w-full max-w-md">
-                      <SelectValue placeholder={usersLoading ? "Loading users..." : "Select a user"} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {filteredUsers && Array.isArray(filteredUsers) && filteredUsers.map((user: User) => (
-                        <SelectItem key={user.id} value={user.id.toString()}>
-                          {user.email} ({user.firstName} {user.lastName})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              {/* Step 2: Profile Selection */}
-              {selectedUserId && (
-                <div>
-                  <Label className="text-sm font-medium">
-                    2. Select Collector
-                  </Label>
                   <Select
                     value={selectedProfileId}
                     onValueChange={(value) => {
@@ -291,27 +261,24 @@ export default function CollectionModeration() {
                     disabled={profilesLoading}
                   >
                     <SelectTrigger className="w-full max-w-md">
-                      <SelectValue placeholder={profilesLoading ? "Loading collectors..." : "Select a collector"} />
+                      <SelectValue placeholder={profilesLoading ? "Loading profiles..." : "Select a user & collector"} />
                     </SelectTrigger>
                     <SelectContent>
-                      {userProfiles && Array.isArray(userProfiles) && userProfiles.map((profile: Profile) => {
-                        console.log("Rendering profile:", profile);
-                        return (
-                          <SelectItem key={profile.id} value={profile.id.toString()}>
-                            {profile.firstName} {profile.lastName}
-                          </SelectItem>
-                        );
-                      })}
+                      {filteredUserProfiles && Array.isArray(filteredUserProfiles) && filteredUserProfiles.map((userProfile: any) => (
+                        <SelectItem key={userProfile.profileId} value={userProfile.profileId.toString()}>
+                          {userProfile.displayName}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
-              )}
+              </div>
 
-              {/* Step 3: Collection Selection */}
+              {/* Step 2: Collection Selection */}
               {selectedProfileId && (
                 <div>
                   <Label className="text-sm font-medium">
-                    3. Select Collection
+                    2. Select Collection
                   </Label>
                   <Select
                     value={selectedCollectionHuntId}
