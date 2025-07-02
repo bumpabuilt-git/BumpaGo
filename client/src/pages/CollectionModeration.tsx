@@ -285,22 +285,22 @@ export default function CollectionModeration() {
                   <Label className="text-sm font-medium">
                     2. Select Collection
                   </Label>
-                  <Select
+                  <select
                     value={selectedCollectionHuntId}
-                    onValueChange={setSelectedCollectionHuntId}
+                    onChange={(e) => {
+                      console.log("Collection selected:", e.target.value);
+                      setSelectedCollectionHuntId(e.target.value);
+                    }}
                     disabled={huntsLoading}
+                    className="w-full max-w-md p-2 border border-gray-300 rounded-md bg-white"
                   >
-                    <SelectTrigger className="w-full max-w-md">
-                      <SelectValue placeholder={huntsLoading ? "Loading collections..." : "Select a collection"} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {hunts && Array.isArray(hunts) && hunts.map((hunt: any) => (
-                        <SelectItem key={hunt.id} value={hunt.id.toString()}>
-                          {hunt.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    <option value="">{huntsLoading ? "Loading collections..." : "Select a collection"}</option>
+                    {hunts && Array.isArray(hunts) && hunts.map((hunt: any) => (
+                      <option key={hunt.id} value={hunt.id.toString()}>
+                        {hunt.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               )}
 
