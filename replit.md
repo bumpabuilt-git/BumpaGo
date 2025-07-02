@@ -125,6 +125,15 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 2, 2025: Successfully implemented streamlined two-dropdown collection moderation system with searchable interface
+  - Fixed critical dropdown interaction bug by replacing non-functional Radix UI Select components with working HTML select elements
+  - Implemented real-time searchable dropdown that shows filtered user-profile combinations as users type
+  - Created new `/api/admin/user-profiles` endpoint that returns combined user email and profile name data for enhanced search
+  - Streamlined workflow from three dropdowns to two dropdowns: "User & Collector" (combined) and "Collection"
+  - Added click-outside functionality and proper state management for dropdown visibility
+  - Enhanced user experience with instant filtering and selection feedback
+  - Maintained all existing item add/remove functionality with proper cache invalidation and immediate UI updates
+  - System now provides efficient admin workflow for managing user collections across all hunts
 - July 1, 2025: Implemented comprehensive collection moderation system with enhanced item management functionality
   - Moved collection management features from RaffleEntryModeration to proper CollectionModeration page
   - Cleaned up RaffleEntryModeration to contain only raffle entry management functionality 

@@ -127,9 +127,7 @@ export default function CollectionModeration() {
     queryKey: ['/api/admin/user-profiles'],
   });
 
-  // Debug logging for user profiles
-  console.log("User profiles data:", userProfiles);
-  console.log("Profiles loading:", profilesLoading);
+
 
   const { data: profileItems, isLoading: itemsLoading } = useQuery({
     queryKey: [`/api/admin/profiles/${selectedProfileId}/hunt/${selectedCollectionHuntId}/items`],
@@ -283,7 +281,6 @@ export default function CollectionModeration() {
                           key={userProfile.profileId}
                           className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
                           onClick={() => {
-                            console.log("Profile selected:", userProfile.profileId);
                             setSelectedProfileId(userProfile.profileId.toString());
                             setSelectedCollectionHuntId("");
                             setProfileSearchTerm(userProfile.displayName);
@@ -314,7 +311,6 @@ export default function CollectionModeration() {
                   <select
                     value={selectedCollectionHuntId}
                     onChange={(e) => {
-                      console.log("Collection selected:", e.target.value);
                       setSelectedCollectionHuntId(e.target.value);
                     }}
                     disabled={huntsLoading}
