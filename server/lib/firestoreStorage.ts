@@ -1099,6 +1099,12 @@ export class FirestoreStorage implements IStorage {
     if (updates.grandPrizeDescription === null) {
       firestoreUpdates.grandPrizeDescription = FieldValue.delete();
     }
+    if (updates.bannerImageUrl === null) {
+      firestoreUpdates.bannerImageUrl = FieldValue.delete();
+    }
+    if (updates.bannerImagePath === null) {
+      firestoreUpdates.bannerImagePath = FieldValue.delete();
+    }
     
     console.log("Firestore: Prepared updates with null handling:", firestoreUpdates);
     
