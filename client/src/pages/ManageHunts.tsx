@@ -163,8 +163,8 @@ export default function ManageHunts() {
       ...data,
       startDate: data.startDate && data.startDate.trim() !== "" ? data.startDate : null,
       endDate: data.endDate && data.endDate.trim() !== "" ? data.endDate : null,
-      bannerImageUrl: bannerImageUrl || undefined,
-      bannerImagePath: bannerImagePath || undefined,
+      bannerImageUrl: bannerImageUrl,
+      bannerImagePath: bannerImagePath,
     };
     
     console.log("Form submission data:", huntData);
