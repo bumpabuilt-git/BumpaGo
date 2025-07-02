@@ -372,7 +372,7 @@ export default function CollectionModeration() {
                                 variant="destructive"
                                 size="sm"
                                 onClick={() => {
-                                  const selectedProfile = Array.isArray(userProfiles) ? userProfiles.find(p => p.id.toString() === selectedProfileId) : null;
+                                  const selectedProfile = Array.isArray(userProfiles) ? userProfiles.find(p => p.profileId.toString() === selectedProfileId) : null;
                                   setDeleteCollectionData({
                                     collectionId: item.collectionId!,
                                     itemName: item.name,
@@ -389,7 +389,7 @@ export default function CollectionModeration() {
                                 variant="default"
                                 size="sm"
                                 onClick={() => {
-                                  const selectedProfile = Array.isArray(userProfiles) ? userProfiles.find(p => p.id.toString() === selectedProfileId) : null;
+                                  const selectedProfile = Array.isArray(userProfiles) ? userProfiles.find(p => p.profileId.toString() === selectedProfileId) : null;
                                   setAddItemData({
                                     itemId: item.id,
                                     itemName: item.name,
