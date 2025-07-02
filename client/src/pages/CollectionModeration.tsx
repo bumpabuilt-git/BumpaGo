@@ -110,6 +110,10 @@ export default function CollectionModeration() {
     queryKey: ['/api/admin/user-profiles'],
   });
 
+  // Debug logging for user profiles
+  console.log("User profiles data:", userProfiles);
+  console.log("Profiles loading:", profilesLoading);
+
   const { data: profileItems, isLoading: itemsLoading } = useQuery({
     queryKey: [`/api/admin/profiles/${selectedProfileId}/hunt/${selectedCollectionHuntId}/items`],
     enabled: !!selectedProfileId && !!selectedCollectionHuntId,
@@ -264,11 +268,14 @@ export default function CollectionModeration() {
                       <SelectValue placeholder={profilesLoading ? "Loading profiles..." : "Select a user & collector"} />
                     </SelectTrigger>
                     <SelectContent>
-                      {filteredUserProfiles && Array.isArray(filteredUserProfiles) && filteredUserProfiles.map((userProfile: any) => (
-                        <SelectItem key={userProfile.profileId} value={userProfile.profileId.toString()}>
-                          {userProfile.displayName}
-                        </SelectItem>
-                      ))}
+                      {filteredUserProfiles && Array.isArray(filteredUserProfiles) && filteredUserProfiles.map((userProfile: any) => {
+                        console.log("Rendering user profile option:", userProfile);
+                        return (
+                          <SelectItem key={userProfile.profileId} value={userProfile.profileId.toString()}>
+                            {userProfile.displayName}
+                          </SelectItem>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                 </div>
