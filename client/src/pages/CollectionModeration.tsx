@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2, Search, Users, Plus, X } from "lucide-react";
 import Layout from "@/components/Layout";
@@ -77,6 +77,23 @@ export default function CollectionModeration() {
   const [profileSearchTerm, setProfileSearchTerm] = useState<string>("");
   const [selectedProfileId, setSelectedProfileId] = useState<string>("");
   const [selectedCollectionHuntId, setSelectedCollectionHuntId] = useState<string>("");
+  const [showProfileDropdown, setShowProfileDropdown] = useState<boolean>(false);
+  
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowProfileDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
   const [addItemData, setAddItemData] = useState<{
     itemId: number;
     itemName: string;
@@ -248,34 +265,43 @@ export default function CollectionModeration() {
                 <Label htmlFor="profile-search" className="text-sm font-medium">
                   1. Select User & Collector
                 </Label>
-                <div className="space-y-2">
+                <div className="space-y-2 relative" ref={dropdownRef}>
                   <Input
                     id="profile-search"
                     placeholder="Search by email or collector name..."
                     value={profileSearchTerm}
                     onChange={(e) => setProfileSearchTerm(e.target.value)}
+                    onFocus={() => setShowProfileDropdown(true)}
                     className="max-w-md"
                   />
-                  <select
-                    value={selectedProfileId}
-                    onChange={(e) => {
-                      console.log("Profile selected:", e.target.value);
-                      setSelectedProfileId(e.target.value);
-                      setSelectedCollectionHuntId("");
-                    }}
-                    disabled={profilesLoading}
-                    className="w-full max-w-md p-2 border border-gray-300 rounded-md bg-white"
-                  >
-                    <option value="">{profilesLoading ? "Loading profiles..." : "Select a user & collector"}</option>
-                    {filteredUserProfiles && Array.isArray(filteredUserProfiles) && filteredUserProfiles.map((userProfile: any) => {
-                      console.log("Rendering user profile option:", userProfile);
-                      return (
-                        <option key={userProfile.profileId} value={userProfile.profileId.toString()}>
+                  
+                  {/* Searchable Dropdown */}
+                  {showProfileDropdown && profileSearchTerm && filteredUserProfiles && filteredUserProfiles.length > 0 && (
+                    <div className="absolute z-50 w-full max-w-md mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                      {filteredUserProfiles.map((userProfile: any) => (
+                        <div
+                          key={userProfile.profileId}
+                          className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
+                          onClick={() => {
+                            console.log("Profile selected:", userProfile.profileId);
+                            setSelectedProfileId(userProfile.profileId.toString());
+                            setSelectedCollectionHuntId("");
+                            setProfileSearchTerm(userProfile.displayName);
+                            setShowProfileDropdown(false);
+                          }}
+                        >
                           {userProfile.displayName}
-                        </option>
-                      );
-                    })}
-                  </select>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  
+                  {/* Selected Profile Display */}
+                  {selectedProfileId && !showProfileDropdown && (
+                    <div className="text-sm text-gray-600 max-w-md">
+                      Selected: {filteredUserProfiles?.find((up: any) => up.profileId.toString() === selectedProfileId)?.displayName || 'Unknown'}
+                    </div>
+                  )}
                 </div>
               </div>
 
