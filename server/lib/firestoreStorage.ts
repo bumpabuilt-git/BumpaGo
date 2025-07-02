@@ -810,7 +810,8 @@ export class FirestoreStorage implements IStorage {
       
       const dataToWrite = {
         ...collectionData,
-        submittedAt: new Date(),
+        // Use provided submittedAt if available, otherwise use current date
+        submittedAt: collectionData.submittedAt || new Date(),
       };
       console.log("Firestore: Data to write:", dataToWrite);
       
