@@ -256,28 +256,26 @@ export default function CollectionModeration() {
                     onChange={(e) => setProfileSearchTerm(e.target.value)}
                     className="max-w-md"
                   />
-                  <Select
+                  <select
                     value={selectedProfileId}
-                    onValueChange={(value) => {
-                      setSelectedProfileId(value);
+                    onChange={(e) => {
+                      console.log("Profile selected:", e.target.value);
+                      setSelectedProfileId(e.target.value);
                       setSelectedCollectionHuntId("");
                     }}
                     disabled={profilesLoading}
+                    className="w-full max-w-md p-2 border border-gray-300 rounded-md bg-white"
                   >
-                    <SelectTrigger className="w-full max-w-md">
-                      <SelectValue placeholder={profilesLoading ? "Loading profiles..." : "Select a user & collector"} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {filteredUserProfiles && Array.isArray(filteredUserProfiles) && filteredUserProfiles.map((userProfile: any) => {
-                        console.log("Rendering user profile option:", userProfile);
-                        return (
-                          <SelectItem key={userProfile.profileId} value={userProfile.profileId.toString()}>
-                            {userProfile.displayName}
-                          </SelectItem>
-                        );
-                      })}
-                    </SelectContent>
-                  </Select>
+                    <option value="">{profilesLoading ? "Loading profiles..." : "Select a user & collector"}</option>
+                    {filteredUserProfiles && Array.isArray(filteredUserProfiles) && filteredUserProfiles.map((userProfile: any) => {
+                      console.log("Rendering user profile option:", userProfile);
+                      return (
+                        <option key={userProfile.profileId} value={userProfile.profileId.toString()}>
+                          {userProfile.displayName}
+                        </option>
+                      );
+                    })}
+                  </select>
                 </div>
               </div>
 
