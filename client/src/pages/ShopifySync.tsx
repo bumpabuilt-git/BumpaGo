@@ -26,6 +26,7 @@ interface SyncResult {
 
 export default function ShopifySync() {
   const [selectedCollectionId, setSelectedCollectionId] = useState<string>("");
+  const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [syncProgress, setSyncProgress] = useState<number>(0);
   const [syncResults, setSyncResults] = useState<SyncResult | null>(null);
   const { toast } = useToast();
@@ -49,7 +50,14 @@ export default function ShopifySync() {
     staleTime: 5 * 60 * 1000 // 5 minutes
   });
 
-  // User sync mutation
+  // Fetch all users for single user sync
+  const { data: users } = useQuery({
+    queryKey: ["/api/admin/users"],
+    queryFn: () => fetch("/api/admin/users").then(res => res.json()),
+    staleTime: 5 * 60 * 1000 // 5 minutes
+  });
+
+  // Bulk user sync mutation
   const syncUsersMutation = useMutation({
     mutationFn: () => fetch("/api/admin/shopify/sync-users", {
       method: "POST",
@@ -76,6 +84,32 @@ export default function ShopifySync() {
     }
   });
 
+  // Single user sync mutation
+  const syncSingleUserMutation = useMutation({
+    mutationFn: (userData: { email: string; firstName?: string; lastName?: string }) => 
+      fetch("/api/admin/shopify/sync-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(userData)
+      }).then(res => {
+        if (!res.ok) throw new Error(`Sync failed: ${res.statusText}`);
+        return res.json();
+      }),
+    onSuccess: (data: any) => {
+      toast({
+        title: "User Sync Complete",
+        description: data.existed ? "User already existed in Shopify" : "User successfully created in Shopify",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Sync Failed",
+        description: error.message || "Failed to sync user to Shopify",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleSyncUsers = () => {
     setSyncProgress(0);
     setSyncResults(null);
@@ -93,6 +127,19 @@ export default function ShopifySync() {
     }, 500);
 
     syncUsersMutation.mutate();
+  };
+
+  const handleSyncSingleUser = () => {
+    if (!selectedUserId || !users) return;
+    
+    const selectedUser = users.find((user: any) => user.id.toString() === selectedUserId);
+    if (!selectedUser) return;
+
+    syncSingleUserMutation.mutate({
+      email: selectedUser.email,
+      firstName: selectedUser.firstName,
+      lastName: selectedUser.lastName
+    });
   };
 
   // Check if credentials are configured
@@ -133,7 +180,51 @@ export default function ShopifySync() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
+            {/* Single User Sync */}
             <div>
+              <h4 className="font-semibold mb-3">Sync Single User (Testing)</h4>
+              <p className="text-sm text-gray-600 mb-4">
+                Select a specific user to sync to Shopify for testing purposes.
+              </p>
+              
+              <div className="space-y-3">
+                <Select value={selectedUserId} onValueChange={setSelectedUserId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a user to sync" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {users?.map((user: any) => (
+                      <SelectItem key={user.id} value={user.id.toString()}>
+                        <div className="flex items-center justify-between w-full">
+                          <span>{user.email}</span>
+                          {user.firstName && user.lastName && (
+                            <span className="text-gray-500 ml-2">
+                              ({user.firstName} {user.lastName})
+                            </span>
+                          )}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                
+                <Button 
+                  onClick={handleSyncSingleUser}
+                  disabled={syncSingleUserMutation.isPending || !selectedUserId || !credentialsConfigured}
+                  className="w-full"
+                  variant="outline"
+                >
+                  <RefreshCw className={`h-4 w-4 mr-2 ${syncSingleUserMutation.isPending ? 'animate-spin' : ''}`} />
+                  {syncSingleUserMutation.isPending ? 'Syncing User...' : 'Sync Selected User'}
+                </Button>
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Bulk User Sync */}
+            <div>
+              <h4 className="font-semibold mb-3">Bulk Sync All Users</h4>
               <p className="text-sm text-gray-600 mb-4">
                 Sync all existing BumpaGo users to Shopify as customers. Users already in Shopify will not be overwritten.
               </p>

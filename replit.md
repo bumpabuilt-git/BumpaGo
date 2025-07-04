@@ -131,6 +131,7 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
   - Created admin Shopify sync page with real-time progress tracking and detailed sync results display
   - Implemented automatic user sync to Shopify on new registration to prevent manual oversight
   - Added bulk sync functionality for existing users with duplicate prevention and error handling
+  - Enhanced with single user sync dropdown for testing purposes alongside bulk sync option
   - Created admin navigation card for Shopify integration accessible at /admin/shopify
   - System syncs BumpaGo users as Shopify customers and displays selected product collections
   - Provides foundation for e-commerce integration between BumpaGo app and bumpabuilt.com store

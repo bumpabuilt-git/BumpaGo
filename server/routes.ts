@@ -4620,6 +4620,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Sync single user to Shopify
+  app.post("/api/admin/shopify/sync-user", requireAdmin, async (req, res) => {
+    try {
+      const { email, firstName, lastName } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: 'Email is required' });
+      }
+
+      console.log(`Starting single user sync to Shopify: ${email}`);
+      const shopifyService = getShopifyService();
+      
+      const result = await shopifyService.syncUserToShopify({
+        email,
+        firstName,
+        lastName
+      });
+      
+      console.log("Single user sync completed:", result);
+      res.json(result);
+    } catch (error: any) {
+      console.error("Error syncing user to Shopify:", error);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to sync user to Shopify" });
+      }
+    }
+  });
+
   app.post("/api/admin/shopify/sync-user", requireAdmin, async (req, res) => {
     try {
       const { email, firstName, lastName } = req.body;
