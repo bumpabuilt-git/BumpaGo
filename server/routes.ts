@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema } from "@shared/schema";
+import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema, type BlogPost } from "@shared/schema";
+import xml2js from 'xml2js';
 import { 
   sendRewardEmail, 
   sendWelcomeEmail, 
@@ -70,6 +71,57 @@ function getEndOfDayET(date: string | Date): Date | null {
   } catch (error) {
     console.error("Error calculating end of day ET:", error);
     return null;
+  }
+}
+
+// RSS Feed parsing function
+async function fetchBlogPosts(limit: number = 3): Promise<BlogPost[]> {
+  try {
+    const response = await fetch('https://bumpabuilt.com/blogs/news.atom');
+    if (!response.ok) {
+      throw new Error(`Failed to fetch RSS feed: ${response.status}`);
+    }
+    
+    const xmlData = await response.text();
+    const parser = new xml2js.Parser();
+    const result = await parser.parseStringPromise(xmlData);
+    
+    const entries = result.feed?.entry || [];
+    const blogPosts: BlogPost[] = [];
+    
+    for (let i = 0; i < Math.min(entries.length, limit); i++) {
+      const entry = entries[i];
+      
+      // Extract image from content HTML
+      let imageUrl: string | undefined;
+      const content = entry.content?.[0]?._ || entry.content?.[0] || '';
+      const imgMatch = content.match(/<img[^>]+src="([^"]+)"/i);
+      if (imgMatch) {
+        imageUrl = imgMatch[1];
+      }
+      
+      // Clean up summary text (remove HTML and CDATA)
+      let summary = entry.summary?.[0]?._ || entry.summary?.[0] || '';
+      summary = summary.replace(/<[^>]*>/g, ''); // Remove HTML tags
+      summary = summary.replace(/\[CDATA\[|\]\]/g, ''); // Remove CDATA markers
+      summary = summary.trim();
+      
+      blogPosts.push({
+        id: entry.id?.[0] || '',
+        title: entry.title?.[0] || '',
+        link: entry.link?.[0]?.$.href || '',
+        summary: summary,
+        content: content,
+        author: entry.author?.[0]?.name?.[0] || '',
+        publishedDate: new Date(entry.published?.[0] || entry.updated?.[0]),
+        imageUrl: imageUrl
+      });
+    }
+    
+    return blogPosts;
+  } catch (error) {
+    console.error('Error fetching blog posts:', error);
+    throw error;
   }
 }
 
@@ -4457,6 +4509,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error fetching public menu links:", error);
       res.status(500).json({ message: "Failed to fetch menu links" });
+    }
+  });
+
+  // Blog Posts API Routes
+  app.get("/api/blog-posts", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 3;
+      const blogPosts = await fetchBlogPosts(limit);
+      res.json(blogPosts);
+    } catch (error: any) {
+      console.error("Error fetching blog posts:", error);
+      res.status(500).json({ message: "Failed to fetch blog posts" });
     }
   });
 

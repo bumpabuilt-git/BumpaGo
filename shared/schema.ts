@@ -264,3 +264,17 @@ export type InsertGrandPrizeWinner = z.infer<typeof insertGrandPrizeWinnerSchema
 
 export type MenuLink = typeof menuLinks.$inferSelect;
 export type InsertMenuLink = z.infer<typeof insertMenuLinkSchema>;
+
+// Blog Post Schema (for RSS feed integration)
+export const blogPostSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  link: z.string(),
+  summary: z.string(),
+  content: z.string().optional(),
+  author: z.string().optional(),
+  publishedDate: z.date(),
+  imageUrl: z.string().optional(),
+});
+
+export type BlogPost = z.infer<typeof blogPostSchema>;

@@ -7,6 +7,7 @@ import QRCodeModal from "@/components/QRCodeModal";
 import ManageHunters from "@/components/ManageHunters";
 import CompletionModal from "@/components/CompletionModal";
 import { ReferralShare } from "@/components/ReferralShare";
+import BlogPosts from "@/components/BlogPosts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy, ChevronDown } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -826,6 +827,9 @@ export default function NewDashboard() {
           Be the first to know when limited-edition minis are dropped! You'll get notified when exclusive items are released — but you'll have to act fast before they're gone.
         </p>
       </section>
+
+      {/* Blog Posts Section */}
+      <BlogPosts />
 
       {/* Other Active Collections Section */}
       {(() => {
