@@ -125,6 +125,15 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Completed automated blog post integration with RSS feed parsing from main business website
+  - Added BlogPost schema with RSS feed parsing structure for bumpabuilt.com/blogs/news.atom
+  - Created /api/blog-posts endpoint using xml2js to parse Atom feeds returning structured blog data
+  - Built responsive BlogPosts component displaying 3 most recent posts as side-by-side tiles on desktop, vertical on mobile
+  - Integrated banner/featured image extraction prioritizing summary images over content images for proper banner display
+  - Added blog posts section at bottom of dashboard after SEO content with professional styling and hover effects
+  - Posts open in new browser windows when clicked, maintaining seamless user experience
+  - Graceful handling of posts without images through conditional rendering
+  - Complete integration ties BumpaGo app into main Bumpa Built business presence and marketing
 - July 4, 2025: Completed dynamic menu links system for hamburger menu with admin control
   - Removed hardcoded "Visit the Store" menu option from hamburger menu
   - Added public API endpoint `/api/menu-links` for all logged-in users to access active menu links

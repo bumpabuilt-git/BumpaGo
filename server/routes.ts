@@ -92,16 +92,25 @@ async function fetchBlogPosts(limit: number = 3): Promise<BlogPost[]> {
     for (let i = 0; i < Math.min(entries.length, limit); i++) {
       const entry = entries[i];
       
-      // Extract image from content HTML
+      // Extract featured/banner image from content HTML
       let imageUrl: string | undefined;
       const content = entry.content?.[0]?._ || entry.content?.[0] || '';
-      const imgMatch = content.match(/<img[^>]+src="([^"]+)"/i);
-      if (imgMatch) {
-        imageUrl = imgMatch[1];
+      const rawSummary = entry.summary?.[0]?._ || entry.summary?.[0] || '';
+      
+      // First try to find image in summary (often contains featured images)
+      const summaryImgMatch = rawSummary.match(/<img[^>]+src="([^"]+)"/i);
+      if (summaryImgMatch) {
+        imageUrl = summaryImgMatch[1];
+      } else {
+        // If no image in summary, get the first image from content
+        const contentImgMatch = content.match(/<img[^>]+src="([^"]+)"/i);
+        if (contentImgMatch) {
+          imageUrl = contentImgMatch[1];
+        }
       }
       
       // Clean up summary text (remove HTML and CDATA)
-      let summary = entry.summary?.[0]?._ || entry.summary?.[0] || '';
+      let summary = rawSummary;
       summary = summary.replace(/<[^>]*>/g, ''); // Remove HTML tags
       summary = summary.replace(/\[CDATA\[|\]\]/g, ''); // Remove CDATA markers
       summary = summary.trim();
