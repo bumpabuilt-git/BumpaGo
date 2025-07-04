@@ -125,6 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Enhanced blog post card UI design for cleaner, more focused presentation
+  - Removed date and author metadata from individual blog post cards for streamlined design
+  - Changed button text from "View All Posts" to "What Else is Happening?" for more engaging call-to-action
+  - Cleaned up unused Calendar and User icon imports from BlogPosts component
+  - Maintained professional styling with focus on titles, excerpts, and banner images
+  - Blog posts section now provides cleaner visual hierarchy prioritizing content over metadata
 - July 4, 2025: Completed automated blog post integration with RSS feed parsing from main business website
   - Added BlogPost schema with RSS feed parsing structure for bumpabuilt.com/blogs/news.atom
   - Created /api/blog-posts endpoint using xml2js to parse Atom feeds returning structured blog data

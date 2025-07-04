@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ExternalLink, Calendar, User } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { type BlogPost } from "@shared/schema";
 
 export default function BlogPosts() {
@@ -73,19 +73,6 @@ export default function BlogPosts() {
                 {post.summary}
               </p>
               
-              <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
-                <div className="flex items-center gap-1">
-                  <Calendar className="h-3 w-3" />
-                  <span>{new Date(post.publishedDate).toLocaleDateString()}</span>
-                </div>
-                {post.author && (
-                  <div className="flex items-center gap-1">
-                    <User className="h-3 w-3" />
-                    <span>{post.author}</span>
-                  </div>
-                )}
-              </div>
-              
               <div className="flex items-center text-blue-600 text-sm font-medium group-hover:text-blue-700">
                 <span>Read more</span>
                 <ExternalLink className="h-3 w-3 ml-1" />
@@ -101,7 +88,7 @@ export default function BlogPosts() {
           onClick={() => window.open('https://bumpabuilt.com/blogs/news', '_blank')}
           className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
         >
-          <span>View All Posts</span>
+          <span>What Else is Happening?</span>
           <ExternalLink className="h-4 w-4" />
         </button>
       </div>
