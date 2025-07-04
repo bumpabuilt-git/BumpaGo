@@ -665,7 +665,11 @@ export default function NewDashboard() {
               
               // Handle hunts with start date but no end date
               if (currentHunt.startDate && !currentHunt.endDate) {
-                const startDateET = createEasternDate(currentHunt.startDate);
+                // Parse start date the same way as ManageHunts to avoid timezone issues
+                const dateStr = typeof currentHunt.startDate === 'string' && currentHunt.startDate.includes('T') ? currentHunt.startDate.split('T')[0] : currentHunt.startDate;
+                const [year, month, day] = String(dateStr).split('-');
+                const startDateET = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                
                 if (now < startDateET) {
                   return `Starts on ${startDateET.toLocaleDateString('en-US', { 
                     month: 'long', 
@@ -678,7 +682,10 @@ export default function NewDashboard() {
               }
               
               // Handle hunts with both start and end dates
-              const startDateET = createEasternDate(currentHunt.startDate);
+              // Parse start date the same way as ManageHunts to avoid timezone issues
+              const startDateStr = typeof currentHunt.startDate === 'string' && currentHunt.startDate.includes('T') ? currentHunt.startDate.split('T')[0] : currentHunt.startDate;
+              const [startYear, startMonth, startDay] = String(startDateStr).split('-');
+              const startDateET = new Date(parseInt(startYear), parseInt(startMonth) - 1, parseInt(startDay));
               const endDateET = getEndOfDayET(currentHunt.endDate);
 
               if (startDateET && now < startDateET) {

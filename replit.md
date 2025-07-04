@@ -125,6 +125,11 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Fixed countdown banner timezone display to show correct start dates matching admin settings
+  - Replaced createEasternDate function with proper date parsing logic used in ManageHunts page
+  - Fixed double timezone conversion issue where ISO date strings were being processed incorrectly
+  - Start dates now display correctly in countdown banner matching database values (e.g., July 8th shows as July 8th, not July 7th)
+  - Applied consistent date parsing logic across both single start date and start/end date hunt scenarios
 - July 4, 2025: Fixed admin collections page timezone display for collection card start/end dates
   - Updated ManageHunts.tsx collection cards to use proper Eastern Time formatting for start and end dates
   - Enhanced date display to include "at 11:59 PM ET" for end dates to clarify exact collection end time
