@@ -10,11 +10,17 @@ export class ShopifyService {
   private shopify: Shopify;
   
   constructor(config: ShopifyConfig) {
+    // Ensure shop name is in the correct format
+    const shopName = config.shopName.includes('.myshopify.com') 
+      ? config.shopName 
+      : `${config.shopName}.myshopify.com`;
+    
     this.shopify = new Shopify({
-      shopName: config.shopName,
+      shopName: shopName,
       accessToken: config.accessToken,
+      apiVersion: '2023-10',
       autoLimit: true,
-      maxRetries: 3
+      timeout: 30000
     });
   }
 
@@ -288,14 +294,26 @@ export function getShopifyService(): ShopifyService {
     const shopName = process.env.SHOPIFY_SHOP_NAME;
     const accessToken = process.env.SHOPIFY_ACCESS_TOKEN;
     
+    console.log('Shopify Environment Variables:');
+    console.log('SHOPIFY_SHOP_NAME:', shopName ? 'SET' : 'MISSING');
+    console.log('SHOPIFY_ACCESS_TOKEN:', accessToken ? 'SET' : 'MISSING');
+    
     if (!shopName || !accessToken) {
       throw new Error('Shopify credentials not configured. Please set SHOPIFY_SHOP_NAME and SHOPIFY_ACCESS_TOKEN environment variables.');
     }
     
-    shopifyServiceInstance = new ShopifyService({
-      shopName,
-      accessToken
-    });
+    console.log('Creating Shopify service with shop name:', shopName);
+    
+    try {
+      shopifyServiceInstance = new ShopifyService({
+        shopName,
+        accessToken
+      });
+      console.log('Shopify service created successfully');
+    } catch (error) {
+      console.error('Error creating Shopify service:', error);
+      throw error;
+    }
   }
   
   return shopifyServiceInstance;
