@@ -298,6 +298,58 @@ export class ShopifyService {
       results
     };
   }
+
+  // Blog Operations
+  async getBlogPosts(limit: number = 3): Promise<Array<{
+    id: string;
+    title: string;
+    handle: string;
+    summary: string;
+    content: string;
+    featuredImage?: string;
+    publishedAt: string;
+    updatedAt: string;
+    url: string;
+  }>> {
+    try {
+      console.log('Fetching blog posts from Shopify...');
+      
+      // First, get all blogs
+      const blogs = await this.shopify.blog.list();
+      console.log(`Found ${blogs.length} blogs in Shopify`);
+      
+      if (blogs.length === 0) {
+        return [];
+      }
+      
+      // Get articles from the first blog (or you could target a specific blog)
+      const blog = blogs[0];
+      console.log(`Getting articles from blog: ${blog.title} (ID: ${blog.id})`);
+      
+      const articles = await this.shopify.article.list(blog.id, { 
+        limit: limit,
+        published_status: 'published'
+      });
+      
+      console.log(`Found ${articles.length} published articles`);
+      
+      return articles.map(article => ({
+        id: article.id.toString(),
+        title: article.title,
+        handle: article.handle,
+        summary: (article as any).summary || '',
+        content: (article as any).content || '',
+        featuredImage: (article as any).image?.src || undefined,
+        publishedAt: article.published_at,
+        updatedAt: article.updated_at,
+        url: `https://${this.shopify.options?.shopName || process.env.SHOPIFY_SHOP_NAME}/blogs/${blog.handle}/${article.handle}`
+      }));
+      
+    } catch (error: any) {
+      console.error('Error fetching blog posts from Shopify:', error.message);
+      throw error;
+    }
+  }
 }
 
 // Singleton instance

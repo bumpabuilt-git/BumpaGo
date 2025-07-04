@@ -125,6 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Enhanced blog posts with high-quality Shopify API featured images
+  - Added getBlogPosts method to Shopify service to fetch blog articles directly from Shopify store
+  - Updated fetchBlogPosts function to prioritize Shopify API over RSS feeds for better image quality
+  - Shopify blog integration provides professional featured images instead of parsed HTML content images
+  - Maintained RSS feed fallback for reliability when Shopify credentials unavailable
+  - Blog posts now display consistent, high-quality featured images from bumpabuilt.com Shopify store
 - July 4, 2025: Fixed new user signup flow to properly prompt collector creation modal
   - Identified issue where new users weren't getting prompted to create their first collector profile
   - Fixed React Query error handling for profile fetching to properly handle 404 responses from server

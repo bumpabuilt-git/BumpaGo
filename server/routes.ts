@@ -78,57 +78,81 @@ function getEndOfDayET(date: string | Date): Date | null {
 // RSS Feed parsing function
 async function fetchBlogPosts(limit: number = 3): Promise<BlogPost[]> {
   try {
-    const response = await fetch('https://bumpabuilt.com/blogs/news.atom');
-    if (!response.ok) {
-      throw new Error(`Failed to fetch RSS feed: ${response.status}`);
-    }
-    
-    const xmlData = await response.text();
-    const parser = new xml2js.Parser();
-    const result = await parser.parseStringPromise(xmlData);
-    
-    const entries = result.feed?.entry || [];
-    const blogPosts: BlogPost[] = [];
-    
-    for (let i = 0; i < Math.min(entries.length, limit); i++) {
-      const entry = entries[i];
+    // Try to fetch from Shopify first (better quality featured images)
+    try {
+      const { getShopifyService } = await import('./lib/shopifyService');
+      const shopifyService = getShopifyService();
+      const shopifyPosts = await shopifyService.getBlogPosts(limit);
       
-      // Extract featured/banner image from content HTML
-      let imageUrl: string | undefined;
-      const content = entry.content?.[0]?._ || entry.content?.[0] || '';
-      const rawSummary = entry.summary?.[0]?._ || entry.summary?.[0] || '';
+      console.log(`Successfully fetched ${shopifyPosts.length} blog posts from Shopify`);
       
-      // First try to find image in summary (often contains featured images)
-      const summaryImgMatch = rawSummary.match(/<img[^>]+src="([^"]+)"/i);
-      if (summaryImgMatch) {
-        imageUrl = summaryImgMatch[1];
-      } else {
-        // If no image in summary, get the first image from content
-        const contentImgMatch = content.match(/<img[^>]+src="([^"]+)"/i);
-        if (contentImgMatch) {
-          imageUrl = contentImgMatch[1];
-        }
+      return shopifyPosts.map(post => ({
+        id: post.id,
+        title: post.title,
+        link: post.url,
+        summary: post.summary || (post.content.replace(/<[^>]*>/g, '').substring(0, 200).trim() + '...'),
+        content: post.content,
+        author: undefined, // Shopify doesn't provide author in article API
+        publishedDate: new Date(post.publishedAt),
+        imageUrl: post.featuredImage
+      }));
+    } catch (shopifyError: any) {
+      console.log('Shopify blog fetch failed, falling back to RSS:', shopifyError.message);
+      
+      // Fallback to RSS feed if Shopify fails
+      const response = await fetch('https://bumpabuilt.com/blogs/news.atom');
+      if (!response.ok) {
+        throw new Error(`Failed to fetch RSS feed: ${response.status}`);
       }
       
-      // Clean up summary text (remove HTML and CDATA)
-      let summary = rawSummary;
-      summary = summary.replace(/<[^>]*>/g, ''); // Remove HTML tags
-      summary = summary.replace(/\[CDATA\[|\]\]/g, ''); // Remove CDATA markers
-      summary = summary.trim();
+      const xmlData = await response.text();
+      const parser = new xml2js.Parser();
+      const result = await parser.parseStringPromise(xmlData);
       
-      blogPosts.push({
-        id: entry.id?.[0] || '',
-        title: entry.title?.[0] || '',
-        link: entry.link?.[0]?.$.href || '',
-        summary: summary,
-        content: content,
-        author: entry.author?.[0]?.name?.[0] || '',
-        publishedDate: new Date(entry.published?.[0] || entry.updated?.[0]),
-        imageUrl: imageUrl
-      });
+      const entries = result.feed?.entry || [];
+      const blogPosts: BlogPost[] = [];
+      
+      for (let i = 0; i < Math.min(entries.length, limit); i++) {
+        const entry = entries[i];
+        
+        // Extract featured/banner image from content HTML
+        let imageUrl: string | undefined;
+        const content = entry.content?.[0]?._ || entry.content?.[0] || '';
+        const rawSummary = entry.summary?.[0]?._ || entry.summary?.[0] || '';
+        
+        // First try to find image in summary (often contains featured images)
+        const summaryImgMatch = rawSummary.match(/<img[^>]+src="([^"]+)"/i);
+        if (summaryImgMatch) {
+          imageUrl = summaryImgMatch[1];
+        } else {
+          // If no image in summary, get the first image from content
+          const contentImgMatch = content.match(/<img[^>]+src="([^"]+)"/i);
+          if (contentImgMatch) {
+            imageUrl = contentImgMatch[1];
+          }
+        }
+        
+        // Clean up summary text (remove HTML and CDATA)
+        let summary = rawSummary;
+        summary = summary.replace(/<[^>]*>/g, ''); // Remove HTML tags
+        summary = summary.replace(/\[CDATA\[|\]\]/g, ''); // Remove CDATA markers
+        summary = summary.trim();
+        
+        blogPosts.push({
+          id: entry.id?.[0] || '',
+          title: entry.title?.[0] || '',
+          link: entry.link?.[0]?.$.href || '',
+          summary: summary,
+          content: content,
+          author: entry.author?.[0]?.name?.[0] || '',
+          publishedDate: new Date(entry.published?.[0] || entry.updated?.[0]),
+          imageUrl: imageUrl
+        });
+      }
+      
+      console.log(`Fetched ${blogPosts.length} blog posts from RSS fallback`);
+      return blogPosts;
     }
-    
-    return blogPosts;
   } catch (error) {
     console.error('Error fetching blog posts:', error);
     throw error;
