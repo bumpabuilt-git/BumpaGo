@@ -90,7 +90,7 @@ async function fetchBlogPosts(limit: number = 3): Promise<BlogPost[]> {
         id: post.id,
         title: post.title,
         link: post.url,
-        summary: post.summary || (post.content.replace(/<[^>]*>/g, '').substring(0, 200).trim() + '...'),
+        summary: post.summary || post.content.replace(/<[^>]*>/g, '').substring(0, 200).trim(),
         content: post.content,
         author: undefined, // Shopify doesn't provide author in article API
         publishedDate: new Date(post.publishedAt),

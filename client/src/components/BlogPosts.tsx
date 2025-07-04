@@ -69,14 +69,9 @@ export default function BlogPosts() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600 mb-4 line-clamp-3">
+              <p className="text-sm text-gray-600 line-clamp-3">
                 {post.summary}
               </p>
-              
-              <div className="flex items-center text-blue-600 text-sm font-medium group-hover:text-blue-700">
-                <span>Read more</span>
-                <ExternalLink className="h-3 w-3 ml-1" />
-              </div>
             </CardContent>
           </Card>
         ))}
