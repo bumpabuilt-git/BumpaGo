@@ -5,7 +5,8 @@ import type {
   Hunt, InsertHunt, Item, InsertItem,
   Collection, InsertCollection, HuntCompletion, InsertHuntCompletion,
   RaffleEntry, InsertRaffleEntry, RaffleResult, InsertRaffleResult,
-  Referral, InsertReferral, GrandPrizeWinner, InsertGrandPrizeWinner
+  Referral, InsertReferral, GrandPrizeWinner, InsertGrandPrizeWinner,
+  MenuLink, InsertMenuLink
 } from "@shared/schema";
 
 export class FirestoreStorage implements IStorage {
@@ -2918,5 +2919,111 @@ export class FirestoreStorage implements IStorage {
       eligibleEntries,
       totalEligibleEntries: eligibleEntries.length
     };
+  }
+
+  // Menu Links methods
+  async getAllMenuLinks(): Promise<MenuLink[]> {
+    try {
+      const snapshot = await collections.menuLinks.orderBy('order', 'asc').get();
+      const links: MenuLink[] = [];
+      
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        links.push({
+          id: data.id,
+          text: data.text,
+          url: data.url,
+          order: data.order,
+          isActive: data.isActive
+        } as MenuLink);
+      });
+      
+      return links;
+    } catch (error) {
+      console.error("Error getting menu links:", error);
+      return [];
+    }
+  }
+
+  async createMenuLink(linkData: InsertMenuLink): Promise<MenuLink> {
+    try {
+      const id = Date.now();
+      const dataToWrite = {
+        id,
+        ...linkData,
+      };
+      
+      const docRef = collections.menuLinks.doc(id.toString());
+      await docRef.set(dataToWrite);
+      
+      return { id, ...linkData } as MenuLink;
+    } catch (error) {
+      console.error("Error creating menu link:", error);
+      throw error;
+    }
+  }
+
+  async updateMenuLink(id: number, updates: Partial<InsertMenuLink>): Promise<MenuLink> {
+    try {
+      const querySnapshot = await collections.menuLinks.where('id', '==', id).get();
+      
+      if (querySnapshot.empty) {
+        throw new Error(`Menu link with ID ${id} not found`);
+      }
+      
+      const doc = querySnapshot.docs[0];
+      await doc.ref.update(updates);
+      
+      const updatedDoc = await doc.ref.get();
+      const data = updatedDoc.data();
+      
+      return {
+        id: data!.id,
+        text: data!.text,
+        url: data!.url,
+        order: data!.order,
+        isActive: data!.isActive
+      } as MenuLink;
+    } catch (error) {
+      console.error(`Error updating menu link ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async deleteMenuLink(id: number): Promise<void> {
+    try {
+      const querySnapshot = await collections.menuLinks.where('id', '==', id).get();
+      
+      if (querySnapshot.empty) {
+        throw new Error(`Menu link with ID ${id} not found`);
+      }
+      
+      const doc = querySnapshot.docs[0];
+      await doc.ref.delete();
+    } catch (error) {
+      console.error(`Error deleting menu link ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async reorderMenuLinks(linkIds: number[]): Promise<void> {
+    try {
+      const batch = adminDb.batch();
+      
+      for (let i = 0; i < linkIds.length; i++) {
+        const linkId = linkIds[i];
+        const querySnapshot = await collections.menuLinks.where('id', '==', linkId).get();
+        
+        if (!querySnapshot.empty) {
+          const doc = querySnapshot.docs[0];
+          batch.update(doc.ref, { order: i + 1 });
+        }
+      }
+      
+      await batch.commit();
+    } catch (error) {
+      console.error("Error reordering menu links:", error);
+      throw error;
+    }
   }
 }

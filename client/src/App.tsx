@@ -29,6 +29,7 @@ import Reports from "@/pages/Reports";
 import DataCleanup from "@/pages/DataCleanup";
 import CollectionModeration from "@/pages/CollectionModeration";
 import RaffleEntryModeration from "@/pages/RaffleEntryModeration";
+import ManageMenuLinks from "@/pages/ManageMenuLinks";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import { Preferences } from "@/pages/Preferences";
@@ -316,6 +317,11 @@ function Router() {
       <Route path="/admin/raffle-moderation">
         <ProtectedRoute>
           <RaffleEntryModeration />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/menu-links">
+        <ProtectedRoute>
+          <ManageMenuLinks />
         </ProtectedRoute>
       </Route>
       <Route path="/terms-of-service" component={TermsOfService} />

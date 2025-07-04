@@ -158,6 +158,14 @@ export const grandPrizeWinners = pgTable("grand_prize_winners", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const menuLinks = pgTable("menu_links", {
+  id: serial("id").primaryKey(),
+  text: text("text").notNull(),
+  url: text("url").notNull(),
+  order: integer("order").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
@@ -215,6 +223,12 @@ export const insertGrandPrizeWinnerSchema = createInsertSchema(grandPrizeWinners
   createdAt: true,
 });
 
+export const insertMenuLinkSchema = createInsertSchema(menuLinks).omit({
+  id: true,
+}).extend({
+  url: z.string().url("Please enter a valid URL"),
+});
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 
@@ -247,3 +261,6 @@ export type InsertReferral = z.infer<typeof insertReferralSchema>;
 
 export type GrandPrizeWinner = typeof grandPrizeWinners.$inferSelect;
 export type InsertGrandPrizeWinner = z.infer<typeof insertGrandPrizeWinnerSchema>;
+
+export type MenuLink = typeof menuLinks.$inferSelect;
+export type InsertMenuLink = z.infer<typeof insertMenuLinkSchema>;

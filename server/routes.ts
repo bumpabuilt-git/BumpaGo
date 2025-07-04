@@ -4405,6 +4405,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log(`Scheduled item release scheduler started - will run at :55 seconds of each minute (${millisecondsUntil55}ms until first run)`);
   }
 
+  // Menu Links API Routes
+  app.get("/api/admin/menu-links", requireAdmin, async (req, res) => {
+    try {
+      const menuLinks = await storage.getAllMenuLinks();
+      res.json(menuLinks);
+    } catch (error: any) {
+      console.error("Error fetching menu links:", error);
+      res.status(500).json({ message: "Failed to fetch menu links" });
+    }
+  });
+
+  app.post("/api/admin/menu-links", requireAdmin, async (req, res) => {
+    try {
+      const menuLink = await storage.createMenuLink(req.body);
+      res.json(menuLink);
+    } catch (error: any) {
+      console.error("Error creating menu link:", error);
+      res.status(500).json({ message: "Failed to create menu link" });
+    }
+  });
+
+  app.put("/api/admin/menu-links/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const menuLink = await storage.updateMenuLink(id, req.body);
+      res.json(menuLink);
+    } catch (error: any) {
+      console.error("Error updating menu link:", error);
+      res.status(500).json({ message: "Failed to update menu link" });
+    }
+  });
+
+  app.delete("/api/admin/menu-links/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteMenuLink(id);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error deleting menu link:", error);
+      res.status(500).json({ message: "Failed to delete menu link" });
+    }
+  });
+
+  app.post("/api/admin/menu-links/reorder", requireAdmin, async (req, res) => {
+    try {
+      const { linkIds } = req.body;
+      await storage.reorderMenuLinks(linkIds);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error reordering menu links:", error);
+      res.status(500).json({ message: "Failed to reorder menu links" });
+    }
+  });
+
   // Start email job scheduler (runs every minute)
   if (!emailJobScheduler) {
     emailJobScheduler = setInterval(processScheduledJobs, 60000); // Every minute

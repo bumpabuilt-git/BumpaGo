@@ -70,6 +70,7 @@ export const collections = {
   raffleResults: adminDb.collection('raffle_results'),
   referrals: adminDb.collection('referrals'),
   grandPrizeWinners: adminDb.collection('grand_prize_winners'),
+  menuLinks: adminDb.collection('menu_links'),
   emailJobs: adminDb.collection('EmailJobs'),
   emailTemplates: adminDb.collection('EmailTemplates'),
 };
