@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Fixed critical production Shopify sync reliability issues
+  - Replaced batch processing with sequential user sync to prevent network timeouts and connection failures
+  - Implemented Server-Sent Events (SSE) for real-time progress tracking instead of simulated progress
+  - Added proper error handling and recovery mechanisms for large dataset synchronization
+  - Enhanced UI with current email being synced display and accurate progress percentage
+  - Fixed heartbeat failures during sync by reducing server load through sequential processing
+  - Production sync now processes users one-by-one with 200ms delays for maximum reliability
 - July 4, 2025: Fixed countdown banner and collection modal timezone display to show correct start dates matching admin settings
   - Replaced createEasternDate function with proper date parsing logic used in ManageHunts page
   - Fixed double timezone conversion issue where ISO date strings were being processed incorrectly in both countdown banner and collection confirmation modal

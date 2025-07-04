@@ -4612,7 +4612,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/shopify/sync-users", requireAdmin, async (req, res) => {
     try {
-      console.log("Starting user sync to Shopify...");
+      console.log("Starting reliable user sync to Shopify...");
       const shopifyService = getShopifyService();
       
       // Get all users from BumpaGo
@@ -4641,21 +4641,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       });
       
-      // Sync to Shopify
-      const syncResult = await shopifyService.syncAllUsers(usersToSync);
-      console.log("User sync completed:", syncResult);
+      // Set up server-sent events for real-time progress
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'Cache-Control'
+      });
+
+      // Progress callback function
+      const onProgress = (progress: { processed: number; total: number; created: number; existed: number; failed: number; currentEmail?: string }) => {
+        const progressData = {
+          type: 'progress',
+          processed: progress.processed,
+          total: progress.total,
+          created: progress.created,
+          existed: progress.existed,
+          failed: progress.failed,
+          currentEmail: progress.currentEmail,
+          percentage: Math.round((progress.processed / progress.total) * 100)
+        };
+        
+        res.write(`data: ${JSON.stringify(progressData)}\n\n`);
+      };
+
+      // Sync to Shopify with progress updates
+      const syncResult = await shopifyService.syncAllUsers(usersToSync, onProgress);
+      console.log("Reliable user sync completed:", syncResult);
       
-      res.json({
+      // Send final result
+      const finalData = {
+        type: 'complete',
         success: true,
         ...syncResult
-      });
+      };
+      res.write(`data: ${JSON.stringify(finalData)}\n\n`);
+      res.end();
+      
     } catch (error: any) {
       console.error("Error syncing users to Shopify:", error);
-      if (error.message.includes('credentials not configured')) {
-        res.status(400).json({ message: "Shopify credentials not configured" });
-      } else {
-        res.status(500).json({ message: "Failed to sync users to Shopify" });
-      }
+      
+      const errorData = {
+        type: 'error',
+        success: false,
+        message: error.message.includes('credentials not configured') 
+          ? "Shopify credentials not configured" 
+          : "Failed to sync users to Shopify",
+        error: error.message
+      };
+      
+      res.write(`data: ${JSON.stringify(errorData)}\n\n`);
+      res.end();
     }
   });
 

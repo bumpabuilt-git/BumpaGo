@@ -238,57 +238,80 @@ export class ShopifyService {
     }
   }
 
-  // Batch sync operations
-  async syncAllUsers(users: Array<{ email: string; firstName?: string; lastName?: string; acceptsMarketing?: boolean; hasValidatedEmail?: boolean }>): Promise<{
+  // Batch sync operations with improved reliability
+  async syncAllUsers(
+    users: Array<{ email: string; firstName?: string; lastName?: string; acceptsMarketing?: boolean; hasValidatedEmail?: boolean }>,
+    onProgress?: (progress: { processed: number; total: number; created: number; existed: number; failed: number; currentEmail?: string }) => void
+  ): Promise<{
     total: number;
     created: number;
     existed: number;
     failed: number;
     results: Array<{ email: string; success: boolean; existed?: boolean; error?: string }>
   }> {
-    console.log(`Starting batch sync of ${users.length} users to Shopify...`);
+    console.log(`Starting reliable sequential sync of ${users.length} users to Shopify...`);
     
-    const results = [];
+    const results: Array<{ email: string; success: boolean; existed?: boolean; error?: string }> = [];
     let created = 0;
     let existed = 0;
     let failed = 0;
 
-    // Process in batches to avoid rate limiting
-    const batchSize = 5;
-    for (let i = 0; i < users.length; i += batchSize) {
-      const batch = users.slice(i, i + batchSize);
+    // Process users sequentially for maximum reliability
+    for (let i = 0; i < users.length; i++) {
+      const user = users[i];
       
-      const batchPromises = batch.map(async (user) => {
-        try {
-          const result = await this.syncUserToShopify(user);
-          
-          if (result.success) {
-            if (result.existed) {
-              existed++;
-            } else {
-              created++;
-            }
-            return { email: user.email, success: true, existed: result.existed };
-          } else {
-            failed++;
-            return { email: user.email, success: false, error: 'Unknown error' };
-          }
-        } catch (error: any) {
-          failed++;
-          return { email: user.email, success: false, error: error.message };
+      try {
+        console.log(`Syncing user ${i + 1}/${users.length}: ${user.email}`);
+        
+        // Report progress to caller
+        if (onProgress) {
+          onProgress({
+            processed: i,
+            total: users.length,
+            created,
+            existed,
+            failed,
+            currentEmail: user.email
+          });
         }
-      });
-
-      const batchResults = await Promise.all(batchPromises);
-      results.push(...batchResults);
-
-      // Small delay between batches to be respectful of rate limits
-      if (i + batchSize < users.length) {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        const result = await this.syncUserToShopify(user);
+        
+        if (result.success) {
+          if (result.existed) {
+            existed++;
+          } else {
+            created++;
+          }
+          results.push({ email: user.email, success: true, existed: result.existed });
+          console.log(`✓ User ${user.email}: ${result.existed ? 'existed' : 'created'}`);
+        } else {
+          failed++;
+          results.push({ email: user.email, success: false, error: 'Unknown error' });
+          console.log(`✗ User ${user.email}: sync failed`);
+        }
+      } catch (error: any) {
+        failed++;
+        results.push({ email: user.email, success: false, error: error.message });
+        console.log(`✗ User ${user.email}: error - ${error.message}`);
       }
+
+      // Small delay between each user to prevent overwhelming the API and maintain responsiveness
+      await new Promise(resolve => setTimeout(resolve, 200));
     }
 
-    console.log(`Batch sync completed: ${created} created, ${existed} existed, ${failed} failed`);
+    // Final progress update
+    if (onProgress) {
+      onProgress({
+        processed: users.length,
+        total: users.length,
+        created,
+        existed,
+        failed
+      });
+    }
+
+    console.log(`Sequential sync completed: ${created} created, ${existed} existed, ${failed} failed`);
     
     return {
       total: users.length,

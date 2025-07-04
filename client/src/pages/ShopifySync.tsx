@@ -61,32 +61,78 @@ export default function ShopifySync() {
     staleTime: 5 * 60 * 1000 // 5 minutes
   });
 
-  // Bulk user sync mutation
-  const syncUsersMutation = useMutation({
-    mutationFn: () => fetch("/api/admin/shopify/sync-users", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" }
-    }).then(res => {
-      if (!res.ok) throw new Error(`Sync failed: ${res.statusText}`);
-      return res.json();
-    }),
-    onSuccess: (data: SyncResult) => {
-      setSyncResults(data);
-      setSyncProgress(100);
-      toast({
-        title: "User Sync Complete",
-        description: `Created: ${data.created}, Existed: ${data.existed}, Failed: ${data.failed}`,
+  // Reliable streaming bulk user sync
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [currentSyncEmail, setCurrentSyncEmail] = useState<string>("");
+
+  const startReliableSync = async () => {
+    setIsSyncing(true);
+    setSyncProgress(0);
+    setSyncResults(null);
+    setCurrentSyncEmail("");
+
+    try {
+      const response = await fetch("/api/admin/shopify/sync-users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" }
       });
-    },
-    onError: (error: any) => {
+
+      if (!response.ok) {
+        throw new Error(`Sync failed: ${response.statusText}`);
+      }
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+
+      if (!reader) {
+        throw new Error("Failed to get response reader");
+      }
+
+      while (true) {
+        const { done, value } = await reader.read();
+        
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        const lines = chunk.split('\n');
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              
+              if (data.type === 'progress') {
+                setSyncProgress(data.percentage);
+                setCurrentSyncEmail(data.currentEmail || "");
+              } else if (data.type === 'complete') {
+                setSyncResults(data);
+                setSyncProgress(100);
+                setCurrentSyncEmail("");
+                toast({
+                  title: "User Sync Complete",
+                  description: `Created: ${data.created}, Existed: ${data.existed}, Failed: ${data.failed}`,
+                });
+              } else if (data.type === 'error') {
+                throw new Error(data.message || "Sync failed");
+              }
+            } catch (parseError) {
+              console.warn("Failed to parse SSE data:", line);
+            }
+          }
+        }
+      }
+    } catch (error: any) {
       toast({
         title: "Sync Failed",
         description: error.message || "Failed to sync users to Shopify",
         variant: "destructive"
       });
       setSyncProgress(0);
+      setCurrentSyncEmail("");
+    } finally {
+      setIsSyncing(false);
     }
-  });
+  };
 
   // Single user sync mutation
   const syncSingleUserMutation = useMutation({
@@ -115,22 +161,7 @@ export default function ShopifySync() {
   });
 
   const handleSyncUsers = () => {
-    setSyncProgress(0);
-    setSyncResults(null);
-    
-    // Simulate progress during sync
-    const interval = setInterval(() => {
-      setSyncProgress(prev => {
-        const next = prev + 10;
-        if (next >= 90) {
-          clearInterval(interval);
-          return 90; // Stop at 90%, will complete when mutation succeeds
-        }
-        return next;
-      });
-    }, 500);
-
-    syncUsersMutation.mutate();
+    startReliableSync();
   };
 
   const handleSyncSingleUser = () => {
@@ -250,11 +281,11 @@ export default function ShopifySync() {
               
               <Button 
                 onClick={handleSyncUsers}
-                disabled={syncUsersMutation.isPending || !credentialsConfigured}
+                disabled={isSyncing || !credentialsConfigured}
                 className="w-full"
               >
-                <RefreshCw className={`h-4 w-4 mr-2 ${syncUsersMutation.isPending ? 'animate-spin' : ''}`} />
-                {syncUsersMutation.isPending ? 'Syncing Users...' : 'Sync All Users to Shopify'}
+                <RefreshCw className={`h-4 w-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
+                {isSyncing ? 'Syncing Users...' : 'Sync All Users to Shopify'}
               </Button>
             </div>
 
@@ -266,6 +297,11 @@ export default function ShopifySync() {
                   <span>{syncProgress}%</span>
                 </div>
                 <Progress value={syncProgress} className="w-full" />
+                {currentSyncEmail && (
+                  <div className="text-xs text-gray-500 truncate">
+                    Currently syncing: {currentSyncEmail}
+                  </div>
+                )}
               </div>
             )}
 
