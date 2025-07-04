@@ -17,24 +17,29 @@ export default function ReferralCornerTab({ userId }: ReferralCornerTabProps) {
         className="fixed bottom-0 left-0 z-50 cursor-pointer group"
         onClick={() => setIsModalOpen(true)}
       >
-        {/* Book corner fold effect - matches the reference image */}
+        {/* Book corner fold effect - rotated triangle */}
         <div className="relative w-32 h-32">
-          {/* Main triangular fold */}
-          <div className="absolute bottom-0 left-0 w-0 h-0 border-l-[128px] border-l-transparent border-b-[128px] border-b-blue-600 group-hover:border-b-blue-700 transition-colors shadow-lg">
+          {/* Main triangular fold - white triangle with outline */}
+          <div 
+            className="absolute bottom-0 left-0 w-32 h-32 bg-white border border-gray-300 group-hover:bg-gray-50 transition-colors shadow-md"
+            style={{
+              clipPath: 'polygon(0% 100%, 100% 100%, 0% 0%)'
+            }}
+          >
           </div>
           
           {/* Diagonal text along the fold */}
-          <div className="absolute bottom-2 left-2 transform -rotate-45 origin-bottom-left">
-            <div className="text-white font-bold text-sm tracking-wide whitespace-nowrap">
+          <div className="absolute bottom-12 left-6 transform rotate-45 origin-bottom-left">
+            <div className="text-navy font-bold text-sm tracking-wide whitespace-nowrap">
               TELL FRIENDS
             </div>
-            <div className="text-white font-bold text-sm tracking-wide whitespace-nowrap -mt-1">
+            <div className="text-navy font-bold text-sm tracking-wide whitespace-nowrap -mt-1">
               WIN MORE
             </div>
           </div>
           
           {/* Small gift icon in corner */}
-          <div className="absolute bottom-1 left-1 text-white">
+          <div className="absolute bottom-2 left-2 text-navy">
             <Gift className="h-3 w-3" />
           </div>
         </div>
