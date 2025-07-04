@@ -278,3 +278,69 @@ export const blogPostSchema = z.object({
 });
 
 export type BlogPost = z.infer<typeof blogPostSchema>;
+
+// Shopify Integration Schema
+export const shopifyProductSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  handle: z.string(),
+  description: z.string().optional(),
+  vendor: z.string().optional(),
+  productType: z.string().optional(),
+  tags: z.array(z.string()),
+  images: z.array(z.object({
+    id: z.string(),
+    src: z.string(),
+    alt: z.string().optional(),
+  })),
+  variants: z.array(z.object({
+    id: z.string(),
+    title: z.string(),
+    price: z.string(),
+    availableForSale: z.boolean(),
+    inventoryQuantity: z.number().optional(),
+    sku: z.string().optional(),
+  })),
+  status: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export const shopifyCollectionSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  handle: z.string(),
+  description: z.string().optional(),
+  productsCount: z.number(),
+  products: z.array(shopifyProductSchema),
+  image: z.object({
+    src: z.string(),
+    alt: z.string().optional(),
+  }).optional(),
+});
+
+export const shopifyCustomerSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  firstName: z.string().optional(),
+  lastName: z.string().optional(),
+  phone: z.string().optional(),
+  acceptsMarketing: z.boolean(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  tags: z.string(),
+});
+
+export const shopifySyncLogSchema = z.object({
+  id: z.string(),
+  action: z.enum(['user_sync', 'collection_fetch']),
+  status: z.enum(['success', 'failed', 'pending']),
+  details: z.string().optional(),
+  errorMessage: z.string().optional(),
+  createdAt: z.date(),
+});
+
+export type ShopifyProduct = z.infer<typeof shopifyProductSchema>;
+export type ShopifyCollection = z.infer<typeof shopifyCollectionSchema>;
+export type ShopifyCustomer = z.infer<typeof shopifyCustomerSchema>;
+export type ShopifySyncLog = z.infer<typeof shopifySyncLogSchema>;

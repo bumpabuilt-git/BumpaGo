@@ -11,6 +11,7 @@ import {
   sendCollectionCompletionEmailWithUserEmail 
 } from "./lib/emailService";
 import * as emailService from "./lib/emailService";
+import { getShopifyService } from "./lib/shopifyService";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb } from "./lib/firestore";
 import * as admin from "firebase-admin";
@@ -730,6 +731,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } catch (emailError) {
         console.error('Error sending welcome email:', emailError);
         // Don't fail user creation if email fails
+      }
+      
+      // Sync new user to Shopify automatically
+      try {
+        const shopifyService = getShopifyService();
+        const shopifyResult = await shopifyService.syncUserToShopify({
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName
+        });
+        
+        if (shopifyResult.success) {
+          if (shopifyResult.existed) {
+            console.log('User already existed in Shopify:', user.email);
+          } else {
+            console.log('Successfully synced new user to Shopify:', user.email);
+          }
+        } else {
+          console.error('Failed to sync new user to Shopify:', user.email);
+        }
+      } catch (shopifyError: any) {
+        console.error('Error syncing new user to Shopify:', shopifyError.message);
+        // Don't fail user creation if Shopify sync fails
       }
       
       // Email validation is disabled for new user registrations
@@ -4530,6 +4554,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error fetching blog posts:", error);
       res.status(500).json({ message: "Failed to fetch blog posts" });
+    }
+  });
+
+  // Shopify Integration API Routes
+  app.get("/api/admin/shopify/collections", requireAdmin, async (req, res) => {
+    try {
+      const shopifyService = getShopifyService();
+      const collections = await shopifyService.getAllCollections();
+      res.json(collections);
+    } catch (error: any) {
+      console.error("Error fetching Shopify collections:", error);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to fetch Shopify collections" });
+      }
+    }
+  });
+
+  app.get("/api/admin/shopify/collections/:id/products", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const shopifyService = getShopifyService();
+      const products = await shopifyService.getCollectionProducts(id, limit);
+      res.json(products);
+    } catch (error: any) {
+      console.error("Error fetching Shopify collection products:", error);
+      res.status(500).json({ message: "Failed to fetch collection products" });
+    }
+  });
+
+  app.post("/api/admin/shopify/sync-users", requireAdmin, async (req, res) => {
+    try {
+      console.log("Starting user sync to Shopify...");
+      const shopifyService = getShopifyService();
+      
+      // Get all users from BumpaGo
+      const allUsers = await storage.getAllUsers();
+      console.log(`Found ${allUsers.length} users to sync`);
+      
+      // Prepare user data for sync
+      const usersToSync = allUsers.map(user => ({
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName
+      }));
+      
+      // Sync to Shopify
+      const syncResult = await shopifyService.syncAllUsers(usersToSync);
+      console.log("User sync completed:", syncResult);
+      
+      res.json({
+        success: true,
+        ...syncResult
+      });
+    } catch (error: any) {
+      console.error("Error syncing users to Shopify:", error);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to sync users to Shopify" });
+      }
+    }
+  });
+
+  app.post("/api/admin/shopify/sync-user", requireAdmin, async (req, res) => {
+    try {
+      const { email, firstName, lastName } = req.body;
+      console.log("Syncing single user to Shopify:", email);
+      
+      const shopifyService = getShopifyService();
+      const result = await shopifyService.syncUserToShopify({
+        email,
+        firstName,
+        lastName
+      });
+      
+      res.json(result);
+    } catch (error: any) {
+      console.error("Error syncing single user to Shopify:", error);
+      res.status(500).json({ message: "Failed to sync user to Shopify" });
     }
   });
 

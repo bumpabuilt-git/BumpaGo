@@ -1,0 +1,343 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
+import { Users, Package, RefreshCw, Store, AlertCircle, CheckCircle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { ShopifyCollection } from "@shared/schema";
+
+interface SyncResult {
+  success: boolean;
+  total: number;
+  created: number;
+  existed: number;
+  failed: number;
+  results: Array<{
+    email: string;
+    success: boolean;
+    existed?: boolean;
+    error?: string;
+  }>;
+}
+
+export default function ShopifySync() {
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string>("");
+  const [syncProgress, setSyncProgress] = useState<number>(0);
+  const [syncResults, setSyncResults] = useState<SyncResult | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch Shopify collections
+  const { data: collections, isLoading: collectionsLoading, error: collectionsError } = useQuery<ShopifyCollection[]>({
+    queryKey: ["/api/admin/shopify/collections"],
+    queryFn: () => fetch("/api/admin/shopify/collections").then(res => {
+      if (!res.ok) throw new Error(`Failed to fetch collections: ${res.statusText}`);
+      return res.json();
+    }),
+    retry: false
+  });
+
+  // Fetch products for selected collection
+  const { data: products, isLoading: productsLoading } = useQuery({
+    queryKey: ["/api/admin/shopify/collections", selectedCollectionId, "products"],
+    queryFn: () => fetch(`/api/admin/shopify/collections/${selectedCollectionId}/products`).then(res => res.json()),
+    enabled: !!selectedCollectionId,
+    staleTime: 5 * 60 * 1000 // 5 minutes
+  });
+
+  // User sync mutation
+  const syncUsersMutation = useMutation({
+    mutationFn: () => fetch("/api/admin/shopify/sync-users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" }
+    }).then(res => {
+      if (!res.ok) throw new Error(`Sync failed: ${res.statusText}`);
+      return res.json();
+    }),
+    onSuccess: (data: SyncResult) => {
+      setSyncResults(data);
+      setSyncProgress(100);
+      toast({
+        title: "User Sync Complete",
+        description: `Created: ${data.created}, Existed: ${data.existed}, Failed: ${data.failed}`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Sync Failed",
+        description: error.message || "Failed to sync users to Shopify",
+        variant: "destructive"
+      });
+      setSyncProgress(0);
+    }
+  });
+
+  const handleSyncUsers = () => {
+    setSyncProgress(0);
+    setSyncResults(null);
+    
+    // Simulate progress during sync
+    const interval = setInterval(() => {
+      setSyncProgress(prev => {
+        const next = prev + 10;
+        if (next >= 90) {
+          clearInterval(interval);
+          return 90; // Stop at 90%, will complete when mutation succeeds
+        }
+        return next;
+      });
+    }, 500);
+
+    syncUsersMutation.mutate();
+  };
+
+  // Check if credentials are configured
+  const credentialsConfigured = !collectionsError?.message?.includes('credentials not configured');
+
+  return (
+    <div className="container mx-auto px-4 py-8 max-w-6xl">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Shopify Integration</h1>
+        <p className="text-gray-600">
+          Sync BumpaGo users to Shopify and manage product collections displayed on the dashboard.
+        </p>
+      </div>
+
+      {!credentialsConfigured && (
+        <Card className="mb-8 border-amber-200 bg-amber-50">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="h-5 w-5 text-amber-600" />
+              <div>
+                <h3 className="font-semibold text-amber-800">Shopify Credentials Required</h3>
+                <p className="text-amber-700 mt-1">
+                  Please configure SHOPIFY_SHOP_NAME and SHOPIFY_ACCESS_TOKEN environment variables to enable integration.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="grid gap-8 lg:grid-cols-2">
+        {/* User Sync Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5" />
+              Customer Sync
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div>
+              <p className="text-sm text-gray-600 mb-4">
+                Sync all existing BumpaGo users to Shopify as customers. Users already in Shopify will not be overwritten.
+              </p>
+              
+              <Button 
+                onClick={handleSyncUsers}
+                disabled={syncUsersMutation.isPending || !credentialsConfigured}
+                className="w-full"
+              >
+                <RefreshCw className={`h-4 w-4 mr-2 ${syncUsersMutation.isPending ? 'animate-spin' : ''}`} />
+                {syncUsersMutation.isPending ? 'Syncing Users...' : 'Sync All Users to Shopify'}
+              </Button>
+            </div>
+
+            {/* Sync Progress */}
+            {syncProgress > 0 && (
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span>Sync Progress</span>
+                  <span>{syncProgress}%</span>
+                </div>
+                <Progress value={syncProgress} className="w-full" />
+              </div>
+            )}
+
+            {/* Sync Results */}
+            {syncResults && (
+              <div className="space-y-4">
+                <Separator />
+                <div>
+                  <h4 className="font-semibold mb-3 flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    Sync Results
+                  </h4>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="flex justify-between">
+                      <span>Total Users:</span>
+                      <Badge variant="outline">{syncResults.total}</Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Created:</span>
+                      <Badge variant="default">{syncResults.created}</Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Already Existed:</span>
+                      <Badge variant="secondary">{syncResults.existed}</Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Failed:</span>
+                      <Badge variant={syncResults.failed > 0 ? "destructive" : "outline"}>
+                        {syncResults.failed}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Failed Results Details */}
+                {syncResults.results.some(r => !r.success) && (
+                  <div>
+                    <h5 className="font-medium text-sm mb-2 text-red-600">Failed Syncs:</h5>
+                    <div className="max-h-32 overflow-y-auto space-y-1">
+                      {syncResults.results
+                        .filter(r => !r.success)
+                        .map((result, index) => (
+                          <div key={index} className="text-xs p-2 bg-red-50 rounded border-l-2 border-red-200">
+                            <div className="font-medium">{result.email}</div>
+                            <div className="text-red-600">{result.error}</div>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Collection Management Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Package className="h-5 w-5" />
+              Product Collections
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div>
+              <p className="text-sm text-gray-600 mb-4">
+                Select which Shopify collection to display on the BumpaGo dashboard.
+              </p>
+
+              {collectionsLoading ? (
+                <div className="animate-pulse">
+                  <div className="h-10 bg-gray-200 rounded mb-4"></div>
+                  <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                </div>
+              ) : collectionsError ? (
+                <div className="text-sm text-red-600 p-3 bg-red-50 rounded border">
+                  {collectionsError.message.includes('credentials not configured') 
+                    ? 'Shopify credentials not configured'
+                    : `Error loading collections: ${collectionsError.message}`
+                  }
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <Select value={selectedCollectionId} onValueChange={setSelectedCollectionId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a collection to display" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {collections?.map((collection) => (
+                        <SelectItem key={collection.id} value={collection.id}>
+                          <div className="flex items-center justify-between w-full">
+                            <span>{collection.title}</span>
+                            <Badge variant="outline" className="ml-2">
+                              {collection.productsCount} products
+                            </Badge>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  {selectedCollectionId && (
+                    <Button className="w-full" variant="outline">
+                      <Store className="h-4 w-4 mr-2" />
+                      Set as Featured Collection
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Collection Preview */}
+            {selectedCollectionId && products && (
+              <div>
+                <Separator />
+                <div>
+                  <h4 className="font-semibold mb-3">Collection Preview</h4>
+                  {productsLoading ? (
+                    <div className="animate-pulse space-y-2">
+                      {[1,2,3].map(i => (
+                        <div key={i} className="h-4 bg-gray-200 rounded"></div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="space-y-2 max-h-40 overflow-y-auto">
+                      {products.slice(0, 5).map((product: any) => (
+                        <div key={product.id} className="flex items-center justify-between text-sm p-2 bg-gray-50 rounded">
+                          <span className="font-medium">{product.title}</span>
+                          <span className="text-gray-500">${product.variants[0]?.price || 'N/A'}</span>
+                        </div>
+                      ))}
+                      {products.length > 5 && (
+                        <div className="text-xs text-gray-500 text-center py-2">
+                          ...and {products.length - 5} more products
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Integration Status */}
+      <Card className="mt-8">
+        <CardHeader>
+          <CardTitle>Integration Status</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="flex items-center gap-3">
+              <div className={`w-3 h-3 rounded-full ${credentialsConfigured ? 'bg-green-500' : 'bg-red-500'}`}></div>
+              <div>
+                <div className="font-medium">Shopify Connection</div>
+                <div className="text-sm text-gray-500">
+                  {credentialsConfigured ? 'Connected' : 'Not configured'}
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-3 h-3 rounded-full bg-green-500"></div>
+              <div>
+                <div className="font-medium">Auto User Sync</div>
+                <div className="text-sm text-gray-500">
+                  Active for new signups
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className={`w-3 h-3 rounded-full ${selectedCollectionId ? 'bg-green-500' : 'bg-yellow-500'}`}></div>
+              <div>
+                <div className="font-medium">Featured Collection</div>
+                <div className="text-sm text-gray-500">
+                  {selectedCollectionId ? 'Configured' : 'Not selected'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -30,6 +30,7 @@ import DataCleanup from "@/pages/DataCleanup";
 import CollectionModeration from "@/pages/CollectionModeration";
 import RaffleEntryModeration from "@/pages/RaffleEntryModeration";
 import ManageMenuLinks from "@/pages/ManageMenuLinks";
+import ShopifySync from "@/pages/ShopifySync";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import { Preferences } from "@/pages/Preferences";
@@ -322,6 +323,11 @@ function Router() {
       <Route path="/admin/menu-links">
         <ProtectedRoute>
           <ManageMenuLinks />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/shopify">
+        <ProtectedRoute>
+          <ShopifySync />
         </ProtectedRoute>
       </Route>
       <Route path="/terms-of-service" component={TermsOfService} />
