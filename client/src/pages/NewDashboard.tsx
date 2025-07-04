@@ -668,7 +668,6 @@ export default function NewDashboard() {
                 const startDateET = createEasternDate(currentHunt.startDate);
                 if (now < startDateET) {
                   return `Starts on ${startDateET.toLocaleDateString('en-US', { 
-                    timeZone: 'America/New_York',
                     month: 'long', 
                     day: 'numeric', 
                     year: 'numeric' 
@@ -685,7 +684,6 @@ export default function NewDashboard() {
               if (startDateET && now < startDateET) {
                 // Not started yet
                 return `Starts on ${startDateET.toLocaleDateString('en-US', { 
-                  timeZone: 'America/New_York',
                   month: 'long', 
                   day: 'numeric', 
                   year: 'numeric' 
