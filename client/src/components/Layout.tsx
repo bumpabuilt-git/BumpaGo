@@ -15,6 +15,7 @@ import ManageHunters from "@/components/ManageHunters";
 import FloatingQRButton from "@/components/FloatingQRButton";
 import logoPath from "@assets/bumpa built toolbox only navy background.png";
 import { useState } from "react";
+import type { MenuLink } from "@shared/schema";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -32,6 +33,12 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
   const { data: currentUser } = useQuery({
     queryKey: [`/api/users/by-firebase/${user?.uid}`],
     enabled: !!user?.uid,
+  });
+
+  // Get active menu links
+  const { data: menuLinks = [] } = useQuery<MenuLink[]>({
+    queryKey: ["/api/menu-links"],
+    enabled: !!user, // Only fetch if user is logged in
   });
 
   const handleLogout = async () => {
@@ -80,6 +87,15 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                       <ExternalLink className="mr-2 h-4 w-4" />
                       Visit the Store
                     </DropdownMenuItem>
+                    {/* Dynamic menu links from admin */}
+                    {menuLinks
+                      .filter(link => link.isActive)
+                      .map(link => (
+                        <DropdownMenuItem key={link.id} onClick={() => window.open(link.url, '_blank')}>
+                          <ExternalLink className="mr-2 h-4 w-4" />
+                          {link.text}
+                        </DropdownMenuItem>
+                      ))}
                     <DropdownMenuItem onClick={() => setLocation('/preferences')}>
                       <Settings className="mr-2 h-4 w-4" />
                       Preferences

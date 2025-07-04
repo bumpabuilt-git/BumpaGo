@@ -4448,6 +4448,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public endpoint for active menu links (accessible to all logged-in users)
+  app.get("/api/menu-links", async (req, res) => {
+    try {
+      const allMenuLinks = await storage.getAllMenuLinks();
+      const activeMenuLinks = allMenuLinks.filter(link => link.isActive);
+      res.json(activeMenuLinks);
+    } catch (error: any) {
+      console.error("Error fetching public menu links:", error);
+      res.status(500).json({ message: "Failed to fetch menu links" });
+    }
+  });
+
   app.post("/api/admin/menu-links/reorder", requireAdmin, async (req, res) => {
     try {
       const { linkIds } = req.body;
