@@ -29,7 +29,7 @@ export default function ReferralCornerTab({ userId }: ReferralCornerTabProps) {
           </div>
           
           {/* Diagonal text along the fold */}
-          <div className="absolute bottom-14 left-2 transform rotate-45 origin-bottom-left">
+          <div className="absolute bottom-16 left-2 transform rotate-45 origin-bottom-left">
             <div className="text-white font-bold text-xs tracking-wide whitespace-nowrap">
               TELL FRIENDS
             </div>
