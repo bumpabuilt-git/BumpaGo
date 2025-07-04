@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Gift } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ReferralShareContent } from "@/components/ReferralShareContent";
 
 interface ReferralCornerTabProps {
@@ -14,28 +14,29 @@ export default function ReferralCornerTab({ userId }: ReferralCornerTabProps) {
     <>
       {/* Corner Tab - Fixed positioned like a book corner */}
       <div 
-        className="fixed bottom-0 left-0 z-50 cursor-pointer transform origin-bottom-left"
+        className="fixed bottom-0 left-0 z-50 cursor-pointer group"
         onClick={() => setIsModalOpen(true)}
       >
-        {/* Book corner fold effect */}
-        <div className="relative">
-          {/* Main corner triangle */}
-          <div className="w-20 h-20 bg-gradient-to-br from-blue-600 to-blue-700 relative transform rotate-45 translate-x-7 translate-y-7 shadow-lg hover:from-blue-700 hover:to-blue-800 transition-colors">
-            {/* Inner corner for depth */}
-            <div className="absolute inset-1 bg-gradient-to-br from-blue-500 to-blue-600"></div>
+        {/* Book corner fold effect - matches the reference image */}
+        <div className="relative w-32 h-32">
+          {/* Main triangular fold */}
+          <div className="absolute bottom-0 left-0 w-0 h-0 border-l-[128px] border-l-transparent border-b-[128px] border-b-blue-600 group-hover:border-b-blue-700 transition-colors shadow-lg">
           </div>
           
-          {/* Text content - positioned over the corner */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-xs font-medium transform -rotate-45 translate-x-2 translate-y-2">
-            <Gift className="h-4 w-4 mb-1" />
-            <div className="text-center leading-tight">
-              <div>Tell Friends</div>
-              <div>Win More</div>
+          {/* Diagonal text along the fold */}
+          <div className="absolute bottom-2 left-2 transform -rotate-45 origin-bottom-left">
+            <div className="text-white font-bold text-sm tracking-wide whitespace-nowrap">
+              TELL FRIENDS
+            </div>
+            <div className="text-white font-bold text-sm tracking-wide whitespace-nowrap -mt-1">
+              WIN MORE
             </div>
           </div>
           
-          {/* Hover effect overlay */}
-          <div className="absolute inset-0 bg-white/10 opacity-0 hover:opacity-100 transition-opacity rounded-br-lg"></div>
+          {/* Small gift icon in corner */}
+          <div className="absolute bottom-1 left-1 text-white">
+            <Gift className="h-3 w-3" />
+          </div>
         </div>
       </div>
 
@@ -47,6 +48,9 @@ export default function ReferralCornerTab({ userId }: ReferralCornerTabProps) {
               <Gift className="h-5 w-5" />
               Refer Friends & Win More!
             </DialogTitle>
+            <DialogDescription>
+              Share your referral link with friends and earn bonus raffle entries when they join the scavenger hunt.
+            </DialogDescription>
           </DialogHeader>
           
           <ReferralShareContent userId={userId} />

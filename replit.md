@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Converted refer friends section to floating corner tab modal with book corner design
+  - Created ReferralCornerTab component with triangular book corner fold effect using CSS borders
+  - Added "TELL FRIENDS WIN MORE" text along diagonal fold matching reference design
+  - Converted referral functionality to modal format with ReferralShareContent component
+  - Removed old referral section from dashboard for cleaner layout
+  - Fixed accessibility warning by adding DialogDescription to modal
+  - Corner tab positioned at bottom-left with hover effects and opens full referral modal on click
 - July 4, 2025: Enhanced blog post card UI design for cleaner, more focused presentation
   - Removed date and author metadata from individual blog post cards for streamlined design
   - Changed button text from "View All Posts" to "What Else is Happening?" for more engaging call-to-action
