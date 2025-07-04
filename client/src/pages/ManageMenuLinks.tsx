@@ -34,7 +34,7 @@ export default function ManageMenuLinks() {
 
   // Create menu link mutation
   const createMutation = useMutation({
-    mutationFn: (data: InsertMenuLink) => apiRequest("/api/admin/menu-links", "POST", data),
+    mutationFn: (data: InsertMenuLink) => apiRequest("POST", "/api/admin/menu-links", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/menu-links"] });
       toast({ title: "Menu link created successfully" });
@@ -53,7 +53,7 @@ export default function ManageMenuLinks() {
   // Update menu link mutation
   const updateMutation = useMutation({
     mutationFn: ({ id, ...data }: Partial<MenuLink>) => 
-      apiRequest(`/api/admin/menu-links/${id}`, "PUT", data),
+      apiRequest("PUT", `/api/admin/menu-links/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/menu-links"] });
       toast({ title: "Menu link updated successfully" });
@@ -71,7 +71,7 @@ export default function ManageMenuLinks() {
   // Delete menu link mutation
   const deleteMutation = useMutation({
     mutationFn: (id: number) => 
-      apiRequest(`/api/admin/menu-links/${id}`, "DELETE"),
+      apiRequest("DELETE", `/api/admin/menu-links/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/menu-links"] });
       toast({ title: "Menu link deleted successfully" });
@@ -88,7 +88,7 @@ export default function ManageMenuLinks() {
   // Reorder menu links mutation
   const reorderMutation = useMutation({
     mutationFn: (linkIds: number[]) => 
-      apiRequest("/api/admin/menu-links/reorder", "POST", { linkIds }),
+      apiRequest("POST", "/api/admin/menu-links/reorder", { linkIds }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/menu-links"] });
       toast({ title: "Menu links reordered successfully" });
