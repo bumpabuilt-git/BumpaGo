@@ -5,17 +5,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Trash2, Edit, GripVertical, Plus, ExternalLink, Eye } from "lucide-react";
+import { Trash2, Edit, GripVertical, Plus, ExternalLink, Eye, ArrowLeft } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import type { MenuLink, InsertMenuLink } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import { useLocation } from "wouter";
+import Layout from "@/components/Layout";
+import ModeratorRoute from "@/components/ModeratorRoute";
 
 export default function ManageMenuLinks() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
   const [editingLink, setEditingLink] = useState<MenuLink | null>(null);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [formData, setFormData] = useState<Partial<InsertMenuLink>>({
@@ -179,11 +183,26 @@ export default function ManageMenuLinks() {
   }
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold mb-2">Manage Menu Links</h1>
-        <p className="text-gray-600">Configure external links that appear in the hamburger menu</p>
-      </div>
+    <ModeratorRoute>
+      <Layout>
+        <div className="p-6 max-w-4xl mx-auto">
+          {/* Back to Admin Tools Button */}
+          <div className="mb-6">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLocation("/admin")}
+              className="text-navy hover:bg-navy/10"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Admin Tools
+            </Button>
+          </div>
+          
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold mb-2">Manage Menu Links</h1>
+            <p className="text-gray-600">Configure external links that appear in the hamburger menu</p>
+          </div>
 
       <div className="mb-6">
         <Button onClick={openDialog} className="flex items-center gap-2">
@@ -330,6 +349,8 @@ export default function ManageMenuLinks() {
           </form>
         </DialogContent>
       </Dialog>
-    </div>
+        </div>
+      </Layout>
+    </ModeratorRoute>
   );
 }
