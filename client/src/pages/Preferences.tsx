@@ -3,11 +3,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
 import { useAuth } from "@/contexts/AuthContext";
-import { Bell, Settings, ShieldCheck, UserX } from "lucide-react";
+import { reauthenticateUser, updateUserEmail } from "@/lib/firebase";
+import { Bell, Settings, ShieldCheck, UserX, Mail, Edit3, X, Check } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface EmailPreferences {
@@ -32,6 +35,11 @@ export function Preferences() {
   const [isGuestMode, setIsGuestMode] = useState(false);
   const [guestToken, setGuestToken] = useState<string | null>(null);
   const [guestEmail, setGuestEmail] = useState<string | null>(null);
+  
+  // Email change state
+  const [isEditingEmail, setIsEditingEmail] = useState(false);
+  const [newEmail, setNewEmail] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
 
   // Check for token and email in URL parameters
   useEffect(() => {
@@ -140,6 +148,52 @@ export function Preferences() {
     },
   });
 
+  // Email change mutation
+  const changeEmailMutation = useMutation({
+    mutationFn: async ({ userId, newEmail, currentPassword }: { userId: number; newEmail: string; currentPassword: string }) => {
+      // First, reauthenticate with Firebase Auth
+      console.log("Step 1: Reauthenticating with Firebase Auth...");
+      await reauthenticateUser(currentPassword);
+      
+      // Then update email in Firebase Auth
+      console.log("Step 2: Updating email in Firebase Auth...");
+      await updateUserEmail(newEmail);
+      
+      // Finally, update email in database
+      console.log("Step 3: Updating email in database...");
+      const response = await fetch(`/api/users/${userId}/email`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newEmail }),
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to update email in database');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Email Updated Successfully",
+        description: "Your email address has been changed. You may need to verify your new email address.",
+      });
+      setIsEditingEmail(false);
+      setNewEmail("");
+      setCurrentPassword("");
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${user?.uid}`] });
+    },
+    onError: (error: any) => {
+      console.error("Email change error:", error);
+      toast({
+        variant: "destructive",
+        title: "Failed to Update Email",
+        description: error.message || "Please check your current password and try again.",
+      });
+    },
+  });
+
   const updatePreferencesMutation = isGuestMode ? updateGuestPreferencesMutation : updateAuthPreferencesMutation;
 
   const handlePreferenceChange = (key: keyof EmailPreferences, value: boolean) => {
@@ -152,6 +206,48 @@ export function Preferences() {
     };
     
     updatePreferencesMutation.mutate(updatedPreferences);
+  };
+
+  const handleStartEmailEdit = () => {
+    setIsEditingEmail(true);
+    setNewEmail(currentData?.email || "");
+    setCurrentPassword("");
+  };
+
+  const handleCancelEmailEdit = () => {
+    setIsEditingEmail(false);
+    setNewEmail("");
+    setCurrentPassword("");
+  };
+
+  const handleSubmitEmailChange = () => {
+    if (!userData?.id || !newEmail || !currentPassword) return;
+    
+    // Basic email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(newEmail)) {
+      toast({
+        variant: "destructive",
+        title: "Invalid Email",
+        description: "Please enter a valid email address.",
+      });
+      return;
+    }
+
+    if (newEmail === currentData?.email) {
+      toast({
+        variant: "destructive",
+        title: "No Change",
+        description: "The new email is the same as your current email.",
+      });
+      return;
+    }
+
+    changeEmailMutation.mutate({
+      userId: userData.id,
+      newEmail,
+      currentPassword
+    });
   };
 
   console.log('Preferences render - isGuestMode:', isGuestMode);
@@ -239,13 +335,91 @@ export function Preferences() {
         {/* Account Information */}
         <Card className="mb-6">
           <CardHeader>
-            <CardTitle>Account Information</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Mail className="h-5 w-5" />
+              Account Information
+            </CardTitle>
+            <CardDescription>
+              {isGuestMode ? "View your account email" : "Manage your account email address"}
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-600">Email Address</Label>
-              <p className="text-base font-medium text-gray-900">{currentData?.email || 'Not available'}</p>
-            </div>
+            {!isEditingEmail ? (
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-600">Email Address</Label>
+                  <div className="flex items-center justify-between">
+                    <p className="text-base font-medium text-gray-900">{currentData?.email || 'Not available'}</p>
+                    {!isGuestMode && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleStartEmailEdit}
+                        className="ml-4"
+                      >
+                        <Edit3 className="h-4 w-4 mr-2" />
+                        Change Email
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <Alert>
+                  <ShieldCheck className="h-4 w-4" />
+                  <AlertDescription>
+                    To change your email address, you must confirm your current password for security.
+                  </AlertDescription>
+                </Alert>
+                
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="newEmail">New Email Address</Label>
+                    <Input
+                      id="newEmail"
+                      type="email"
+                      value={newEmail}
+                      onChange={(e) => setNewEmail(e.target.value)}
+                      placeholder="Enter your new email address"
+                      disabled={changeEmailMutation.isPending}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="currentPassword">Current Password</Label>
+                    <Input
+                      id="currentPassword"
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      placeholder="Enter your current password"
+                      disabled={changeEmailMutation.isPending}
+                    />
+                  </div>
+                  
+                  <div className="flex gap-2 pt-2">
+                    <Button
+                      onClick={handleSubmitEmailChange}
+                      disabled={!newEmail || !currentPassword || changeEmailMutation.isPending}
+                      className="flex-1"
+                    >
+                      <Check className="h-4 w-4 mr-2" />
+                      {changeEmailMutation.isPending ? 'Updating...' : 'Update Email'}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={handleCancelEmailEdit}
+                      disabled={changeEmailMutation.isPending}
+                      className="flex-1"
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 

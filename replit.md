@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Implemented comprehensive email address change functionality for users
+  - Added secure email update process requiring current password verification for security
+  - Integrated Firebase Auth email updates with database synchronization
+  - Enhanced preferences page with intuitive email editing interface
+  - Added validation for email format and duplicate email checking
+  - Implemented three-step email change process: reauthentication, Firebase Auth update, database update
+  - Email changes are only available to authenticated users (not guest mode)
 - July 4, 2025: Fixed critical production Shopify sync reliability issues
   - Replaced batch processing with sequential user sync to prevent network timeouts and connection failures
   - Implemented Server-Sent Events (SSE) for real-time progress tracking instead of simulated progress

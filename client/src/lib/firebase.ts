@@ -6,6 +6,9 @@ import {
   signOut,
   setPersistence,
   browserLocalPersistence,
+  updateEmail,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
   Auth 
 } from "firebase/auth";
 import { getFirestore, Firestore } from "firebase/firestore";
@@ -53,5 +56,25 @@ export const signInUser = (email: string, password: string) =>
   signInWithEmailAndPassword(auth, email, password);
 
 export const signOutUser = () => signOut(auth);
+
+// Email update functions
+export const reauthenticateUser = async (currentPassword: string) => {
+  const user = auth.currentUser;
+  if (!user || !user.email) {
+    throw new Error("No authenticated user found");
+  }
+  
+  const credential = EmailAuthProvider.credential(user.email, currentPassword);
+  return reauthenticateWithCredential(user, credential);
+};
+
+export const updateUserEmail = async (newEmail: string) => {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error("No authenticated user found");
+  }
+  
+  return updateEmail(user, newEmail);
+};
 
 export default app;

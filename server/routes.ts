@@ -838,6 +838,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Email update endpoint
+  app.put("/api/users/:id/email", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { newEmail } = req.body;
+      
+      console.log(`=== EMAIL UPDATE REQUEST ===`);
+      console.log(`User ID: ${id}, New Email: ${newEmail}`);
+      
+      if (!newEmail) {
+        return res.status(400).json({ message: "New email is required" });
+      }
+      
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(newEmail)) {
+        return res.status(400).json({ message: "Invalid email format" });
+      }
+      
+      // Check if email is already in use by another user
+      const existingUser = await storage.getUserByEmail(newEmail);
+      if (existingUser && existingUser.id !== id) {
+        return res.status(400).json({ message: "Email is already in use by another account" });
+      }
+      
+      // Update email in database
+      const user = await storage.updateUser(id, { email: newEmail });
+      console.log("Database email updated successfully");
+      
+      res.json({ 
+        success: true, 
+        message: "Email updated successfully",
+        user 
+      });
+    } catch (error: any) {
+      console.error("=== EMAIL UPDATE ERROR ===");
+      console.error("Error details:", error);
+      res.status(500).json({ 
+        message: error?.message || "Failed to update email",
+        error: error?.toString()
+      });
+    }
+  });
+
   app.put("/api/users/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
