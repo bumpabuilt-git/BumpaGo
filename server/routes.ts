@@ -4595,13 +4595,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allUsers = await storage.getAllUsers();
       console.log(`Found ${allUsers.length} users to sync`);
       
-      // Prepare user data for sync
-      const usersToSync = allUsers.map(user => ({
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        acceptsMarketing: true
-      }));
+      // Prepare user data for sync with intelligent email preferences
+      const usersToSync = allUsers.map(user => {
+        // Check if user has opted into ANY email type (indicates they've already validated their email)
+        const emailPrefs = user.emailPreferences;
+        const hasOptedIntoEmails = emailPrefs && (
+          emailPrefs.itemCollectionConfirmation || 
+          emailPrefs.collectionCompletion || 
+          emailPrefs.exclusiveItemReleases || 
+          emailPrefs.newCollectionReleased || 
+          emailPrefs.leaderboardUpdates || 
+          emailPrefs.announcements
+        );
+        
+        return {
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          acceptsMarketing: true,
+          hasValidatedEmail: !!hasOptedIntoEmails // Flag for existing users who've opted into emails
+        };
+      });
       
       // Sync to Shopify
       const syncResult = await shopifyService.syncAllUsers(usersToSync);

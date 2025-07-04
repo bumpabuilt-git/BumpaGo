@@ -30,6 +30,7 @@ export class ShopifyService {
     firstName?: string;
     lastName?: string;
     acceptsMarketing?: boolean;
+    hasValidatedEmail?: boolean;
     tags?: string;
   }): Promise<ShopifyCustomer | null> {
     try {
@@ -49,7 +50,7 @@ export class ShopifyService {
           consent_updated_at: new Date().toISOString()
         },
         tags: customerData.tags || 'BumpaGo User',
-        verified_email: true
+        verified_email: customerData.hasValidatedEmail !== false // Default to true for existing users, false only if explicitly set
       });
       
 
@@ -113,6 +114,7 @@ export class ShopifyService {
     firstName?: string;
     lastName?: string;
     acceptsMarketing?: boolean;
+    hasValidatedEmail?: boolean;
   }): Promise<{ success: boolean; customer?: ShopifyCustomer; existed?: boolean }> {
     try {
       // First check if customer already exists
@@ -128,6 +130,7 @@ export class ShopifyService {
         firstName: userData.firstName,
         lastName: userData.lastName,
         acceptsMarketing: userData.acceptsMarketing !== undefined ? userData.acceptsMarketing : true,
+        hasValidatedEmail: userData.hasValidatedEmail,
         tags: 'BumpaGo User'
       });
 
@@ -236,7 +239,7 @@ export class ShopifyService {
   }
 
   // Batch sync operations
-  async syncAllUsers(users: Array<{ email: string; firstName?: string; lastName?: string; acceptsMarketing?: boolean }>): Promise<{
+  async syncAllUsers(users: Array<{ email: string; firstName?: string; lastName?: string; acceptsMarketing?: boolean; hasValidatedEmail?: boolean }>): Promise<{
     total: number;
     created: number;
     existed: number;

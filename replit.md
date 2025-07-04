@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Enhanced email validation handling for existing users in Shopify integration
+  - Added smart email validation bypass for existing users who have already opted into email preferences
+  - System now analyzes user email preferences (collectionCompletion, newCollectionReleased, leaderboardUpdates, etc.) to determine validated email status
+  - Users with any email preference enabled are treated as having validated emails (verified_email: true in Shopify)
+  - Prevents duplicate email verification requirements for users who have already engaged with email communications
+  - Maintains automatic email marketing subscription for all new users while respecting existing user preferences
+  - Enhanced bulk sync functionality with intelligent email validation handling based on user engagement history
 - July 4, 2025: Completed automatic email marketing subscription for new users with modern Shopify API integration
   - Updated Shopify service to use emailMarketingConsent structure instead of deprecated accepts_marketing field
   - Fixed Shopify API compatibility by implementing email_marketing_consent with state 'subscribed' and opt_in_level 'single_opt_in'
