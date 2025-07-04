@@ -39,10 +39,20 @@ export class ShopifyService {
         email: customerData.email,
         first_name: customerData.firstName || '',
         last_name: customerData.lastName || '',
-        accepts_marketing: customerData.acceptsMarketing || true,
+        email_marketing_consent: customerData.acceptsMarketing !== false ? {
+          state: 'subscribed',
+          opt_in_level: 'single_opt_in',
+          consent_updated_at: new Date().toISOString()
+        } : {
+          state: 'not_subscribed',
+          opt_in_level: 'single_opt_in',
+          consent_updated_at: new Date().toISOString()
+        },
         tags: customerData.tags || 'BumpaGo User',
         verified_email: true
       });
+      
+
 
       return {
         id: customer.id.toString(),
@@ -50,7 +60,7 @@ export class ShopifyService {
         firstName: customer.first_name || undefined,
         lastName: customer.last_name || undefined,
         phone: customer.phone || undefined,
-        acceptsMarketing: customer.accepts_marketing,
+        acceptsMarketing: customer.email_marketing_consent ? customer.email_marketing_consent.state === 'subscribed' : false,
         createdAt: customer.created_at,
         updatedAt: customer.updated_at,
         tags: customer.tags || ''
@@ -87,7 +97,7 @@ export class ShopifyService {
         firstName: customer.first_name || undefined,
         lastName: customer.last_name || undefined,
         phone: customer.phone || undefined,
-        acceptsMarketing: customer.accepts_marketing,
+        acceptsMarketing: customer.email_marketing_consent ? customer.email_marketing_consent.state === 'subscribed' : false,
         createdAt: customer.created_at,
         updatedAt: customer.updated_at,
         tags: customer.tags || ''
@@ -102,6 +112,7 @@ export class ShopifyService {
     email: string;
     firstName?: string;
     lastName?: string;
+    acceptsMarketing?: boolean;
   }): Promise<{ success: boolean; customer?: ShopifyCustomer; existed?: boolean }> {
     try {
       // First check if customer already exists
@@ -116,7 +127,7 @@ export class ShopifyService {
         email: userData.email,
         firstName: userData.firstName,
         lastName: userData.lastName,
-        acceptsMarketing: true,
+        acceptsMarketing: userData.acceptsMarketing !== undefined ? userData.acceptsMarketing : true,
         tags: 'BumpaGo User'
       });
 
@@ -225,7 +236,7 @@ export class ShopifyService {
   }
 
   // Batch sync operations
-  async syncAllUsers(users: Array<{ email: string; firstName?: string; lastName?: string }>): Promise<{
+  async syncAllUsers(users: Array<{ email: string; firstName?: string; lastName?: string; acceptsMarketing?: boolean }>): Promise<{
     total: number;
     created: number;
     existed: number;

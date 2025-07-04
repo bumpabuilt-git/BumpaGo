@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Completed automatic email marketing subscription for new users with modern Shopify API integration
+  - Updated Shopify service to use emailMarketingConsent structure instead of deprecated accepts_marketing field
+  - Fixed Shopify API compatibility by implementing email_marketing_consent with state 'subscribed' and opt_in_level 'single_opt_in'
+  - All new users automatically subscribe to email marketing when synced to Shopify (433945.myshopify.com)
+  - Updated response mapping to correctly convert Shopify's consent structure to boolean acceptsMarketing field
+  - Maintained backward compatibility while adopting Shopify API version 2024-01+ requirements
+  - Verified functionality with successful test customer creation showing acceptsMarketing: true
 - July 4, 2025: Successfully completed and tested comprehensive Shopify integration for user sync and product display
   - Built complete Shopify service layer with customer creation, collection fetching, and bulk user sync capabilities
   - Added Shopify schema definitions for products, collections, customers, and sync logs with proper TypeScript types

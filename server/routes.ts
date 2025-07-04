@@ -4599,7 +4599,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const usersToSync = allUsers.map(user => ({
         email: user.email,
         firstName: user.firstName,
-        lastName: user.lastName
+        lastName: user.lastName,
+        acceptsMarketing: true
       }));
       
       // Sync to Shopify
@@ -4635,7 +4636,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await shopifyService.syncUserToShopify({
         email,
         firstName,
-        lastName
+        lastName,
+        acceptsMarketing: true
       });
       
       console.log("Single user sync completed:", result);
