@@ -1,14 +1,17 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { Users, Package, RefreshCw, Store, AlertCircle, CheckCircle } from "lucide-react";
+import { Users, Package, RefreshCw, Store, AlertCircle, CheckCircle, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ShopifyCollection } from "@shared/schema";
+import ModeratorRoute from "@/components/ModeratorRoute";
+import Layout from "@/components/Layout";
 
 interface SyncResult {
   success: boolean;
@@ -31,6 +34,7 @@ export default function ShopifySync() {
   const [syncResults, setSyncResults] = useState<SyncResult | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
 
   // Fetch Shopify collections
   const { data: collections, isLoading: collectionsLoading, error: collectionsError } = useQuery<ShopifyCollection[]>({
@@ -146,13 +150,28 @@ export default function ShopifySync() {
   const credentialsConfigured = !collectionsError?.message?.includes('credentials not configured');
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Shopify Integration</h1>
-        <p className="text-gray-600">
-          Sync BumpaGo users to Shopify and manage product collections displayed on the dashboard.
-        </p>
-      </div>
+    <ModeratorRoute>
+      <Layout>
+        <div className="p-6 max-w-6xl mx-auto">
+          {/* Back to Admin Button */}
+          <div className="mb-6">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLocation("/admin")}
+              className="text-navy hover:bg-navy/10"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Admin
+            </Button>
+          </div>
+
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Shopify Integration</h1>
+            <p className="text-gray-600">
+              Sync BumpaGo users to Shopify and manage product collections displayed on the dashboard.
+            </p>
+          </div>
 
       {!credentialsConfigured && (
         <Card className="mb-8 border-amber-200 bg-amber-50">
@@ -429,6 +448,8 @@ export default function ShopifySync() {
           </div>
         </CardContent>
       </Card>
-    </div>
+        </div>
+      </Layout>
+    </ModeratorRoute>
   );
 }
