@@ -838,6 +838,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Email sync endpoint - called after Firebase email verification is complete
+  app.post("/api/users/sync-email", async (req, res) => {
+    try {
+      const { firebaseUid } = req.body;
+      
+      console.log(`=== EMAIL SYNC REQUEST ===`);
+      console.log(`Firebase UID: ${firebaseUid}`);
+      
+      if (!firebaseUid) {
+        return res.status(400).json({ message: "Firebase UID is required" });
+      }
+      
+      // Get the user from Firebase Admin to get their current email
+      const userRecord = await admin.auth().getUser(firebaseUid);
+      const newEmail = userRecord.email;
+      
+      if (!newEmail) {
+        return res.status(400).json({ message: "No email found in Firebase user record" });
+      }
+      
+      // Get user from our database
+      const user = await storage.getUserByFirebaseUid(firebaseUid);
+      if (!user) {
+        return res.status(404).json({ message: "User not found in database" });
+      }
+      
+      // Check if email has actually changed
+      if (user.email === newEmail) {
+        return res.json({ 
+          success: true, 
+          message: "Email is already up to date",
+          user 
+        });
+      }
+      
+      // Check if new email is already in use by another user
+      const existingUser = await storage.getUserByEmail(newEmail);
+      if (existingUser && existingUser.id !== user.id) {
+        return res.status(400).json({ message: "Email is already in use by another account" });
+      }
+      
+      // Update email in database
+      const updatedUser = await storage.updateUser(user.id, { email: newEmail });
+      console.log(`Email synced successfully: ${user.email} → ${newEmail}`);
+      
+      res.json({ 
+        success: true, 
+        message: "Email synced successfully",
+        user: updatedUser 
+      });
+    } catch (error: any) {
+      console.error("=== EMAIL SYNC ERROR ===");
+      console.error("Error details:", error);
+      res.status(500).json({ 
+        message: error?.message || "Failed to sync email",
+        error: error?.toString()
+      });
+    }
+  });
+
   // Email update endpoint
   app.put("/api/users/:id/email", async (req, res) => {
     try {

@@ -56,12 +56,34 @@ export default function AuthAction() {
     } else if (mode === "verifyEmail") {
       // Apply the email verification action
       applyActionCode(auth, code)
-        .then(() => {
+        .then(async () => {
+          // Email verification successful, now sync with database
+          try {
+            const user = auth.currentUser;
+            if (user) {
+              const response = await fetch('/api/users/sync-email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ firebaseUid: user.uid }),
+              });
+              
+              if (response.ok) {
+                const result = await response.json();
+                console.log('Email synced with database:', result);
+              } else {
+                console.error('Failed to sync email with database');
+              }
+            }
+          } catch (syncError) {
+            console.error('Error syncing email with database:', syncError);
+            // Don't fail the verification process if sync fails
+          }
+          
           setSuccess(true);
           setIsVerifying(false);
           toast({
-            title: "Email Verified",
-            description: "Your email has been successfully verified!",
+            title: "Email Updated Successfully",
+            description: "Your email address has been verified and updated in your account!",
           });
         })
         .catch((error) => {

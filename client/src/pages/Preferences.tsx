@@ -155,41 +155,41 @@ export function Preferences() {
       console.log("Step 1: Reauthenticating with Firebase Auth...");
       await reauthenticateUser(currentPassword);
       
-      // Then update email in Firebase Auth
-      console.log("Step 2: Updating email in Firebase Auth...");
+      // Send verification email to new address (Firebase will handle the verification)
+      console.log("Step 2: Sending verification email to new address...");
       await updateUserEmail(newEmail);
       
-      // Finally, update email in database
-      console.log("Step 3: Updating email in database...");
-      const response = await fetch(`/api/users/${userId}/email`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ newEmail }),
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to update email in database');
-      }
-      
-      return response.json();
+      // Note: Database update will happen after user clicks verification link
+      // Firebase will automatically update the email in their system after verification
+      return { message: "Verification email sent" };
     },
     onSuccess: () => {
       toast({
-        title: "Email Updated Successfully",
-        description: "Your email address has been changed. You may need to verify your new email address.",
+        title: "Verification Email Sent",
+        description: `Please check your email at ${newEmail} and click the verification link to complete the email change. Your account will remain accessible with your current email until verification is complete.`,
       });
       setIsEditingEmail(false);
       setNewEmail("");
       setCurrentPassword("");
-      queryClient.invalidateQueries({ queryKey: [`/api/users/${user?.uid}`] });
     },
     onError: (error: any) => {
       console.error("Email change error:", error);
+      let errorMessage = "Please check your current password and try again.";
+      
+      if (error?.code === "auth/invalid-email") {
+        errorMessage = "The email address is not valid.";
+      } else if (error?.code === "auth/email-already-in-use") {
+        errorMessage = "This email address is already in use by another account.";
+      } else if (error?.code === "auth/requires-recent-login") {
+        errorMessage = "Please sign out and sign back in, then try again.";
+      } else if (error?.code === "auth/wrong-password") {
+        errorMessage = "The current password is incorrect.";
+      }
+      
       toast({
         variant: "destructive",
-        title: "Failed to Update Email",
-        description: error.message || "Please check your current password and try again.",
+        title: "Failed to Send Verification Email",
+        description: errorMessage,
       });
     },
   });
@@ -369,7 +369,7 @@ export function Preferences() {
                 <Alert>
                   <ShieldCheck className="h-4 w-4" />
                   <AlertDescription>
-                    To change your email address, you must confirm your current password for security.
+                    To change your email address, you must confirm your current password. A verification email will be sent to your new address to complete the change.
                   </AlertDescription>
                 </Alert>
                 
@@ -404,8 +404,8 @@ export function Preferences() {
                       disabled={!newEmail || !currentPassword || changeEmailMutation.isPending}
                       className="flex-1"
                     >
-                      <Check className="h-4 w-4 mr-2" />
-                      {changeEmailMutation.isPending ? 'Updating...' : 'Update Email'}
+                      <Mail className="h-4 w-4 mr-2" />
+                      {changeEmailMutation.isPending ? 'Sending...' : 'Send Verification Email'}
                     </Button>
                     <Button
                       variant="outline"

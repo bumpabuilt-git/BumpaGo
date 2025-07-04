@@ -9,6 +9,7 @@ import {
   updateEmail,
   reauthenticateWithCredential,
   EmailAuthProvider,
+  verifyBeforeUpdateEmail,
   Auth 
 } from "firebase/auth";
 import { getFirestore, Firestore } from "firebase/firestore";
@@ -74,7 +75,9 @@ export const updateUserEmail = async (newEmail: string) => {
     throw new Error("No authenticated user found");
   }
   
-  return updateEmail(user, newEmail);
+  // Use verifyBeforeUpdateEmail instead of direct updateEmail
+  // This sends a verification email to the new address before updating
+  return verifyBeforeUpdateEmail(user, newEmail);
 };
 
 export default app;
