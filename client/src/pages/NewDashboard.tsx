@@ -42,7 +42,17 @@ export default function NewDashboard() {
 
   const { data: profiles } = useQuery({
     queryKey: ["/api/profiles/by-firebase", user?.uid],
-    queryFn: () => fetch(`/api/profiles/by-firebase/${user?.uid}`).then(res => res.json()),
+    queryFn: async () => {
+      const response = await fetch(`/api/profiles/by-firebase/${user?.uid}`);
+      if (!response.ok) {
+        if (response.status === 404) {
+          // User not found, return empty array so we know there are no profiles
+          return [];
+        }
+        throw new Error(`Failed to fetch profiles: ${response.status}`);
+      }
+      return response.json();
+    },
     enabled: !!user?.uid,
   });
 
@@ -278,11 +288,25 @@ export default function NewDashboard() {
 
   // Auto-open ManageHunters modal for authenticated users with no profiles
   useEffect(() => {
-    if (user && profiles && profiles.length === 0 && !showManageHuntersModal && !hasClosedManageHuntersModal) {
+    console.log("Profile check - user:", !!user, "profiles:", profiles, "profiles.length:", profiles?.length, "showManageHuntersModal:", showManageHuntersModal, "hasClosedManageHuntersModal:", hasClosedManageHuntersModal);
+    
+    if (user && profiles && Array.isArray(profiles) && profiles.length === 0 && !showManageHuntersModal && !hasClosedManageHuntersModal) {
       console.log("No profiles found - opening ManageHunters modal automatically");
       setShowManageHuntersModal(true);
+    } else if (user && profiles && Array.isArray(profiles) && profiles.length === 0) {
+      console.log("No profiles found - user can create profile through modal");
+    } else if (user && profiles && Array.isArray(profiles) && profiles.length > 0) {
+      console.log("Profile check - found profiles:", profiles.length);
     }
   }, [user, profiles, showManageHuntersModal, hasClosedManageHuntersModal]);
+
+  // Reset hasClosedManageHuntersModal when user changes or when profiles are loaded
+  useEffect(() => {
+    if (user && profiles && profiles.length > 0 && hasClosedManageHuntersModal) {
+      console.log("Profiles found - resetting hasClosedManageHuntersModal flag");
+      setHasClosedManageHuntersModal(false);
+    }
+  }, [user, profiles, hasClosedManageHuntersModal]);
 
   // Check for QR code parameter in URL and auto-open collection modal
   useEffect(() => {

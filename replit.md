@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Fixed new user signup flow to properly prompt collector creation modal
+  - Identified issue where new users weren't getting prompted to create their first collector profile
+  - Fixed React Query error handling for profile fetching to properly handle 404 responses from server
+  - Enhanced profile check logic to correctly identify when users have zero profiles and trigger ManageHunters modal
+  - Added intelligent state management to reset hasClosedManageHuntersModal flag when profiles are successfully created
+  - Improved debugging output to track profile creation workflow for new users
+  - New accounts now properly open the collector creation modal immediately after signup
 - July 4, 2025: Enhanced email validation handling for existing users in Shopify integration
   - Added smart email validation bypass for existing users who have already opted into email preferences
   - System now analyzes user email preferences (collectionCompletion, newCollectionReleased, leaderboardUpdates, etc.) to determine validated email status
