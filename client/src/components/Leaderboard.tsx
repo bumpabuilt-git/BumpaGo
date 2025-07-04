@@ -402,7 +402,10 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
       };
     }).filter(Boolean);
     
-    return [...top10, ...userEntriesNotInTop10];
+    // Sort the user entries by their actual rank before combining
+    const sortedUserEntries = userEntriesNotInTop10.sort((a: any, b: any) => a.actualRank - b.actualRank);
+    
+    return [...top10, ...sortedUserEntries];
   }, [leaderboard, userProfiles, userProfileRankings, allProfiles, allCollections, items, huntId]);
 
   const isLoading = profilesLoading || collectionsLoading || itemsLoading || locationsLoading;
