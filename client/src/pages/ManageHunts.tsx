@@ -491,8 +491,8 @@ export default function ManageHunts() {
                   {hunt.startDate && (
                     <div>
                       <span className="font-medium">Start:</span> {(() => {
-                        const dateStr = hunt.startDate.includes('T') ? hunt.startDate.split('T')[0] : hunt.startDate;
-                        const [year, month, day] = dateStr.split('-');
+                        const dateStr = typeof hunt.startDate === 'string' && hunt.startDate.includes('T') ? hunt.startDate.split('T')[0] : hunt.startDate;
+                        const [year, month, day] = String(dateStr).split('-');
                         return new Date(parseInt(year), parseInt(month) - 1, parseInt(day)).toLocaleDateString('en-US', {
                           year: 'numeric',
                           month: 'short',
@@ -504,8 +504,8 @@ export default function ManageHunts() {
                   {hunt.endDate && (
                     <div>
                       <span className="font-medium">End:</span> {(() => {
-                        const dateStr = hunt.endDate.includes('T') ? hunt.endDate.split('T')[0] : hunt.endDate;
-                        const [year, month, day] = dateStr.split('-');
+                        const dateStr = typeof hunt.endDate === 'string' && hunt.endDate.includes('T') ? hunt.endDate.split('T')[0] : hunt.endDate;
+                        const [year, month, day] = String(dateStr).split('-');
                         return new Date(parseInt(year), parseInt(month) - 1, parseInt(day)).toLocaleDateString('en-US', {
                           year: 'numeric',
                           month: 'short',
@@ -520,12 +520,29 @@ export default function ManageHunts() {
                     </div>
                   )}
                   <div>
-                    <span className="font-medium">Created:</span> {new Date(hunt.createdAt).toLocaleDateString('en-US', { 
-                      timeZone: 'America/New_York',
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric'
-                    })}
+                    <span className="font-medium">Created:</span> {(() => {
+                      try {
+                        // Handle Firebase Timestamp objects
+                        if (hunt.createdAt && typeof hunt.createdAt === 'object' && hunt.createdAt._seconds) {
+                          const date = new Date(hunt.createdAt._seconds * 1000);
+                          return date.toLocaleDateString('en-US', { 
+                            timeZone: 'America/New_York',
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric'
+                          });
+                        }
+                        // Handle regular date strings
+                        return new Date(hunt.createdAt).toLocaleDateString('en-US', { 
+                          timeZone: 'America/New_York',
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric'
+                        });
+                      } catch (error) {
+                        return 'Date unavailable';
+                      }
+                    })()}
                   </div>
                   <div>
                     <span className="font-medium">Grand Prize:</span> 
