@@ -19,9 +19,9 @@ export default function ReferralCornerTab({ userId }: ReferralCornerTabProps) {
       >
         {/* Book corner fold effect - rotated triangle */}
         <div className="relative w-32 h-32">
-          {/* Main triangular fold - white triangle with outline */}
+          {/* Main triangular fold - navy triangle */}
           <div 
-            className="absolute bottom-0 left-0 w-32 h-32 bg-white border border-gray-300 group-hover:bg-gray-50 transition-colors shadow-md"
+            className="absolute bottom-0 left-0 w-32 h-32 bg-navy group-hover:bg-blue-800 transition-colors shadow-md"
             style={{
               clipPath: 'polygon(0% 100%, 100% 100%, 0% 0%)'
             }}
@@ -29,17 +29,17 @@ export default function ReferralCornerTab({ userId }: ReferralCornerTabProps) {
           </div>
           
           {/* Diagonal text along the fold */}
-          <div className="absolute bottom-12 left-6 transform rotate-45 origin-bottom-left">
-            <div className="text-navy font-bold text-sm tracking-wide whitespace-nowrap">
+          <div className="absolute bottom-8 left-2 transform rotate-45 origin-bottom-left">
+            <div className="text-white font-bold text-xs tracking-wide whitespace-nowrap">
               TELL FRIENDS
             </div>
-            <div className="text-navy font-bold text-sm tracking-wide whitespace-nowrap -mt-1">
+            <div className="text-white font-bold text-xs tracking-wide whitespace-nowrap -mt-1">
               WIN MORE
             </div>
           </div>
           
           {/* Small gift icon in corner */}
-          <div className="absolute bottom-2 left-2 text-navy">
+          <div className="absolute bottom-2 left-2 text-white">
             <Gift className="h-3 w-3" />
           </div>
         </div>
