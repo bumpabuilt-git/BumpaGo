@@ -6,7 +6,7 @@ import CollectionConfirmationModal from "@/components/CollectionConfirmationModa
 import QRCodeModal from "@/components/QRCodeModal";
 import ManageHunters from "@/components/ManageHunters";
 import CompletionModal from "@/components/CompletionModal";
-import { ReferralShare } from "@/components/ReferralShare";
+import ReferralCornerTab from "@/components/ReferralCornerTab";
 import BlogPosts from "@/components/BlogPosts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trophy, ChevronDown } from "lucide-react";
@@ -800,11 +800,9 @@ export default function NewDashboard() {
         </TabsContent>
       </Tabs>
 
-      {/* Refer Friends Section - Outside of tabs */}
+      {/* Floating Corner Tab for Referrals */}
       {user && userData && (
-        <div className="container mx-auto px-4 py-6">
-          <ReferralShare userId={userData.id} />
-        </div>
+        <ReferralCornerTab userId={userData.id} />
       )}
 
       {/* SEO Content Section */}
