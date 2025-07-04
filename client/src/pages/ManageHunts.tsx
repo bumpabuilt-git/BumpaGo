@@ -490,12 +490,22 @@ export default function ManageHunts() {
                 <div className="space-y-2 text-xs text-gray-500">
                   {hunt.startDate && (
                     <div>
-                      <span className="font-medium">Start:</span> {new Date(hunt.startDate).toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
+                      <span className="font-medium">Start:</span> {new Date(hunt.startDate).toLocaleDateString('en-US', { 
+                        timeZone: 'America/New_York',
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                      })}
                     </div>
                   )}
                   {hunt.endDate && (
                     <div>
-                      <span className="font-medium">End:</span> {new Date(hunt.endDate).toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
+                      <span className="font-medium">End:</span> {new Date(hunt.endDate).toLocaleDateString('en-US', { 
+                        timeZone: 'America/New_York',
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                      })} at 11:59 PM ET
                     </div>
                   )}
                   {!hunt.startDate && !hunt.endDate && (
@@ -504,7 +514,12 @@ export default function ManageHunts() {
                     </div>
                   )}
                   <div>
-                    <span className="font-medium">Created:</span> {new Date(hunt.createdAt).toLocaleDateString('en-US', { timeZone: 'America/New_York' })}
+                    <span className="font-medium">Created:</span> {new Date(hunt.createdAt).toLocaleDateString('en-US', { 
+                      timeZone: 'America/New_York',
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric'
+                    })}
                   </div>
                   <div>
                     <span className="font-medium">Grand Prize:</span> 

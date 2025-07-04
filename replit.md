@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Fixed admin collections page timezone display for collection card start/end dates
+  - Updated ManageHunts.tsx collection cards to use proper Eastern Time formatting for start and end dates
+  - Enhanced date display to include "at 11:59 PM ET" for end dates to clarify exact collection end time
+  - Improved date formatting to show month abbreviations (e.g., "Jul 31, 2025" instead of "7/31/2025")
+  - Applied consistent timezone logic across all date displays in collection cards (start, end, created dates)
+  - Fixed leaderboard sorting issue where user profiles not in top 10 were displayed in random order
+  - User profiles below top 10 now properly sorted by actual ranking (11th, 12th, 13th, etc.)
 - July 4, 2025: Enhanced blog posts with high-quality Shopify API featured images
   - Added getBlogPosts method to Shopify service to fetch blog articles directly from Shopify store
   - Updated fetchBlogPosts function to prioritize Shopify API over RSS feeds for better image quality
