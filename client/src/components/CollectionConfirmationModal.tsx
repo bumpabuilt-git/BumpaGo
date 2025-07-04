@@ -508,13 +508,16 @@ export default function CollectionConfirmationModal({
     
     // Check if hunt has started (if startDate exists)
     if (itemHunt.startDate) {
-      const startDate = new Date(itemHunt.startDate);
+      // Parse start date the same way as ManageHunts to avoid timezone issues
+      const dateStr = typeof itemHunt.startDate === 'string' && itemHunt.startDate.includes('T') ? itemHunt.startDate.split('T')[0] : itemHunt.startDate;
+      const [year, month, day] = String(dateStr).split('-');
+      const startDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+      
       if (now < startDate) {
         return {
           isValid: false,
           message: "Collection Not Started",
           description: `This collection begins on ${startDate.toLocaleDateString('en-US', { 
-            timeZone: 'America/New_York',
             month: 'long', 
             day: 'numeric', 
             year: 'numeric' 
