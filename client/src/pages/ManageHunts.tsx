@@ -490,22 +490,28 @@ export default function ManageHunts() {
                 <div className="space-y-2 text-xs text-gray-500">
                   {hunt.startDate && (
                     <div>
-                      <span className="font-medium">Start:</span> {new Date(hunt.startDate).toLocaleDateString('en-US', { 
-                        timeZone: 'America/New_York',
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric'
-                      })}
+                      <span className="font-medium">Start:</span> {(() => {
+                        const dateStr = hunt.startDate.includes('T') ? hunt.startDate.split('T')[0] : hunt.startDate;
+                        const [year, month, day] = dateStr.split('-');
+                        return new Date(parseInt(year), parseInt(month) - 1, parseInt(day)).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric'
+                        });
+                      })()}
                     </div>
                   )}
                   {hunt.endDate && (
                     <div>
-                      <span className="font-medium">End:</span> {new Date(hunt.endDate).toLocaleDateString('en-US', { 
-                        timeZone: 'America/New_York',
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric'
-                      })} at 11:59 PM ET
+                      <span className="font-medium">End:</span> {(() => {
+                        const dateStr = hunt.endDate.includes('T') ? hunt.endDate.split('T')[0] : hunt.endDate;
+                        const [year, month, day] = dateStr.split('-');
+                        return new Date(parseInt(year), parseInt(month) - 1, parseInt(day)).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric'
+                        });
+                      })()} at 11:59 PM ET
                     </div>
                   )}
                   {!hunt.startDate && !hunt.endDate && (
