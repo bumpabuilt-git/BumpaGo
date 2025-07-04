@@ -125,6 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Completed dynamic menu links system for hamburger menu with admin control
+  - Removed hardcoded "Visit the Store" menu option from hamburger menu
+  - Added public API endpoint `/api/menu-links` for all logged-in users to access active menu links
+  - Menu links now appear dynamically in hamburger menu based on admin configuration
+  - Only active menu links display to users, opening in new browser windows when clicked
+  - Complete admin control over all external menu links through manage menu links interface
 - July 2, 2025: Successfully implemented streamlined two-dropdown collection moderation system with searchable interface
   - Fixed critical dropdown interaction bug by replacing non-functional Radix UI Select components with working HTML select elements
   - Implemented real-time searchable dropdown that shows filtered user-profile combinations as users type

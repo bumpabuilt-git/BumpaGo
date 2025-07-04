@@ -83,10 +83,6 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => window.open('https://bumpabuilt.com/', '_blank')}>
-                      <ExternalLink className="mr-2 h-4 w-4" />
-                      Visit the Store
-                    </DropdownMenuItem>
                     {/* Dynamic menu links from admin */}
                     {menuLinks
                       .filter(link => link.isActive)
