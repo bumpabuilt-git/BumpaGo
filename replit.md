@@ -125,6 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 4, 2025: Fixed QR scanner mobile compatibility by implementing square aspect ratio container
+  - Changed scanner container from fixed height (h-64) to aspect-square class for consistent square field of view across all devices
+  - Added minHeight (300px) and maxHeight (400px) constraints for optimal visibility on mobile and desktop
+  - Updated qrbox function to use 85% of container size for better scanning area calculation
+  - Resolves wide/short field of view issues on mobile devices that made QR code scanning difficult
+  - QR scanner now provides consistent square scanning experience on iPhones, Android phones, and desktop webcams
 - July 4, 2025: Converted refer friends section to floating corner tab modal with book corner design
   - Created ReferralCornerTab component with triangular book corner fold effect using CSS borders
   - Added "TELL FRIENDS WIN MORE" text along diagonal fold matching reference design

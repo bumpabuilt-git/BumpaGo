@@ -72,9 +72,9 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         {
           fps: 10,
           qrbox: function(viewfinderWidth, viewfinderHeight) {
-            // Make scanning area square and larger
-            const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-            const qrboxSize = Math.floor(minEdge * 0.8); // 80% of the smaller dimension
+            // Since container is now square, use consistent sizing
+            const size = Math.min(viewfinderWidth, viewfinderHeight);
+            const qrboxSize = Math.floor(size * 0.85); // 85% of the container size
             return {
               width: qrboxSize,
               height: qrboxSize
@@ -310,7 +310,8 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
             <div className="relative w-full max-w-sm mx-auto border rounded-lg overflow-hidden">
               <div
                 id={scannerElementId}
-                className="w-full h-64"
+                className="w-full aspect-square"
+                style={{ minHeight: '300px', maxHeight: '400px' }}
               />
               
               {/* Loading overlay */}
