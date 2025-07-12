@@ -361,13 +361,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       console.log("Attempting to send password reset email to:", resetEmail.trim());
       
       // Use our custom server-side endpoint that uses Microsoft 365 SMTP
-      await apiRequest('/api/password-reset', {
-        method: 'POST',
-        body: JSON.stringify({ email: resetEmail.trim() }),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      await apiRequest('POST', '/api/password-reset', { email: resetEmail.trim() });
       
       console.log("Password reset email sent successfully via Microsoft 365 SMTP");
       setResetEmailSent(true);
