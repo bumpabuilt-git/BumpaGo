@@ -327,24 +327,54 @@ export default function NewDashboard() {
     
     console.log("Processing QR code from URL:", qrCode);
     
-    // Find the item that matches this QR code
-    const foundItem = items.find((item: any) => item.qrCode === qrCode);
+    // Use API lookup to find item across all hunts instead of filtering by current hunt
+    const processQRCodeFromURL = async () => {
+      try {
+        const response = await fetch(`/api/items/by-qr/${encodeURIComponent(qrCode)}`);
+        
+        if (!response.ok) {
+          if (response.status === 404) {
+            console.log("No item found for QR code:", qrCode);
+            toast({
+              title: "Item Not Found",
+              description: "This QR code doesn't match any items in any collection.",
+              variant: "destructive",
+            });
+            return;
+          }
+          throw new Error(`Server error: ${response.status}`);
+        }
+
+        const foundItem = await response.json();
+        console.log("Found item from QR lookup:", foundItem);
+        
+        // Find the location for this item
+        const foundLocation = locations.find((location: any) => location.locationId === foundItem.locationId);
+        
+        if (foundLocation) {
+          setSelectedItem(foundItem);
+          setSelectedLocation(foundLocation);
+          setFromQRScan(true);
+          setIsModalOpen(true);
+        } else {
+          console.error("No location found for locationId:", foundItem.locationId);
+          toast({
+            title: "Error",
+            description: "Location data not found for this item.",
+            variant: "destructive",
+          });
+        }
+      } catch (error) {
+        console.error("Error processing QR code:", error);
+        toast({
+          title: "Error",
+          description: "Failed to process QR code. Please try again.",
+          variant: "destructive",
+        });
+      }
+    };
     
-    if (foundItem) {
-      // Find the location for this item
-      const foundLocation = locations.find((location: any) => location.locationId === foundItem.locationId);
-      setSelectedItem(foundItem);
-      setSelectedLocation(foundLocation);
-      setFromQRScan(true);
-      setIsModalOpen(true);
-    } else {
-      console.log("No item found for QR code:", qrCode);
-      toast({
-        title: "Item Not Found",
-        description: "The QR code doesn't match any available items.",
-        variant: "destructive",
-      });
-    }
+    processQRCodeFromURL();
   }, [items, locations, isModalOpen, toast, location]);
 
   // Find the default hunt (prioritize isDefault, then earliest start date that hasn't passed end date)

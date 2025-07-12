@@ -180,7 +180,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         if (response.status === 404) {
           toast({
             title: "Item Not Found",
-            description: "This QR code doesn't match any items in the current hunt.",
+            description: "This QR code doesn't match any items in any collection.",
             variant: "destructive",
             duration: 5000,
           });

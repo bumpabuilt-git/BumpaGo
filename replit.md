@@ -125,6 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 12, 2025: Fixed QR code scanner to work across all hunts instead of being restricted to current hunt
+  - Modified NewDashboard.tsx QR processing to use API lookup instead of filtering by current hunt items
+  - Updated QRCodeModal error messages to reflect cross-hunt capability
+  - QR codes from any collection can now be scanned regardless of which collection is currently displayed
+  - Backend QR lookup was already working correctly across all hunts - issue was frontend hunt filtering
+  - Fixed minimum QR code validation length from 10 to 3 characters to support shorter test codes
 - July 12, 2025: Added default collection functionality for administrative control
   - Added isDefault field to hunt schema and database structure
   - Enhanced ManageHunts page with default collection toggle in both create and edit forms
