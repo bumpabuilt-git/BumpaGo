@@ -346,18 +346,15 @@ export default function NewDashboard() {
         }
 
         const foundItem = await response.json();
-        console.log("Found item from QR lookup:", foundItem);
         
         // Find the location for this item
         const foundLocation = locations.find((location: any) => location.locationId === foundItem.locationId);
         
         if (foundLocation) {
-          console.log("Setting modal data - Item:", foundItem.name, "Location:", foundLocation.name);
           setSelectedItem(foundItem);
           setSelectedLocation(foundLocation);
           setFromQRScan(true);
           setIsModalOpen(true);
-          console.log("Modal should now be open - isModalOpen set to true");
         } else {
           console.error("No location found for locationId:", foundItem.locationId);
           toast({

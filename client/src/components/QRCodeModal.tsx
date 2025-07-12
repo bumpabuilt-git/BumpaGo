@@ -136,23 +136,13 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
 
   // Process QR code result
   const processQRCode = async (code: string) => {
-    console.log("=== QR CODE SCANNING DEBUG ===");
-    console.log("Raw scanned code:", code);
-    console.log("Code type:", typeof code);
-    console.log("Code length:", code?.length);
-    
     if (!code || !code.trim()) {
-      console.log("Empty QR code, ignoring");
       return;
     }
 
     // Only process codes that look like valid QR codes (contain actual content)
     const trimmedCode = code.trim();
-    console.log("Trimmed code:", trimmedCode);
-    console.log("Trimmed code length:", trimmedCode.length);
-    
     if (trimmedCode.length < 3) {
-      console.log("QR code too short, ignoring:", trimmedCode);
       return;
     }
 
@@ -161,19 +151,10 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
                          trimmedCode.match(/^[A-Z0-9]{3,}$/i) ||
                          trimmedCode.startsWith('http');
     
-    console.log("Format validation:", {
-      includesCollect: trimmedCode.includes('/collect/'),
-      matchesPattern: !!trimmedCode.match(/^[A-Z0-9]{3,}$/i),
-      startsWithHttp: trimmedCode.startsWith('http'),
-      isValidFormat: isValidFormat
-    });
-    
     if (!isValidFormat) {
-      console.log("Invalid QR code format, ignoring:", trimmedCode);
       return;
     }
 
-    console.log("Valid QR code detected, processing...");
     setIsSearching(true);
     
     try {

@@ -131,6 +131,9 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
   - QR codes from any collection can now be scanned regardless of which collection is currently displayed
   - Backend QR lookup was already working correctly across all hunts - issue was frontend hunt filtering
   - Fixed minimum QR code validation length from 10 to 3 characters to support shorter test codes
+  - **RESOLVED**: Fixed QR code extraction logic to properly handle URL parameter format (`?qr=QRGWGCCQNV0T`)
+  - Added URL parameter extraction for QR codes in format `https://domain.com/?qr=CODE`
+  - QR code scanner now successfully works across all hunts when scanning in-app
 - July 12, 2025: Added default collection functionality for administrative control
   - Added isDefault field to hunt schema and database structure
   - Enhanced ManageHunts page with default collection toggle in both create and edit forms
