@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X, Search, User, Plus, Clock, HelpCircle, MapPin } from "lucide-react";
+import { X, Search, User, Plus, Clock, HelpCircle, MapPin, Mail, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -11,7 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQRCode } from "@/contexts/QRCodeContext";
 import { Location, Item, Profile, Collection, Hunt } from "@shared/schema";
 import bumpaBuiltLogo from "@assets/bumpa built toolbox only.png";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import ManageHunters from "@/components/ManageHunters";
 import { getEndOfDayET, isDateInFuture } from "@/lib/dateUtils";
@@ -140,11 +140,14 @@ export default function CollectionConfirmationModal({
   const [collectorError, setCollectorError] = useState("");
   const [showPasswordCreation, setShowPasswordCreation] = useState(false);
   const [showPasswordLogin, setShowPasswordLogin] = useState(false);
+  const [showPasswordReset, setShowPasswordReset] = useState(false);
+  const [showResetSent, setShowResetSent] = useState(false);
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isSendingReset, setIsSendingReset] = useState(false);
   const [zipCode, setZipCode] = useState("");
   const [isSubmittingGuestCollection, setIsSubmittingGuestCollection] = useState(false);
   const { toast } = useToast();
@@ -316,6 +319,42 @@ export default function CollectionConfirmationModal({
       }
     } finally {
       setIsLoggingIn(false);
+    }
+  };
+
+  // Handle password reset
+  const handlePasswordReset = async () => {
+    if (!guestEmail || !validateEmail(guestEmail)) {
+      setPasswordError("Please provide a valid email address");
+      return;
+    }
+
+    setIsSendingReset(true);
+    setPasswordError("");
+
+    try {
+      await sendPasswordResetEmail(auth, guestEmail);
+      
+      toast({
+        title: "Password Reset Sent",
+        description: "Check your email for instructions to reset your password.",
+      });
+
+      // Show success screen
+      setShowResetSent(true);
+      setShowPasswordReset(false);
+      
+    } catch (error: any) {
+      console.error("Error sending password reset:", error);
+      if (error.code === 'auth/user-not-found') {
+        setPasswordError("No account found with this email address.");
+      } else if (error.code === 'auth/invalid-email') {
+        setPasswordError("Please enter a valid email address.");
+      } else {
+        setPasswordError(error.message || "Failed to send reset email. Please try again.");
+      }
+    } finally {
+      setIsSendingReset(false);
     }
   };
 
@@ -1059,10 +1098,117 @@ export default function CollectionConfirmationModal({
                           disabled={isLoggingIn}
                         />
                       </div>
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowPasswordLogin(false);
+                            setShowPasswordReset(true);
+                            setPassword("");
+                            setPasswordError("");
+                          }}
+                          className="text-sm text-[#173075] hover:text-[#122456] underline"
+                          disabled={isLoggingIn}
+                        >
+                          Forgot your password?
+                        </button>
+                      </div>
                     </div>
                     {passwordError && (
                       <p className="text-red-500 text-sm mt-2">{passwordError}</p>
                     )}
+                  </div>
+                )}
+
+                {/* Password reset form */}
+                {!user && fromQRScan && showPasswordReset && (
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
+                    <div className="mb-3">
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">Reset Your Password</h3>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Enter your email address and we'll send you a link to reset your password.
+                      </p>
+                    </div>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">Email Address</label>
+                        <input
+                          type="email"
+                          value={guestEmail}
+                          onChange={handleEmailChange}
+                          placeholder="Enter your email address"
+                          className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                          disabled={isSendingReset}
+                        />
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowPasswordReset(false);
+                            setShowPasswordLogin(true);
+                            setPasswordError("");
+                          }}
+                          className="text-sm text-gray-600 hover:text-gray-800 flex items-center gap-1"
+                          disabled={isSendingReset}
+                        >
+                          <ArrowLeft className="w-4 h-4" />
+                          Back to Login
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handlePasswordReset}
+                          disabled={isSendingReset || !guestEmail || !validateEmail(guestEmail)}
+                          className="bg-[#173075] hover:bg-[#122456] text-white px-4 py-2 rounded-md text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {isSendingReset ? (
+                            <span className="flex items-center gap-2">
+                              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                              Sending...
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-2">
+                              <Mail className="w-4 h-4" />
+                              Send Reset Email
+                            </span>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    {passwordError && (
+                      <p className="text-red-500 text-sm mt-2">{passwordError}</p>
+                    )}
+                  </div>
+                )}
+
+                {/* Password reset sent confirmation */}
+                {!user && fromQRScan && showResetSent && (
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
+                    <div className="text-center mb-3">
+                      <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <Mail className="w-8 h-8 text-green-600" />
+                      </div>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">Check Your Email</h3>
+                      <p className="text-sm text-gray-600 mb-3">
+                        We've sent password reset instructions to <strong>{guestEmail}</strong>
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        Don't see the email? Check your spam folder or try again in a few minutes.
+                      </p>
+                    </div>
+                    <div className="flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowResetSent(false);
+                          setShowPasswordLogin(true);
+                          setPasswordError("");
+                        }}
+                        className="text-sm text-[#173075] hover:text-[#122456] underline"
+                      >
+                        Back to Login
+                      </button>
+                    </div>
                   </div>
                 )}
 
