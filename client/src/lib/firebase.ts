@@ -22,6 +22,12 @@ const isDevelopment = window.location.hostname.includes('replit.dev') ||
 
 console.log(`🔧 Using ${isDevelopment ? 'DEVELOPMENT' : 'PRODUCTION'} Firebase project (${isDevelopment ? import.meta.env.VITE_FIREBASE_PROJECT_ID_DEV : import.meta.env.VITE_FIREBASE_PROJECT_ID})`);
 
+// Debug environment variables
+console.log('Environment variables debug:');
+console.log('VITE_FIREBASE_PROJECT_ID_DEV:', import.meta.env.VITE_FIREBASE_PROJECT_ID_DEV);
+console.log('VITE_FIREBASE_API_KEY_DEV:', import.meta.env.VITE_FIREBASE_API_KEY_DEV ? 'exists' : 'missing');
+console.log('VITE_FIREBASE_APP_ID_DEV:', import.meta.env.VITE_FIREBASE_APP_ID_DEV ? 'exists' : 'missing');
+
 // Select appropriate Firebase config based on environment
 const firebaseConfig = isDevelopment ? {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY_DEV,
@@ -36,6 +42,8 @@ const firebaseConfig = isDevelopment ? {
   storageBucket: `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebasestorage.app`,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
+
+console.log('Firebase config:', firebaseConfig);
 
 // Initialize app only if it doesn't exist
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
