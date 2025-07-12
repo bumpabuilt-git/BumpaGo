@@ -8,14 +8,13 @@ import {
   sendRewardEmail, 
   sendWelcomeEmail, 
   sendEmailValidationLink, 
-  sendCollectionCompletionEmailWithUserEmail,
-  sendPasswordResetEmail 
+  sendCollectionCompletionEmailWithUserEmail 
 } from "./lib/emailService";
 import * as emailService from "./lib/emailService";
 import { getShopifyService } from "./lib/shopifyService";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb } from "./lib/firestore";
-import { getAuth } from "firebase-admin/auth";
+import * as admin from "firebase-admin";
 import { requireAdmin } from "./adminAuth";
 
 // Rate limiting for user creation (in-memory cache)
@@ -990,80 +989,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(updatedUser);
     } catch (error) {
       console.error("Password reset completion error:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Test email endpoint to verify email delivery
-  app.post("/api/test-email", async (req, res) => {
-    try {
-      console.log("=== TEST EMAIL ENDPOINT HIT ===");
-      const { email, subject, message } = req.body;
-      
-      if (!email) {
-        return res.status(400).json({ message: "Email is required" });
-      }
-      
-      const testSubject = subject || "Test Email from BumpaGo";
-      const testMessage = message || "This is a test email to verify email delivery is working correctly.";
-      
-      const emailContent = `
-        <h2>${testSubject}</h2>
-        <p>${testMessage}</p>
-        <p>If you received this email, your email system is working correctly.</p>
-        <p>Timestamp: ${new Date().toISOString()}</p>
-      `;
-      
-      const result = await sendEmail(email, testSubject, emailContent, testMessage);
-      
-      if (result) {
-        console.log("Test email sent successfully to:", email);
-        return res.json({ message: "Test email sent successfully" });
-      } else {
-        console.error("Failed to send test email");
-        return res.status(500).json({ message: "Failed to send test email" });
-      }
-    } catch (error) {
-      console.error("Test email error:", error);
-      return res.status(500).json({ message: "Test email failed" });
-    }
-  });
-
-  // Password reset request endpoint using Microsoft 365 SMTP
-  app.post("/api/password-reset", async (req, res) => {
-    try {
-      console.log("=== PASSWORD RESET ENDPOINT HIT ===");
-      const { email } = req.body;
-      console.log("Request body:", req.body);
-      
-      if (!email) {
-        console.log("ERROR: No email provided in request");
-        return res.status(400).json({ message: "Email is required" });
-      }
-
-      console.log("Password reset request for email:", email);
-      
-      // Check if user exists in our database
-      const user = await storage.getUserByEmail(email);
-      if (!user) {
-        // Don't reveal if user exists or not for security
-        return res.json({ message: "If an account exists with this email, you will receive a password reset link." });
-      }
-
-      // Use Microsoft 365 SMTP directly since Firebase email delivery is unreliable
-      console.log("Using Microsoft 365 SMTP for reliable email delivery");
-      const resetLink = `${req.protocol}://${req.get('host')}/reset-password?token=${encodeURIComponent(user.firebaseUid)}`;
-      console.log("Reset link generated:", resetLink);
-      
-      console.log("About to call sendPasswordResetEmail function...");
-      const emailResult = await sendPasswordResetEmail(email, resetLink);
-      console.log("sendPasswordResetEmail result:", emailResult);
-      console.log("Password reset email sent successfully via Microsoft 365 SMTP");
-      
-      // Return success response
-      return res.json({ message: "If an account exists with this email, you will receive a password reset link." });
-    } catch (error) {
-      console.error("Password reset error:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

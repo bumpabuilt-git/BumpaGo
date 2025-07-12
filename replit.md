@@ -125,19 +125,6 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
-- July 12, 2025: Fixed admin access control issue by creating proper admin user record in development database
-  - Identified database environment mismatch where admin user existed in production but not development database
-  - Created admin user record in development database (bumpago-dev) with full admin privileges
-  - Resolved "Access Denied" error when trying to access admin tools with adamlrivard@gmail.com account
-  - Admin user now has roles: ['participant', 'admin', 'moderator'] and can access all administrative features
-- July 12, 2025: Successfully restored password reset functionality using Microsoft 365 SMTP integration
-  - Integrated password reset into LoginModal.tsx with complete UI flow including "Forgot Password" and "Reset Email Sent" states
-  - Implemented server-side Microsoft 365 SMTP integration for reliable password reset email delivery
-  - Added comprehensive error handling for authentication and email delivery failures
-  - Password reset now works through existing Microsoft 365 email infrastructure used by admin system
-  - Created custom reset links using Firebase user tokens for secure password reset process
-  - Server logs confirm successful password reset email delivery via Microsoft 365 SMTP service
-  - System bypasses Firebase email service in favor of proven Microsoft 365 SMTP integration
 - July 12, 2025: Added default collection functionality for administrative control
   - Added isDefault field to hunt schema and database structure
   - Enhanced ManageHunts page with default collection toggle in both create and edit forms
