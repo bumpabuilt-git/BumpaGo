@@ -364,7 +364,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       
       // Skip Firebase and use Microsoft 365 SMTP directly since Firebase email delivery is unreliable
       console.log("Using Microsoft 365 SMTP for reliable email delivery");
-      await apiRequest('POST', '/api/password-reset', { email: resetEmail.trim() });
+      console.log("About to call apiRequest with:", { email: resetEmail.trim() });
+      const response = await apiRequest('POST', '/api/password-reset', { email: resetEmail.trim() });
+      console.log("API response:", response);
       console.log("Password reset email sent successfully via Microsoft 365 SMTP");
       setResetEmailSent(true);
       setAuthStep('reset-sent');
