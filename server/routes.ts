@@ -1012,22 +1012,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json({ message: "If an account exists with this email, you will receive a password reset link." });
       }
 
-      // Generate reset token (using Firebase's built-in token generation)
+      // Use Firebase's sendPasswordResetEmail directly (as it worked before)
       const auth = getAuth();
-      const resetLink = await auth.generatePasswordResetLink(email);
-
-      console.log("Generated reset link:", resetLink);
-
-      // Send password reset email using Microsoft 365 SMTP
-      const emailSent = await sendPasswordResetEmail(email, resetLink);
       
-      if (emailSent) {
-        console.log("Password reset email sent successfully via Microsoft 365 SMTP");
-        res.json({ message: "Password reset email sent successfully" });
-      } else {
-        console.error("Failed to send password reset email");
-        res.status(500).json({ message: "Failed to send password reset email" });
-      }
+      // This will send the email using Firebase's email service, not our SMTP
+      await auth.sendPasswordResetEmail(email);
+      
+      console.log("Password reset email sent successfully via Firebase");
+      
+      // Return success response
+      return res.json({ message: "If an account exists with this email, you will receive a password reset link." });
     } catch (error) {
       console.error("Password reset error:", error);
       res.status(500).json({ message: "Internal server error" });
