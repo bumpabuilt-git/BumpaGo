@@ -626,10 +626,12 @@ export default function CollectionConfirmationModal({
     return collection.profileId === selectedProfileId && collection.itemId === item?.id;
   });
 
-  // Sync selectedProfileId with the prop when it changes
+  // Sync selectedProfileId with the prop only when modal opens or profiles change
   useEffect(() => {
-    setSelectedProfileId(profileId);
-  }, [profileId]);
+    if (isOpen && profileId) {
+      setSelectedProfileId(profileId);
+    }
+  }, [isOpen, profileId, profiles]);
 
   useEffect(() => {
     if (!isOpen) {
