@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 12, 2025: Enhanced password reset functionality to use Microsoft 365 SMTP instead of Firebase's email service
+  - Created server-side password reset endpoint `/api/password-reset` using existing Microsoft 365 SMTP configuration
+  - Added sendPasswordResetEmail function to email service with fallback template support
+  - Modified LoginModal to use server-side endpoint instead of Firebase's built-in sendPasswordResetEmail
+  - Password reset emails now use consistent Microsoft 365 SMTP infrastructure for reliable delivery
+  - Reset emails include proper branding and use the same email template system as other notifications
+  - Enhanced error handling and debugging for password reset flow troubleshooting
 - July 12, 2025: Added default collection functionality for administrative control
   - Added isDefault field to hunt schema and database structure
   - Enhanced ManageHunts page with default collection toggle in both create and edit forms

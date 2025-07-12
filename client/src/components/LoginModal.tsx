@@ -8,8 +8,7 @@ import { Eye, EyeOff, Mail, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useQRCode } from "@/contexts/QRCodeContext";
-import { sendPasswordResetEmail } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { apiRequest } from "@/lib/queryClient";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -361,15 +360,16 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     try {
       console.log("Attempting to send password reset email to:", resetEmail.trim());
       
-      // Configure action code settings for password reset
-      const actionCodeSettings = {
-        url: window.location.origin + '/auth-action',
-        handleCodeInApp: true,
-      };
+      // Use our custom server-side endpoint that uses Microsoft 365 SMTP
+      await apiRequest('/api/password-reset', {
+        method: 'POST',
+        body: JSON.stringify({ email: resetEmail.trim() }),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
       
-      await sendPasswordResetEmail(auth, resetEmail.trim(), actionCodeSettings);
-      
-      console.log("Password reset email sent successfully");
+      console.log("Password reset email sent successfully via Microsoft 365 SMTP");
       setResetEmailSent(true);
       setAuthStep('reset-sent');
       toast({
@@ -378,23 +378,11 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       });
     } catch (error: any) {
       console.error("Password reset error:", error);
-      console.error("Error code:", error.code);
-      console.error("Error message:", error.message);
       
       let errorMessage = "Failed to send reset email. Please try again.";
       
-      if (error.code === "auth/user-not-found") {
-        errorMessage = "No account found with this email address.";
-      } else if (error.code === "auth/invalid-email") {
-        errorMessage = "Please enter a valid email address.";
-      } else if (error.code === "auth/too-many-requests") {
-        errorMessage = "Too many requests. Please wait before trying again.";
-      } else if (error.code === "auth/configuration-not-found") {
-        errorMessage = "Password reset is not configured for this project. Please contact support.";
-      } else if (error.code === "auth/invalid-continue-uri") {
-        errorMessage = "Invalid configuration. Please contact support.";
-      } else {
-        errorMessage = `Error: ${error.message}`;
+      if (error.message) {
+        errorMessage = error.message;
       }
       
       toast({

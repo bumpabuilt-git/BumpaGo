@@ -8,7 +8,8 @@ import {
   sendRewardEmail, 
   sendWelcomeEmail, 
   sendEmailValidationLink, 
-  sendCollectionCompletionEmailWithUserEmail 
+  sendCollectionCompletionEmailWithUserEmail,
+  sendPasswordResetEmail 
 } from "./lib/emailService";
 import * as emailService from "./lib/emailService";
 import { getShopifyService } from "./lib/shopifyService";
@@ -989,6 +990,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(updatedUser);
     } catch (error) {
       console.error("Password reset completion error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Password reset request endpoint using Microsoft 365 SMTP
+  app.post("/api/password-reset", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      console.log("Password reset request for email:", email);
+      
+      // Check if user exists in our database
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        // Don't reveal if user exists or not for security
+        return res.json({ message: "If an account exists with this email, you will receive a password reset link." });
+      }
+
+      // Generate reset token (using Firebase's built-in token generation)
+      const admin = require('firebase-admin');
+      const resetLink = await admin.auth().generatePasswordResetLink(email, {
+        url: `${req.protocol}://${req.get('host')}/auth-action`,
+        handleCodeInApp: true,
+      });
+
+      console.log("Generated reset link:", resetLink);
+
+      // Send password reset email using Microsoft 365 SMTP
+      const emailSent = await sendPasswordResetEmail(email, resetLink);
+      
+      if (emailSent) {
+        console.log("Password reset email sent successfully via Microsoft 365 SMTP");
+        res.json({ message: "Password reset email sent successfully" });
+      } else {
+        console.error("Failed to send password reset email");
+        res.status(500).json({ message: "Failed to send password reset email" });
+      }
+    } catch (error) {
+      console.error("Password reset error:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

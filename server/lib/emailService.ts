@@ -466,3 +466,60 @@ export async function sendCollectionCompletionEmailWithUserEmail(userEmail: stri
     return false;
   }
 }
+
+export async function sendPasswordResetEmail(userEmail: string, resetLink: string): Promise<boolean> {
+  try {
+    console.log("=== SENDING PASSWORD RESET EMAIL ===");
+    console.log("To:", userEmail);
+    console.log("Reset link:", resetLink);
+    
+    const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
+    
+    // Try to get template from Firestore database, fallback to default
+    let emailTemplate;
+    try {
+      emailTemplate = await getEmailTemplate('password-reset');
+    } catch (error) {
+      console.log("No password reset template found, using default");
+      emailTemplate = {
+        content: `
+          <h2>Reset Your Password</h2>
+          <p>We received a request to reset your password for your BumpaGo account.</p>
+          <p>Click the button below to reset your password:</p>
+          <div style="text-align: center; margin: 24px 0;">
+            <a href="${resetLink}" style="background-color: #173075; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600;">Reset Password</a>
+          </div>
+          <p>If you didn't request this password reset, you can safely ignore this email.</p>
+          <p>This link will expire in 1 hour for security purposes.</p>
+        `,
+        title: "Reset Your BumpaGo Password",
+        preheader: "Reset your password to continue collecting"
+      };
+    }
+    
+    // Replace placeholders in template content
+    const contentWithReplacements = emailTemplate.content
+      .replace(/\{\{resetLink\}\}/g, resetLink);
+    
+    emailTemplate.content = contentWithReplacements;
+    
+    const formattedEmail = formatEmailContent({
+      ...emailTemplate,
+      recipientEmail: userEmail
+    });
+    const subject = emailTemplate.title || "Reset Your BumpaGo Password";
+    
+    console.log("Email subject:", subject);
+    console.log("About to send email...");
+    
+    const result = await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
+    
+    console.log("Email send result:", result);
+    console.log("=== PASSWORD RESET EMAIL SEND COMPLETE ===");
+    
+    return result;
+  } catch (error) {
+    console.error('Password reset email error:', error);
+    return false;
+  }
+}
