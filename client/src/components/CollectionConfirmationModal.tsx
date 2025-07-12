@@ -544,6 +544,8 @@ export default function CollectionConfirmationModal({
     if (!itemHunt) return { isValid: true, message: "" };
     
     const now = new Date();
+    console.log("Hunt date validation - Hunt:", itemHunt.name, "Start:", itemHunt.startDate, "End:", itemHunt.endDate);
+    console.log("Hunt date validation - Current time:", now);
     
     // Check if hunt has started (if startDate exists)
     if (itemHunt.startDate) {
@@ -568,8 +570,12 @@ export default function CollectionConfirmationModal({
     // Check if hunt has ended (if endDate exists)
     if (itemHunt.endDate) {
       // Use the 11:59 PM ET logic from dateUtils
-      if (!isDateInFuture(itemHunt.endDate)) {
-        const endDate = getEndOfDayET(itemHunt.endDate);
+      const dateInFuture = isDateInFuture(itemHunt.endDate);
+      const endDate = getEndOfDayET(itemHunt.endDate);
+      console.log("Hunt date validation - End date check:", itemHunt.endDate, "Date in future:", dateInFuture, "End date ET:", endDate);
+      
+      if (!dateInFuture) {
+        console.log("Hunt date validation - Collection ended, returning error");
         return {
           isValid: false,
           message: "Collection Ended",
