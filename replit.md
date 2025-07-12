@@ -125,6 +125,14 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 12, 2025: Added default collection functionality for administrative control
+  - Added isDefault field to hunt schema and database structure
+  - Enhanced ManageHunts page with default collection toggle in both create and edit forms
+  - Implemented backend logic to ensure only one collection can be marked as default at a time
+  - Updated dashboard default hunt selection to prioritize collections marked as default
+  - Added visual indicator in admin collection cards showing default status
+  - Collection admins can now control which collection displays to all users by default
+  - System automatically clears default status from other collections when setting a new default
 - July 4, 2025: Implemented comprehensive email address change functionality for users
   - Added secure email update process requiring current password verification for security
   - Integrated Firebase Auth email updates with database synchronization

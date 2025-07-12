@@ -1003,6 +1003,7 @@ export class FirestoreStorage implements IStorage {
         showNameOnBanner: data.showNameOnBanner,
         hasGrandPrize: data.hasGrandPrize ?? true, // Default to true for existing hunts
         grandPrizeDescription: data.grandPrizeDescription || null,
+        isDefault: data.isDefault ?? false, // Default to false for existing hunts
         createdAt: data.lastUpdated || data.createdAt || new Date(),
         firestoreDocId: doc.id,
       };
@@ -1047,6 +1048,12 @@ export class FirestoreStorage implements IStorage {
 
   async createHunt(huntData: InsertHunt): Promise<Hunt> {
     const id = Date.now();
+    
+    // If this hunt is being set as default, remove default status from all other hunts
+    if (huntData.isDefault) {
+      await this.clearDefaultHunts();
+    }
+    
     const hunt: Hunt = {
       id,
       name: huntData.name,
@@ -1059,6 +1066,7 @@ export class FirestoreStorage implements IStorage {
       showNameOnBanner: huntData.showNameOnBanner ?? true,
       hasGrandPrize: huntData.hasGrandPrize ?? true,
       grandPrizeDescription: huntData.grandPrizeDescription || null,
+      isDefault: huntData.isDefault ?? false,
       createdAt: new Date(),
     };
 
@@ -1066,9 +1074,30 @@ export class FirestoreStorage implements IStorage {
     return hunt;
   }
 
+  async clearDefaultHunts(): Promise<void> {
+    console.log("Firestore: Clearing default status from all hunts");
+    const snapshot = await collections.hunts.get();
+    const batch = adminDb.batch();
+    
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      if (data.isDefault) {
+        batch.update(doc.ref, { isDefault: false });
+      }
+    });
+    
+    await batch.commit();
+    console.log("Firestore: Default status cleared from all hunts");
+  }
+
   async updateHunt(id: number, updates: Partial<Hunt>): Promise<Hunt> {
     console.log("Firestore: Updating hunt with ID:", id);
     console.log("Firestore: Update data:", updates);
+    
+    // If this hunt is being set as default, remove default status from all other hunts
+    if (updates.isDefault) {
+      await this.clearDefaultHunts();
+    }
     
     // Find the hunt by its display ID to get the actual Firestore document ID
     const snapshot = await collections.hunts.get();
@@ -1127,6 +1156,9 @@ export class FirestoreStorage implements IStorage {
       bannerImageUrl: data?.bannerImageUrl || null,
       bannerImagePath: data?.bannerImagePath || null,
       showNameOnBanner: data?.showNameOnBanner,
+      hasGrandPrize: data?.hasGrandPrize ?? true,
+      grandPrizeDescription: data?.grandPrizeDescription || null,
+      isDefault: data?.isDefault ?? false,
       createdAt: data?.lastUpdated || data?.createdAt || new Date(),
     } as Hunt;
   }

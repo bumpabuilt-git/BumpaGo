@@ -31,6 +31,7 @@ interface Hunt {
   showNameOnBanner: boolean;
   hasGrandPrize: boolean;
   grandPrizeDescription: string | null;
+  isDefault: boolean;
   createdAt: Date;
 }
 
@@ -45,6 +46,7 @@ interface HuntFormData {
   showNameOnBanner: boolean;
   hasGrandPrize: boolean;
   grandPrizeDescription?: string;
+  isDefault: boolean;
 }
 
 const huntFormSchema = z.object({
@@ -56,6 +58,7 @@ const huntFormSchema = z.object({
   showNameOnBanner: z.boolean(),
   hasGrandPrize: z.boolean(),
   grandPrizeDescription: z.string().optional(),
+  isDefault: z.boolean(),
 }).refine((data) => {
   if (data.hasGrandPrize && (!data.grandPrizeDescription || data.grandPrizeDescription.trim() === "")) {
     return false;
@@ -88,6 +91,7 @@ export default function ManageHunts() {
       showNameOnBanner: true,
       hasGrandPrize: true,
       grandPrizeDescription: "",
+      isDefault: false,
     },
   });
 
@@ -101,6 +105,7 @@ export default function ManageHunts() {
       showNameOnBanner: true,
       hasGrandPrize: true,
       grandPrizeDescription: "",
+      isDefault: false,
     });
     setBannerImageUrl(null);
     setBannerImagePath(null);
@@ -189,6 +194,7 @@ export default function ManageHunts() {
       showNameOnBanner: hunt.showNameOnBanner ?? true,
       hasGrandPrize: hunt.hasGrandPrize ?? true,
       grandPrizeDescription: hunt.grandPrizeDescription ?? "",
+      isDefault: hunt.isDefault ?? false,
     });
     setShowEditDialog(true);
   };
@@ -407,6 +413,27 @@ export default function ManageHunts() {
                     />
                   )}
 
+                  <FormField
+                    control={form.control}
+                    name="isDefault"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">Default Collection</FormLabel>
+                          <div className="text-sm text-muted-foreground">
+                            Set this as the default collection shown to all users
+                          </div>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
                   <div className="flex justify-end gap-2">
                     <Button
                       type="button"
@@ -555,6 +582,12 @@ export default function ManageHunts() {
                       "{hunt.grandPrizeDescription}"
                     </div>
                   )}
+                  <div>
+                    <span className="font-medium">Default Collection:</span> 
+                    <span className={hunt.isDefault ? "text-blue-600 font-medium" : "text-gray-400"}>
+                      {hunt.isDefault ? " Yes" : " No"}
+                    </span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -763,6 +796,27 @@ export default function ManageHunts() {
                     )}
                   />
                 )}
+
+                <FormField
+                  control={form.control}
+                  name="isDefault"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">Default Collection</FormLabel>
+                        <div className="text-sm text-muted-foreground">
+                          Set this as the default collection shown to all users
+                        </div>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
 
                 <div className="flex justify-end gap-2">
                   <Button

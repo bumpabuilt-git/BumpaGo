@@ -347,10 +347,18 @@ export default function NewDashboard() {
     }
   }, [items, locations, isModalOpen, toast, location]);
 
-  // Find the default hunt (earliest start date that hasn't passed end date)
+  // Find the default hunt (prioritize isDefault, then earliest start date that hasn't passed end date)
   const getDefaultHunt = () => {
     if (!hunts || !Array.isArray(hunts)) return null;
     
+    // First check if there's a hunt marked as default
+    const defaultHunt = hunts.find((hunt: any) => hunt.isDefault);
+    if (defaultHunt) {
+      console.log("Using default hunt:", defaultHunt.name);
+      return defaultHunt;
+    }
+    
+    // Fall back to previous logic - find active hunts
     const now = new Date();
     const activeHunts = hunts.filter((hunt: any) => {
       // If hunt has no end date, it's an ongoing collection
