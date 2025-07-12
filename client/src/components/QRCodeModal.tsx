@@ -150,7 +150,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
 
     // Check if it's a valid QR code format (URL or direct code)
     const isValidFormat = trimmedCode.includes('/collect/') || 
-                         trimmedCode.match(/^[A-Z0-9]{10,}$/i) ||
+                         trimmedCode.match(/^[A-Z0-9]{3,}$/i) ||
                          trimmedCode.startsWith('http');
     
     if (!isValidFormat) {
