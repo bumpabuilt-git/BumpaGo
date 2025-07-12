@@ -9,6 +9,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useQRCode } from "@/contexts/QRCodeContext";
 import { apiRequest } from "@/lib/queryClient";
+import { sendPasswordResetEmail } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -360,23 +362,27 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     try {
       console.log("Attempting to send password reset email to:", resetEmail.trim());
       
-      // Use our custom server-side endpoint that uses Microsoft 365 SMTP
-      await apiRequest('POST', '/api/password-reset', { email: resetEmail.trim() });
+      // Use Firebase's client-side sendPasswordResetEmail (same as the old ForgotPassword page)
+      await sendPasswordResetEmail(auth, resetEmail.trim());
       
-      console.log("Password reset email sent successfully via Microsoft 365 SMTP");
+      console.log("Password reset email sent successfully via Firebase");
       setResetEmailSent(true);
       setAuthStep('reset-sent');
       toast({
         title: "Reset Email Sent",
-        description: "Check your email for password reset instructions. If you don't see it, check your spam folder.",
+        description: "Check your email for password reset instructions.",
       });
     } catch (error: any) {
       console.error("Password reset error:", error);
       
       let errorMessage = "Failed to send reset email. Please try again.";
       
-      if (error.message) {
-        errorMessage = error.message;
+      if (error.code === "auth/user-not-found") {
+        errorMessage = "No account found with this email address.";
+      } else if (error.code === "auth/invalid-email") {
+        errorMessage = "Please enter a valid email address.";
+      } else if (error.code === "auth/too-many-requests") {
+        errorMessage = "Too many requests. Please wait before trying again.";
       }
       
       toast({
