@@ -363,9 +363,16 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       console.log("Attempting to send password reset email to:", resetEmail.trim());
       console.log("Firebase Auth domain:", auth.config.authDomain);
       console.log("Firebase Project ID:", auth.config.projectId);
+      console.log("Firebase App Name:", auth.app.name);
+      console.log("Firebase App Options:", auth.app.options);
       
-      // Use Firebase's client-side sendPasswordResetEmail (same as the old ForgotPassword page)
-      await sendPasswordResetEmail(auth, resetEmail.trim());
+      // Use Firebase's client-side sendPasswordResetEmail with custom action URL
+      const actionCodeSettings = {
+        url: window.location.origin, // Use the current domain
+        handleCodeInApp: false,
+      };
+      
+      await sendPasswordResetEmail(auth, resetEmail.trim(), actionCodeSettings);
       
       console.log("Password reset email sent successfully via Firebase");
       console.log("Email should be sent from Firebase Auth service to:", resetEmail.trim());
