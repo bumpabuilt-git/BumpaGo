@@ -359,16 +359,28 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
     setLoading(true);
     try {
-      await sendPasswordResetEmail(auth, resetEmail.trim());
+      console.log("Attempting to send password reset email to:", resetEmail.trim());
       
+      // Configure action code settings for password reset
+      const actionCodeSettings = {
+        url: window.location.origin + '/auth-action',
+        handleCodeInApp: true,
+      };
+      
+      await sendPasswordResetEmail(auth, resetEmail.trim(), actionCodeSettings);
+      
+      console.log("Password reset email sent successfully");
       setResetEmailSent(true);
       setAuthStep('reset-sent');
       toast({
         title: "Reset Email Sent",
-        description: "Check your email for password reset instructions.",
+        description: "Check your email for password reset instructions. If you don't see it, check your spam folder.",
       });
     } catch (error: any) {
       console.error("Password reset error:", error);
+      console.error("Error code:", error.code);
+      console.error("Error message:", error.message);
+      
       let errorMessage = "Failed to send reset email. Please try again.";
       
       if (error.code === "auth/user-not-found") {
@@ -377,6 +389,12 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         errorMessage = "Please enter a valid email address.";
       } else if (error.code === "auth/too-many-requests") {
         errorMessage = "Too many requests. Please wait before trying again.";
+      } else if (error.code === "auth/configuration-not-found") {
+        errorMessage = "Password reset is not configured for this project. Please contact support.";
+      } else if (error.code === "auth/invalid-continue-uri") {
+        errorMessage = "Invalid configuration. Please contact support.";
+      } else {
+        errorMessage = `Error: ${error.message}`;
       }
       
       toast({
