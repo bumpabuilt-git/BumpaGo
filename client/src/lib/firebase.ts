@@ -15,11 +15,10 @@ import {
 import { getFirestore, Firestore } from "firebase/firestore";
 import { getStorage, FirebaseStorage } from "firebase/storage";
 
-// Environment detection - temporarily forcing production Firebase for email testing
-const isDevelopment = false; // Temporarily use production Firebase for email testing
-// const isDevelopment = window.location.hostname.includes('replit.dev') || 
-//                      window.location.hostname.includes('replit.co') ||
-//                      window.location.hostname.includes('localhost');
+// Environment detection - use development Firebase for development environment
+const isDevelopment = window.location.hostname.includes('replit.dev') || 
+                     window.location.hostname.includes('replit.co') ||
+                     window.location.hostname.includes('localhost');
 
 console.log(`🔧 Using ${isDevelopment ? 'DEVELOPMENT' : 'PRODUCTION'} Firebase project (${isDevelopment ? import.meta.env.VITE_FIREBASE_PROJECT_ID_DEV : import.meta.env.VITE_FIREBASE_PROJECT_ID})`);
 
