@@ -994,6 +994,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test email endpoint to verify email delivery
+  app.post("/api/test-email", async (req, res) => {
+    try {
+      console.log("=== TEST EMAIL ENDPOINT HIT ===");
+      const { email, subject, message } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+      
+      const testSubject = subject || "Test Email from BumpaGo";
+      const testMessage = message || "This is a test email to verify email delivery is working correctly.";
+      
+      const emailContent = `
+        <h2>${testSubject}</h2>
+        <p>${testMessage}</p>
+        <p>If you received this email, your email system is working correctly.</p>
+        <p>Timestamp: ${new Date().toISOString()}</p>
+      `;
+      
+      const result = await sendEmail(email, testSubject, emailContent, testMessage);
+      
+      if (result) {
+        console.log("Test email sent successfully to:", email);
+        return res.json({ message: "Test email sent successfully" });
+      } else {
+        console.error("Failed to send test email");
+        return res.status(500).json({ message: "Failed to send test email" });
+      }
+    } catch (error) {
+      console.error("Test email error:", error);
+      return res.status(500).json({ message: "Test email failed" });
+    }
+  });
+
   // Password reset request endpoint using Microsoft 365 SMTP
   app.post("/api/password-reset", async (req, res) => {
     try {
