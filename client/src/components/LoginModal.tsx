@@ -361,21 +361,23 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setLoading(true);
     try {
       console.log("Attempting to send password reset email to:", resetEmail.trim());
-      console.log("Firebase Auth domain:", auth.config.authDomain);
-      console.log("Firebase Project ID:", auth.config.projectId);
-      console.log("Firebase App Name:", auth.app.name);
-      console.log("Firebase App Options:", auth.app.options);
       
-      // Use Firebase's client-side sendPasswordResetEmail with custom action URL
-      const actionCodeSettings = {
-        url: window.location.origin, // Use the current domain
-        handleCodeInApp: false,
-      };
-      
-      await sendPasswordResetEmail(auth, resetEmail.trim(), actionCodeSettings);
-      
-      console.log("Password reset email sent successfully via Firebase");
-      console.log("Email should be sent from Firebase Auth service to:", resetEmail.trim());
+      // First try Firebase's client-side method
+      try {
+        const actionCodeSettings = {
+          url: window.location.origin,
+          handleCodeInApp: false,
+        };
+        
+        await sendPasswordResetEmail(auth, resetEmail.trim(), actionCodeSettings);
+        console.log("Password reset email sent successfully via Firebase");
+      } catch (firebaseError) {
+        console.warn("Firebase password reset failed, trying Microsoft 365 SMTP fallback:", firebaseError);
+        
+        // Fallback to Microsoft 365 SMTP
+        await apiRequest('POST', '/api/password-reset', { email: resetEmail.trim() });
+        console.log("Password reset email sent successfully via Microsoft 365 SMTP fallback");
+      }
       setResetEmailSent(true);
       setAuthStep('reset-sent');
       toast({

@@ -1,0 +1,28 @@
+Console.js:61 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ chunk-ES7V5WSO.js?v=ab63b6bf:339
+commitHookEffectListMount @ chunk-WERSD76P.js?v=ab63b6bf:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=ab63b6bf:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=ab63b6bf:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=ab63b6bf:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=ab63b6bf:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=ab63b6bf:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=ab63b6bf:19447
+commitRootImpl @ chunk-WERSD76P.js?v=ab63b6bf:19416
+commitRoot @ chunk-WERSD76P.js?v=ab63b6bf:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=ab63b6bf:18895
+flushSyncCallbacks @ chunk-WERSD76P.js?v=ab63b6bf:9119
+(anonymous) @ chunk-WERSD76P.js?v=ab63b6bf:18627Understand this warning
+Console.js:61 Attempting to send password reset email to: adam@bumpabuilt.com
+Console.js:61 Firebase Auth domain: bumpago-dev.firebaseapp.com
+Console.js:61 Firebase Project ID: undefined
+Console.js:61 Firebase App Name: [DEFAULT]
+Console.js:61 Firebase App Options: {apiKey: 'AIzaSyBHi_WqGKQ35j52kUeJXN8r3qHr54VL8J4', authDomain: 'bumpago-dev.firebaseapp.com', projectId: 'bumpago-dev', storageBucket: 'bumpago-dev.firebasestorage.app', appId: '1:802484405031:web:b413713e9496347680df02'}
+Console.js:61 Password reset email sent successfully via Firebase
+Console.js:61 Email should be sent from Firebase Auth service to: adam@bumpabuilt.com
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
