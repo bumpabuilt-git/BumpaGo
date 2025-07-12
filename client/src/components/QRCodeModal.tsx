@@ -173,6 +173,16 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         }
       }
       
+      // Check if it's a URL with ?qr= parameter
+      if (qrCode.includes('?qr=')) {
+        const urlParams = new URLSearchParams(qrCode.split('?')[1]);
+        const qrParam = urlParams.get('qr');
+        if (qrParam) {
+          qrCode = qrParam;
+          console.log("Extracted QR code from URL parameter:", qrCode, "from:", code);
+        }
+      }
+      
       console.log("Processing QR code:", qrCode);
       const response = await fetch(`/api/items/by-qr/${encodeURIComponent(qrCode)}`);
       
