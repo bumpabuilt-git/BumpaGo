@@ -15,7 +15,7 @@ import * as emailService from "./lib/emailService";
 import { getShopifyService } from "./lib/shopifyService";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb } from "./lib/firestore";
-import * as admin from "firebase-admin";
+import { getAuth } from "firebase-admin/auth";
 import { requireAdmin } from "./adminAuth";
 
 // Rate limiting for user creation (in-memory cache)
@@ -1013,7 +1013,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Generate reset token (using Firebase's built-in token generation)
-      const resetLink = await admin.auth().generatePasswordResetLink(email, {
+      const auth = getAuth();
+      const resetLink = await auth.generatePasswordResetLink(email, {
         url: `${req.protocol}://${req.get('host')}/auth-action`,
         handleCodeInApp: true,
       });
