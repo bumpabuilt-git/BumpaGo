@@ -997,9 +997,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Password reset request endpoint using Microsoft 365 SMTP
   app.post("/api/password-reset", async (req, res) => {
     try {
+      console.log("=== PASSWORD RESET ENDPOINT HIT ===");
       const { email } = req.body;
+      console.log("Request body:", req.body);
       
       if (!email) {
+        console.log("ERROR: No email provided in request");
         return res.status(400).json({ message: "Email is required" });
       }
 
@@ -1015,8 +1018,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Use Microsoft 365 SMTP directly since Firebase email delivery is unreliable
       console.log("Using Microsoft 365 SMTP for reliable email delivery");
       const resetLink = `${req.protocol}://${req.get('host')}/reset-password?token=${encodeURIComponent(user.firebaseUid)}`;
+      console.log("Reset link generated:", resetLink);
       
-      await sendPasswordResetEmail(email, resetLink);
+      console.log("About to call sendPasswordResetEmail function...");
+      const emailResult = await sendPasswordResetEmail(email, resetLink);
+      console.log("sendPasswordResetEmail result:", emailResult);
       console.log("Password reset email sent successfully via Microsoft 365 SMTP");
       
       // Return success response
