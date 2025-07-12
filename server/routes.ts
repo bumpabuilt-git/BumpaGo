@@ -1013,7 +1013,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Generate reset token (using Firebase's built-in token generation)
-      const admin = require('firebase-admin');
       const resetLink = await admin.auth().generatePasswordResetLink(email, {
         url: `${req.protocol}://${req.get('host')}/auth-action`,
         handleCodeInApp: true,
