@@ -1012,20 +1012,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json({ message: "If an account exists with this email, you will receive a password reset link." });
       }
 
-      // Try Firebase first, then fallback to Microsoft 365 SMTP
-      try {
-        const auth = getAuth();
-        await auth.sendPasswordResetEmail(email);
-        console.log("Password reset email sent successfully via Firebase");
-      } catch (firebaseError) {
-        console.warn("Firebase password reset failed, trying Microsoft 365 SMTP fallback:", firebaseError);
-        
-        // Fallback to Microsoft 365 SMTP
-        const resetLink = `${req.protocol}://${req.get('host')}/reset-password?token=${encodeURIComponent(user.firebaseUid)}`;
-        
-        await sendPasswordResetEmail(email, resetLink);
-        console.log("Password reset email sent successfully via Microsoft 365 SMTP fallback");
-      }
+      // Use Microsoft 365 SMTP directly since Firebase email delivery is unreliable
+      console.log("Using Microsoft 365 SMTP for reliable email delivery");
+      const resetLink = `${req.protocol}://${req.get('host')}/reset-password?token=${encodeURIComponent(user.firebaseUid)}`;
+      
+      await sendPasswordResetEmail(email, resetLink);
+      console.log("Password reset email sent successfully via Microsoft 365 SMTP");
       
       // Return success response
       return res.json({ message: "If an account exists with this email, you will receive a password reset link." });
