@@ -381,7 +381,7 @@ export default function NewDashboard() {
     return activeHunts[0];
   };
 
-  // Initialize currentHuntId with URL parameter, user's currentHunt, or default hunt
+  // Initialize currentHuntId with URL parameter, user's currentHunt (if active), or default hunt
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const huntFromUrl = urlParams.get('hunt');
@@ -395,7 +395,7 @@ export default function NewDashboard() {
       }
     }
     
-    // Second priority: User's currentHunt field (for logged-in users)
+    // Second priority: User's currentHunt field (for logged-in users) - but only if it's still active
     if (userData?.currentHunt && hunts) {
       console.log("Hunt selection debug:", {
         userCurrentHunt: userData.currentHunt,
@@ -403,9 +403,24 @@ export default function NewDashboard() {
       });
       const userCurrentHunt = hunts.find((hunt: any) => hunt.id === userData.currentHunt);
       if (userCurrentHunt) {
-        console.log("Found user's current hunt:", userCurrentHunt.name);
-        setCurrentHuntId(userCurrentHunt.id);
-        return;
+        // Check if the user's current hunt has ended using the same logic as the rest of the app
+        const now = new Date();
+        let isHuntEnded = false;
+        
+        if (userCurrentHunt.endDate) {
+          // Use the same end-of-day logic as elsewhere in the app
+          const endDate = new Date(userCurrentHunt.endDate);
+          endDate.setHours(23, 59, 59, 999); // End of day
+          isHuntEnded = now > endDate;
+        }
+        
+        if (!isHuntEnded) {
+          console.log("Found user's current hunt:", userCurrentHunt.name);
+          setCurrentHuntId(userCurrentHunt.id);
+          return;
+        } else {
+          console.log("User's current hunt has ended, will use default collection");
+        }
       } else {
         console.log("User's current hunt not found in hunts array");
       }
