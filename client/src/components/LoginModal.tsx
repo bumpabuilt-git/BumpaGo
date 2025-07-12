@@ -4,10 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Mail, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useQRCode } from "@/contexts/QRCodeContext";
+import { sendPasswordResetEmail } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -19,7 +21,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const { signUp, signIn, user } = useAuth();
   const { toast } = useToast();
   const { pendingItem, pendingQRCode, setPendingQRCode, setPendingItem } = useQRCode();
-  const [authStep, setAuthStep] = useState<'email' | 'login' | 'age' | 'password' | 'complete' | 'profile'>('email');
+  const [authStep, setAuthStep] = useState<'email' | 'login' | 'age' | 'password' | 'complete' | 'profile' | 'forgot-password' | 'reset-sent'>('email');
   const [userExists, setUserExists] = useState(false);
   const [userStatus, setUserStatus] = useState<'new' | 'active' | null>(null);
   const [email, setEmail] = useState("");
@@ -337,6 +339,48 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     }
   };
 
+  // Handle password reset
+  const handlePasswordReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) {
+      toast({
+        title: "Email Required",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      setAuthStep('reset-sent');
+      toast({
+        title: "Reset Email Sent",
+        description: "Check your email for password reset instructions.",
+      });
+    } catch (error: any) {
+      console.error("Password reset error:", error);
+      let errorMessage = "Failed to send reset email. Please try again.";
+      
+      if (error.code === "auth/user-not-found") {
+        errorMessage = "No account found with this email address.";
+      } else if (error.code === "auth/invalid-email") {
+        errorMessage = "Please enter a valid email address.";
+      } else if (error.code === "auth/too-many-requests") {
+        errorMessage = "Too many requests. Please wait before trying again.";
+      }
+      
+      toast({
+        title: "Reset Failed",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Go back to previous step
   const goBack = () => {
     if (authStep === 'login' || authStep === 'age') {
@@ -345,6 +389,10 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       setAuthStep('age');
     } else if (authStep === 'profile') {
       setAuthStep('password');
+    } else if (authStep === 'forgot-password') {
+      setAuthStep('login');
+    } else if (authStep === 'reset-sent') {
+      setAuthStep('login');
     }
   };
 
@@ -369,6 +417,8 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             {authStep === 'age' && 'Tell us about yourself'}
             {authStep === 'password' && 'Finalize Your Account'}
             {authStep === 'complete' && 'Welcome Back!'}
+            {authStep === 'forgot-password' && 'Reset Your Password'}
+            {authStep === 'reset-sent' && 'Check Your Email'}
           </DialogTitle>
           
           <p className="text-sm text-gray-600">
@@ -377,6 +427,8 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             {authStep === 'age' && 'We need to verify your age'}
             {authStep === 'password' && 'We need these last few details from you'}
             {authStep === 'complete' && "Let's finish setting up your account"}
+            {authStep === 'forgot-password' && 'Enter your email to receive reset instructions'}
+            {authStep === 'reset-sent' && 'We\'ve sent you a password reset link'}
           </p>
         </DialogHeader>
 
@@ -469,6 +521,17 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   className="flex-1 bg-navy hover:bg-navy/90 text-white"
                 >
                   {loading ? "Signing In..." : "Sign In"}
+                </Button>
+              </div>
+
+              <div className="text-center">
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={() => setAuthStep('forgot-password')}
+                  className="text-sm text-blue-600 hover:text-blue-800"
+                >
+                  Forgot your password?
                 </Button>
               </div>
             </form>
@@ -750,6 +813,85 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 </Button>
               </div>
             </form>
+          )}
+
+          {/* Forgot Password Step */}
+          {authStep === 'forgot-password' && (
+            <form onSubmit={handlePasswordReset} className="space-y-4">
+              <div>
+                <Label htmlFor="email">Email Address</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="Enter your email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoFocus
+                />
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={goBack}
+                  className="flex-1"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="flex-1 bg-navy hover:bg-navy/90 text-white"
+                >
+                  {loading ? "Sending..." : "Send Reset Email"}
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {/* Reset Email Sent Step */}
+          {authStep === 'reset-sent' && (
+            <div className="space-y-4">
+              <div className="text-center">
+                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
+                  <Mail className="h-6 w-6 text-green-600" />
+                </div>
+                <p className="text-sm text-gray-600">
+                  We've sent password reset instructions to <strong>{email}</strong>
+                </p>
+              </div>
+              
+              <div className="text-center space-y-2">
+                <p className="text-sm text-gray-600">
+                  Click the link in your email to reset your password. The link will expire in 1 hour.
+                </p>
+                <p className="text-xs text-gray-500">
+                  Didn't receive the email? Check your spam folder or try again.
+                </p>
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={goBack}
+                  className="flex-1"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Login
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => setAuthStep('forgot-password')}
+                  className="flex-1 bg-navy hover:bg-navy/90 text-white"
+                >
+                  Send Another Email
+                </Button>
+              </div>
+            </div>
           )}
         </div>
       </DialogContent>
