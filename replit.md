@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 16, 2025: Implemented smart Shopify sync to only sync missing users instead of all users
+  - Enhanced bulk sync to first check which BumpaGo users are missing from Shopify
+  - Modified sync process to only attempt syncing users who don't already exist in Shopify
+  - Added comprehensive missing users check feature with expandable UI showing which users need syncing
+  - Updated sync statistics to properly account for users already in Shopify vs newly created users
+  - Improved efficiency by avoiding duplicate sync attempts and unnecessary API calls
+  - Enhanced admin interface with sync coverage percentage and detailed missing users breakdown
 - July 16, 2025: Fixed missing Shopify customer sync for guest users created through collection modal
   - Added automatic Shopify sync functionality to guest user creation endpoint (/api/collections/guest)
   - Guest users now properly sync to Shopify as customers when created without passwords

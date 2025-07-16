@@ -308,9 +308,9 @@ export default function ShopifySync() {
 
             {/* Bulk User Sync */}
             <div>
-              <h4 className="font-semibold mb-3">Bulk Sync All Users</h4>
+              <h4 className="font-semibold mb-3">Smart Sync Missing Users</h4>
               <p className="text-sm text-gray-600 mb-4">
-                Sync all existing BumpaGo users to Shopify as customers. Users already in Shopify will not be overwritten.
+                Intelligently sync only BumpaGo users who are missing from Shopify. This avoids duplicate attempts and is more efficient.
               </p>
               
               <div className="space-y-3">
@@ -330,7 +330,7 @@ export default function ShopifySync() {
                   className="w-full"
                 >
                   <RefreshCw className={`h-4 w-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
-                  {isSyncing ? 'Syncing Users...' : 'Sync All Users to Shopify'}
+                  {isSyncing ? 'Syncing Missing Users...' : 'Sync Missing Users to Shopify'}
                 </Button>
               </div>
             </div>

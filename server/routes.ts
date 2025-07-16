@@ -4741,15 +4741,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/shopify/sync-users", requireAdmin, async (req, res) => {
     try {
-      console.log("Starting reliable user sync to Shopify...");
+      console.log("Starting smart user sync to Shopify (missing users only)...");
       const shopifyService = getShopifyService();
       
       // Get all users from BumpaGo
       const allUsers = await storage.getAllUsers();
-      console.log(`Found ${allUsers.length} users to sync`);
+      console.log(`Found ${allUsers.length} total BumpaGo users`);
       
-      // Prepare user data for sync with intelligent email preferences
-      const usersToSync = allUsers.map(user => {
+      // Check which users are missing from Shopify
+      const missingUsers = [];
+      
+      for (const user of allUsers) {
+        if (!user.email) continue; // Skip users without email
+        
+        try {
+          const shopifyCustomer = await shopifyService.getCustomerByEmail(user.email);
+          if (!shopifyCustomer) {
+            missingUsers.push(user);
+          }
+        } catch (error) {
+          console.error(`Error checking user ${user.email} in Shopify:`, error);
+          // If there's an error checking, assume the user is missing
+          missingUsers.push(user);
+        }
+      }
+      
+      console.log(`Found ${missingUsers.length} users missing from Shopify`);
+      
+      if (missingUsers.length === 0) {
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache',
+          'Connection': 'keep-alive',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Headers': 'Cache-Control'
+        });
+        
+        const completeData = {
+          type: 'complete',
+          success: true,
+          total: 0,
+          created: 0,
+          existed: allUsers.length,
+          failed: 0,
+          results: []
+        };
+        res.write(`data: ${JSON.stringify(completeData)}\n\n`);
+        res.end();
+        return;
+      }
+      
+      // Prepare missing user data for sync with intelligent email preferences
+      const usersToSync = missingUsers.map(user => {
         // Check if user has opted into ANY email type (indicates they've already validated their email)
         const emailPrefs = user.emailPreferences;
         const hasOptedIntoEmails = emailPrefs && (
@@ -4786,7 +4829,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           processed: progress.processed,
           total: progress.total,
           created: progress.created,
-          existed: progress.existed,
+          existed: progress.existed + (allUsers.length - missingUsers.length), // Add already existing users
           failed: progress.failed,
           currentEmail: progress.currentEmail,
           percentage: Math.round((progress.processed / progress.total) * 100)
@@ -4803,7 +4846,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const finalData = {
         type: 'complete',
         success: true,
-        ...syncResult
+        ...syncResult,
+        existed: syncResult.existed + (allUsers.length - missingUsers.length) // Add users already in Shopify
       };
       res.write(`data: ${JSON.stringify(finalData)}\n\n`);
       res.end();
