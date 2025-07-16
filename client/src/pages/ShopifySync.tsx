@@ -167,7 +167,7 @@ export default function ShopifySync() {
   const handleSyncSingleUser = () => {
     if (!selectedUserId || !users) return;
     
-    const selectedUser = users.find((user: any) => user.id.toString() === selectedUserId);
+    const selectedUser = users.find((user: any) => user.id && !isNaN(user.id) && user.id.toString() === selectedUserId);
     if (!selectedUser) return;
 
     syncSingleUserMutation.mutate({
@@ -243,7 +243,7 @@ export default function ShopifySync() {
                     <SelectValue placeholder="Select a user to sync" />
                   </SelectTrigger>
                   <SelectContent>
-                    {users?.map((user: any) => (
+                    {users?.filter((user: any) => user.id && !isNaN(user.id)).map((user: any) => (
                       <SelectItem key={user.id} value={user.id.toString()}>
                         <div className="flex items-center justify-between w-full">
                           <span>{user.email}</span>
