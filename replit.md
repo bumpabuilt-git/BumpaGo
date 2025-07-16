@@ -125,6 +125,12 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 16, 2025: Fixed missing Shopify customer sync for guest users created through collection modal
+  - Added automatic Shopify sync functionality to guest user creation endpoint (/api/collections/guest)
+  - Guest users now properly sync to Shopify as customers when created without passwords
+  - Maintains consistent Shopify integration across all user creation flows (regular signup and guest creation)
+  - Guest users are set with acceptsMarketing: true and hasValidatedEmail: false by default
+  - Error handling ensures guest user creation doesn't fail if Shopify sync encounters issues
 - July 12, 2025: Fixed QR code scanner to work across all hunts instead of being restricted to current hunt
   - Modified NewDashboard.tsx QR processing to use API lookup instead of filtering by current hunt items
   - Updated QRCodeModal error messages to reflect cross-hunt capability

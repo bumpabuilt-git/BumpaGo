@@ -1560,6 +1560,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail guest creation if referral processing fails
       }
 
+      // Sync new guest user to Shopify automatically
+      try {
+        const shopifyService = getShopifyService();
+        const shopifyResult = await shopifyService.syncUserToShopify({
+          email: user.email,
+          firstName: collectorFirstName,
+          lastName: collectorLastInitial,
+          acceptsMarketing: true, // Guest users opt into marketing by default
+          hasValidatedEmail: false // Guest users start with unvalidated email
+        });
+        
+        if (shopifyResult.success) {
+          if (shopifyResult.existed) {
+            console.log('Guest user already existed in Shopify:', user.email);
+          } else {
+            console.log('Successfully synced new guest user to Shopify:', user.email);
+          }
+        } else {
+          console.error('Failed to sync new guest user to Shopify:', user.email);
+        }
+      } catch (shopifyError: any) {
+        console.error('Error syncing new guest user to Shopify:', shopifyError.message);
+        // Don't fail guest creation if Shopify sync fails
+      }
+
       // Send welcome email to new guest users
       try {
         const welcomeEmailSent = await sendWelcomeEmail(user.email, collectorFirstName);
