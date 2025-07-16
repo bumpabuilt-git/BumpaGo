@@ -4856,22 +4856,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/admin/shopify/sync-user", requireAdmin, async (req, res) => {
+  // Check which BumpaGo users are missing from Shopify
+  app.get("/api/admin/shopify/missing-users", requireAdmin, async (req, res) => {
     try {
-      const { email, firstName, lastName } = req.body;
-      console.log("Syncing single user to Shopify:", email);
-      
+      console.log("Checking which BumpaGo users are missing from Shopify...");
       const shopifyService = getShopifyService();
-      const result = await shopifyService.syncUserToShopify({
-        email,
-        firstName,
-        lastName
-      });
       
-      res.json(result);
+      // Get all BumpaGo users
+      const allUsers = await storage.getAllUsers();
+      console.log(`Found ${allUsers.length} BumpaGo users`);
+      
+      // Check which users exist in Shopify
+      const missingUsers = [];
+      const existingUsers = [];
+      
+      for (const user of allUsers) {
+        if (!user.email) continue; // Skip users without email
+        
+        try {
+          const shopifyCustomer = await shopifyService.getCustomerByEmail(user.email);
+          if (shopifyCustomer) {
+            existingUsers.push({
+              email: user.email,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              shopifyId: shopifyCustomer.id
+            });
+          } else {
+            missingUsers.push({
+              email: user.email,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              id: user.id
+            });
+          }
+        } catch (error) {
+          console.error(`Error checking user ${user.email} in Shopify:`, error);
+          // If there's an error checking, assume the user is missing
+          missingUsers.push({
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            id: user.id
+          });
+        }
+      }
+      
+      console.log(`Found ${missingUsers.length} missing users and ${existingUsers.length} existing users`);
+      
+      res.json({
+        total: allUsers.length,
+        missing: missingUsers.length,
+        existing: existingUsers.length,
+        missingUsers: missingUsers,
+        existingUsers: existingUsers
+      });
     } catch (error: any) {
-      console.error("Error syncing single user to Shopify:", error);
-      res.status(500).json({ message: "Failed to sync user to Shopify" });
+      console.error("Error checking missing users:", error);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to check missing users" });
+      }
     }
   });
 

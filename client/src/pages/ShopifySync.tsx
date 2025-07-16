@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { Users, Package, RefreshCw, Store, AlertCircle, CheckCircle, ArrowLeft } from "lucide-react";
+import { Users, Package, RefreshCw, Store, AlertCircle, CheckCircle, ArrowLeft, ChevronDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ShopifyCollection } from "@shared/schema";
 import ModeratorRoute from "@/components/ModeratorRoute";
@@ -64,6 +64,17 @@ export default function ShopifySync() {
   // Reliable streaming bulk user sync
   const [isSyncing, setIsSyncing] = useState(false);
   const [currentSyncEmail, setCurrentSyncEmail] = useState<string>("");
+  
+  // Missing users check
+  const [missingUsersData, setMissingUsersData] = useState<{
+    total: number;
+    missing: number;
+    existing: number;
+    missingUsers: Array<{email: string; firstName?: string; lastName?: string; id: number}>;
+    existingUsers: Array<{email: string; firstName?: string; lastName?: string; shopifyId: string}>;
+  } | null>(null);
+  const [isCheckingMissing, setIsCheckingMissing] = useState(false);
+  const [showMissingUsers, setShowMissingUsers] = useState(false);
 
   const startReliableSync = async () => {
     setIsSyncing(true);
@@ -162,6 +173,29 @@ export default function ShopifySync() {
 
   const handleSyncUsers = () => {
     startReliableSync();
+  };
+
+  const checkMissingUsers = async () => {
+    setIsCheckingMissing(true);
+    setMissingUsersData(null);
+    setShowMissingUsers(false);
+    
+    try {
+      const response = await fetch("/api/admin/shopify/missing-users");
+      if (!response.ok) {
+        throw new Error(`Failed to check missing users: ${response.statusText}`);
+      }
+      const data = await response.json();
+      setMissingUsersData(data);
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to check missing users",
+        variant: "destructive"
+      });
+    } finally {
+      setIsCheckingMissing(false);
+    }
   };
 
   const handleSyncSingleUser = () => {
@@ -279,14 +313,26 @@ export default function ShopifySync() {
                 Sync all existing BumpaGo users to Shopify as customers. Users already in Shopify will not be overwritten.
               </p>
               
-              <Button 
-                onClick={handleSyncUsers}
-                disabled={isSyncing || !credentialsConfigured}
-                className="w-full"
-              >
-                <RefreshCw className={`h-4 w-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
-                {isSyncing ? 'Syncing Users...' : 'Sync All Users to Shopify'}
-              </Button>
+              <div className="space-y-3">
+                <Button 
+                  onClick={checkMissingUsers}
+                  disabled={isCheckingMissing || !credentialsConfigured}
+                  className="w-full"
+                  variant="outline"
+                >
+                  <Users className={`h-4 w-4 mr-2 ${isCheckingMissing ? 'animate-spin' : ''}`} />
+                  {isCheckingMissing ? 'Checking Users...' : 'Check Missing Users'}
+                </Button>
+                
+                <Button 
+                  onClick={handleSyncUsers}
+                  disabled={isSyncing || !credentialsConfigured}
+                  className="w-full"
+                >
+                  <RefreshCw className={`h-4 w-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
+                  {isSyncing ? 'Syncing Users...' : 'Sync All Users to Shopify'}
+                </Button>
+              </div>
             </div>
 
             {/* Sync Progress */}
@@ -350,6 +396,73 @@ export default function ShopifySync() {
                           </div>
                         ))}
                     </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Missing Users Results */}
+            {missingUsersData && (
+              <div className="space-y-4">
+                <Separator />
+                <div>
+                  <h4 className="font-semibold mb-3 flex items-center gap-2">
+                    <Users className="h-4 w-4 text-blue-600" />
+                    User Sync Status
+                  </h4>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="flex justify-between">
+                      <span>Total BumpaGo Users:</span>
+                      <Badge variant="outline">{missingUsersData.total}</Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Already in Shopify:</span>
+                      <Badge variant="secondary">{missingUsersData.existing}</Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Missing from Shopify:</span>
+                      <Badge variant={missingUsersData.missing > 0 ? "destructive" : "outline"}>
+                        {missingUsersData.missing}
+                      </Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Sync Coverage:</span>
+                      <Badge variant="default">
+                        {Math.round((missingUsersData.existing / missingUsersData.total) * 100)}%
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Missing Users Details */}
+                {missingUsersData.missing > 0 && (
+                  <div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowMissingUsers(!showMissingUsers)}
+                      className="mb-2 text-blue-600 hover:text-blue-800"
+                    >
+                      <ChevronDown className={`h-4 w-4 mr-2 transition-transform ${showMissingUsers ? 'rotate-180' : ''}`} />
+                      {showMissingUsers ? 'Hide' : 'Show'} Missing Users ({missingUsersData.missing})
+                    </Button>
+                    
+                    {showMissingUsers && (
+                      <div className="max-h-48 overflow-y-auto space-y-1">
+                        {missingUsersData.missingUsers.map((user, index) => (
+                          <div key={index} className="text-xs p-2 bg-amber-50 rounded border-l-2 border-amber-200">
+                            <div className="font-medium">{user.email}</div>
+                            {user.firstName || user.lastName ? (
+                              <div className="text-gray-600">
+                                {user.firstName} {user.lastName}
+                              </div>
+                            ) : (
+                              <div className="text-gray-500 italic">No name provided</div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
