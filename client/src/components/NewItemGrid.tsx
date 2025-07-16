@@ -237,19 +237,43 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
             const collectionsForThisItem = allCollections && Array.isArray(allCollections) ? allCollections.filter((c: any) => c.itemId === item.id) : [];
             return Math.max(0, item.quantityAvailable - collectionsForThisItem.length);
           };
+
+          // Helper function to get scheduled release date as timestamp
+          const getScheduledTimestamp = (item: any) => {
+            if (!item.scheduledReleaseDate) return 0;
+            if (item.scheduledReleaseDate._seconds) {
+              return item.scheduledReleaseDate._seconds * 1000;
+            }
+            return new Date(item.scheduledReleaseDate).getTime();
+          };
           
           const aQuantityLeft = getQuantityLeft(a);
           const bQuantityLeft = getQuantityLeft(b);
+          const aIsScheduled = a.status === "scheduled";
+          const bIsScheduled = b.status === "scheduled";
           
-          // 1. Exclusive items with quantity > 0 go first
-          if (a.isExclusive && aQuantityLeft > 0 && (!b.isExclusive || bQuantityLeft === 0)) return -1;
-          if (b.isExclusive && bQuantityLeft > 0 && (!a.isExclusive || aQuantityLeft === 0)) return 1;
+          // 1. Active items come before scheduled items
+          if (!aIsScheduled && bIsScheduled) return -1;
+          if (aIsScheduled && !bIsScheduled) return 1;
           
-          // 2. Exclusive items with 0 quantity go to bottom
-          if (a.isExclusive && aQuantityLeft === 0 && (!b.isExclusive || bQuantityLeft > 0)) return 1;
-          if (b.isExclusive && bQuantityLeft === 0 && (!a.isExclusive || aQuantityLeft > 0)) return -1;
+          // 2. Within active items, exclusive items with quantity > 0 go first
+          if (!aIsScheduled && !bIsScheduled) {
+            if (a.isExclusive && aQuantityLeft > 0 && (!b.isExclusive || bQuantityLeft === 0)) return -1;
+            if (b.isExclusive && bQuantityLeft > 0 && (!a.isExclusive || aQuantityLeft === 0)) return 1;
+            
+            // Exclusive items with 0 quantity go to bottom within active items
+            if (a.isExclusive && aQuantityLeft === 0 && (!b.isExclusive || bQuantityLeft > 0)) return 1;
+            if (b.isExclusive && bQuantityLeft === 0 && (!a.isExclusive || aQuantityLeft > 0)) return -1;
+          }
           
-          // 3. If same status, maintain original order
+          // 3. Within scheduled items, sort by release date (earliest first)
+          if (aIsScheduled && bIsScheduled) {
+            const aTimestamp = getScheduledTimestamp(a);
+            const bTimestamp = getScheduledTimestamp(b);
+            return aTimestamp - bTimestamp;
+          }
+          
+          // 4. If same status, maintain original order
           return 0;
         }).map((item: any, index: number) => {
           const assignedLocation = getAssignedLocation(item);
