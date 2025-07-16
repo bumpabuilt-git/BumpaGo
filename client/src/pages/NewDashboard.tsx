@@ -1,7 +1,7 @@
 import Layout from "@/components/Layout";
 import NewItemGrid from "@/components/NewItemGrid";
 import NewDashboardBanner from "@/components/NewDashboardBanner";
-import Leaderboard from "@/components/Leaderboard";
+import LeaderboardOptimized from "@/components/LeaderboardOptimized";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
 import QRCodeModal from "@/components/QRCodeModal";
 import ManageHunters from "@/components/ManageHunters";
@@ -876,7 +876,7 @@ export default function NewDashboard() {
 
         <TabsContent value="leaderboard" className="m-0">
           <div className="container mx-auto px-4 py-6 space-y-6">
-            <Leaderboard huntId={currentHuntId} userProfiles={profiles} />
+            <LeaderboardOptimized huntId={currentHuntId} userProfiles={profiles} />
           </div>
         </TabsContent>
       </Tabs>
