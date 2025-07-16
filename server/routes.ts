@@ -1971,11 +1971,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Optimized Leaderboard API
   app.get("/api/leaderboard/:huntId", async (req, res) => {
     try {
+      console.log(`Leaderboard API: Called with hunt ID ${req.params.huntId}`);
+      
       const huntId = parseInt(req.params.huntId);
       
       if (isNaN(huntId)) {
         return res.status(400).json({ message: "Invalid hunt ID" });
       }
+
+      console.log(`Leaderboard API: Fetching data for hunt ${huntId}`);
 
       // Get all required data in parallel
       const [profiles, collections, items] = await Promise.all([
@@ -1983,6 +1987,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         storage.getAllCollections(),
         storage.getItems()
       ]);
+
+      console.log(`Leaderboard API: Found ${profiles.length} profiles, ${collections.length} collections, ${items.length} items`);
 
       // Filter items for this hunt
       const huntItems = items.filter(item => item.huntId === huntId);
@@ -2042,7 +2048,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           totalItems: nonExclusiveItems.length,
           totalExclusiveItems: exclusiveItems.length,
           isComplete,
-          completionDate: isComplete ? Math.max(...nonExclusiveCollections.map(c => getTimestamp(c.submittedAt))) : null
+          completionDate: isComplete && nonExclusiveCollections.length > 0 ? Math.max(...nonExclusiveCollections.map(c => getTimestamp(c.submittedAt))) : null
         };
       });
 
@@ -2086,7 +2092,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     } catch (error) {
       console.error("Error generating leaderboard:", error);
-      res.status(500).json({ message: "Internal server error" });
+      console.error("Error stack:", error.stack);
+      res.status(500).json({ message: "Internal server error", error: error.message });
     }
   });
 
