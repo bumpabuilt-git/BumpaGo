@@ -403,6 +403,8 @@ export default function NewDashboard() {
       if (hunt.isSecret) {
         console.log(`Collections for hunt ${hunt.id}:`, collections.filter((c: any) => c.huntId === hunt.id));
         console.log('User profiles:', profiles?.map((p: any) => ({ id: p.id, name: `${p.firstName} ${p.lastName}` })));
+        console.log('All collections data:', collections);
+        console.log('Total collections count:', collections?.length || 0);
       }
       
       return hasParticipated;
