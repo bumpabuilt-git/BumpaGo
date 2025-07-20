@@ -392,28 +392,28 @@ export default function NewDashboard() {
     // Helper to check if user has participated in a secret hunt
     const hasParticipatedInSecretHunt = (hunt: any) => {
       if (!hunt.isSecret) return true; // Non-secret hunts are always accessible
-      if (!Array.isArray(collections) || !Array.isArray(profiles)) return false;
+      if (!Array.isArray(collections) || !Array.isArray(profiles) || !Array.isArray(items)) return false;
       
+      // Get all items from this specific hunt
+      const huntItems = items.filter((item: any) => item.huntId === hunt.id);
+      const huntItemIds = huntItems.map((item: any) => item.id);
+      
+      // Check if any of the user's profiles have collected any item from this hunt
       const hasParticipated = collections.some((collection: any) => 
-        collection.huntId === hunt.id && 
+        huntItemIds.includes(collection.itemId) && 
         profiles.some((profile: any) => profile.id === collection.profileId)
       );
       
       console.log(`Secret hunt participation check - Hunt: ${hunt.name} (ID: ${hunt.id}), hasParticipated: ${hasParticipated}`);
       if (hunt.isSecret) {
-        console.log(`Collections for hunt ${hunt.id}:`, collections.filter((c: any) => c.huntId === hunt.id));
+        console.log('Hunt items:', huntItems.map((item: any) => ({ id: item.id, name: item.name })));
+        console.log('Hunt item IDs:', huntItemIds);
         console.log('User profiles:', profiles?.map((p: any) => ({ id: p.id, name: `${p.firstName} ${p.lastName}` })));
-        console.log('All collections data:', collections);
-        console.log('Total collections count:', collections?.length || 0);
-        
-        // Let's check what items exist in May Mini Mania hunt
-        console.log('Items in May Mini Mania hunt:', items?.filter((item: any) => item.huntId === hunt.id));
-        
-        // Check which items your profiles have collected from any hunt
-        const yourCollections = collections.filter((c: any) => 
+        console.log('Collections from this hunt:', collections.filter((c: any) => 
+          huntItemIds.includes(c.itemId) && 
           profiles.some((p: any) => p.id === c.profileId)
-        );
-        console.log('Your collections from all hunts:', yourCollections);
+        ));
+        console.log('Total collections count:', collections?.length || 0);
       }
       
       return hasParticipated;
