@@ -966,10 +966,14 @@ export default function NewDashboard() {
           if (hunt.id === currentHuntId) return false;
           
           // Check if hunt is secret and user hasn't participated
-          if (hunt.isSecret && Array.isArray(collections) && Array.isArray(profiles)) {
-            // Check if user has any collections from this secret hunt
+          if (hunt.isSecret && Array.isArray(collections) && Array.isArray(profiles) && Array.isArray(items)) {
+            // Get all items from this specific hunt
+            const huntItems = items.filter((item: any) => item.huntId === hunt.id);
+            const huntItemIds = huntItems.map((item: any) => item.id);
+            
+            // Check if any of the user's profiles have collected any item from this hunt
             const hasParticipated = collections.some((collection: any) => 
-              collection.huntId === hunt.id && 
+              huntItemIds.includes(collection.itemId) && 
               profiles.some((profile: any) => profile.id === collection.profileId)
             );
             if (!hasParticipated) return false;
