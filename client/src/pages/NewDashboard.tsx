@@ -398,9 +398,15 @@ export default function NewDashboard() {
     
     // First check if there's a hunt marked as default and user can access it
     const defaultHunt = hunts.find((hunt: any) => hunt.isDefault);
-    if (defaultHunt && hasParticipatedInSecretHunt(defaultHunt)) {
-      console.log("Using default hunt:", defaultHunt.name);
-      return defaultHunt;
+    if (defaultHunt) {
+      const canAccess = hasParticipatedInSecretHunt(defaultHunt);
+      console.log("Default hunt check:", defaultHunt.name, "isSecret:", defaultHunt.isSecret, "canAccess:", canAccess);
+      if (canAccess) {
+        console.log("Using default hunt:", defaultHunt.name);
+        return defaultHunt;
+      } else {
+        console.log("Default hunt is secret and user hasn't participated, finding alternative");
+      }
     }
     
     // If default hunt is secret and user hasn't participated, or no default is marked, find accessible active hunts
@@ -479,7 +485,7 @@ export default function NewDashboard() {
     if (defaultHunt) {
       setCurrentHuntId(defaultHunt.id);
     }
-  }, [hunts, userData]);
+  }, [hunts, userData, collections, profiles]);
 
   // Function to change current collection
   const changeCurrentCollection = (huntId: number) => {
