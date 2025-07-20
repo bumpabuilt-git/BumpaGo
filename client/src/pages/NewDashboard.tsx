@@ -405,6 +405,15 @@ export default function NewDashboard() {
         console.log('User profiles:', profiles?.map((p: any) => ({ id: p.id, name: `${p.firstName} ${p.lastName}` })));
         console.log('All collections data:', collections);
         console.log('Total collections count:', collections?.length || 0);
+        
+        // Let's check what items exist in May Mini Mania hunt
+        console.log('Items in May Mini Mania hunt:', items?.filter((item: any) => item.huntId === hunt.id));
+        
+        // Check which items your profiles have collected from any hunt
+        const yourCollections = collections.filter((c: any) => 
+          profiles.some((p: any) => p.id === c.profileId)
+        );
+        console.log('Your collections from all hunts:', yourCollections);
       }
       
       return hasParticipated;
