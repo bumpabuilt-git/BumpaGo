@@ -75,6 +75,7 @@ export const hunts = pgTable("hunts", {
   hasGrandPrize: boolean("has_grand_prize").notNull().default(true),
   grandPrizeDescription: text("grand_prize_description"),
   isDefault: boolean("is_default").notNull().default(false),
+  isSecret: boolean("is_secret").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

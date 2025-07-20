@@ -72,6 +72,11 @@ export default function NewDashboard() {
     enabled: true,
   });
 
+  const { data: collections } = useQuery({
+    queryKey: ["/api/admin/collections"],
+    enabled: true,
+  });
+
   // Get current hunt for grand prize winner query
   const displayedHunt = hunts && Array.isArray(hunts) && currentHuntId ? 
     hunts.find((hunt: any) => hunt.id === currentHuntId) : null;
@@ -914,14 +919,27 @@ export default function NewDashboard() {
       {(() => {
         const now = new Date();
         const otherActiveHunts = hunts?.filter((hunt: any) => {
+          // Skip the current hunt
+          if (hunt.id === currentHuntId) return false;
+          
+          // Check if hunt is secret and user hasn't participated
+          if (hunt.isSecret && Array.isArray(collections) && Array.isArray(profiles)) {
+            // Check if user has any collections from this secret hunt
+            const hasParticipated = collections.some((collection: any) => 
+              collection.huntId === hunt.id && 
+              profiles.some((profile: any) => profile.id === collection.profileId)
+            );
+            if (!hasParticipated) return false;
+          }
+          
           // If hunt has no end date, it's an ongoing collection
-          if (!hunt.endDate) return hunt.isActive && hunt.id !== currentHuntId;
+          if (!hunt.endDate) return hunt.isActive;
           
           // Use proper Eastern Time end-of-day logic
           const endDateET = getEndOfDayET(hunt.endDate);
           const isStillActive = endDateET ? now < endDateET : false;
           
-          return hunt.isActive && isStillActive && hunt.id !== currentHuntId;
+          return hunt.isActive && isStillActive;
         }) || [];
         
         return otherActiveHunts.length > 0 && (
@@ -1050,13 +1068,26 @@ export default function NewDashboard() {
       {(() => {
         const now = new Date();
         const pastHunts = hunts?.filter((hunt: any) => {
+          // Skip the current hunt
+          if (hunt.id === currentHuntId) return false;
+          
+          // Check if hunt is secret and user hasn't participated
+          if (hunt.isSecret && Array.isArray(collections) && Array.isArray(profiles)) {
+            // Check if user has any collections from this secret hunt
+            const hasParticipated = collections.some((collection: any) => 
+              collection.huntId === hunt.id && 
+              profiles.some((profile: any) => profile.id === collection.profileId)
+            );
+            if (!hasParticipated) return false;
+          }
+          
           // Only show hunts with end dates that have passed (using Eastern Time end-of-day logic)
           if (!hunt.endDate) return false;
           
           const endDateET = getEndOfDayET(hunt.endDate);
           const hasPassed = endDateET ? now >= endDateET : false;
           
-          return hunt.isActive && hasPassed && hunt.id !== currentHuntId;
+          return hunt.isActive && hasPassed;
         }) || [];
         
         return pastHunts.length > 0 && (

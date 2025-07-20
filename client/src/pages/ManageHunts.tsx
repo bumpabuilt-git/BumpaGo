@@ -32,6 +32,7 @@ interface Hunt {
   hasGrandPrize: boolean;
   grandPrizeDescription: string | null;
   isDefault: boolean;
+  isSecret: boolean;
   createdAt: Date;
 }
 
@@ -47,6 +48,7 @@ interface HuntFormData {
   hasGrandPrize: boolean;
   grandPrizeDescription?: string;
   isDefault: boolean;
+  isSecret: boolean;
 }
 
 const huntFormSchema = z.object({
@@ -59,6 +61,7 @@ const huntFormSchema = z.object({
   hasGrandPrize: z.boolean(),
   grandPrizeDescription: z.string().optional(),
   isDefault: z.boolean(),
+  isSecret: z.boolean(),
 }).refine((data) => {
   if (data.hasGrandPrize && (!data.grandPrizeDescription || data.grandPrizeDescription.trim() === "")) {
     return false;
@@ -92,6 +95,7 @@ export default function ManageHunts() {
       hasGrandPrize: true,
       grandPrizeDescription: "",
       isDefault: false,
+      isSecret: false,
     },
   });
 
@@ -106,6 +110,7 @@ export default function ManageHunts() {
       hasGrandPrize: true,
       grandPrizeDescription: "",
       isDefault: false,
+      isSecret: false,
     });
     setBannerImageUrl(null);
     setBannerImagePath(null);
@@ -168,8 +173,8 @@ export default function ManageHunts() {
       ...data,
       startDate: data.startDate && data.startDate.trim() !== "" ? data.startDate : null,
       endDate: data.endDate && data.endDate.trim() !== "" ? data.endDate : null,
-      bannerImageUrl: bannerImageUrl,
-      bannerImagePath: bannerImagePath,
+      bannerImageUrl: bannerImageUrl || undefined,
+      bannerImagePath: bannerImagePath || undefined,
     };
     
     console.log("Form submission data:", huntData);
@@ -195,6 +200,7 @@ export default function ManageHunts() {
       hasGrandPrize: hunt.hasGrandPrize ?? true,
       grandPrizeDescription: hunt.grandPrizeDescription ?? "",
       isDefault: hunt.isDefault ?? false,
+      isSecret: hunt.isSecret ?? false,
     });
     setShowEditDialog(true);
   };
@@ -422,6 +428,27 @@ export default function ManageHunts() {
                           <FormLabel className="text-base">Default Collection</FormLabel>
                           <div className="text-sm text-muted-foreground">
                             Set this as the default collection shown to all users
+                          </div>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="isSecret"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">Secret Collection</FormLabel>
+                          <div className="text-sm text-muted-foreground">
+                            Hide collection from dashboard unless user has collected at least one item
                           </div>
                         </div>
                         <FormControl>
@@ -806,6 +833,27 @@ export default function ManageHunts() {
                         <FormLabel className="text-base">Default Collection</FormLabel>
                         <div className="text-sm text-muted-foreground">
                           Set this as the default collection shown to all users
+                        </div>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="isSecret"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">Secret Collection</FormLabel>
+                        <div className="text-sm text-muted-foreground">
+                          Hide collection from dashboard unless user has collected at least one item
                         </div>
                       </div>
                       <FormControl>
