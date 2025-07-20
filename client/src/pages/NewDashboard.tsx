@@ -204,6 +204,10 @@ export default function NewDashboard() {
         queryClient.invalidateQueries({ queryKey: ['/api/collections', selectedProfileId] });
       }
       
+      // Force refetch of collections data to ensure secret collection visibility is updated
+      await queryClient.refetchQueries({ queryKey: ['/api/admin/collections'] });
+      console.log('Collections data refetched after collection mutation');
+      
       toast({
         title: "Success!",
         description: "Item collected successfully!",
