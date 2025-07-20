@@ -125,6 +125,13 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 20, 2025: Completed secret collection filtering system without schema modifications
+  - Fixed secret collection filtering logic to work with existing collection schema (no huntId field)
+  - Implemented cross-reference filtering that looks up item huntIds to determine hunt participation
+  - Updated all three collection display sections: main hunt selection, "Other Collections", and "Past Collections"
+  - Secret collections now properly appear in all sections after user collects at least one item from that hunt
+  - Maintained database schema integrity by avoiding unnecessary huntId field addition to collections
+  - Collections are filtered by checking if user profiles have collected any items belonging to the secret hunt
 - July 16, 2025: Implemented smart Shopify sync to only sync missing users instead of all users
   - Enhanced bulk sync to first check which BumpaGo users are missing from Shopify
   - Modified sync process to only attempt syncing users who don't already exist in Shopify
