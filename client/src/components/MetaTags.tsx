@@ -1,30 +1,55 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 
 export default function MetaTags(): null {
+  const [location] = useLocation();
+  
   // Fetch hunts to get the current active hunt's banner image
   const { data: hunts } = useQuery({
     queryKey: ["/api/admin/hunts"],
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Get the current active hunt
+  // Check for hunt-specific URL parameters
+  const getHuntFromUrl = () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const huntParam = urlParams.get('hunt');
+    if (huntParam && hunts && Array.isArray(hunts)) {
+      return hunts.find((hunt: any) => hunt.id.toString() === huntParam || hunt.name.toLowerCase().replace(/\s+/g, '-') === huntParam.toLowerCase());
+    }
+    return null;
+  };
+
+  // Get the current active hunt (fallback logic)
   const getActiveHunt = () => {
     if (!hunts || !Array.isArray(hunts)) return null;
     const now = new Date();
     return hunts.find((hunt: any) => {
+      if (!hunt.endDate) return hunt.isActive; // Ongoing collections
       const endDate = new Date(hunt.endDate);
       return hunt.isActive && endDate > now;
     }) || null;
   };
 
-  const activeHunt = getActiveHunt();
+  // Priority: URL-specified hunt > Active hunt
+  const huntFromUrl = getHuntFromUrl();
+  const activeHunt = huntFromUrl || getActiveHunt();
 
   useEffect(() => {
+    // Debug which hunt is being used for meta tags
+    console.log("MetaTags - URL params:", window.location.search);
+    console.log("MetaTags - Hunt from URL:", huntFromUrl?.name);
+    console.log("MetaTags - Active hunt:", getActiveHunt()?.name);
+    console.log("MetaTags - Final hunt used:", activeHunt?.name);
+    
     // Use active hunt's banner image or fallback to default logo
     const imageUrl = activeHunt?.bannerImageUrl || '/og-image.png';
     const huntTitle = activeHunt ? `${activeHunt.name} - BumpaGo` : 'BumpaGo - Adventure Awaits';
     const huntDescription = activeHunt ? activeHunt.description : 'Embark on exciting scavenger hunts, collect digital miniatures, and explore local businesses with BumpaGo. Family-friendly adventures start here!';
+    
+    console.log("MetaTags - Setting image to:", imageUrl);
+    console.log("MetaTags - Setting title to:", huntTitle);
     
     // Update Open Graph image meta tags
     const ogImageMeta = document.querySelector('meta[property="og:image"]');
@@ -98,7 +123,7 @@ export default function MetaTags(): null {
       newTwitterUrl.setAttribute('content', currentUrl);
       document.head.appendChild(newTwitterUrl);
     }
-  }, [activeHunt?.bannerImageUrl, activeHunt?.name, activeHunt?.description]);
+  }, [activeHunt?.bannerImageUrl, activeHunt?.name, activeHunt?.description, location, hunts]);
 
   return null; // This component doesn't render anything
 }
