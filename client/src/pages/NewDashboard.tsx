@@ -390,10 +390,18 @@ export default function NewDashboard() {
       if (!hunt.isSecret) return true; // Non-secret hunts are always accessible
       if (!Array.isArray(collections) || !Array.isArray(profiles)) return false;
       
-      return collections.some((collection: any) => 
+      const hasParticipated = collections.some((collection: any) => 
         collection.huntId === hunt.id && 
         profiles.some((profile: any) => profile.id === collection.profileId)
       );
+      
+      console.log(`Secret hunt participation check - Hunt: ${hunt.name} (ID: ${hunt.id}), hasParticipated: ${hasParticipated}`);
+      if (hunt.isSecret) {
+        console.log(`Collections for hunt ${hunt.id}:`, collections.filter((c: any) => c.huntId === hunt.id));
+        console.log('User profiles:', profiles?.map((p: any) => ({ id: p.id, name: `${p.firstName} ${p.lastName}` })));
+      }
+      
+      return hasParticipated;
     };
     
     // First check if there's a hunt marked as default and user can access it
