@@ -385,16 +385,30 @@ export default function NewDashboard() {
   const getDefaultHunt = () => {
     if (!hunts || !Array.isArray(hunts)) return null;
     
-    // First check if there's a hunt marked as default
+    // Helper to check if user has participated in a secret hunt
+    const hasParticipatedInSecretHunt = (hunt: any) => {
+      if (!hunt.isSecret) return true; // Non-secret hunts are always accessible
+      if (!Array.isArray(collections) || !Array.isArray(profiles)) return false;
+      
+      return collections.some((collection: any) => 
+        collection.huntId === hunt.id && 
+        profiles.some((profile: any) => profile.id === collection.profileId)
+      );
+    };
+    
+    // First check if there's a hunt marked as default and user can access it
     const defaultHunt = hunts.find((hunt: any) => hunt.isDefault);
-    if (defaultHunt) {
+    if (defaultHunt && hasParticipatedInSecretHunt(defaultHunt)) {
       console.log("Using default hunt:", defaultHunt.name);
       return defaultHunt;
     }
     
-    // Fall back to previous logic - find active hunts
+    // If default hunt is secret and user hasn't participated, or no default is marked, find accessible active hunts
     const now = new Date();
     const activeHunts = hunts.filter((hunt: any) => {
+      // Check if user can access this hunt (secret collection check)
+      if (!hasParticipatedInSecretHunt(hunt)) return false;
+      
       // If hunt has no end date, it's an ongoing collection
       if (!hunt.endDate) return true;
       
