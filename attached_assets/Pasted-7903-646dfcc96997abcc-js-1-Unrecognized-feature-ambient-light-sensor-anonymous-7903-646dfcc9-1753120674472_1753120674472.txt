@@ -1,0 +1,758 @@
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'ambient-light-sensor'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'battery'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'layout-animations'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'legacy-image-formats'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'navigation-override'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'oversized-images'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'publickey-credentials'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'speaker-selection'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'unoptimized-images'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'unsized-media'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Unrecognized feature: 'pointer-lock'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+7903-646dfcc96997abcc.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+navigateTo @ 7903-646dfcc96997abcc.js:1
+navigate @ 7903-646dfcc96997abcc.js:1
+(anonymous) @ 7903-646dfcc96997abcc.js:1
+onKeyDown @ 7903-646dfcc96997abcc.js:1
+eB @ framework-0550d6b2121221ed.js:1
+eH @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+re @ framework-0550d6b2121221ed.js:1
+rt @ framework-0550d6b2121221ed.js:1
+(anonymous) @ framework-0550d6b2121221ed.js:1
+uT @ framework-0550d6b2121221ed.js:1
+eM @ framework-0550d6b2121221ed.js:1
+ru @ framework-0550d6b2121221ed.js:1
+tB @ framework-0550d6b2121221ed.js:1
+tD @ framework-0550d6b2121221ed.js:1
+n @ _app-8dfbdb3ede56bd11.js:38Understand this warning
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+client:536 WebSocket connection to 'wss://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?token=MsVHBVsMbzns' failed: 
+t @ Network.js:227
+setupWebSocket @ client:536
+(anonymous) @ client:531Understand this error
+Network.js:227 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=MsVHBVsMbzns' is invalid.
+    at new t (Network.js:227:18)
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+t @ Network.js:227
+setupWebSocket @ client:536
+fallback @ client:509
+(anonymous) @ client:555Understand this error
+Console.js:61 🔧 Using DEVELOPMENT Firebase project (bumpago-dev)
+Console.js:61 Password reset check - userData: undefined
+Console.js:61 Requires password reset: undefined
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/collect/QRPE0WD6QVDK
+Console.js:61 App.tsx: URL check - QR from URL: null
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App.tsx: URL check - redirect param: null
+Console.js:61 App: User logged out, clearing QR context
+Console.js:61 QRCodeContext: Automatic QR processing disabled to prevent refresh conflicts
+Console.js:61 Auth state changed: User logged in
+Console.js:61 MetaTags - URL params: 
+Console.js:61 MetaTags - Hunt from URL: undefined
+Console.js:61 MetaTags - Active hunt: undefined
+Console.js:61 MetaTags - Final hunt used: undefined
+Console.js:61 MetaTags - Setting image to: /og-image.png
+Console.js:61 MetaTags - Setting title to: BumpaGo - Adventure Awaits
+Console.js:61 Collection: Processing QR code: QRPE0WD6QVDK
+Console.js:61 Collection: Redirecting to home with QR: QRPE0WD6QVDK
+Console.js:61 App.tsx: URL check - current URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?qr=QRPE0WD6QVDK
+Console.js:61 App.tsx: URL check - QR from URL: QRPE0WD6QVDK
+Console.js:61 App.tsx: URL check - verified param: null
+Console.js:61 App.tsx: URL check - redirect param: null
+Console.js:61 App.tsx: Found QR code for authenticated user, storing for Dashboard: QRPE0WD6QVDK
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: undefined
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 MetaTags - URL params: ?qr=QRPE0WD6QVDK
+Console.js:61 MetaTags - Hunt from URL: undefined
+Console.js:61 MetaTags - Active hunt: undefined
+Console.js:61 MetaTags - Final hunt used: undefined
+Console.js:61 MetaTags - Setting image to: /og-image.png
+Console.js:61 MetaTags - Setting title to: BumpaGo - Adventure Awaits
+Console.js:61 Profile check - user: true profiles: undefined profiles.length: undefined showManageHuntersModal: false hasClosedManageHuntersModal: false
+Console.js:61 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?qr=QRPE0WD6QVDK
+Console.js:61 QR parameter from URL: QRPE0WD6QVDK
+Console.js:61 Items loaded: false count: 0
+Console.js:61 Locations loaded: false count: 0
+Console.js:61 Modal currently open: false
+Console.js:61 QR check skipped - conditions not met
+2Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Default hunt check: Bumpa Box isSecret: false canAccess: true
+Console.js:61 Using default hunt: Bumpa Box
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 MetaTags - URL params: ?qr=QRPE0WD6QVDK
+Console.js:61 MetaTags - Hunt from URL: undefined
+Console.js:61 MetaTags - Active hunt: May Mini Mania
+Console.js:61 MetaTags - Final hunt used: May Mini Mania
+Console.js:61 MetaTags - Setting image to: https://firebasestorage.googleapis.com/v0/b/bumpa-scavenger-hunt.firebasestorage.app/o/hunts%2F1748586184147_r61707.png?alt=media&token=7527b431-5d03-43c3-9415-b7802aee4881
+Console.js:61 MetaTags - Setting title to: May Mini Mania - BumpaGo
+Console.js:61 Default hunt check: Bumpa Box isSecret: false canAccess: true
+Console.js:61 Using default hunt: Bumpa Box
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Hunt selection debug: {userCurrentHunt: 1748413012151, availableHunts: Array(5)}
+Console.js:61 Found user's current hunt: Test Draft Collection
+Console.js:61 Password reset check - userData: {id: 644303138, firebaseUid: 'Y26wGdwlI5VbyxDeEdl8OkLLIzf2', firstName: '', lastName: '', email: 'adam@bumpabuilt.com', …}
+Console.js:61 Requires password reset: false
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 Hunt selection debug: {userCurrentHunt: 1748413012151, availableHunts: Array(5)}
+Console.js:61 Found user's current hunt: Test Draft Collection
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 0
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?qr=QRPE0WD6QVDK
+Console.js:61 QR parameter from URL: QRPE0WD6QVDK
+Console.js:61 Items loaded: false count: 0
+Console.js:61 Locations loaded: true count: 24
+Console.js:61 Modal currently open: false
+Console.js:61 QR check skipped - conditions not met
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?qr=QRPE0WD6QVDK
+Console.js:61 QR parameter from URL: QRPE0WD6QVDK
+Console.js:61 Items loaded: true count: 28
+Console.js:61 Locations loaded: true count: 24
+Console.js:61 Modal currently open: false
+Console.js:61 Processing QR code from URL: QRPE0WD6QVDK
+2Console.js:61 ManageHunters - profiles data: undefined
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 Profile check - user: true profiles: (2) [{…}, {…}] profiles.length: 2 showManageHuntersModal: false hasClosedManageHuntersModal: false
+Console.js:61 Profile check - found profiles: 2
+Console.js:61 Hunt selection debug: {userCurrentHunt: 1748413012151, availableHunts: Array(5)}
+Console.js:61 Found user's current hunt: Test Draft Collection
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 QR parameter processing triggered - URL: https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/?qr=QRPE0WD6QVDK
+Console.js:61 QR parameter from URL: QRPE0WD6QVDK
+Console.js:61 Items loaded: true count: 28
+Console.js:61 Locations loaded: true count: 24
+Console.js:61 Modal currently open: true
+Console.js:61 QR check skipped - conditions not met
+Console.js:61 `DialogContent` requires a `DialogTitle` for the component to be accessible for screen reader users.
+
+If you want to hide the `DialogTitle`, you can wrap it with our VisuallyHidden component.
+
+For more information, see https://radix-ui.com/primitives/docs/components/dialog
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ chunk-ES7V5WSO.js?v=ab63b6bf:325
+commitHookEffectListMount @ chunk-WERSD76P.js?v=ab63b6bf:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=ab63b6bf:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=ab63b6bf:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=ab63b6bf:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=ab63b6bf:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=ab63b6bf:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=ab63b6bf:19447
+commitRootImpl @ chunk-WERSD76P.js?v=ab63b6bf:19416
+commitRoot @ chunk-WERSD76P.js?v=ab63b6bf:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=ab63b6bf:18895
+flushSyncCallbacks @ chunk-WERSD76P.js?v=ab63b6bf:9119
+commitRootImpl @ chunk-WERSD76P.js?v=ab63b6bf:19432
+commitRoot @ chunk-WERSD76P.js?v=ab63b6bf:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=ab63b6bf:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=ab63b6bf:18718
+workLoop @ chunk-WERSD76P.js?v=ab63b6bf:197
+flushWork @ chunk-WERSD76P.js?v=ab63b6bf:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=ab63b6bf:384Understand this error
+Console.js:61 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+Mt.forEach.n.<computed> @ Console.js:61
+(anonymous) @ chunk-ES7V5WSO.js?v=ab63b6bf:339
+commitHookEffectListMount @ chunk-WERSD76P.js?v=ab63b6bf:16915
+commitPassiveMountOnFiber @ chunk-WERSD76P.js?v=ab63b6bf:18156
+commitPassiveMountEffects_complete @ chunk-WERSD76P.js?v=ab63b6bf:18129
+commitPassiveMountEffects_begin @ chunk-WERSD76P.js?v=ab63b6bf:18119
+commitPassiveMountEffects @ chunk-WERSD76P.js?v=ab63b6bf:18109
+flushPassiveEffectsImpl @ chunk-WERSD76P.js?v=ab63b6bf:19490
+flushPassiveEffects @ chunk-WERSD76P.js?v=ab63b6bf:19447
+commitRootImpl @ chunk-WERSD76P.js?v=ab63b6bf:19416
+commitRoot @ chunk-WERSD76P.js?v=ab63b6bf:19277
+performSyncWorkOnRoot @ chunk-WERSD76P.js?v=ab63b6bf:18895
+flushSyncCallbacks @ chunk-WERSD76P.js?v=ab63b6bf:9119
+commitRootImpl @ chunk-WERSD76P.js?v=ab63b6bf:19432
+commitRoot @ chunk-WERSD76P.js?v=ab63b6bf:19277
+finishConcurrentRender @ chunk-WERSD76P.js?v=ab63b6bf:18805
+performConcurrentWorkOnRoot @ chunk-WERSD76P.js?v=ab63b6bf:18718
+workLoop @ chunk-WERSD76P.js?v=ab63b6bf:197
+flushWork @ chunk-WERSD76P.js?v=ab63b6bf:176
+performWorkUntilDeadline @ chunk-WERSD76P.js?v=ab63b6bf:384Understand this warning
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 User info check - needs info: true
+Console.js:61 Profile check - found profiles: 2
+Console.js:61 User info incomplete but QR code present - allowing collection to proceed
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 Collecting item from QR scan for profile: 1187331932
+Console.js:61 🚨 URGENT: About to call onCollect function
+Console.js:61 🚨 onCollect function: (profileId, withPhoto) => {
+    if (!selectedItem) return;
+    collectMutation.mutate({
+      profileId,
+      itemId: selectedItem.id,
+      withPhoto
+    });
+  }
+Console.js:61 🚨 URGENT: onCollect function called successfully
+Console.js:61 🚨 URGENT: About to make collection API request
+Console.js:61 🚨 Request URL: /api/collections
+Console.js:61 🚨 Request method: POST
+Console.js:61 🚨 Request data: {profileId: 1187331932, itemId: 1748181428667, photoUrl: null, photoStatus: 'approved'}
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 🚨 URGENT: Received response
+Console.js:61 🚨 Response status: 200
+Console.js:61 🚨 Response ok: true
+Console.js:61 Collections data refetched after collection mutation
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 Hunt selection debug: {userCurrentHunt: 1748413012151, availableHunts: Array(5)}
+Console.js:61 Found user's current hunt: Test Draft Collection
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 Checking completion for regular item: Tortoise
+Console.js:61 Checking collection completion for profile: 1187331932 item: 1748181428667
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 Profile collections: 2
+Console.js:61 All items: 28
+Console.js:61 All hunts: 5
+Console.js:61 Checking only hunt 1748413012151 for item 1748181428667
+Console.js:61 Hunts to check: [1748413012151]
+Console.js:61 Hunt 1748413012151 (Test Draft Collection): 1/3 items collected
+Console.js:61 Hunt items: (3) [{…}, {…}, {…}]
+Console.js:61 Collections: [{…}]
+Console.js:61 No completed hunts found for this profile
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]
+Console.js:61 CompletionModal - huntId: null
+Console.js:61 CompletionModal - activeHunt: {id: 1748181298726, name: 'May Mini Mania', description: "Bumpa Built's first mini scavenger hunt!", isActive: true, startDate: '2025-07-01T00:00:00.000Z', …}
+Console.js:61 CompletionModal - nonExclusiveCount: 7
+Console.js:61 ManageHunters - profiles data: (2) [{…}, {…}]

@@ -27,16 +27,27 @@ export default function FloatingQRButton() {
   // Collection mutation
   const collectMutation = useMutation({
     mutationFn: async ({ profileId, itemId, withPhoto }: { profileId: number; itemId: number; withPhoto: boolean }) => {
+      const requestData = {
+        profileId,
+        itemId,
+        photoUrl: null,
+        photoStatus: withPhoto ? 'pending' : 'approved'
+      };
+      
+      console.log("🚨 URGENT: FloatingQRButton collectMutation called!");
+      console.log("🚨 Request URL: /api/collections");
+      console.log("🚨 Request method: POST");
+      console.log("🚨 Request data:", requestData);
+      
       const response = await fetch('/api/collections', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          profileId,
-          itemId,
-          photoUrl: null,
-          photoStatus: withPhoto ? 'pending' : 'approved'
-        })
+        body: JSON.stringify(requestData)
       });
+      
+      console.log("🚨 URGENT: Received response from FloatingQRButton");
+      console.log("🚨 Response status:", response.status);
+      console.log("🚨 Response ok:", response.ok);
       
       if (!response.ok) {
         const errorData = await response.json();
