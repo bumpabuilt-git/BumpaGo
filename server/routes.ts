@@ -744,9 +744,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail user creation if referral processing fails
       }
       
-      // Send welcome email to new users
+      // Send welcome email to new users using default template for new user signup
       try {
-        const welcomeEmailSent = await sendWelcomeEmail(user.email, user.firstName);
+        const { sendNewUserWelcomeEmail } = await import('./lib/emailService');
+        const welcomeEmailSent = await sendNewUserWelcomeEmail(user.email, user.firstName);
         if (welcomeEmailSent) {
           console.log('Welcome email sent successfully to:', user.email);
         } else {
@@ -1585,14 +1586,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail guest creation if Shopify sync fails
       }
 
-      // Send welcome email to new guest users using hunt-specific template
+      // Send welcome email to new guest users using default template for new user signup
       try {
-        const welcomeEmailTemplate = hunt.welcomeEmailTemplate || 'welcome';
-        console.log(`Sending guest welcome email using template: ${welcomeEmailTemplate} for hunt: ${hunt.name}`);
+        const { sendNewUserWelcomeEmail } = await import('./lib/emailService');
+        console.log(`Sending guest welcome email using default new user signup template for user: ${user.email}`);
         
-        const welcomeEmailSent = await sendWelcomeEmail(user.email, collectorFirstName, welcomeEmailTemplate);
+        const welcomeEmailSent = await sendNewUserWelcomeEmail(user.email, collectorFirstName);
         if (welcomeEmailSent) {
-          console.log('Welcome email sent successfully to guest user:', user.email, 'using template:', welcomeEmailTemplate);
+          console.log('Welcome email sent successfully to guest user:', user.email);
         } else {
           console.error('Failed to send welcome email to guest user:', user.email);
         }
@@ -1783,6 +1784,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log("Completing referral for userId:", profile.userId);
             await storage.completeReferral(profile.userId);
             console.log("=== REFERRAL COMPLETION ATTEMPTED ===");
+            
+            // Send first item collection email
+            try {
+              console.log("=== SENDING FIRST ITEM COLLECTION EMAIL ===");
+              const user = await storage.getUser(profile.userId);
+              if (user && user.email) {
+                // Get hunt information for the collected item
+                const hunt = await storage.getHuntById(collectedItem.huntId);
+                const huntName = hunt?.name || "BumpaGo Collection";
+                
+                // Check if hunt has a specific welcome email template, otherwise use default
+                if (hunt?.welcomeEmailTemplate) {
+                  console.log(`Using hunt-specific welcome template: ${hunt.welcomeEmailTemplate} for hunt: ${huntName}`);
+                  const welcomeEmailSent = await sendWelcomeEmail(user.email, profile.firstName, hunt.welcomeEmailTemplate);
+                  if (welcomeEmailSent) {
+                    console.log('Hunt-specific welcome email sent successfully for first collection:', user.email);
+                  } else {
+                    console.error('Failed to send hunt-specific welcome email for first collection:', user.email);
+                  }
+                } else {
+                  console.log(`Using default first item collection template for hunt: ${huntName}`);
+                  const { sendFirstItemCollectionEmail } = await import('./lib/emailService');
+                  const emailSent = await sendFirstItemCollectionEmail(user.email, profile.firstName, huntName);
+                  if (emailSent) {
+                    console.log('First item collection email sent successfully:', user.email);
+                  } else {
+                    console.error('Failed to send first item collection email:', user.email);
+                  }
+                }
+              } else {
+                console.error("No user or email found for first collection email");
+              }
+            } catch (emailError) {
+              console.error("Error sending first item collection email:", emailError);
+              // Don't fail the collection creation if email fails
+            }
           } else {
             console.log("Not first collection, total collections:", totalCollections);
           }
@@ -2859,7 +2896,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Send welcome email to new admin-created users
       try {
-        const welcomeEmailSent = await sendWelcomeEmail(user.email, user.firstName);
+        const { sendNewUserWelcomeEmail } = await import('./lib/emailService');
+        const welcomeEmailSent = await sendNewUserWelcomeEmail(user.email, user.firstName);
         if (welcomeEmailSent) {
           console.log('Welcome email sent successfully to admin-created user:', user.email);
         } else {
