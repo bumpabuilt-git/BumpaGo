@@ -217,10 +217,14 @@ export async function sendEmailValidationLink(userEmail: string, firstName: stri
 
 
 // Welcome email for new users
-export async function sendWelcomeEmail(userEmail: string, firstName: string): Promise<boolean> {
+export async function sendWelcomeEmail(userEmail: string, firstName: string, templateKey?: string): Promise<boolean> {
   try {
-    // Get template from Firestore database with templateKey "welcome"
-    const emailTemplate = await getEmailTemplate('welcome');
+    // Use custom template if provided, otherwise default to "welcome"
+    const templateToUse = templateKey || 'welcome';
+    console.log(`Sending welcome email using template: ${templateToUse}`);
+    
+    // Get template from Firestore database
+    const emailTemplate = await getEmailTemplate(templateToUse);
     const subject = emailTemplate.title || "Welcome to BumpaGo!";
     
     // Replace placeholders in template content

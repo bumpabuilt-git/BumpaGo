@@ -1585,11 +1585,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail guest creation if Shopify sync fails
       }
 
-      // Send welcome email to new guest users
+      // Send welcome email to new guest users using hunt-specific template
       try {
-        const welcomeEmailSent = await sendWelcomeEmail(user.email, collectorFirstName);
+        const welcomeEmailTemplate = hunt.welcomeEmailTemplate || 'welcome';
+        console.log(`Sending guest welcome email using template: ${welcomeEmailTemplate} for hunt: ${hunt.name}`);
+        
+        const welcomeEmailSent = await sendWelcomeEmail(user.email, collectorFirstName, welcomeEmailTemplate);
         if (welcomeEmailSent) {
-          console.log('Welcome email sent successfully to guest user:', user.email);
+          console.log('Welcome email sent successfully to guest user:', user.email, 'using template:', welcomeEmailTemplate);
         } else {
           console.error('Failed to send welcome email to guest user:', user.email);
         }
