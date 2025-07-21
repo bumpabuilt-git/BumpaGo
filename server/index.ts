@@ -52,7 +52,7 @@ app.use((req, res, next) => {
   // Hunt-specific Open Graph middleware for social media link previews
   // This must be added before Vite middleware to intercept requests
   app.get("*", async (req, res, next) => {
-    // Only handle requests from social media bots with hunt parameters
+    // Only handle requests from social media bots
     const userAgent = req.headers['user-agent'] || '';
     const isBot = /facebookexternalhit|twitterbot|LinkedInBot|WhatsApp|Slack|Telegram|discord|googlebot/i.test(userAgent);
     
@@ -60,27 +60,35 @@ app.use((req, res, next) => {
       return next();
     }
 
+    console.log(`SSR: Bot detected, checking for hunt data. User-Agent: ${userAgent.slice(0, 50)}...`);
+
     const url = new URL(req.url, `${req.protocol}://${req.get('host')}`);
     const huntParam = url.searchParams.get('hunt');
-    
-    if (!huntParam) {
-      return next();
-    }
 
     try {
       // Import storage dynamically to get hunt data
       const { storage } = await import('./storage');
       const hunts = await storage.getAllHunts();
-      const hunt = hunts.find((h: any) => 
-        h.id.toString() === huntParam || 
-        h.name.toLowerCase().replace(/\s+/g, '-') === huntParam.toLowerCase()
-      );
+      let hunt = null;
+      
+      if (huntParam) {
+        // Look for specific hunt from URL parameter
+        hunt = hunts.find((h: any) => 
+          h.id.toString() === huntParam || 
+          h.name.toLowerCase().replace(/\s+/g, '-') === huntParam.toLowerCase()
+        );
+      } else {
+        // No hunt parameter - use default collection, or fall back to first active hunt with banner
+        hunt = hunts.find((h: any) => h.isDefault) || 
+               hunts.find((h: any) => h.isActive && h.bannerImageUrl) || null;
+      }
       
       if (!hunt || !hunt.bannerImageUrl) {
         return next();
       }
 
-      console.log(`SSR: Serving hunt-specific page for: ${hunt.name}, User-Agent: ${userAgent}`);
+      const huntSource = huntParam ? `hunt-specific (${huntParam})` : 'default collection';
+      console.log(`SSR: Serving ${huntSource} page for: ${hunt.name}, User-Agent: ${userAgent}`);
 
       // Generate HTML with hunt-specific Open Graph tags
       const huntTitle = `${hunt.name} - BumpaGo`;
@@ -128,7 +136,10 @@ app.use((req, res, next) => {
     <script>
       // For bots, don't redirect to let them scrape the meta tags
       if (!/facebookexternalhit|twitterbot|LinkedInBot|WhatsApp|Slack|Telegram|discord|googlebot/i.test(navigator.userAgent)) {
-        window.location.replace("${currentUrl.split('?')[0]}?hunt=${encodeURIComponent(huntParam)}");
+        ${huntParam ? 
+          `window.location.replace("${currentUrl.split('?')[0]}?hunt=${encodeURIComponent(huntParam)}");` :
+          `window.location.replace("${currentUrl.split('?')[0]}");`
+        }
       }
     </script>
   </head>

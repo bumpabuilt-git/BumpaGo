@@ -132,6 +132,7 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
   - Dashboard now properly switches to selected collection when visiting ?hunt=bumpa-box links
   - System supports both hunt IDs (?hunt=1750130299679) and hunt name slugs (?hunt=bumpa-box) in frontend routing
   - Social media bots continue to receive hunt-specific Open Graph meta tags while regular users see the correct collection
+  - Added default collection banner support: when no hunt parameter is provided, social media bots get the default collection's banner image (or first active hunt with banner as fallback)
 - July 20, 2025: Implemented hunt-specific banner images for social media link previews
   - Added server-side rendering middleware to handle social media bot requests
   - URLs with ?hunt=ID parameter now show hunt-specific banner images in link previews
