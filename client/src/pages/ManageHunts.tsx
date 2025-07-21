@@ -100,7 +100,7 @@ export default function ManageHunts() {
       grandPrizeDescription: "",
       isDefault: false,
       isSecret: false,
-      welcomeEmailTemplate: "",
+      welcomeEmailTemplate: "default",
     },
   });
 
@@ -116,7 +116,7 @@ export default function ManageHunts() {
       grandPrizeDescription: "",
       isDefault: false,
       isSecret: false,
-      welcomeEmailTemplate: "",
+      welcomeEmailTemplate: "default",
     });
     setBannerImageUrl(null);
     setBannerImagePath(null);
@@ -186,6 +186,7 @@ export default function ManageHunts() {
       endDate: data.endDate && data.endDate.trim() !== "" ? data.endDate : null,
       bannerImageUrl: bannerImageUrl || undefined,
       bannerImagePath: bannerImagePath || undefined,
+      welcomeEmailTemplate: data.welcomeEmailTemplate === "default" ? null : data.welcomeEmailTemplate,
     };
     
     console.log("Form submission data:", huntData);
@@ -212,7 +213,7 @@ export default function ManageHunts() {
       grandPrizeDescription: hunt.grandPrizeDescription ?? "",
       isDefault: hunt.isDefault ?? false,
       isSecret: hunt.isSecret ?? false,
-      welcomeEmailTemplate: hunt.welcomeEmailTemplate ?? "",
+      welcomeEmailTemplate: hunt.welcomeEmailTemplate ?? "default",
     });
     setShowEditDialog(true);
   };
@@ -444,7 +445,7 @@ export default function ManageHunts() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="">Default welcome template</SelectItem>
+                            <SelectItem value="default">Default welcome template</SelectItem>
                             {emailTemplates?.map((template: any) => (
                               <SelectItem key={template.templateKey} value={template.templateKey}>
                                 {template.emailTitle || template.templateKey}
@@ -878,7 +879,7 @@ export default function ManageHunts() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="">Default welcome template</SelectItem>
+                          <SelectItem value="default">Default welcome template</SelectItem>
                           {emailTemplates?.map((template: any) => (
                             <SelectItem key={template.templateKey} value={template.templateKey}>
                               {template.emailTitle || template.templateKey}
