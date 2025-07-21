@@ -129,7 +129,7 @@ app.use((req, res, next) => {
     <script>
       // For bots, don't redirect to let them scrape the meta tags
       if (!/facebookexternalhit|twitterbot|LinkedInBot|WhatsApp|Slack|Telegram|discord|googlebot/i.test(navigator.userAgent)) {
-        window.location.href = "${currentUrl}";
+        window.location.replace("${currentUrl.split('?')[0]}");
       }
     </script>
   </head>

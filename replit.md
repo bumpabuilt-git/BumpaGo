@@ -125,6 +125,11 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 21, 2025: Fixed critical infinite reload loop bug in hunt-specific link previews
+  - Resolved issue where ?hunt=bumpa-box URLs caused endless browser redirects
+  - Fixed JavaScript redirect logic in SSR middleware to redirect to root URL instead of same URL with parameters
+  - Social media bots continue to receive hunt-specific Open Graph meta tags while regular users get normal app access
+  - Changed from window.location.href to window.location.replace for cleaner navigation experience
 - July 20, 2025: Implemented hunt-specific banner images for social media link previews
   - Added server-side rendering middleware to handle social media bot requests
   - URLs with ?hunt=ID parameter now show hunt-specific banner images in link previews
