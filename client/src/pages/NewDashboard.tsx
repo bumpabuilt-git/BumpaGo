@@ -465,7 +465,16 @@ export default function NewDashboard() {
     
     // First priority: URL parameter
     if (huntFromUrl && hunts) {
-      const foundHunt = hunts.find((hunt: any) => hunt.id.toString() === huntFromUrl);
+      // Try to find hunt by ID first, then by name slug
+      let foundHunt = hunts.find((hunt: any) => hunt.id.toString() === huntFromUrl);
+      
+      if (!foundHunt) {
+        // Convert hunt name to slug and compare with URL parameter
+        foundHunt = hunts.find((hunt: any) => 
+          hunt.name.toLowerCase().replace(/\s+/g, '-') === huntFromUrl.toLowerCase()
+        );
+      }
+      
       if (foundHunt) {
         setCurrentHuntId(foundHunt.id);
         return;
