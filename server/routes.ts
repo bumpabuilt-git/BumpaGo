@@ -1761,35 +1761,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail the collection creation if hunt update fails
       }
       
-      // Check if this is the user's first collection and complete any pending referrals
+      // Check if this is the profile's first collection and handle referrals + first item email
       try {
-        console.log("=== REFERRAL CHECK START ===");
+        console.log("=== FIRST COLLECTION AND REFERRAL CHECK START ===");
         const profile = await storage.getProfile(profileId);
-        console.log("Profile for referral check:", profile);
+        console.log("Profile for collection check:", profile);
         
         if (profile) {
-          // Get all profiles for this user
-          const userProfiles = await storage.getProfilesByUser(profile.userId);
-          console.log("User profiles count:", userProfiles.length);
+          // Check if this is the first collection for THIS SPECIFIC PROFILE
+          const profileCollections = await storage.getCollectionsByProfile(profileId);
+          console.log(`Profile ${profileId} (${profile.firstName}) now has ${profileCollections.length} collections`);
           
-          // Count total collections across all user's profiles
-          let totalCollections = 0;
-          for (const userProfile of userProfiles) {
-            const profileCollections = await storage.getCollectionsByProfile(userProfile.id);
-            console.log(`Profile ${userProfile.id} has ${profileCollections.length} collections`);
-            totalCollections += profileCollections.length;
-          }
-          
-          console.log("Total collections across all profiles:", totalCollections);
-          
-          // If this is the first collection across all profiles
-          if (totalCollections === 1) {
-            console.log("=== FIRST COLLECTION DETECTED ===");
-            console.log("Completing referral for userId:", profile.userId);
-            await storage.completeReferral(profile.userId);
-            console.log("=== REFERRAL COMPLETION ATTEMPTED ===");
+          // If this is the profile's first collection, send first item collection email
+          if (profileCollections.length === 1) {
+            console.log("=== FIRST COLLECTION FOR THIS PROFILE DETECTED ===");
             
-            // Send first item collection email
+            // Send first item collection email for this profile
             try {
               console.log("=== SENDING FIRST ITEM COLLECTION EMAIL ===");
               const user = await storage.getUser(profile.userId);
@@ -1800,21 +1787,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 
                 // Check if hunt has a specific welcome email template, otherwise use default
                 if (hunt?.welcomeEmailTemplate) {
-                  console.log(`Using hunt-specific welcome template: ${hunt.welcomeEmailTemplate} for hunt: ${huntName}`);
+                  console.log(`Using hunt-specific welcome template: ${hunt.welcomeEmailTemplate} for hunt: ${huntName} for profile: ${profile.firstName}`);
                   const welcomeEmailSent = await sendWelcomeEmail(user.email, profile.firstName, hunt.welcomeEmailTemplate);
                   if (welcomeEmailSent) {
-                    console.log('Hunt-specific welcome email sent successfully for first collection:', user.email);
+                    console.log(`Hunt-specific welcome email sent successfully for ${profile.firstName}'s first collection:`, user.email);
                   } else {
-                    console.error('Failed to send hunt-specific welcome email for first collection:', user.email);
+                    console.error(`Failed to send hunt-specific welcome email for ${profile.firstName}'s first collection:`, user.email);
                   }
                 } else {
-                  console.log(`Using default first item collection template for hunt: ${huntName}`);
+                  console.log(`Using default first item collection template for hunt: ${huntName} for profile: ${profile.firstName}`);
                   const { sendFirstItemCollectionEmail } = await import('./lib/emailService');
                   const emailSent = await sendFirstItemCollectionEmail(user.email, profile.firstName, huntName);
                   if (emailSent) {
-                    console.log('First item collection email sent successfully:', user.email);
+                    console.log(`First item collection email sent successfully for ${profile.firstName}:`, user.email);
                   } else {
-                    console.error('Failed to send first item collection email:', user.email);
+                    console.error(`Failed to send first item collection email for ${profile.firstName}:`, user.email);
                   }
                 }
               } else {
@@ -1825,12 +1812,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
               // Don't fail the collection creation if email fails
             }
           } else {
-            console.log("Not first collection, total collections:", totalCollections);
+            console.log(`Not first collection for profile ${profile.firstName}, they have ${profileCollections.length} collections`);
+          }
+          
+          // Separate check: Handle referral completion based on user's first collection across all profiles
+          try {
+            console.log("=== REFERRAL CHECK START ===");
+            // Get all profiles for this user
+            const userProfiles = await storage.getProfilesByUser(profile.userId);
+            console.log("User profiles count:", userProfiles.length);
+            
+            // Count total collections across all user's profiles
+            let totalUserCollections = 0;
+            for (const userProfile of userProfiles) {
+              const userProfileCollections = await storage.getCollectionsByProfile(userProfile.id);
+              console.log(`Profile ${userProfile.id} (${userProfile.firstName}) has ${userProfileCollections.length} collections`);
+              totalUserCollections += userProfileCollections.length;
+            }
+            
+            console.log("Total collections across all user profiles:", totalUserCollections);
+            
+            // If this is the user's first collection across all profiles (for referral completion)
+            if (totalUserCollections === 1) {
+              console.log("=== USER'S FIRST COLLECTION ACROSS ALL PROFILES - COMPLETING REFERRAL ===");
+              console.log("Completing referral for userId:", profile.userId);
+              await storage.completeReferral(profile.userId);
+              console.log("=== REFERRAL COMPLETION ATTEMPTED ===");
+            } else {
+              console.log("Not user's first collection across all profiles, total:", totalUserCollections);
+            }
+            console.log("=== REFERRAL CHECK END ===");
+          } catch (referralError) {
+            console.error("Error in referral check:", referralError);
+            // Don't fail the collection creation if referral check fails
           }
         } else {
-          console.log("No profile found for referral check");
+          console.log("No profile found for collection/referral check");
         }
-        console.log("=== REFERRAL CHECK END ===");
+        console.log("=== FIRST COLLECTION AND REFERRAL CHECK END ===");
       } catch (referralError) {
         console.error("Error completing referral:", referralError);
         console.error("Referral error stack:", (referralError as any)?.stack);
