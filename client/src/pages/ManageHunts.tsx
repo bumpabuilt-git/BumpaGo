@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import ImageUpload from "@/components/ImageUpload";
 import { ArrowLeft, Plus, Calendar, Eye, EyeOff, Edit2, Search } from "lucide-react";
@@ -33,6 +34,7 @@ interface Hunt {
   grandPrizeDescription: string | null;
   isDefault: boolean;
   isSecret: boolean;
+  welcomeEmailTemplate: string | null;
   createdAt: Date;
 }
 
@@ -49,6 +51,7 @@ interface HuntFormData {
   grandPrizeDescription?: string;
   isDefault: boolean;
   isSecret: boolean;
+  welcomeEmailTemplate?: string;
 }
 
 const huntFormSchema = z.object({
@@ -62,6 +65,7 @@ const huntFormSchema = z.object({
   grandPrizeDescription: z.string().optional(),
   isDefault: z.boolean(),
   isSecret: z.boolean(),
+  welcomeEmailTemplate: z.string().optional(),
 }).refine((data) => {
   if (data.hasGrandPrize && (!data.grandPrizeDescription || data.grandPrizeDescription.trim() === "")) {
     return false;
@@ -96,6 +100,7 @@ export default function ManageHunts() {
       grandPrizeDescription: "",
       isDefault: false,
       isSecret: false,
+      welcomeEmailTemplate: "",
     },
   });
 
@@ -111,6 +116,7 @@ export default function ManageHunts() {
       grandPrizeDescription: "",
       isDefault: false,
       isSecret: false,
+      welcomeEmailTemplate: "",
     });
     setBannerImageUrl(null);
     setBannerImagePath(null);
@@ -119,6 +125,11 @@ export default function ManageHunts() {
   // Fetch hunts
   const { data: hunts, isLoading } = useQuery({
     queryKey: ["/api/admin/hunts"],
+  });
+
+  // Fetch email templates
+  const { data: emailTemplates, isLoading: emailTemplatesLoading } = useQuery({
+    queryKey: ["/api/email-templates"],
   });
 
   // Add hunt mutation
@@ -201,6 +212,7 @@ export default function ManageHunts() {
       grandPrizeDescription: hunt.grandPrizeDescription ?? "",
       isDefault: hunt.isDefault ?? false,
       isSecret: hunt.isSecret ?? false,
+      welcomeEmailTemplate: hunt.welcomeEmailTemplate ?? "",
     });
     setShowEditDialog(true);
   };
@@ -418,6 +430,35 @@ export default function ManageHunts() {
                       )}
                     />
                   )}
+
+                  <FormField
+                    control={form.control}
+                    name="welcomeEmailTemplate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Welcome Email Template</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select email template (optional)" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="">Default welcome template</SelectItem>
+                            {emailTemplates?.map((template: any) => (
+                              <SelectItem key={template.templateKey} value={template.templateKey}>
+                                {template.emailTitle || template.templateKey}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <div className="text-sm text-gray-600 mt-1">
+                          Choose which email template to use when users collect their first item in this collection
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   <FormField
                     control={form.control}

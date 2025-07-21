@@ -2332,6 +2332,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Email template management endpoints
+  // Get all email templates for dropdown selection (available to all authenticated users)
+  app.get("/api/email-templates", async (req, res) => {
+    try {
+      const templatesSnapshot = await adminDb.collection('EmailTemplates').get();
+      const templates = templatesSnapshot.docs.map(doc => ({
+        id: doc.id,
+        templateKey: doc.data().templateKey,
+        emailTitle: doc.data().emailTitle,
+        createdAt: doc.data().createdAt
+      }));
+      
+      res.json(templates);
+    } catch (error) {
+      console.error('Error fetching email templates:', error);
+      res.status(500).json({ message: "Failed to fetch email templates" });
+    }
+  });
+
   app.get('/api/admin/email/templates', requireAdmin, async (req, res) => {
     try {
       // Get templates from Firestore database only
