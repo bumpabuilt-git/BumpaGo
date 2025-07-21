@@ -867,6 +867,35 @@ export default function ManageHunts() {
 
                 <FormField
                   control={form.control}
+                  name="welcomeEmailTemplate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Welcome Email Template</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select email template (optional)" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="">Default welcome template</SelectItem>
+                          {emailTemplates?.map((template: any) => (
+                            <SelectItem key={template.templateKey} value={template.templateKey}>
+                              {template.emailTitle || template.templateKey}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <div className="text-sm text-gray-600 mt-1">
+                        Choose which email template to use when users collect their first item in this collection
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="isDefault"
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">

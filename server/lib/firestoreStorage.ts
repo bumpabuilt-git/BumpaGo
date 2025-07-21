@@ -1005,6 +1005,7 @@ export class FirestoreStorage implements IStorage {
         grandPrizeDescription: data.grandPrizeDescription || null,
         isDefault: data.isDefault ?? false, // Default to false for existing hunts
         isSecret: data.isSecret ?? false, // Default to false for existing hunts
+        welcomeEmailTemplate: data.welcomeEmailTemplate || null,
         createdAt: data.lastUpdated || data.createdAt || new Date(),
         firestoreDocId: doc.id,
       };
@@ -1037,6 +1038,9 @@ export class FirestoreStorage implements IStorage {
           showNameOnBanner: data.showNameOnBanner,
           hasGrandPrize: data.hasGrandPrize ?? true, // Default to true for existing hunts
           grandPrizeDescription: data.grandPrizeDescription || null,
+          isDefault: data.isDefault ?? false,
+          isSecret: data.isSecret ?? false,
+          welcomeEmailTemplate: data.welcomeEmailTemplate || null,
           createdAt: data.lastUpdated || data.createdAt || new Date(),
           firestoreDocId: doc.id,
         } as Hunt;
@@ -1069,6 +1073,7 @@ export class FirestoreStorage implements IStorage {
       grandPrizeDescription: huntData.grandPrizeDescription || null,
       isDefault: huntData.isDefault ?? false,
       isSecret: huntData.isSecret ?? false,
+      welcomeEmailTemplate: huntData.welcomeEmailTemplate || null,
       createdAt: new Date(),
     };
 
