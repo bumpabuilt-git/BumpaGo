@@ -125,6 +125,14 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 20, 2025: Implemented hunt-specific banner images for social media link previews
+  - Added server-side rendering middleware to handle social media bot requests
+  - URLs with ?hunt=ID parameter now show hunt-specific banner images in link previews
+  - System detects Facebook, Twitter, LinkedIn, WhatsApp, and other social media scrapers
+  - Bot requests receive custom HTML with hunt-specific Open Graph meta tags
+  - Regular users are redirected to main React app for normal functionality
+  - Supports both hunt IDs (?hunt=1748181298726) and hunt name slugs (?hunt=may-mini-mania)
+  - Shared hunt links now display correct banner images instead of default Scoop & Seek image
 - July 20, 2025: Completed secret collection filtering system without schema modifications
   - Fixed secret collection filtering logic to work with existing collection schema (no huntId field)
   - Implemented cross-reference filtering that looks up item huntIds to determine hunt participation

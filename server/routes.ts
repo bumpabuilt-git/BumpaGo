@@ -5095,6 +5095,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+
   // Start email job scheduler (runs every minute)
   if (!emailJobScheduler) {
     emailJobScheduler = setInterval(processScheduledJobs, 60000); // Every minute
