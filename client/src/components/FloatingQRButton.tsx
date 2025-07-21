@@ -38,6 +38,8 @@ export default function FloatingQRButton() {
       console.log("🚨 Request URL: /api/collections");
       console.log("🚨 Request method: POST");
       console.log("🚨 Request data:", requestData);
+      console.log("🚨 Profile collecting:", requestData.profileId);
+      console.log("🚨 Item being collected:", requestData.itemId);
       
       const response = await fetch('/api/collections', {
         method: 'POST',
@@ -48,6 +50,9 @@ export default function FloatingQRButton() {
       console.log("🚨 URGENT: Received response from FloatingQRButton");
       console.log("🚨 Response status:", response.status);
       console.log("🚨 Response ok:", response.ok);
+      
+      const responseData = await response.json();
+      console.log("🚨 Response data:", responseData);
       
       if (!response.ok) {
         const errorData = await response.json();
