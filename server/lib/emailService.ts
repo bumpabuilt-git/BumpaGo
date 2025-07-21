@@ -49,6 +49,45 @@ async function getEmailTemplate(templateType: string): Promise<any> {
   }
 }
 
+// Helper function to get default email template settings
+async function getDefaultEmailTemplates(): Promise<any> {
+  try {
+    const defaultsSnapshot = await adminDb.collection('EmailDefaults').doc('settings').get();
+    
+    if (defaultsSnapshot.exists) {
+      return defaultsSnapshot.data();
+    }
+    
+    // Return default configuration if none exists
+    return {
+      newUserSignup: 'welcome',
+      firstItemCollection: 'welcome', 
+      collectionCompletion: 'completion'
+    };
+  } catch (error) {
+    console.error('Error fetching default email template settings:', error);
+    // Return fallback defaults if error occurs
+    return {
+      newUserSignup: 'welcome',
+      firstItemCollection: 'welcome',
+      collectionCompletion: 'completion'
+    };
+  }
+}
+
+// Get email template using default settings for specific scenario
+async function getDefaultTemplateForScenario(scenario: 'newUserSignup' | 'firstItemCollection' | 'collectionCompletion'): Promise<any> {
+  try {
+    const defaults = await getDefaultEmailTemplates();
+    const templateKey = defaults[scenario] || 'welcome'; // fallback to welcome
+    return await getEmailTemplate(templateKey);
+  } catch (error) {
+    console.error(`Error fetching default template for scenario ${scenario}:`, error);
+    // Fallback to welcome template
+    return await getEmailTemplate('welcome');
+  }
+}
+
 // Verify SMTP connection configuration
 export async function verifyEmailConnection(): Promise<boolean> {
   try {
@@ -438,10 +477,8 @@ export async function sendCollectionCompletionEmailWithUserEmail(userEmail: stri
     console.log("First name:", firstName);
     console.log("Hunt name:", huntName);
     
-    const baseUrl = process.env.NODE_ENV === 'production' ? 'https://bumpago.com' : (process.env.REPL_URL || 'http://localhost:5000');
-    
-    // Get template from Firestore database with templateKey "completion"
-    const emailTemplate = await getEmailTemplate('completion');
+    // Use default template for collection completion scenario
+    const emailTemplate = await getDefaultTemplateForScenario('collectionCompletion');
     
     // Replace placeholders in template content
     const contentWithReplacements = emailTemplate.content
@@ -467,6 +504,82 @@ export async function sendCollectionCompletionEmailWithUserEmail(userEmail: stri
     return result;
   } catch (error) {
     console.error('Collection completion email error:', error);
+    return false;
+  }
+}
+
+// Send welcome email for new user signup using default template
+export async function sendNewUserWelcomeEmail(userEmail: string, firstName: string): Promise<boolean> {
+  try {
+    console.log("=== SENDING NEW USER WELCOME EMAIL ===");
+    console.log("To:", userEmail);
+    console.log("First name:", firstName);
+    
+    // Use default template for new user signup scenario
+    const emailTemplate = await getDefaultTemplateForScenario('newUserSignup');
+    
+    // Replace placeholders in template content
+    const contentWithReplacements = emailTemplate.content
+      .replace(/\{\{firstName\}\}/g, firstName);
+    
+    emailTemplate.content = contentWithReplacements;
+    
+    const formattedEmail = formatEmailContent({
+      ...emailTemplate,
+      recipientEmail: userEmail
+    });
+    const subject = emailTemplate.title || `Welcome to BumpaGo, ${firstName}!`;
+    
+    console.log("Email subject:", subject);
+    console.log("About to send email...");
+    
+    const result = await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
+    
+    console.log("Email send result:", result);
+    console.log("=== EMAIL SEND COMPLETE ===");
+    
+    return result;
+  } catch (error) {
+    console.error('New user welcome email error:', error);
+    return false;
+  }
+}
+
+// Send welcome email for existing user's first item collection using default template
+export async function sendFirstItemCollectionEmail(userEmail: string, firstName: string, huntName: string): Promise<boolean> {
+  try {
+    console.log("=== SENDING FIRST ITEM COLLECTION EMAIL ===");
+    console.log("To:", userEmail);
+    console.log("First name:", firstName);
+    console.log("Hunt name:", huntName);
+    
+    // Use default template for first item collection scenario
+    const emailTemplate = await getDefaultTemplateForScenario('firstItemCollection');
+    
+    // Replace placeholders in template content
+    const contentWithReplacements = emailTemplate.content
+      .replace(/\{\{firstName\}\}/g, firstName)
+      .replace(/\{\{huntName\}\}/g, huntName);
+    
+    emailTemplate.content = contentWithReplacements;
+    
+    const formattedEmail = formatEmailContent({
+      ...emailTemplate,
+      recipientEmail: userEmail
+    });
+    const subject = emailTemplate.title || `Welcome to ${huntName}, ${firstName}!`;
+    
+    console.log("Email subject:", subject);
+    console.log("About to send email...");
+    
+    const result = await sendEmail(userEmail, subject, formattedEmail.html, formattedEmail.text);
+    
+    console.log("Email send result:", result);
+    console.log("=== EMAIL SEND COMPLETE ===");
+    
+    return result;
+  } catch (error) {
+    console.error('First item collection email error:', error);
     return false;
   }
 }

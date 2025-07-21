@@ -2353,6 +2353,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get default email template configurations
+  app.get('/api/admin/email/defaults', requireAdmin, async (req, res) => {
+    try {
+      const defaultsSnapshot = await adminDb.collection('EmailDefaults').doc('settings').get();
+      
+      if (!defaultsSnapshot.exists) {
+        // Return default configuration if none exists
+        const defaults = {
+          newUserSignup: 'welcome',
+          firstItemCollection: 'welcome',
+          collectionCompletion: 'completion'
+        };
+        
+        // Create the document with defaults
+        await adminDb.collection('EmailDefaults').doc('settings').set(defaults);
+        return res.json(defaults);
+      }
+      
+      res.json(defaultsSnapshot.data());
+    } catch (error) {
+      console.error('Error fetching email defaults:', error);
+      res.status(500).json({ error: 'Failed to fetch email defaults' });
+    }
+  });
+
+  // Update default email template configurations
+  app.post('/api/admin/email/defaults', requireAdmin, async (req, res) => {
+    try {
+      const { newUserSignup, firstItemCollection, collectionCompletion } = req.body;
+      
+      if (!newUserSignup || !firstItemCollection || !collectionCompletion) {
+        return res.status(400).json({ error: 'All default template configurations are required' });
+      }
+
+      const defaults = {
+        newUserSignup,
+        firstItemCollection,
+        collectionCompletion,
+        lastUpdated: new Date().toISOString()
+      };
+      
+      await adminDb.collection('EmailDefaults').doc('settings').set(defaults);
+      console.log('Updated email defaults:', defaults);
+      
+      res.json({ 
+        success: true, 
+        message: 'Email defaults updated successfully',
+        data: defaults
+      });
+    } catch (error) {
+      console.error('Error updating email defaults:', error);
+      res.status(500).json({ error: 'Failed to update email defaults' });
+    }
+  });
+
   app.get('/api/admin/email/templates', requireAdmin, async (req, res) => {
     try {
       // Get templates from Firestore database only

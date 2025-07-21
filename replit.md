@@ -125,6 +125,14 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 21, 2025: Implemented comprehensive default email template system for multiple scenarios
+  - Created default email template configuration system with three scenarios: new user signup, first item collection, and collection completion
+  - Added API endpoints (/api/admin/email/defaults) for managing default email template settings
+  - Enhanced EmailTest admin page with Default Email Template Configuration section allowing admins to select templates for each scenario
+  - Implemented backend functions in emailService.ts: sendNewUserWelcomeEmail, sendFirstItemCollectionEmail, and enhanced collection completion emails
+  - System now uses configurable default templates instead of hardcoded templates, providing flexibility for different email situations
+  - Existing users can receive proper welcome emails when collecting first items from new collections
+  - All three email scenarios (account creation, first collection, completion) now use admin-configurable default templates
 - July 21, 2025: Implemented customizable email templates per collection for welcome emails
   - Added welcomeEmailTemplate field to Hunt schema and database structure  
   - Created API endpoint (/api/email-templates) to fetch available email templates for dropdown selection
