@@ -52,12 +52,11 @@ app.use((req, res, next) => {
   // Hunt-specific Open Graph middleware for social media link previews
   // This must be added before Vite middleware to intercept requests
   app.get("*", async (req, res, next) => {
-    // Only handle HTML requests with hunt parameters
-    const acceptsHtml = req.headers.accept?.includes('text/html');
+    // Only handle requests from social media bots with hunt parameters
     const userAgent = req.headers['user-agent'] || '';
     const isBot = /facebookexternalhit|twitterbot|LinkedInBot|WhatsApp|Slack|Telegram|discord|googlebot/i.test(userAgent);
     
-    if (!acceptsHtml && !isBot) {
+    if (!isBot) {
       return next();
     }
 
