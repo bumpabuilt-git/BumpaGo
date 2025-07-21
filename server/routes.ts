@@ -1626,10 +1626,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log("Request body:", req.body);
     console.log("Request body type:", typeof req.body);
     console.log("Request body keys:", Object.keys(req.body || {}));
+    console.log("=== EMAIL DEBUG: COLLECTION ENDPOINT HIT ===");
     
     try {
       console.log("=== COLLECTION POST ROUTE HIT ===");
       console.log("Collection creation request body:", JSON.stringify(req.body, null, 2));
+      console.log("=== EMAIL DEBUG: STARTING COLLECTION PROCESSING ===");
       
       // Validate required fields
       const { profileId, itemId } = req.body;
