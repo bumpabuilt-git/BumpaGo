@@ -1620,6 +1620,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Collection routes (specific routes before parameterized ones)
   app.post("/api/collections", async (req, res) => {
+    console.log("🚨 URGENT: Collection endpoint was called! Timestamp:", new Date().toISOString());
+    console.log("🚨 Request URL:", req.url);
+    console.log("🚨 Request method:", req.method);
     console.log("=== COLLECTION POST ROUTE ENTERED ===");
     console.log("Request received at:", new Date().toISOString());
     console.log("Request headers:", req.headers);
