@@ -293,12 +293,12 @@ export default function ManageLocations() {
         zip: formData.zip,
 
         owners: formData.owners,
-        locationImageUrl: formData.locationImageUrl || undefined,
-        logoUrl: formData.logoUrl || undefined,
-        website: formData.website || undefined,
-        phoneNumber: formData.phoneNumber || undefined,
-        facebookHandle: formData.facebookHandle || undefined,
-        instagramHandle: formData.instagramHandle || undefined,
+        locationImageUrl: formData.locationImageUrl || null,
+        logoUrl: formData.logoUrl || null,
+        website: formData.website.trim() || null,
+        phoneNumber: formData.phoneNumber.trim() || null,
+        facebookHandle: formData.facebookHandle.trim() || null,
+        instagramHandle: formData.instagramHandle.trim() || null,
         lastUpdated: new Date(),
       };
 
