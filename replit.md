@@ -125,6 +125,11 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 30, 2025: Enhanced business partnership page with real-time platform statistics
+  - Added getPlatformStats API endpoint to fetch total collector profiles, total collections, and unique zip codes
+  - Implemented unified statistics display showing "X collectors from Y cities and towns have collected Z total minis"
+  - Statistics displayed in single white card spanning full width for better visual impact on partnership page
+  - Real-time data demonstrates BumpaGo ecosystem scale to potential business partners
 - July 21, 2025: Fixed hunt-specific URL navigation to properly display selected collections
   - Fixed infinite reload loop where ?hunt=bumpa-box URLs caused endless browser redirects
   - Enhanced server-side rendering to preserve hunt parameters in user redirects (not just serve bots)

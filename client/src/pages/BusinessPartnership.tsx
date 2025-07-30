@@ -120,20 +120,24 @@ export default function BusinessPartnership() {
             </p>
             
             {/* Platform Statistics */}
-            <div className="grid grid-cols-2 gap-8 max-w-lg mx-auto mb-8">
-              <div className="text-center">
-                <div className="text-3xl font-bold text-blue-600 mb-2">
-                  {statsLoading ? "..." : platformStats?.totalProfiles?.toLocaleString() || "0"}
+            <Card className="max-w-4xl mx-auto mb-8">
+              <CardContent className="pt-8">
+                <div className="text-center text-lg text-gray-700 leading-relaxed">
+                  <span className="text-3xl font-bold text-blue-600">
+                    {statsLoading ? "..." : platformStats?.totalProfiles?.toLocaleString() || "0"}
+                  </span>
+                  <span className="mx-2">collectors from</span>
+                  <span className="text-3xl font-bold text-purple-600">
+                    {statsLoading ? "..." : platformStats?.uniqueZipCodes?.toLocaleString() || "0"}
+                  </span>
+                  <span className="mx-2">cities and towns have collected a total of</span>
+                  <span className="text-3xl font-bold text-green-600">
+                    {statsLoading ? "..." : platformStats?.totalCollections?.toLocaleString() || "0"}
+                  </span>
+                  <span className="mx-2">minis</span>
                 </div>
-                <div className="text-sm text-gray-600 uppercase tracking-wide">Collector Profiles</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-green-600 mb-2">
-                  {statsLoading ? "..." : platformStats?.totalCollections?.toLocaleString() || "0"}
-                </div>
-                <div className="text-sm text-gray-600 uppercase tracking-wide">Minis Collected</div>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
           </div>
 
         {/* Benefits Section */}

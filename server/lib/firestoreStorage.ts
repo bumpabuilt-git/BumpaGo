@@ -3153,7 +3153,7 @@ export class FirestoreStorage implements IStorage {
   }
 
   // Platform statistics methods
-  async getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number }> {
+  async getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number; uniqueZipCodes: number }> {
     try {
       // Get total profiles count
       const profilesSnapshot = await collections.profiles.get();
@@ -3163,8 +3163,21 @@ export class FirestoreStorage implements IStorage {
       const collectionsSnapshot = await collections.collections.get();
       const totalCollections = collectionsSnapshot.size;
 
-      console.log("Platform stats:", { totalProfiles, totalCollections });
-      return { totalProfiles, totalCollections };
+      // Get unique zip codes from users
+      const usersSnapshot = await collections.users.get();
+      const zipCodes = new Set<string>();
+      
+      usersSnapshot.docs.forEach(doc => {
+        const userData = doc.data();
+        if (userData?.zipcode) {
+          zipCodes.add(userData.zipcode);
+        }
+      });
+      
+      const uniqueZipCodes = zipCodes.size;
+
+      console.log("Platform stats:", { totalProfiles, totalCollections, uniqueZipCodes });
+      return { totalProfiles, totalCollections, uniqueZipCodes };
     } catch (error) {
       console.error("Error fetching platform stats:", error);
       throw error;

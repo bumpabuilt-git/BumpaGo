@@ -103,7 +103,7 @@ export interface IStorage {
   updatePartnershipInquiry(id: string, updates: Partial<PartnershipInquiry>): Promise<PartnershipInquiry>;
 
   // Platform statistics methods
-  getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number }>;
+  getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number; uniqueZipCodes: number }>;
 }
 
 export class MemStorage implements IStorage {
@@ -685,9 +685,9 @@ export class MemStorage implements IStorage {
     // Stub implementation - not used since we use Firestore
   }
 
-  async getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number }> {
+  async getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number; uniqueZipCodes: number }> {
     // Stub implementation - not used since we use Firestore
-    return { totalProfiles: 0, totalCollections: 0 };
+    return { totalProfiles: 0, totalCollections: 0, uniqueZipCodes: 0 };
   }
 }
 
