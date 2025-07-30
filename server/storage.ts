@@ -101,6 +101,9 @@ export interface IStorage {
   createPartnershipInquiry(inquiry: InsertPartnershipInquiry): Promise<PartnershipInquiry>;
   getAllPartnershipInquiries(): Promise<PartnershipInquiry[]>;
   updatePartnershipInquiry(id: string, updates: Partial<PartnershipInquiry>): Promise<PartnershipInquiry>;
+
+  // Platform statistics methods
+  getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number }>;
 }
 
 export class MemStorage implements IStorage {
@@ -680,6 +683,11 @@ export class MemStorage implements IStorage {
 
   async cleanupInactiveUsers(): Promise<void> {
     // Stub implementation - not used since we use Firestore
+  }
+
+  async getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number }> {
+    // Stub implementation - not used since we use Firestore
+    return { totalProfiles: 0, totalCollections: 0 };
   }
 }
 

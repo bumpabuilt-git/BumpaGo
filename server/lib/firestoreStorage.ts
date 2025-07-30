@@ -3151,4 +3151,23 @@ export class FirestoreStorage implements IStorage {
       throw error;
     }
   }
+
+  // Platform statistics methods
+  async getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number }> {
+    try {
+      // Get total profiles count
+      const profilesSnapshot = await collections.profiles.get();
+      const totalProfiles = profilesSnapshot.size;
+
+      // Get total collections count
+      const collectionsSnapshot = await collections.collections.get();
+      const totalCollections = collectionsSnapshot.size;
+
+      console.log("Platform stats:", { totalProfiles, totalCollections });
+      return { totalProfiles, totalCollections };
+    } catch (error) {
+      console.error("Error fetching platform stats:", error);
+      throw error;
+    }
+  }
 }

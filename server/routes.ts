@@ -5095,6 +5095,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Platform statistics endpoint (public endpoint for partnership page)
+  app.get("/api/platform-stats", async (req, res) => {
+    try {
+      const stats = await storage.getPlatformStats();
+      res.json(stats);
+    } catch (error: any) {
+      console.error("Error fetching platform stats:", error);
+      res.status(500).json({ message: "Failed to fetch platform statistics" });
+    }
+  });
+
   // Partnership inquiry endpoint (public endpoint for business partnership form)
   app.post("/api/partnership-inquiries", async (req, res) => {
     try {

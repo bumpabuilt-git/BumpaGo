@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,10 +16,22 @@ export default function BusinessPartnership() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { toast } = useToast();
 
+  // Fetch platform statistics
+  const { data: platformStats, isLoading: statsLoading } = useQuery({
+    queryKey: ['/api/platform-stats'],
+    queryFn: async () => {
+      const response = await fetch('/api/platform-stats');
+      if (!response.ok) {
+        throw new Error('Failed to fetch platform stats');
+      }
+      return response.json();
+    }
+  });
+
   const form = useForm<InsertPartnershipInquiry>({
     resolver: zodResolver(insertPartnershipInquirySchema),
     defaultValues: {
-      contactName: "",
+      name: "",
       phone: "",
       email: "",
       businessName: "",
@@ -106,6 +118,22 @@ export default function BusinessPartnership() {
             <p className="text-xl text-gray-600 mb-6">
               Become a partner location and bring excitement to your customers while boosting your business
             </p>
+            
+            {/* Platform Statistics */}
+            <div className="grid grid-cols-2 gap-8 max-w-lg mx-auto mb-8">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-blue-600 mb-2">
+                  {statsLoading ? "..." : platformStats?.totalProfiles?.toLocaleString() || "0"}
+                </div>
+                <div className="text-sm text-gray-600 uppercase tracking-wide">Collector Profiles</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-green-600 mb-2">
+                  {statsLoading ? "..." : platformStats?.totalCollections?.toLocaleString() || "0"}
+                </div>
+                <div className="text-sm text-gray-600 uppercase tracking-wide">Minis Collected</div>
+              </div>
+            </div>
           </div>
 
         {/* Benefits Section */}
@@ -161,7 +189,7 @@ export default function BusinessPartnership() {
                 <div className="grid md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
-                    name="contactName"
+                    name="name"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Your Name *</FormLabel>
