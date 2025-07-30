@@ -4,7 +4,7 @@ import {
   type Hunt, type InsertHunt, type Item, type InsertItem,
   type Collection, type InsertCollection, type HuntCompletion, type InsertHuntCompletion,
   type RaffleEntry, type InsertRaffleEntry, type RaffleResult, type InsertRaffleResult,
-  type Referral, type InsertReferral
+  type Referral, type InsertReferral, type PartnershipInquiry, type InsertPartnershipInquiry
 } from "@shared/schema";
 
 export interface IStorage {
@@ -96,6 +96,11 @@ export interface IStorage {
   getReferralStats(userId: number): Promise<{pending: number, completed: number}>;
   getAllReferrals(): Promise<any[]>;
   getAdminReferralStats(): Promise<{totalPending: number, totalCompleted: number, totalReferrals: number, totalReferralsToday: number}>;
+
+  // Partnership inquiry methods
+  createPartnershipInquiry(inquiry: InsertPartnershipInquiry): Promise<PartnershipInquiry>;
+  getAllPartnershipInquiries(): Promise<PartnershipInquiry[]>;
+  updatePartnershipInquiry(id: string, updates: Partial<PartnershipInquiry>): Promise<PartnershipInquiry>;
 }
 
 export class MemStorage implements IStorage {

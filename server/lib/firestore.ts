@@ -73,6 +73,7 @@ export const collections = {
   menuLinks: adminDb.collection('menu_links'),
   emailJobs: adminDb.collection('EmailJobs'),
   emailTemplates: adminDb.collection('EmailTemplates'),
+  partnershipInquiries: adminDb.collection('partnership_inquiries'),
 };
 
 // Export FieldValue and Timestamp for use in other files

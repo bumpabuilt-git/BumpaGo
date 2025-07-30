@@ -346,3 +346,31 @@ export type ShopifyProduct = z.infer<typeof shopifyProductSchema>;
 export type ShopifyCollection = z.infer<typeof shopifyCollectionSchema>;
 export type ShopifyCustomer = z.infer<typeof shopifyCustomerSchema>;
 export type ShopifySyncLog = z.infer<typeof shopifySyncLogSchema>;
+
+// Partnership Inquiry Schema (for business partnership requests)
+export const partnershipInquirySchema = z.object({
+  id: z.string(),
+  name: z.string().min(1, "Name is required"),
+  phone: z.string().min(1, "Phone number is required"),
+  email: z.string().email("Please enter a valid email address"),
+  businessName: z.string().min(1, "Business name is required"),
+  businessAddress: z.string().min(1, "Business address is required"),
+  partnershipReason: z.string().min(1, "Please tell us why you want to partner with us"),
+  promotionStrategy: z.string().min(1, "Please describe your promotion strategy"),
+  status: z.enum(['new', 'reviewed', 'contacted', 'approved', 'declined']).default('new'),
+  notes: z.string().optional(),
+  createdAt: z.date(),
+  updatedAt: z.date().optional(),
+});
+
+export type PartnershipInquiry = z.infer<typeof partnershipInquirySchema>;
+
+export const insertPartnershipInquirySchema = partnershipInquirySchema.omit({
+  id: true,
+  status: true,
+  notes: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertPartnershipInquiry = z.infer<typeof insertPartnershipInquirySchema>;

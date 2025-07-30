@@ -6,7 +6,7 @@ import type {
   Collection, InsertCollection, HuntCompletion, InsertHuntCompletion,
   RaffleEntry, InsertRaffleEntry, RaffleResult, InsertRaffleResult,
   Referral, InsertReferral, GrandPrizeWinner, InsertGrandPrizeWinner,
-  MenuLink, InsertMenuLink
+  MenuLink, InsertMenuLink, PartnershipInquiry, InsertPartnershipInquiry
 } from "@shared/schema";
 
 export class FirestoreStorage implements IStorage {
@@ -3058,6 +3058,96 @@ export class FirestoreStorage implements IStorage {
       await batch.commit();
     } catch (error) {
       console.error("Error reordering menu links:", error);
+      throw error;
+    }
+  }
+
+  // Partnership inquiry methods
+  async createPartnershipInquiry(inquiry: InsertPartnershipInquiry): Promise<PartnershipInquiry> {
+    try {
+      console.log("Firestore: Creating partnership inquiry:", inquiry);
+      
+      const numericId = Date.now();
+      const dataToStore = {
+        ...inquiry,
+        id: numericId,
+        status: 'pending',
+        createdAt: new Date(),
+      };
+      
+      const docRef = await collections.partnershipInquiries.add(dataToStore);
+      console.log("Partnership inquiry created with ID:", numericId);
+      
+      const doc = await docRef.get();
+      const data = doc.data();
+      
+      return {
+        id: numericId,
+        ...data,
+        createdAt: data?.createdAt?.toDate() || new Date(),
+      } as PartnershipInquiry;
+    } catch (error) {
+      console.error("Error creating partnership inquiry:", error);
+      throw error;
+    }
+  }
+
+  async getAllPartnershipInquiries(): Promise<PartnershipInquiry[]> {
+    try {
+      console.log("Firestore: Getting all partnership inquiries");
+      const snapshot = await collections.partnershipInquiries.orderBy('createdAt', 'desc').get();
+      
+      const inquiries: PartnershipInquiry[] = [];
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        inquiries.push({
+          id: data.id,
+          businessName: data.businessName,
+          contactName: data.contactName,
+          email: data.email,
+          phone: data.phone,
+          businessAddress: data.businessAddress,
+          partnershipReason: data.partnershipReason,
+          promotionStrategy: data.promotionStrategy,
+          status: data.status || 'pending',
+          createdAt: data.createdAt?.toDate() || new Date(),
+        });
+      });
+      
+      console.log(`Firestore: Retrieved ${inquiries.length} partnership inquiries`);
+      return inquiries;
+    } catch (error) {
+      console.error("Error getting partnership inquiries:", error);
+      throw error;
+    }
+  }
+
+  async updatePartnershipInquiry(id: string, updates: Partial<PartnershipInquiry>): Promise<PartnershipInquiry> {
+    try {
+      const numericId = parseInt(id);
+      const querySnapshot = await collections.partnershipInquiries.where('id', '==', numericId).get();
+      
+      if (querySnapshot.empty) {
+        throw new Error(`Partnership inquiry with ID ${id} not found`);
+      }
+      
+      const doc = querySnapshot.docs[0];
+      await doc.ref.update({
+        ...updates,
+        updatedAt: new Date(),
+      });
+      
+      const updatedDoc = await doc.ref.get();
+      const data = updatedDoc.data();
+      
+      return {
+        id: numericId,
+        ...data,
+        createdAt: data?.createdAt?.toDate() || new Date(),
+        updatedAt: data?.updatedAt?.toDate() || new Date(),
+      } as PartnershipInquiry;
+    } catch (error) {
+      console.error(`Error updating partnership inquiry ${id}:`, error);
       throw error;
     }
   }

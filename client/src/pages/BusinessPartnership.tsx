@@ -1,0 +1,291 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useToast } from "@/hooks/use-toast";
+import { Store, Users, Trophy, Sparkles } from "lucide-react";
+import { insertPartnershipInquirySchema, type InsertPartnershipInquiry } from "@shared/schema";
+
+export default function BusinessPartnership() {
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<InsertPartnershipInquiry>({
+    resolver: zodResolver(insertPartnershipInquirySchema),
+    defaultValues: {
+      contactName: "",
+      phone: "",
+      email: "",
+      businessName: "",
+      businessAddress: "",
+      partnershipReason: "",
+      promotionStrategy: "",
+    },
+  });
+
+  const submitPartnershipMutation = useMutation({
+    mutationFn: async (data: InsertPartnershipInquiry) => {
+      const response = await fetch("/api/partnership-inquiries", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to submit partnership inquiry");
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      setIsSubmitted(true);
+      toast({
+        title: "Partnership inquiry submitted!",
+        description: "We'll review your application and get back to you soon.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to submit partnership inquiry. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: InsertPartnershipInquiry) => {
+    submitPartnershipMutation.mutate(data);
+  };
+
+  if (isSubmitted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
+        <div className="max-w-2xl mx-auto">
+          <Card className="text-center">
+            <CardContent className="pt-6">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Trophy className="h-8 w-8 text-green-600" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Application Submitted!</h2>
+              <p className="text-gray-600 mb-6">
+                Thank you for your interest in partnering with BumpaGo. We've received your application 
+                and will review it carefully. Our team will reach out to you within 2-3 business days 
+                to discuss next steps.
+              </p>
+              <Button onClick={() => window.location.href = "/"} className="bg-blue-600 hover:bg-blue-700">
+                Return to BumpaGo
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
+      <div className="max-w-4xl mx-auto">
+        {/* Hero Section */}
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+            Join the <span className="text-blue-600">BumpaGo</span> Adventure!
+          </h1>
+          <p className="text-xl text-gray-600 mb-6">
+            Become a partner location and bring excitement to your customers while boosting your business
+          </p>
+        </div>
+
+        {/* Benefits Section */}
+        <div className="grid md:grid-cols-3 gap-6 mb-12">
+          <Card>
+            <CardContent className="pt-6">
+              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                <Users className="h-6 w-6 text-blue-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Increased Foot Traffic</h3>
+              <p className="text-gray-600">
+                Attract new customers and families to your location through our engaging scavenger hunt platform
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="pt-6">
+              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                <Sparkles className="h-6 w-6 text-green-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Enhanced Customer Experience</h3>
+              <p className="text-gray-600">
+                Create memorable moments for families while they discover and collect unique digital items at your business
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="pt-6">
+              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                <Store className="h-6 w-6 text-purple-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Community Recognition</h3>
+              <p className="text-gray-600">
+                Become a recognized partner in the BumpaGo community and showcase your business to local families
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Contact Form */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Partnership Application</CardTitle>
+            <CardDescription>
+              Tell us about your business and how you'd like to participate in the BumpaGo experience
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="contactName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Your Name *</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter your full name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone Number *</FormLabel>
+                        <FormControl>
+                          <Input placeholder="(555) 123-4567" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email Address *</FormLabel>
+                      <FormControl>
+                        <Input type="email" placeholder="your@email.com" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="businessName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Business Name *</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Enter your business name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="businessAddress"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Business Address *</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Enter your complete business address including street, city, state, and zip code"
+                          className="min-h-[80px]"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="partnershipReason"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Why do you want to partner with BumpaGo? *</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Tell us what interests you about becoming a BumpaGo partner location and how you think it would benefit your business..."
+                          className="min-h-[100px]"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="promotionStrategy"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>What would you do to promote this to ensure you're the top business for your collection? *</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Describe your marketing ideas, promotion strategies, or unique approaches to engage customers and drive participation..."
+                          className="min-h-[100px]"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <Button 
+                  type="submit" 
+                  className="w-full bg-blue-600 hover:bg-blue-700"
+                  disabled={submitPartnershipMutation.isPending}
+                >
+                  {submitPartnershipMutation.isPending ? "Submitting..." : "Submit Partnership Application"}
+                </Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+
+        {/* Additional Info */}
+        <div className="mt-8 text-center text-gray-600">
+          <p className="text-sm">
+            Questions? Email us at{" "}
+            <a href="mailto:partners@bumpabuilt.com" className="text-blue-600 hover:underline">
+              partners@bumpabuilt.com
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

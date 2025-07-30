@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema, type BlogPost } from "@shared/schema";
+import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema, insertPartnershipInquirySchema, type BlogPost } from "@shared/schema";
 import xml2js from 'xml2js';
 import { 
   sendRewardEmail, 
@@ -5092,6 +5092,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error reordering menu links:", error);
       res.status(500).json({ message: "Failed to reorder menu links" });
+    }
+  });
+
+  // Partnership inquiry endpoint (public endpoint for business partnership form)
+  app.post("/api/partnership-inquiries", async (req, res) => {
+    try {
+      console.log("Partnership inquiry received:", req.body);
+      
+      // Validate the request body
+      const validatedData = insertPartnershipInquirySchema.parse(req.body);
+      
+      // Create the partnership inquiry
+      const partnershipInquiry = await storage.createPartnershipInquiry(validatedData);
+      
+      console.log("Partnership inquiry created successfully:", partnershipInquiry.id);
+      res.json({ 
+        message: "Partnership inquiry submitted successfully", 
+        id: partnershipInquiry.id 
+      });
+    } catch (error: any) {
+      console.error("Error creating partnership inquiry:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to submit partnership inquiry" });
+    }
+  });
+
+  // Admin endpoint to view partnership inquiries
+  app.get("/api/admin/partnership-inquiries", requireAdmin, async (req, res) => {
+    try {
+      const inquiries = await storage.getAllPartnershipInquiries();
+      res.json(inquiries);
+    } catch (error: any) {
+      console.error("Error fetching partnership inquiries:", error);
+      res.status(500).json({ message: "Failed to fetch partnership inquiries" });
+    }
+  });
+
+  // Admin endpoint to update partnership inquiry status
+  app.patch("/api/admin/partnership-inquiries/:id", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const updatedInquiry = await storage.updatePartnershipInquiry(id, updates);
+      res.json(updatedInquiry);
+    } catch (error: any) {
+      console.error("Error updating partnership inquiry:", error);
+      res.status(500).json({ message: "Failed to update partnership inquiry" });
     }
   });
 
