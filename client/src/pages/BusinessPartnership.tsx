@@ -317,6 +317,42 @@ export default function BusinessPartnership() {
                   </div>
                 </div>
 
+                <FormField
+                  control={form.control}
+                  name="partnershipReason"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Why do you want to partner with BumpaGo? *</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Tell us what interests you about becoming a BumpaGo partner location and how you think it would benefit your business..."
+                          className="min-h-[100px]"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="promotionStrategy"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>What would you do to promote this to ensure you're the top business for your collection? *</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Describe your marketing ideas, promotion strategies, or unique approaches to engage customers and drive participation..."
+                          className="min-h-[100px]"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
                 {/* Online Presence Section */}
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold text-gray-900">Online Presence (Optional)</h3>
@@ -365,42 +401,6 @@ export default function BusinessPartnership() {
                     />
                   </div>
                 </div>
-
-                <FormField
-                  control={form.control}
-                  name="partnershipReason"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Why do you want to partner with BumpaGo? *</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Tell us what interests you about becoming a BumpaGo partner location and how you think it would benefit your business..."
-                          className="min-h-[100px]"
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="promotionStrategy"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>What would you do to promote this to ensure you're the top business for your collection? *</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Describe your marketing ideas, promotion strategies, or unique approaches to engage customers and drive participation..."
-                          className="min-h-[100px]"
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
 
                 <Button 
                   type="submit" 
