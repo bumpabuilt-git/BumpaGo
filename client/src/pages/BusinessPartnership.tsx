@@ -73,11 +73,13 @@ export default function BusinessPartnership() {
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Trophy className="h-8 w-8 text-green-600" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Application Submitted!</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">🎉 You're In! Well… Almost. 🎉</h2>
               <p className="text-gray-600 mb-6">
-                Thank you for your interest in partnering with BumpaGo. We've received your application 
-                and will review it carefully. Our team will reach out to you within 2-3 business days 
-                to discuss next steps.
+                Thanks for reaching out — your message has officially been launched into the BumpaGo universe and is now being reviewed by our team of highly-trained mini collectors (okay fine, just some very excited humans).
+                <br /><br />
+                We can't wait to work with you and bring a stampede of joy-hunting adventurers to your doorstep. We'll be in touch faster than a kid spotting a shiny new Bumpa mini.
+                <br /><br />
+                Until then, clear a little space near the counter — your place is about to become a destination. 🗺️💥
               </p>
               <Button onClick={() => window.location.href = "/"} className="bg-blue-600 hover:bg-blue-700">
                 Return to BumpaGo
