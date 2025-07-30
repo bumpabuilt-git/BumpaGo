@@ -147,27 +147,16 @@ export default function NewDashboard() {
   const collectMutation = useMutation({
     mutationFn: async ({ profileId, itemId, withPhoto }: { profileId: number; itemId: number; withPhoto: boolean }) => {
       try {
-        const requestData = {
-          profileId,
-          itemId,
-          photoUrl: null,
-          photoStatus: withPhoto ? 'pending' : 'approved'
-        };
-        
-        console.log("🚨 URGENT: About to make collection API request");
-        console.log("🚨 Request URL: /api/collections");
-        console.log("🚨 Request method: POST");
-        console.log("🚨 Request data:", requestData);
-        
         const response = await fetch('/api/collections', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(requestData)
+          body: JSON.stringify({
+            profileId,
+            itemId,
+            photoUrl: null,
+            photoStatus: withPhoto ? 'pending' : 'approved'
+          })
         });
-        
-        console.log("🚨 URGENT: Received response");
-        console.log("🚨 Response status:", response.status);
-        console.log("🚨 Response ok:", response.ok);
         
         if (!response.ok) {
           let errorData;

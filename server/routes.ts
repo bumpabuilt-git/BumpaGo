@@ -744,10 +744,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail user creation if referral processing fails
       }
       
-      // Send welcome email to new users using default template for new user signup
+      // Send welcome email to new users
       try {
-        const { sendNewUserWelcomeEmail } = await import('./lib/emailService');
-        const welcomeEmailSent = await sendNewUserWelcomeEmail(user.email, user.firstName);
+        const welcomeEmailSent = await sendWelcomeEmail(user.email, user.firstName);
         if (welcomeEmailSent) {
           console.log('Welcome email sent successfully to:', user.email);
         } else {
@@ -1586,12 +1585,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail guest creation if Shopify sync fails
       }
 
-      // Send welcome email to new guest users using default template for new user signup
+      // Send welcome email to new guest users
       try {
-        const { sendNewUserWelcomeEmail } = await import('./lib/emailService');
-        console.log(`Sending guest welcome email using default new user signup template for user: ${user.email}`);
-        
-        const welcomeEmailSent = await sendNewUserWelcomeEmail(user.email, collectorFirstName);
+        const welcomeEmailSent = await sendWelcomeEmail(user.email, collectorFirstName);
         if (welcomeEmailSent) {
           console.log('Welcome email sent successfully to guest user:', user.email);
         } else {
@@ -1620,21 +1616,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Collection routes (specific routes before parameterized ones)
   app.post("/api/collections", async (req, res) => {
-    console.log("🚨 URGENT: Collection endpoint was called! Timestamp:", new Date().toISOString());
-    console.log("🚨 Request URL:", req.url);
-    console.log("🚨 Request method:", req.method);
     console.log("=== COLLECTION POST ROUTE ENTERED ===");
     console.log("Request received at:", new Date().toISOString());
     console.log("Request headers:", req.headers);
     console.log("Request body:", req.body);
     console.log("Request body type:", typeof req.body);
     console.log("Request body keys:", Object.keys(req.body || {}));
-    console.log("=== EMAIL DEBUG: COLLECTION ENDPOINT HIT ===");
     
     try {
       console.log("=== COLLECTION POST ROUTE HIT ===");
       console.log("Collection creation request body:", JSON.stringify(req.body, null, 2));
-      console.log("=== EMAIL DEBUG: STARTING COLLECTION PROCESSING ===");
       
       // Validate required fields
       const { profileId, itemId } = req.body;
@@ -1718,16 +1709,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log("About to start hunt update process...");
       
-      // Get collected item info first (needed for both hunt update and email logic)
-      const items = await storage.getAllItems();
-      const collectedItem = items.find(i => i.id === itemId);
-      console.log("Collected item:", collectedItem);
-      
       // Update user's current hunt based on the collected item
       try {
         console.log("=== STARTING HUNT UPDATE PROCESS ===");
         console.log("ItemId:", itemId, "ProfileId:", profileId);
+        
+        // Get all items to find the collected item
+        const items = await storage.getAllItems();
         console.log("Total items found:", items.length);
+        
+        const collectedItem = items.find(i => i.id === itemId);
+        console.log("Collected item:", collectedItem);
         
         if (collectedItem && collectedItem.huntId) {
           console.log("Item has huntId:", collectedItem.huntId);
@@ -1761,95 +1753,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail the collection creation if hunt update fails
       }
       
-      // Check if this is the profile's first collection and handle referrals + first item email
+      // Check if this is the user's first collection and complete any pending referrals
       try {
-        console.log("=== FIRST COLLECTION AND REFERRAL CHECK START ===");
+        console.log("=== REFERRAL CHECK START ===");
         const profile = await storage.getProfile(profileId);
-        console.log("Profile for collection check:", profile);
+        console.log("Profile for referral check:", profile);
         
         if (profile) {
-          // Check if this is the first collection for THIS SPECIFIC PROFILE
-          const profileCollections = await storage.getCollectionsByProfile(profileId);
-          console.log(`Profile ${profileId} (${profile.firstName}) now has ${profileCollections.length} collections`);
+          // Get all profiles for this user
+          const userProfiles = await storage.getProfilesByUser(profile.userId);
+          console.log("User profiles count:", userProfiles.length);
           
-          // If this is the profile's first collection, send first item collection email
-          if (profileCollections.length === 1) {
-            console.log("=== FIRST COLLECTION FOR THIS PROFILE DETECTED ===");
-            
-            // Send first item collection email for this profile
-            try {
-              console.log("=== SENDING FIRST ITEM COLLECTION EMAIL ===");
-              const user = await storage.getUser(profile.userId);
-              if (user && user.email && collectedItem) {
-                // Get hunt information for the collected item
-                const hunt = await storage.getHuntById(collectedItem.huntId);
-                const huntName = hunt?.name || "BumpaGo Collection";
-                
-                // Check if hunt has a specific welcome email template, otherwise use default
-                if (hunt?.welcomeEmailTemplate) {
-                  console.log(`Using hunt-specific welcome template: ${hunt.welcomeEmailTemplate} for hunt: ${huntName} for profile: ${profile.firstName}`);
-                  const welcomeEmailSent = await sendWelcomeEmail(user.email, profile.firstName, hunt.welcomeEmailTemplate);
-                  if (welcomeEmailSent) {
-                    console.log(`Hunt-specific welcome email sent successfully for ${profile.firstName}'s first collection:`, user.email);
-                  } else {
-                    console.error(`Failed to send hunt-specific welcome email for ${profile.firstName}'s first collection:`, user.email);
-                  }
-                } else {
-                  console.log(`Using default first item collection template for hunt: ${huntName} for profile: ${profile.firstName}`);
-                  const { sendFirstItemCollectionEmail } = await import('./lib/emailService');
-                  const emailSent = await sendFirstItemCollectionEmail(user.email, profile.firstName, huntName);
-                  if (emailSent) {
-                    console.log(`First item collection email sent successfully for ${profile.firstName}:`, user.email);
-                  } else {
-                    console.error(`Failed to send first item collection email for ${profile.firstName}:`, user.email);
-                  }
-                }
-              } else {
-                console.error("No user or email found for first collection email");
-              }
-            } catch (emailError) {
-              console.error("Error sending first item collection email:", emailError);
-              // Don't fail the collection creation if email fails
-            }
-          } else {
-            console.log(`Not first collection for profile ${profile.firstName}, they have ${profileCollections.length} collections`);
+          // Count total collections across all user's profiles
+          let totalCollections = 0;
+          for (const userProfile of userProfiles) {
+            const profileCollections = await storage.getCollectionsByProfile(userProfile.id);
+            console.log(`Profile ${userProfile.id} has ${profileCollections.length} collections`);
+            totalCollections += profileCollections.length;
           }
           
-          // Separate check: Handle referral completion based on user's first collection across all profiles
-          try {
-            console.log("=== REFERRAL CHECK START ===");
-            // Get all profiles for this user
-            const userProfiles = await storage.getProfilesByUser(profile.userId);
-            console.log("User profiles count:", userProfiles.length);
-            
-            // Count total collections across all user's profiles
-            let totalUserCollections = 0;
-            for (const userProfile of userProfiles) {
-              const userProfileCollections = await storage.getCollectionsByProfile(userProfile.id);
-              console.log(`Profile ${userProfile.id} (${userProfile.firstName}) has ${userProfileCollections.length} collections`);
-              totalUserCollections += userProfileCollections.length;
-            }
-            
-            console.log("Total collections across all user profiles:", totalUserCollections);
-            
-            // If this is the user's first collection across all profiles (for referral completion)
-            if (totalUserCollections === 1) {
-              console.log("=== USER'S FIRST COLLECTION ACROSS ALL PROFILES - COMPLETING REFERRAL ===");
-              console.log("Completing referral for userId:", profile.userId);
-              await storage.completeReferral(profile.userId);
-              console.log("=== REFERRAL COMPLETION ATTEMPTED ===");
-            } else {
-              console.log("Not user's first collection across all profiles, total:", totalUserCollections);
-            }
-            console.log("=== REFERRAL CHECK END ===");
-          } catch (referralError) {
-            console.error("Error in referral check:", referralError);
-            // Don't fail the collection creation if referral check fails
+          console.log("Total collections across all profiles:", totalCollections);
+          
+          // If this is the first collection across all profiles
+          if (totalCollections === 1) {
+            console.log("=== FIRST COLLECTION DETECTED ===");
+            console.log("Completing referral for userId:", profile.userId);
+            await storage.completeReferral(profile.userId);
+            console.log("=== REFERRAL COMPLETION ATTEMPTED ===");
+          } else {
+            console.log("Not first collection, total collections:", totalCollections);
           }
         } else {
-          console.log("No profile found for collection/referral check");
+          console.log("No profile found for referral check");
         }
-        console.log("=== FIRST COLLECTION AND REFERRAL CHECK END ===");
+        console.log("=== REFERRAL CHECK END ===");
       } catch (referralError) {
         console.error("Error completing referral:", referralError);
         console.error("Referral error stack:", (referralError as any)?.stack);
@@ -2395,79 +2332,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Email template management endpoints
-  // Get all email templates for dropdown selection (available to all authenticated users)
-  app.get("/api/email-templates", async (req, res) => {
-    try {
-      const templatesSnapshot = await adminDb.collection('EmailTemplates').get();
-      const templates = templatesSnapshot.docs.map(doc => ({
-        id: doc.id,
-        templateKey: doc.data().templateKey,
-        emailTitle: doc.data().emailTitle,
-        createdAt: doc.data().createdAt
-      }));
-      
-      res.json(templates);
-    } catch (error) {
-      console.error('Error fetching email templates:', error);
-      res.status(500).json({ message: "Failed to fetch email templates" });
-    }
-  });
-
-  // Get default email template configurations
-  app.get('/api/admin/email/defaults', requireAdmin, async (req, res) => {
-    try {
-      const defaultsSnapshot = await adminDb.collection('EmailDefaults').doc('settings').get();
-      
-      if (!defaultsSnapshot.exists) {
-        // Return default configuration if none exists
-        const defaults = {
-          newUserSignup: 'welcome',
-          firstItemCollection: 'welcome',
-          collectionCompletion: 'completion'
-        };
-        
-        // Create the document with defaults
-        await adminDb.collection('EmailDefaults').doc('settings').set(defaults);
-        return res.json(defaults);
-      }
-      
-      res.json(defaultsSnapshot.data());
-    } catch (error) {
-      console.error('Error fetching email defaults:', error);
-      res.status(500).json({ error: 'Failed to fetch email defaults' });
-    }
-  });
-
-  // Update default email template configurations
-  app.post('/api/admin/email/defaults', requireAdmin, async (req, res) => {
-    try {
-      const { newUserSignup, firstItemCollection, collectionCompletion } = req.body;
-      
-      if (!newUserSignup || !firstItemCollection || !collectionCompletion) {
-        return res.status(400).json({ error: 'All default template configurations are required' });
-      }
-
-      const defaults = {
-        newUserSignup,
-        firstItemCollection,
-        collectionCompletion,
-        lastUpdated: new Date().toISOString()
-      };
-      
-      await adminDb.collection('EmailDefaults').doc('settings').set(defaults);
-      console.log('Updated email defaults:', defaults);
-      
-      res.json({ 
-        success: true, 
-        message: 'Email defaults updated successfully',
-        data: defaults
-      });
-    } catch (error) {
-      console.error('Error updating email defaults:', error);
-      res.status(500).json({ error: 'Failed to update email defaults' });
-    }
-  });
-
   app.get('/api/admin/email/templates', requireAdmin, async (req, res) => {
     try {
       // Get templates from Firestore database only
@@ -2919,8 +2783,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Send welcome email to new admin-created users
       try {
-        const { sendNewUserWelcomeEmail } = await import('./lib/emailService');
-        const welcomeEmailSent = await sendNewUserWelcomeEmail(user.email, user.firstName);
+        const welcomeEmailSent = await sendWelcomeEmail(user.email, user.firstName);
         if (welcomeEmailSent) {
           console.log('Welcome email sent successfully to admin-created user:', user.email);
         } else {

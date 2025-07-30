@@ -45,13 +45,6 @@ export default function EmailTest() {
   const [showDeleteTemplateModal, setShowDeleteTemplateModal] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState('');
 
-  // Default email template configuration state
-  const [defaultSettings, setDefaultSettings] = useState({
-    newUserSignup: 'welcome',
-    firstItemCollection: 'welcome',
-    collectionCompletion: 'completion'
-  });
-
   // Initialize WYSIWYG editor
   const editor = useEditor({
     extensions: [
@@ -227,43 +220,6 @@ export default function EmailTest() {
       });
     },
   });
-
-  // Fetch default email template settings
-  const { data: emailDefaults, isLoading: defaultsLoading, refetch: refetchDefaults } = useQuery({
-    queryKey: ['/api/admin/email/defaults'],
-    queryFn: () => fetch('/api/admin/email/defaults').then(res => res.json())
-  });
-
-  // Update default email template settings
-  const updateDefaultsMutation = useMutation({
-    mutationFn: (defaults: any) =>
-      fetch('/api/admin/email/defaults', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(defaults),
-      }).then(res => res.json()),
-    onSuccess: () => {
-      toast({
-        title: "Default Settings Updated",
-        description: "Default email template settings have been saved successfully",
-      });
-      refetchDefaults();
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Update Failed",
-        description: error.message || "Failed to update default settings",
-      });
-    },
-  });
-
-  // Update local state when data is fetched
-  useEffect(() => {
-    if (emailDefaults) {
-      setDefaultSettings(emailDefaults);
-    }
-  }, [emailDefaults]);
 
   // Format date for Eastern Time display
   const formatEasternTime = (date: any) => {
@@ -789,109 +745,6 @@ export default function EmailTest() {
                   >
                     {testConnectionMutation.isPending ? "Testing..." : "Test Connection"}
                   </Button>
-                </CardContent>
-              </Card>
-
-              {/* Default Email Template Configuration */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Settings className="h-5 w-5" />
-                    Default Email Template Configuration
-                  </CardTitle>
-                  <CardDescription>
-                    Configure which email templates to use by default for different situations
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-6">
-                    {defaultsLoading ? (
-                      <div className="text-sm text-gray-500">Loading default settings...</div>
-                    ) : (
-                      <>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                          {/* New User Signup Email */}
-                          <div className="space-y-2">
-                            <Label htmlFor="newUserSignup">New User Account Creation</Label>
-                            <Select 
-                              value={defaultSettings.newUserSignup} 
-                              onValueChange={(value) => setDefaultSettings(prev => ({ ...prev, newUserSignup: value }))}
-                            >
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select template" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {templates && Object.keys(templates).map((key) => (
-                                  <SelectItem key={key} value={key}>
-                                    {getTemplateDisplayName(key)}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <p className="text-xs text-gray-500">
-                              Sent when users create accounts through signup or collection modal
-                            </p>
-                          </div>
-
-                          {/* First Item Collection Email */}
-                          <div className="space-y-2">
-                            <Label htmlFor="firstItemCollection">First Item Collection</Label>
-                            <Select 
-                              value={defaultSettings.firstItemCollection} 
-                              onValueChange={(value) => setDefaultSettings(prev => ({ ...prev, firstItemCollection: value }))}
-                            >
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select template" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {templates && Object.keys(templates).map((key) => (
-                                  <SelectItem key={key} value={key}>
-                                    {getTemplateDisplayName(key)}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <p className="text-xs text-gray-500">
-                              Sent when existing users collect their first item from any collection
-                            </p>
-                          </div>
-
-                          {/* Collection Completion Email */}
-                          <div className="space-y-2">
-                            <Label htmlFor="collectionCompletion">Collection Completion</Label>
-                            <Select 
-                              value={defaultSettings.collectionCompletion} 
-                              onValueChange={(value) => setDefaultSettings(prev => ({ ...prev, collectionCompletion: value }))}
-                            >
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select template" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {templates && Object.keys(templates).map((key) => (
-                                  <SelectItem key={key} value={key}>
-                                    {getTemplateDisplayName(key)}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <p className="text-xs text-gray-500">
-                              Sent when users complete all items in a collection
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex justify-end">
-                          <Button 
-                            onClick={() => updateDefaultsMutation.mutate(defaultSettings)}
-                            disabled={updateDefaultsMutation.isPending}
-                            className="w-full sm:w-auto"
-                          >
-                            {updateDefaultsMutation.isPending ? "Saving..." : "Save Default Settings"}
-                          </Button>
-                        </div>
-                      </>
-                    )}
-                  </div>
                 </CardContent>
               </Card>
 

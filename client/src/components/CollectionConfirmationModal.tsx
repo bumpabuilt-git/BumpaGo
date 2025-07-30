@@ -1294,10 +1294,7 @@ export default function CollectionConfirmationModal({
                           return;
                         }
                         console.log("Collecting item from QR scan for profile:", selectedProfileId);
-                        console.log("🚨 URGENT: About to call onCollect function");
-                        console.log("🚨 onCollect function:", onCollect);
                         onCollect(selectedProfileId, false);
-                        console.log("🚨 URGENT: onCollect function called successfully");
                       } else if (showPasswordCreation) {
                         // Password creation step for returning guests
                         handlePasswordCreation();

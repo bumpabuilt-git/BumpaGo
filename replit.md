@@ -125,29 +125,6 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
-- July 21, 2025: Completed comprehensive default email template system integration across entire application
-  - Fixed first item collection email bug by correcting variable scope in collection creation endpoint
-  - Updated all three user signup flows (regular, guest, admin-created) to use sendNewUserWelcomeEmail() with configurable default templates
-  - Implemented first item collection email detection logic with priority system: hunt-specific templates override defaults
-  - All three email scenarios now fully operational: new user signup, first item collection, collection completion
-  - System uses configurable default templates with collection-specific overrides where specified
-  - Email priority flow: hunt welcomeEmailTemplate → default template for scenario → graceful fallback
-- July 21, 2025: Implemented comprehensive default email template system for multiple scenarios
-  - Created default email template configuration system with three scenarios: new user signup, first item collection, and collection completion
-  - Added API endpoints (/api/admin/email/defaults) for managing default email template settings
-  - Enhanced EmailTest admin page with Default Email Template Configuration section allowing admins to select templates for each scenario
-  - Implemented backend functions in emailService.ts: sendNewUserWelcomeEmail, sendFirstItemCollectionEmail, and enhanced collection completion emails
-  - System now uses configurable default templates instead of hardcoded templates, providing flexibility for different email situations
-  - Existing users can receive proper welcome emails when collecting first items from new collections
-  - All three email scenarios (account creation, first collection, completion) now use admin-configurable default templates
-- July 21, 2025: Implemented customizable email templates per collection for welcome emails
-  - Added welcomeEmailTemplate field to Hunt schema and database structure  
-  - Created API endpoint (/api/email-templates) to fetch available email templates for dropdown selection
-  - Enhanced ManageHunts page with email template dropdown in both create and edit collection forms
-  - Updated backend createHunt and updateHunt methods to handle welcomeEmailTemplate field
-  - Collection admins can now select specific email templates for welcome emails sent when users collect their first item
-  - System provides dropdown showing available templates with "Default welcome template" option
-  - Email template selection is optional - collections without specific templates use default welcome email
 - July 21, 2025: Fixed hunt-specific URL navigation to properly display selected collections
   - Fixed infinite reload loop where ?hunt=bumpa-box URLs caused endless browser redirects
   - Enhanced server-side rendering to preserve hunt parameters in user redirects (not just serve bots)
