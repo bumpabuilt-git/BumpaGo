@@ -10,6 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { Store, Users, Trophy, Sparkles } from "lucide-react";
 import { insertPartnershipInquirySchema, type InsertPartnershipInquiry } from "@shared/schema";
+import Layout from "@/components/Layout";
 
 export default function BusinessPartnership() {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -66,43 +67,46 @@ export default function BusinessPartnership() {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
-        <div className="max-w-2xl mx-auto">
-          <Card className="text-center">
-            <CardContent className="pt-6">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Trophy className="h-8 w-8 text-green-600" />
-              </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">🎉 You're In! Well… Almost. 🎉</h2>
-              <p className="text-gray-600 mb-6">
-                Thanks for reaching out — your message has officially been launched into the BumpaGo universe and is now being reviewed by our team of highly-trained mini collectors (okay fine, just some very excited humans).
-                <br /><br />
-                We can't wait to work with you and bring a stampede of joy-hunting adventurers to your doorstep. We'll be in touch faster than a kid spotting a shiny new Bumpa mini.
-                <br /><br />
-                Until then, clear a little space near the counter — your place is about to become a destination. 🗺️💥
-              </p>
-              <Button onClick={() => window.location.href = "/"} className="bg-blue-600 hover:bg-blue-700">
-                Return to BumpaGo
-              </Button>
-            </CardContent>
-          </Card>
+      <Layout>
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
+          <div className="max-w-2xl mx-auto">
+            <Card className="text-center">
+              <CardContent className="pt-6">
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Trophy className="h-8 w-8 text-green-600" />
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">🎉 You're In! Well… Almost. 🎉</h2>
+                <p className="text-gray-600 mb-6">
+                  Thanks for reaching out — your message has officially been launched into the BumpaGo universe and is now being reviewed by our team of highly-trained mini collectors (okay fine, just some very excited humans).
+                  <br /><br />
+                  We can't wait to work with you and bring a stampede of joy-hunting adventurers to your doorstep. We'll be in touch faster than a kid spotting a shiny new Bumpa mini.
+                  <br /><br />
+                  Until then, clear a little space near the counter — your place is about to become a destination. 🗺️💥
+                </p>
+                <Button onClick={() => window.location.href = "/"} className="bg-blue-600 hover:bg-blue-700">
+                  Return to BumpaGo
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
-      <div className="max-w-4xl mx-auto">
-        {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Join the <span className="text-blue-600">BumpaGo</span> Adventure!
-          </h1>
-          <p className="text-xl text-gray-600 mb-6">
-            Become a partner location and bring excitement to your customers while boosting your business
-          </p>
-        </div>
+    <Layout>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
+        <div className="max-w-4xl mx-auto">
+          {/* Hero Section */}
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-bold text-gray-900 mb-4">
+              Join the <span className="text-blue-600">BumpaGo</span> Adventure!
+            </h1>
+            <p className="text-xl text-gray-600 mb-6">
+              Become a partner location and bring excitement to your customers while boosting your business
+            </p>
+          </div>
 
         {/* Benefits Section */}
         <div className="grid md:grid-cols-3 gap-6 mb-12">
@@ -282,12 +286,13 @@ export default function BusinessPartnership() {
         <div className="mt-8 text-center text-gray-600">
           <p className="text-sm">
             Questions? Email us at{" "}
-            <a href="mailto:partners@bumpabuilt.com" className="text-blue-600 hover:underline">
-              partners@bumpabuilt.com
+            <a href="mailto:hello@bumpabuilt.com" className="text-blue-600 hover:underline">
+              hello@bumpabuilt.com
             </a>
           </p>
         </div>
+        </div>
       </div>
-    </div>
+    </Layout>
   );
 }
