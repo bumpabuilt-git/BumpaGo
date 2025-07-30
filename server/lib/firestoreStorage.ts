@@ -3102,15 +3102,23 @@ export class FirestoreStorage implements IStorage {
         const data = doc.data();
         inquiries.push({
           id: data.id,
-          businessName: data.businessName,
-          contactName: data.contactName,
-          email: data.email,
+          name: data.name,
           phone: data.phone,
-          businessAddress: data.businessAddress,
+          email: data.email,
+          businessName: data.businessName,
+          street: data.street,
+          city: data.city,
+          state: data.state,
+          zip: data.zip,
+          website: data.website,
+          facebookHandle: data.facebookHandle,
+          instagramHandle: data.instagramHandle,
           partnershipReason: data.partnershipReason,
           promotionStrategy: data.promotionStrategy,
-          status: data.status || 'pending',
+          status: data.status || 'new',
+          notes: data.notes,
           createdAt: data.createdAt?.toDate() || new Date(),
+          updatedAt: data.updatedAt?.toDate(),
         });
       });
       
