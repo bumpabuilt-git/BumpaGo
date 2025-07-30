@@ -123,18 +123,18 @@ export default function BusinessPartnership() {
             <Card className="max-w-4xl mx-auto mb-8">
               <CardContent className="pt-8">
                 <div className="text-center text-lg text-gray-700 leading-relaxed">
-                  <span className="text-3xl font-bold text-blue-600">
-                    {statsLoading ? "..." : platformStats?.totalProfiles?.toLocaleString() || "0"}
-                  </span>
-                  <span className="mx-2">collectors from</span>
-                  <span className="text-3xl font-bold text-purple-600">
-                    {statsLoading ? "..." : platformStats?.uniqueZipCodes?.toLocaleString() || "0"}
-                  </span>
-                  <span className="mx-2">cities and towns have collected a total of</span>
                   <span className="text-3xl font-bold text-green-600">
                     {statsLoading ? "..." : platformStats?.totalCollections?.toLocaleString() || "0"}
                   </span>
-                  <span className="mx-2">minis</span>
+                  <span className="mx-2">minis have been collected by</span>
+                  <span className="text-3xl font-bold text-blue-600">
+                    {statsLoading ? "..." : platformStats?.totalProfiles?.toLocaleString() || "0"}
+                  </span>
+                  <span className="mx-2">people from</span>
+                  <span className="text-3xl font-bold text-purple-600">
+                    {statsLoading ? "..." : platformStats?.uniqueZipCodes?.toLocaleString() || "0"}
+                  </span>
+                  <span className="mx-2">cities and towns so far!</span>
                 </div>
               </CardContent>
             </Card>
