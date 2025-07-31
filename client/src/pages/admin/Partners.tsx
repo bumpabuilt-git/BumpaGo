@@ -68,17 +68,17 @@ export default function Partners() {
           {inquiries && inquiries.length > 0 ? (
             inquiries.map((inquiry) => (
               <Card key={inquiry.id} className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSelectedInquiry(inquiry)}>
-                <CardHeader className="pb-4">
-                  <div className="flex items-start justify-between">
+                <CardContent className="pt-6">
+                  <div className="flex items-center justify-between">
                     <div className="space-y-2">
-                      <CardTitle className="text-xl text-gray-900 flex items-center gap-2">
+                      <div className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                         <Building2 className="h-5 w-5 text-blue-600" />
                         {inquiry.businessName}
-                      </CardTitle>
-                      <CardDescription className="flex items-center gap-2 text-base">
+                      </div>
+                      <div className="text-gray-600 flex items-center gap-2">
                         <User className="h-4 w-4" />
                         {inquiry.name}
-                      </CardDescription>
+                      </div>
                     </div>
                     <div className="flex flex-col items-end gap-2">
                       <Badge className={getStatusColor(inquiry.status)}>
@@ -89,28 +89,6 @@ export default function Partners() {
                         {formatDate(inquiry.createdAt)}
                       </span>
                     </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-600">
-                    <div className="flex items-center gap-2">
-                      <Mail className="h-4 w-4" />
-                      {inquiry.email}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Phone className="h-4 w-4" />
-                      {inquiry.phone}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4" />
-                      {inquiry.city}, {inquiry.state} {inquiry.zip}
-                    </div>
-                    {inquiry.website && (
-                      <div className="flex items-center gap-2">
-                        <Globe className="h-4 w-4" />
-                        {inquiry.website}
-                      </div>
-                    )}
                   </div>
                 </CardContent>
               </Card>
