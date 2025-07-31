@@ -5165,26 +5165,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin endpoint to add note to partnership inquiry
-  app.post("/api/admin/partnership-inquiries/:id/notes", requireAdmin, async (req, res) => {
+  app.post("/api/admin/partnership-inquiries/:id/notes", requireAdmin, async (req: any, res) => {
     try {
       const { id } = req.params;
       const validatedData = addPartnershipNoteSchema.parse(req.body);
       
-      // Get current user from session
-      const userId = req.session?.userId;
-      let createdBy = 'Unknown Admin';
+      // Get user info from middleware (set by requireAdmin)
+      const user = req.user;
+      const createdBy = user?.email || 'Unknown Admin';
       
-      if (userId) {
-        try {
-          const user = await storage.getUserById(userId);
-          if (user) {
-            createdBy = user.email || `User ${userId}`;
-          }
-        } catch (error) {
-          console.error('Error getting user for note:', error);
-          createdBy = `User ${userId}`;
-        }
-      }
+      console.log(`Adding note by user: ${createdBy}`);
       
       const updatedInquiry = await storage.addPartnershipInquiryNote(id, {
         content: validatedData.content,
