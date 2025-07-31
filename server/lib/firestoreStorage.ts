@@ -582,6 +582,39 @@ export class FirestoreStorage implements IStorage {
     return locations.find(loc => loc.name === locationName);
   }
 
+  async getLocationsByOwnerId(userId: number): Promise<Location[]> {
+    console.log("Firestore: Getting locations owned by user ID:", userId);
+    const snapshot = await collections.locations
+      .where('owners', 'array-contains', userId)
+      .get();
+    
+    console.log("Firestore: Found", snapshot.size, "locations owned by user", userId);
+    
+    return snapshot.docs.map(doc => {
+      const data = doc.data();
+      const id = data.id || Math.floor(Math.random() * 2147483647);
+      return { 
+        id: id,
+        locationId: data.locationId || doc.id,
+        name: data.name,
+        street: data.street,
+        city: data.city,
+        state: data.state,
+        zip: data.zip,
+        lat: data.lat,
+        lng: data.lng,
+        owners: data.owners || [],
+        locationImageUrl: data.locationImageUrl || null,
+        logoUrl: data.logoUrl || null,
+        website: data.website || null,
+        phoneNumber: data.phoneNumber || null,
+        facebookHandle: data.facebookHandle || null,
+        instagramHandle: data.instagramHandle || null,
+        lastUpdated: data.lastUpdated?.toDate ? data.lastUpdated.toDate() : data.lastUpdated
+      } as Location;
+    });
+  }
+
   async getPopularLocations(): Promise<any[]> {
     // Get locations with most collections
     const snapshot = await collections.locations.limit(10).get();

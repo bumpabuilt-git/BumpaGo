@@ -2943,6 +2943,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get locations owned by a specific user
+  app.get("/api/users/:userId/locations", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+      }
+
+      const locations = await storage.getLocationsByOwnerId(userId);
+      res.json(locations);
+    } catch (error) {
+      console.error("Get user locations error:", error);
+      res.status(500).json({ message: "Failed to fetch user locations" });
+    }
+  });
+
   // Update location by document ID (most reliable method)
   app.patch("/api/admin/locations/document/:documentId", async (req, res) => {
     try {

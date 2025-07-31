@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Settings, LogOut, Menu, ExternalLink, Users, BarChart3 } from "lucide-react";
+import { Settings, LogOut, Menu, ExternalLink, Users, BarChart3, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -16,6 +16,7 @@ import FloatingQRButton from "@/components/FloatingQRButton";
 import logoPath from "@assets/bumpa built toolbox only navy background.png";
 import { useState } from "react";
 import type { MenuLink } from "@shared/schema";
+import { useUserLocations } from "@/hooks/useUserLocations";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -40,6 +41,9 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
     queryKey: ["/api/menu-links"],
     enabled: !!user, // Only fetch if user is logged in
   });
+
+  // Check if user owns any locations
+  const { hasOwnedLocations } = useUserLocations();
 
   const handleLogout = async () => {
     try {
@@ -100,6 +104,12 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                       <Users className="mr-2 h-4 w-4" />
                       Manage Collectors
                     </DropdownMenuItem>
+                    {hasOwnedLocations && (
+                      <DropdownMenuItem onClick={() => setLocation('/manage-locations')}>
+                        <MapPin className="mr-2 h-4 w-4" />
+                        Manage Locations
+                      </DropdownMenuItem>
+                    )}
                     {((currentUser as any)?.roles?.includes('admin') || (currentUser as any)?.roles?.includes('moderator') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
                       <>
                         <DropdownMenuItem onClick={() => setLocation('/admin')}>
