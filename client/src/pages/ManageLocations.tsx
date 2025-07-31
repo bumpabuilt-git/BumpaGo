@@ -291,14 +291,13 @@ export default function ManageLocations() {
         city: formData.city,
         state: formData.state,
         zip: formData.zip,
-
         owners: formData.owners,
-        locationImageUrl: formData.locationImageUrl || undefined,
-        logoUrl: formData.logoUrl || undefined,
-        website: formData.website || undefined,
-        phoneNumber: formData.phoneNumber || undefined,
-        facebookHandle: formData.facebookHandle || undefined,
-        instagramHandle: formData.instagramHandle || undefined,
+        locationImageUrl: formData.locationImageUrl || null,
+        logoUrl: formData.logoUrl || null,
+        website: formData.website || null,
+        phoneNumber: formData.phoneNumber || null,
+        facebookHandle: formData.facebookHandle || null,
+        instagramHandle: formData.instagramHandle || null,
         lastUpdated: new Date(),
       };
 
