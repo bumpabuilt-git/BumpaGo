@@ -304,7 +304,9 @@ export default function Partners() {
                               <Facebook className="h-5 w-5 text-gray-500" />
                               <div>
                                 <p className="text-sm text-gray-600">Facebook</p>
-                                <p className="font-medium">{selectedInquiry.facebookHandle}</p>
+                                <a href={`https://facebook.com/${selectedInquiry.facebookHandle}`} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-600 hover:underline">
+                                  {selectedInquiry.facebookHandle}
+                                </a>
                               </div>
                             </div>
                           )}
@@ -313,7 +315,9 @@ export default function Partners() {
                               <Instagram className="h-5 w-5 text-gray-500" />
                               <div>
                                 <p className="text-sm text-gray-600">Instagram</p>
-                                <p className="font-medium">{selectedInquiry.instagramHandle}</p>
+                                <a href={`https://instagram.com/${selectedInquiry.instagramHandle}`} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-600 hover:underline">
+                                  {selectedInquiry.instagramHandle}
+                                </a>
                               </div>
                             </div>
                           )}
