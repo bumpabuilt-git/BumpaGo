@@ -8,6 +8,7 @@ import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiRequest } from "@/lib/queryClient";
+import ImageUpload from "@/components/ImageUpload";
 import type { Location } from "@shared/schema";
 
 interface EditLocationModalProps {
@@ -38,6 +39,12 @@ export default function EditLocationModal({ isOpen, onClose, location }: EditLoc
     facebookHandle: location.facebookHandle || "",
     instagramHandle: location.instagramHandle || "",
   });
+
+  // Separate state for images (since they need special handling)
+  const [locationImageUrl, setLocationImageUrl] = useState(location.locationImageUrl || null);
+  const [locationImagePath, setLocationImagePath] = useState(location.locationImagePath || null);
+  const [logoUrl, setLogoUrl] = useState(location.logoUrl || null);
+  const [logoPath, setLogoPath] = useState(location.logoPath || null);
 
   const updateLocationMutation = useMutation({
     mutationFn: async (updates: Partial<Location>) => {
@@ -101,6 +108,10 @@ export default function EditLocationModal({ isOpen, onClose, location }: EditLoc
       website: formData.website || null,
       facebookHandle: formData.facebookHandle || null,
       instagramHandle: formData.instagramHandle || null,
+      locationImageUrl: locationImageUrl,
+      locationImagePath: locationImagePath,
+      logoUrl: logoUrl,
+      logoPath: logoPath,
       lastUpdated: new Date().toISOString() as any,
     });
   };
@@ -111,7 +122,7 @@ export default function EditLocationModal({ isOpen, onClose, location }: EditLoc
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Location</DialogTitle>
           <DialogDescription>
@@ -219,6 +230,51 @@ export default function EditLocationModal({ isOpen, onClose, location }: EditLoc
               onChange={(e) => handleInputChange("instagramHandle", e.target.value)}
               placeholder="@YourBusiness"
             />
+          </div>
+
+          {/* Image Upload Sections */}
+          <div className="space-y-4 pt-4 border-t">
+            <div>
+              <Label>Location Banner Image</Label>
+              <p className="text-sm text-gray-600 mb-2">
+                Upload a banner image for your location (recommended: 1200x400px)
+              </p>
+              <ImageUpload
+                onImageUploaded={(url, path) => {
+                  setLocationImageUrl(url);
+                  setLocationImagePath(path);
+                }}
+                onImageRemoved={() => {
+                  setLocationImageUrl(null);
+                  setLocationImagePath(null);
+                }}
+                currentImageUrl={locationImageUrl}
+                currentImagePath={locationImagePath}
+                folder="location-banners"
+                maxSizeMB={10}
+              />
+            </div>
+
+            <div>
+              <Label>Business Logo</Label>
+              <p className="text-sm text-gray-600 mb-2">
+                Upload your business logo (recommended: square format, 200x200px)
+              </p>
+              <ImageUpload
+                onImageUploaded={(url, path) => {
+                  setLogoUrl(url);
+                  setLogoPath(path);
+                }}
+                onImageRemoved={() => {
+                  setLogoUrl(null);
+                  setLogoPath(null);
+                }}
+                currentImageUrl={logoUrl}
+                currentImagePath={logoPath}
+                folder="location-logos"
+                maxSizeMB={5}
+              />
+            </div>
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
