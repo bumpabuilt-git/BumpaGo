@@ -1,11 +1,16 @@
+import { useState } from "react";
 import { useUserLocations } from "@/hooks/useUserLocations";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Phone, Globe, Facebook, Instagram } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { MapPin, Phone, Globe, Facebook, Instagram, Edit } from "lucide-react";
 import Layout from "@/components/Layout";
+import EditLocationModal from "@/components/EditLocationModal";
+import type { Location } from "@shared/schema";
 
 export default function ManageLocations() {
   const { ownedLocations, isLoading, error } = useUserLocations();
+  const [editingLocation, setEditingLocation] = useState<Location | null>(null);
 
   if (isLoading) {
     return (
@@ -68,13 +73,23 @@ export default function ManageLocations() {
                       </span>
                     </div>
                   </div>
-                  {location.logoUrl && (
-                    <img 
-                      src={location.logoUrl} 
-                      alt={`${location.name} logo`}
-                      className="h-12 w-12 object-cover rounded-lg flex-shrink-0 ml-3"
-                    />
-                  )}
+                  <div className="flex items-center gap-2 flex-shrink-0 ml-3">
+                    {location.logoUrl && (
+                      <img 
+                        src={location.logoUrl} 
+                        alt={`${location.name} logo`}
+                        className="h-12 w-12 object-cover rounded-lg"
+                      />
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setEditingLocation(location as any)}
+                      className="h-8 w-8 p-0"
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent>
@@ -149,6 +164,14 @@ export default function ManageLocations() {
         </div>
       )}
       </div>
+      
+      {editingLocation && (
+        <EditLocationModal
+          isOpen={!!editingLocation}
+          onClose={() => setEditingLocation(null)}
+          location={editingLocation}
+        />
+      )}
     </Layout>
   );
 }
