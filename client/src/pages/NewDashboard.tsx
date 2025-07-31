@@ -37,7 +37,7 @@ export default function NewDashboard() {
   const { user } = useAuth();
 
   const { data: hunts } = useQuery({
-    queryKey: ["/api/hunts"],
+    queryKey: ["/api/admin/hunts"],
   });
 
   const { data: profiles } = useQuery({
@@ -63,7 +63,7 @@ export default function NewDashboard() {
   });
 
   const { data: items } = useQuery({
-    queryKey: ["/api/items"],
+    queryKey: ["/api/admin/items"],
     enabled: true,
   });
 
@@ -574,8 +574,8 @@ export default function NewDashboard() {
       // Get fresh data from server
       const [collectionsResponse, itemsResponse, huntsResponse] = await Promise.all([
         fetch(`/api/collections/${profileId}`),
-        fetch('/api/items'),
-        fetch('/api/hunts')
+        fetch('/api/admin/items'),
+        fetch('/api/admin/hunts')
       ]);
       
       if (!collectionsResponse.ok) {

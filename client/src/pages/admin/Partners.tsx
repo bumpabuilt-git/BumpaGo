@@ -9,7 +9,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Building2, User, Mail, Phone, MapPin, Globe, Facebook, Instagram, Calendar, Plus, MessageSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/Layout";
 import { type PartnershipInquiry, type AddPartnershipNote, type UpdatePartnershipStatus } from "@shared/schema";
 
@@ -19,41 +18,25 @@ export default function Partners() {
   const [isAddingNote, setIsAddingNote] = useState(false);
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { user } = useAuth();
-
-  // Helper function to get auth headers
-  const getAuthHeaders = async () => {
-    if (!user) throw new Error('Not authenticated');
-    const token = await user.getIdToken();
-    return {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    };
-  };
 
   // Fetch partnership inquiries
   const { data: inquiries, isLoading } = useQuery({
     queryKey: ['/api/admin/partnership-inquiries'],
     queryFn: async () => {
-      const headers = await getAuthHeaders();
-      const response = await fetch('/api/admin/partnership-inquiries', { 
-        headers 
-      });
+      const response = await fetch('/api/admin/partnership-inquiries');
       if (!response.ok) {
         throw new Error('Failed to fetch partnership inquiries');
       }
       return response.json() as Promise<PartnershipInquiry[]>;
-    },
-    enabled: !!user, // Only run query when user is authenticated
+    }
   });
 
   // Add note mutation
   const addNoteMutation = useMutation({
     mutationFn: async ({ id, note }: { id: string; note: AddPartnershipNote }) => {
-      const headers = await getAuthHeaders();
       const response = await fetch(`/api/admin/partnership-inquiries/${id}/notes`, {
         method: 'POST',
-        headers,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(note),
       });
       if (!response.ok) throw new Error('Failed to add note');
@@ -74,10 +57,9 @@ export default function Partners() {
   // Update status mutation
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: UpdatePartnershipStatus }) => {
-      const headers = await getAuthHeaders();
       const response = await fetch(`/api/admin/partnership-inquiries/${id}/status`, {
         method: 'PATCH',
-        headers,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(status),
       });
       if (!response.ok) throw new Error('Failed to update status');
@@ -304,9 +286,7 @@ export default function Partners() {
                               <Facebook className="h-5 w-5 text-gray-500" />
                               <div>
                                 <p className="text-sm text-gray-600">Facebook</p>
-                                <a href={`https://facebook.com/${selectedInquiry.facebookHandle.replace('@', '')}`} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-600 hover:underline">
-                                  {selectedInquiry.facebookHandle}
-                                </a>
+                                <p className="font-medium">{selectedInquiry.facebookHandle}</p>
                               </div>
                             </div>
                           )}
@@ -315,9 +295,7 @@ export default function Partners() {
                               <Instagram className="h-5 w-5 text-gray-500" />
                               <div>
                                 <p className="text-sm text-gray-600">Instagram</p>
-                                <a href={`https://instagram.com/${selectedInquiry.instagramHandle.replace('@', '')}`} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-600 hover:underline">
-                                  {selectedInquiry.instagramHandle}
-                                </a>
+                                <p className="font-medium">{selectedInquiry.instagramHandle}</p>
                               </div>
                             </div>
                           )}
@@ -404,7 +382,7 @@ export default function Partners() {
                               <div className="flex items-center gap-2">
                                 <MessageSquare className="h-4 w-4 text-blue-600" />
                                 <span className="text-sm font-medium text-blue-800">
-                                  {note.createdBy}
+                                  Admin {note.createdBy}
                                 </span>
                               </div>
                               <span className="text-sm text-gray-500">
