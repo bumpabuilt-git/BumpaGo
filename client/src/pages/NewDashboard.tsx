@@ -37,7 +37,7 @@ export default function NewDashboard() {
   const { user } = useAuth();
 
   const { data: hunts } = useQuery({
-    queryKey: ["/api/admin/hunts"],
+    queryKey: ["/api/hunts"],
   });
 
   const { data: profiles } = useQuery({
@@ -63,7 +63,7 @@ export default function NewDashboard() {
   });
 
   const { data: items } = useQuery({
-    queryKey: ["/api/admin/items"],
+    queryKey: ["/api/items"],
     enabled: true,
   });
 
