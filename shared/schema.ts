@@ -348,6 +348,13 @@ export type ShopifyCustomer = z.infer<typeof shopifyCustomerSchema>;
 export type ShopifySyncLog = z.infer<typeof shopifySyncLogSchema>;
 
 // Partnership Inquiry Schema (for business partnership requests)
+export const partnershipInquiryNoteSchema = z.object({
+  id: z.string(),
+  content: z.string(),
+  createdAt: z.date(),
+  createdBy: z.string(), // Admin user ID who created the note
+});
+
 export const partnershipInquirySchema = z.object({
   id: z.string(),
   name: z.string().min(1, "Name is required"),
@@ -363,12 +370,13 @@ export const partnershipInquirySchema = z.object({
   instagramHandle: z.string().optional(),
   partnershipReason: z.string().min(1, "Please tell us why you want to partner with us"),
   promotionStrategy: z.string().min(1, "Please describe your promotion strategy"),
-  status: z.enum(['new', 'reviewed', 'contacted', 'approved', 'declined']).default('new'),
-  notes: z.string().optional(),
+  status: z.enum(['new', 'pending', 'contacted', 'confirmed', 'rejected']).default('new'),
+  notes: z.array(partnershipInquiryNoteSchema).default([]),
   createdAt: z.date(),
   updatedAt: z.date().optional(),
 });
 
+export type PartnershipInquiryNote = z.infer<typeof partnershipInquiryNoteSchema>;
 export type PartnershipInquiry = z.infer<typeof partnershipInquirySchema>;
 
 export const insertPartnershipInquirySchema = partnershipInquirySchema.omit({
@@ -380,3 +388,17 @@ export const insertPartnershipInquirySchema = partnershipInquirySchema.omit({
 });
 
 export type InsertPartnershipInquiry = z.infer<typeof insertPartnershipInquirySchema>;
+
+// Schema for adding notes to partnership inquiries
+export const addPartnershipNoteSchema = z.object({
+  content: z.string().min(1, "Note content is required"),
+});
+
+export type AddPartnershipNote = z.infer<typeof addPartnershipNoteSchema>;
+
+// Schema for updating partnership inquiry status
+export const updatePartnershipStatusSchema = z.object({
+  status: z.enum(['new', 'pending', 'contacted', 'confirmed', 'rejected']),
+});
+
+export type UpdatePartnershipStatus = z.infer<typeof updatePartnershipStatusSchema>;

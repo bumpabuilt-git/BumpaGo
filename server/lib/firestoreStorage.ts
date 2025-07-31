@@ -3160,6 +3160,50 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
+  async addPartnershipInquiryNote(id: string, note: { content: string; createdBy: string }): Promise<PartnershipInquiry> {
+    try {
+      const numericId = parseInt(id);
+      const querySnapshot = await collections.partnershipInquiries.where('id', '==', numericId).get();
+      
+      if (querySnapshot.empty) {
+        throw new Error(`Partnership inquiry with ID ${id} not found`);
+      }
+      
+      const doc = querySnapshot.docs[0];
+      const currentData = doc.data();
+      
+      // Create new note with timestamp and ID
+      const newNote = {
+        id: Date.now().toString(),
+        content: note.content,
+        createdBy: note.createdBy,
+        createdAt: new Date(),
+      };
+      
+      // Add note to existing notes array
+      const currentNotes = currentData.notes || [];
+      const updatedNotes = [...currentNotes, newNote];
+      
+      await doc.ref.update({
+        notes: updatedNotes,
+        updatedAt: new Date(),
+      });
+      
+      const updatedDoc = await doc.ref.get();
+      const data = updatedDoc.data();
+      
+      return {
+        id: numericId,
+        ...data,
+        createdAt: data?.createdAt?.toDate() || new Date(),
+        updatedAt: data?.updatedAt?.toDate() || new Date(),
+      } as PartnershipInquiry;
+    } catch (error) {
+      console.error(`Error adding note to partnership inquiry ${id}:`, error);
+      throw error;
+    }
+  }
+
   // Platform statistics methods
   async getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number; uniqueZipCodes: number }> {
     try {

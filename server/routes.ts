@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema, insertPartnershipInquirySchema, type BlogPost } from "@shared/schema";
+import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema, insertPartnershipInquirySchema, addPartnershipNoteSchema, updatePartnershipStatusSchema, type BlogPost } from "@shared/schema";
 import xml2js from 'xml2js';
 import { 
   sendRewardEmail, 
@@ -5146,6 +5146,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin endpoint to update partnership inquiry status
+  app.patch("/api/admin/partnership-inquiries/:id/status", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = updatePartnershipStatusSchema.parse(req.body);
+      const updatedInquiry = await storage.updatePartnershipInquiry(id, validatedData);
+      res.json(updatedInquiry);
+    } catch (error: any) {
+      console.error("Error updating partnership inquiry status:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to update partnership inquiry status" });
+    }
+  });
+
+  // Admin endpoint to add note to partnership inquiry
+  app.post("/api/admin/partnership-inquiries/:id/notes", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = addPartnershipNoteSchema.parse(req.body);
+      
+      // Get current user from session
+      const userId = req.session?.userId || 'unknown';
+      
+      const updatedInquiry = await storage.addPartnershipInquiryNote(id, {
+        content: validatedData.content,
+        createdBy: userId.toString()
+      });
+      
+      res.json(updatedInquiry);
+    } catch (error: any) {
+      console.error("Error adding note to partnership inquiry:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to add note to partnership inquiry" });
+    }
+  });
+
+  // Legacy endpoint - keeping for backward compatibility
   app.patch("/api/admin/partnership-inquiries/:id", requireAdmin, async (req, res) => {
     try {
       const { id } = req.params;

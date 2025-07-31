@@ -101,6 +101,7 @@ export interface IStorage {
   createPartnershipInquiry(inquiry: InsertPartnershipInquiry): Promise<PartnershipInquiry>;
   getAllPartnershipInquiries(): Promise<PartnershipInquiry[]>;
   updatePartnershipInquiry(id: string, updates: Partial<PartnershipInquiry>): Promise<PartnershipInquiry>;
+  addPartnershipInquiryNote(id: string, note: { content: string; createdBy: string }): Promise<PartnershipInquiry>;
 
   // Platform statistics methods
   getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number; uniqueZipCodes: number }>;
