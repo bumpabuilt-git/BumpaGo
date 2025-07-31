@@ -400,7 +400,7 @@ export default function Partners() {
                               <div className="flex items-center gap-2">
                                 <MessageSquare className="h-4 w-4 text-blue-600" />
                                 <span className="text-sm font-medium text-blue-800">
-                                  Admin {note.createdBy}
+                                  {note.createdBy}
                                 </span>
                               </div>
                               <span className="text-sm text-gray-500">
