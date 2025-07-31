@@ -5171,11 +5171,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = addPartnershipNoteSchema.parse(req.body);
       
       // Get current user from session
-      const userId = req.session?.userId || 'unknown';
+      const userId = req.session?.userId;
+      let createdBy = 'Unknown Admin';
+      
+      if (userId) {
+        try {
+          const user = await storage.getUserById(userId);
+          if (user) {
+            createdBy = user.email || `User ${userId}`;
+          }
+        } catch (error) {
+          console.error('Error getting user for note:', error);
+          createdBy = `User ${userId}`;
+        }
+      }
       
       const updatedInquiry = await storage.addPartnershipInquiryNote(id, {
         content: validatedData.content,
-        createdBy: userId.toString()
+        createdBy: createdBy
       });
       
       res.json(updatedInquiry);

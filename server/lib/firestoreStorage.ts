@@ -3116,7 +3116,10 @@ export class FirestoreStorage implements IStorage {
           partnershipReason: data.partnershipReason,
           promotionStrategy: data.promotionStrategy,
           status: data.status || 'new',
-          notes: data.notes,
+          notes: (data.notes || []).map((note: any) => ({
+            ...note,
+            createdAt: note.createdAt?.toDate ? note.createdAt.toDate() : new Date(note.createdAt)
+          })),
           createdAt: data.createdAt?.toDate() || new Date(),
           updatedAt: data.updatedAt?.toDate(),
         });
@@ -3192,9 +3195,16 @@ export class FirestoreStorage implements IStorage {
       const updatedDoc = await doc.ref.get();
       const data = updatedDoc.data();
       
+      // Convert notes timestamps to Date objects
+      const processedNotes = (data?.notes || []).map((note: any) => ({
+        ...note,
+        createdAt: note.createdAt?.toDate ? note.createdAt.toDate() : new Date(note.createdAt)
+      }));
+      
       return {
         id: numericId,
         ...data,
+        notes: processedNotes,
         createdAt: data?.createdAt?.toDate() || new Date(),
         updatedAt: data?.updatedAt?.toDate() || new Date(),
       } as PartnershipInquiry;
