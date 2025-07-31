@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 import { apiRequest } from "@/lib/queryClient";
 import type { Location } from "@shared/schema";
 
@@ -18,6 +19,13 @@ interface EditLocationModalProps {
 export default function EditLocationModal({ isOpen, onClose, location }: EditLocationModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  // Get current user data to get their user ID for cache invalidation
+  const { data: currentUser } = useQuery({
+    queryKey: [`/api/users/by-firebase/${user?.uid}`],
+    enabled: !!user?.uid,
+  });
 
   const [formData, setFormData] = useState({
     name: location.name || "",
@@ -55,7 +63,9 @@ export default function EditLocationModal({ isOpen, onClose, location }: EditLoc
       });
       
       // Invalidate queries to refresh the data
-      queryClient.invalidateQueries({ queryKey: ["/api/user/locations"] });
+      if (currentUser?.id) {
+        queryClient.invalidateQueries({ queryKey: [`/api/users/${currentUser.id}/locations`] });
+      }
       queryClient.invalidateQueries({ queryKey: ["/api/locations"] });
       
       onClose();
@@ -104,6 +114,9 @@ export default function EditLocationModal({ isOpen, onClose, location }: EditLoc
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Edit Location</DialogTitle>
+          <DialogDescription>
+            Update the location details below.
+          </DialogDescription>
         </DialogHeader>
         
         <div className="space-y-4">
