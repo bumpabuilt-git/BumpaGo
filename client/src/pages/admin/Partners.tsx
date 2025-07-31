@@ -102,7 +102,23 @@ export default function Partners() {
   };
 
   const formatDate = (date: Date | string) => {
-    const d = typeof date === 'string' ? new Date(date) : date;
+    if (!date) return 'N/A';
+    
+    let d: Date;
+    if (typeof date === 'string') {
+      d = new Date(date);
+    } else if (date instanceof Date) {
+      d = date;
+    } else {
+      // Handle Firebase Timestamp or other date-like objects
+      d = new Date(date);
+    }
+    
+    // Check if date is valid
+    if (isNaN(d.getTime())) {
+      return 'Invalid Date';
+    }
+    
     return d.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
@@ -181,12 +197,14 @@ export default function Partners() {
                     <Building2 className="h-6 w-6 text-blue-600" />
                     {selectedInquiry.businessName}
                   </DialogTitle>
-                  <DialogDescription className="flex items-center justify-between">
-                    <span>Partnership Application Details</span>
+                  <DialogDescription>
+                    Partnership Application Details
+                  </DialogDescription>
+                  <div className="flex justify-end mt-2">
                     <Badge className={getStatusColor(selectedInquiry.status)}>
                       {selectedInquiry.status}
                     </Badge>
-                  </DialogDescription>
+                  </div>
                 </DialogHeader>
 
                 <div className="space-y-6">
