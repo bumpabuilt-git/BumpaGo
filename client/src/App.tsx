@@ -31,6 +31,7 @@ import CollectionModeration from "@/pages/CollectionModeration";
 import RaffleEntryModeration from "@/pages/RaffleEntryModeration";
 import ManageMenuLinks from "@/pages/ManageMenuLinks";
 import ShopifySync from "@/pages/ShopifySync";
+import Partners from "@/pages/admin/Partners";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import { Preferences } from "@/pages/Preferences";
@@ -330,6 +331,11 @@ function Router() {
       <Route path="/admin/shopify">
         <ProtectedRoute>
           <ShopifySync />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/partners">
+        <ProtectedRoute>
+          <Partners />
         </ProtectedRoute>
       </Route>
       <Route path="/terms-of-service" component={TermsOfService} />
