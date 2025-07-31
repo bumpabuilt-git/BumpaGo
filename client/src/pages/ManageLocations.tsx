@@ -2,32 +2,38 @@ import { useUserLocations } from "@/hooks/useUserLocations";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Phone, Globe, Facebook, Instagram } from "lucide-react";
+import Layout from "@/components/Layout";
 
 export default function ManageLocations() {
   const { ownedLocations, isLoading, error } = useUserLocations();
 
   if (isLoading) {
     return (
-      <div className="container mx-auto p-6">
-        <div className="flex justify-center items-center h-64">
-          <div className="text-lg">Loading your locations...</div>
+      <Layout>
+        <div className="container mx-auto p-6">
+          <div className="flex justify-center items-center h-64">
+            <div className="text-lg">Loading your locations...</div>
+          </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
   if (error) {
     return (
-      <div className="container mx-auto p-6">
-        <div className="flex justify-center items-center h-64">
-          <div className="text-lg text-red-600">Failed to load locations</div>
+      <Layout>
+        <div className="container mx-auto p-6">
+          <div className="flex justify-center items-center h-64">
+            <div className="text-lg text-red-600">Failed to load locations</div>
+          </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
   return (
-    <div className="container mx-auto p-6">
+    <Layout>
+      <div className="container mx-auto p-6">
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2">Manage Locations</h1>
         <p className="text-gray-600">
@@ -142,6 +148,7 @@ export default function ManageLocations() {
           ))}
         </div>
       )}
-    </div>
+      </div>
+    </Layout>
   );
 }
