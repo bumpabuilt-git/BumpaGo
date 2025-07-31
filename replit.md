@@ -125,6 +125,11 @@ BumpaGo is a digital scavenger hunt platform that enables users to collect virtu
 - Real-time WebSocket monitoring for email jobs
 
 ## Changelog
+- July 31, 2025: Fixed dashboard API endpoint configuration to restore full functionality
+  - Reverted dashboard to use proper mix of public and admin endpoints for reliable data loading
+  - Fixed hunt banner images and item card display that were broken by incorrect endpoint changes
+  - Dashboard now uses /api/hunts and /api/items (public) with /api/admin/collections and /api/admin/grand-prize-winners (authenticated admin)
+  - Restored complete dashboard functionality including hunt banners, item grids, and collection sections
 - July 31, 2025: Completed comprehensive partnership inquiry management system with note tracking and status updates
   - Fixed Firebase Timestamp conversion issues that caused "Invalid Date" errors in partnership admin interface
   - Enhanced note system with proper date formatting and user tracking capabilities

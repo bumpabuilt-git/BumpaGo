@@ -73,7 +73,7 @@ export default function NewDashboard() {
   });
 
   const { data: collections } = useQuery({
-    queryKey: ["/api/collections"],
+    queryKey: ["/api/admin/collections"],
     enabled: true,
   });
 
@@ -83,7 +83,7 @@ export default function NewDashboard() {
 
   // Query for grand prize winners for the currently displayed hunt
   const { data: grandPrizeWinner } = useQuery({
-    queryKey: [`/api/grand-prize-winners?huntId=${displayedHunt?.id || currentHuntId}`],
+    queryKey: [`/api/admin/grand-prize-winners?huntId=${displayedHunt?.id || currentHuntId}`],
     enabled: !!(displayedHunt?.id || currentHuntId),
   });
 
@@ -95,7 +95,7 @@ export default function NewDashboard() {
 
     try {
       // Get all collections to check which profiles have already collected this item
-      const collectionsResponse = await fetch('/api/collections');
+      const collectionsResponse = await fetch('/api/admin/collections');
       const allCollections = await collectionsResponse.json();
       
       // Find which profiles have already collected this item
@@ -123,7 +123,7 @@ export default function NewDashboard() {
 
     try {
       // Get all collections to check which profiles have already collected this item
-      const collectionsResponse = await fetch('/api/collections');
+      const collectionsResponse = await fetch('/api/admin/collections');
       const allCollections = await collectionsResponse.json();
       
       // Find which profiles have already collected this item
@@ -190,6 +190,7 @@ export default function NewDashboard() {
       
       // Invalidate all relevant queries to refresh the dashboard in real-time
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
       queryClient.invalidateQueries({ queryKey: ['/api/profiles/all'] });
       
       // Invalidate user data to refresh currentHunt field after collection
@@ -204,7 +205,7 @@ export default function NewDashboard() {
       }
       
       // Force refetch of collections data to ensure secret collection visibility is updated
-      await queryClient.refetchQueries({ queryKey: ['/api/collections'] });
+      await queryClient.refetchQueries({ queryKey: ['/api/admin/collections'] });
       console.log('Collections data refetched after collection mutation');
       
       toast({
