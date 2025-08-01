@@ -13,7 +13,7 @@ export default function ManageLocations() {
   const { ownedLocations, isLoading: locationsLoading, error: locationsError } = useUserLocations();
   const [editingLocation, setEditingLocation] = useState<Location | null>(null);
 
-  // Fetch items and hunts
+  // Fetch items, hunts, and collections
   const { data: items = [], isLoading: itemsLoading } = useQuery<Item[]>({
     queryKey: ["/api/admin/items"],
     enabled: ownedLocations.length > 0,
@@ -21,6 +21,11 @@ export default function ManageLocations() {
 
   const { data: hunts = [], isLoading: huntsLoading } = useQuery<Hunt[]>({
     queryKey: ["/api/hunts"],
+    enabled: ownedLocations.length > 0,
+  });
+
+  const { data: collections = [], isLoading: collectionsLoading } = useQuery<any[]>({
+    queryKey: ["/api/admin/collections"],
     enabled: ownedLocations.length > 0,
   });
 
@@ -35,7 +40,14 @@ export default function ManageLocations() {
     return hunt?.name || "Unknown Hunt";
   };
 
-  const isLoading = locationsLoading || itemsLoading || huntsLoading;
+  // Get collection count for an item
+  const getCollectionCount = (itemId: number) => {
+    return collections.filter(collection => 
+      collection.itemId === itemId && collection.photoStatus === 'approved'
+    ).length;
+  };
+
+  const isLoading = locationsLoading || itemsLoading || huntsLoading || collectionsLoading;
 
   if (isLoading) {
     return (
@@ -154,11 +166,16 @@ export default function ManageLocations() {
                               <p className="text-sm text-gray-500">
                                 {getHuntName(item.huntId)}
                               </p>
-                              {item.isExclusive && (
-                                <Badge variant="secondary" className="text-xs mt-2">
-                                  Exclusive
-                                </Badge>
-                              )}
+                              <div className="flex items-center gap-2 mt-1">
+                                <p className="text-sm text-blue-600 font-medium">
+                                  {getCollectionCount(item.id)} collected
+                                </p>
+                                {item.isExclusive && (
+                                  <Badge variant="secondary" className="text-xs">
+                                    Exclusive
+                                  </Badge>
+                                )}
+                              </div>
                             </div>
                           </div>
                         ))}
