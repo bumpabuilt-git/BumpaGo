@@ -125,11 +125,11 @@ export default function ManageLocations() {
                       <h4 className="text-sm font-medium text-gray-700 mb-3">
                         Items at this location ({locationItems.length})
                       </h4>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         {locationItems.map((item) => (
                           <div
                             key={item.id}
-                            className="flex items-center space-x-3 p-3 border rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
+                            className="flex items-center space-x-4 p-4 border rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
                           >
                             {/* Item Image */}
                             <div className="flex-shrink-0">
@@ -137,25 +137,25 @@ export default function ManageLocations() {
                                 <img
                                   src={item.imageUrl}
                                   alt={item.name}
-                                  className="w-12 h-12 rounded-lg object-cover"
+                                  className="w-20 h-20 rounded-lg object-cover"
                                 />
                               ) : (
-                                <div className="w-12 h-12 rounded-lg bg-gray-200 flex items-center justify-center">
-                                  <Package className="h-6 w-6 text-gray-400" />
+                                <div className="w-20 h-20 rounded-lg bg-gray-200 flex items-center justify-center">
+                                  <Package className="h-10 w-10 text-gray-400" />
                                 </div>
                               )}
                             </div>
                             
                             {/* Item Info */}
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-gray-900 truncate">
+                              <p className="text-base font-medium text-gray-900">
                                 {item.name}
                               </p>
-                              <p className="text-xs text-gray-500 truncate">
+                              <p className="text-sm text-gray-500">
                                 {getHuntName(item.huntId)}
                               </p>
                               {item.isExclusive && (
-                                <Badge variant="secondary" className="text-xs mt-1">
+                                <Badge variant="secondary" className="text-xs mt-2">
                                   Exclusive
                                 </Badge>
                               )}
