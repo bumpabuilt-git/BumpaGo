@@ -4874,6 +4874,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/admin/shopify/create-discount", requireAdmin, async (req, res) => {
+    try {
+      const { userEmail, discountPercentage = 5 } = req.body;
+      
+      if (!userEmail) {
+        return res.status(400).json({ message: "User email is required" });
+      }
+
+      const shopifyService = getShopifyService();
+      
+      // Generate a unique discount code
+      const discountCode = `BUMPA${Date.now().toString().slice(-6)}`;
+      
+      console.log(`Creating ${discountPercentage}% discount code for ${userEmail}`);
+      
+      const result = await shopifyService.createDiscountCode({
+        code: discountCode,
+        customerEmail: userEmail,
+        discountPercentage: discountPercentage,
+        usageLimit: 1
+      });
+
+      if (result.success) {
+        res.json({
+          success: true,
+          discountCode: result.discountCode
+        });
+      } else {
+        res.status(500).json({
+          success: false,
+          message: result.error || "Failed to create discount code"
+        });
+      }
+    } catch (error: any) {
+      console.error("Error creating discount code:", error.message);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to create discount code" });
+      }
+    }
+  });
+
   app.post("/api/admin/shopify/sync-users", requireAdmin, async (req, res) => {
     try {
       console.log("Starting smart user sync to Shopify (missing users only)...");

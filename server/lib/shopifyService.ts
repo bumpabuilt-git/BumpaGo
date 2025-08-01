@@ -322,6 +322,78 @@ export class ShopifyService {
     };
   }
 
+  // Discount Code Operations
+  async createDiscountCode(options: {
+    code: string;
+    customerEmail: string;
+    discountPercentage: number;
+    usageLimit?: number;
+    expiresAt?: Date;
+  }): Promise<{ success: boolean; discountCode?: any; error?: string }> {
+    try {
+      console.log(`Creating discount code ${options.code} for ${options.customerEmail}`);
+      
+      // First, ensure the customer exists in Shopify
+      let customer = await this.getCustomerByEmail(options.customerEmail);
+      if (!customer) {
+        // Create the customer if they don't exist
+        console.log(`Customer ${options.customerEmail} not found, creating...`);
+        customer = await this.createCustomer({
+          email: options.customerEmail,
+          acceptsMarketing: true,
+          tags: 'BumpaGo User'
+        });
+        
+        if (!customer) {
+          return { success: false, error: 'Failed to create customer in Shopify' };
+        }
+      }
+
+      // Create price rule (discount)
+      const priceRule = await this.shopify.priceRule.create({
+        title: `BumpaGo Discount - ${options.code}`,
+        target_type: 'line_item',
+        target_selection: 'all',
+        allocation_method: 'across',
+        value_type: 'percentage',
+        value: `-${options.discountPercentage}`, // Negative for discount
+        customer_selection: 'prerequisite',
+        prerequisite_customer_ids: [parseInt(customer.id)],
+        usage_limit: options.usageLimit || 1,
+        starts_at: new Date().toISOString(),
+        ends_at: options.expiresAt?.toISOString() || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(), // 1 year from now if no expiry
+        once_per_customer: true
+      });
+
+      // Create discount code for the price rule
+      const discountCode = await this.shopify.discountCode.create(priceRule.id, {
+        code: options.code,
+        usage_count: 0
+      });
+
+      console.log(`Successfully created discount code: ${options.code}`);
+      
+      return {
+        success: true,
+        discountCode: {
+          id: discountCode.id,
+          code: discountCode.code,
+          priceRuleId: priceRule.id,
+          customerEmail: options.customerEmail,
+          discountPercentage: options.discountPercentage,
+          usageLimit: options.usageLimit || 1,
+          expiresAt: options.expiresAt
+        }
+      };
+    } catch (error: any) {
+      console.error('Error creating discount code:', error.message);
+      return { 
+        success: false, 
+        error: error.message || 'Failed to create discount code' 
+      };
+    }
+  }
+
   // Blog Operations
   async getBlogPosts(limit: number = 3): Promise<Array<{
     id: string;

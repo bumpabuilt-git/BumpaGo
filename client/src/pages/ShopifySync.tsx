@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { Users, Package, RefreshCw, Store, AlertCircle, CheckCircle, ArrowLeft, ChevronDown } from "lucide-react";
+import { Users, Package, RefreshCw, Store, AlertCircle, CheckCircle, ArrowLeft, ChevronDown, Tag } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ShopifyCollection } from "@shared/schema";
 import ModeratorRoute from "@/components/ModeratorRoute";
@@ -171,6 +171,33 @@ export default function ShopifySync() {
     }
   });
 
+  // Create discount mutation
+  const createDiscountMutation = useMutation({
+    mutationFn: (userEmail: string) => 
+      fetch("/api/admin/shopify/create-discount", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userEmail, discountPercentage: 5 })
+      }).then(res => {
+        if (!res.ok) throw new Error(`Failed to create discount: ${res.statusText}`);
+        return res.json();
+      }),
+    onSuccess: (data: any) => {
+      toast({
+        title: "Discount Created",
+        description: `Created discount code ${data.discountCode.code} for ${data.discountCode.customerEmail}`,
+      });
+      setSelectedUserId(""); // Clear selection
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Discount Creation Failed",
+        description: error.message || "Failed to create discount code",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleSyncUsers = () => {
     startReliableSync();
   };
@@ -209,6 +236,13 @@ export default function ShopifySync() {
       firstName: selectedUser.firstName,
       lastName: selectedUser.lastName
     });
+  };
+
+  const handleCreateDiscount = () => {
+    if (!selectedUserId) return;
+    
+    // For discount creation, selectedUserId is the email address
+    createDiscountMutation.mutate(selectedUserId);
   };
 
   // Check if credentials are configured
@@ -559,6 +593,59 @@ export default function ShopifySync() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Discount Management Section */}
+      <Card className="mt-8">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Tag className="h-5 w-5" />
+            Discount Management
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div>
+            <p className="text-sm text-gray-600 mb-4">
+              Create personalized discount codes for BumpaGo users. Each discount is 5% off any order and can only be used once by the selected customer.
+            </p>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Select User
+                </label>
+                <Select value={selectedUserId} onValueChange={setSelectedUserId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a user to give a discount..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {users?.filter((user: any) => user.email).map((user: any) => (
+                      <SelectItem key={user.id} value={user.email}>
+                        <div className="flex items-center justify-between w-full">
+                          <span>{user.email}</span>
+                          {user.firstName && user.lastName && (
+                            <span className="text-gray-500 ml-2">
+                              ({user.firstName} {user.lastName})
+                            </span>
+                          )}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <Button 
+                onClick={handleCreateDiscount}
+                disabled={createDiscountMutation.isPending || !selectedUserId || !credentialsConfigured}
+                className="w-full"
+              >
+                <Tag className={`h-4 w-4 mr-2 ${createDiscountMutation.isPending ? 'animate-spin' : ''}`} />
+                {createDiscountMutation.isPending ? 'Creating Discount...' : 'Give Discount'}
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Integration Status */}
       <Card className="mt-8">
