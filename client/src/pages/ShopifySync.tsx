@@ -30,6 +30,8 @@ interface SyncResult {
 export default function ShopifySync() {
   const [selectedCollectionId, setSelectedCollectionId] = useState<string>("");
   const [selectedUserId, setSelectedUserId] = useState<string>("");
+  const [selectedDiscountId, setSelectedDiscountId] = useState<string>("");
+  const [newDiscountPercentage, setNewDiscountPercentage] = useState<number>(5);
   const [syncProgress, setSyncProgress] = useState<number>(0);
   const [syncResults, setSyncResults] = useState<SyncResult | null>(null);
   const { toast } = useToast();
@@ -73,6 +75,17 @@ export default function ShopifySync() {
     queryKey: ["/api/admin/users"],
     queryFn: () => fetch("/api/admin/users").then(res => res.json()),
     staleTime: 5 * 60 * 1000 // 5 minutes
+  });
+
+  // Fetch existing discount codes
+  const { data: existingDiscounts, isLoading: discountsLoading } = useQuery({
+    queryKey: ["/api/admin/shopify/discount-codes"],
+    queryFn: () => fetch("/api/admin/shopify/discount-codes").then(res => {
+      if (!res.ok) throw new Error(`Failed to fetch discount codes: ${res.statusText}`);
+      return res.json();
+    }).then(data => data.discounts || []),
+    enabled: credentialsConfigured,
+    staleTime: 2 * 60 * 1000 // 2 minutes
   });
 
   // Reliable streaming bulk user sync
@@ -202,11 +215,43 @@ export default function ShopifySync() {
         description: `Created discount code ${data.discountCode.code} for ${data.discountCode.customerEmail}`,
       });
       setSelectedUserId(""); // Clear selection
+      // Refresh the discount codes list
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/shopify/discount-codes"] });
     },
     onError: (error: any) => {
       toast({
         title: "Discount Creation Failed",
         description: error.message || "Failed to create discount code",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Update discount mutation
+  const updateDiscountMutation = useMutation({
+    mutationFn: ({ priceRuleId, newDiscountPercentage }: { priceRuleId: string, newDiscountPercentage: number }) => 
+      fetch("/api/admin/shopify/update-discount", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priceRuleId, newDiscountPercentage })
+      }).then(res => {
+        if (!res.ok) throw new Error(`Failed to update discount: ${res.statusText}`);
+        return res.json();
+      }),
+    onSuccess: (data: any) => {
+      toast({
+        title: "Discount Updated",
+        description: `Successfully updated discount to ${data.discountCode.discountPercentage}%`,
+      });
+      setSelectedDiscountId("");
+      setNewDiscountPercentage(5);
+      // Refresh the discount codes list
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/shopify/discount-codes"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Update Failed",
+        description: error.message || "Failed to update discount code",
         variant: "destructive"
       });
     }
@@ -257,6 +302,28 @@ export default function ShopifySync() {
     
     // For discount creation, selectedUserId is the email address
     createDiscountMutation.mutate(selectedUserId);
+  };
+
+  const handleUpdateDiscount = () => {
+    if (!selectedDiscountId || !newDiscountPercentage) return;
+    
+    // Find the selected discount to get its price rule ID
+    const selectedDiscount = existingDiscounts?.find(d => d.id.toString() === selectedDiscountId);
+    if (!selectedDiscount) return;
+    
+    updateDiscountMutation.mutate({
+      priceRuleId: selectedDiscount.priceRuleId.toString(),
+      newDiscountPercentage: newDiscountPercentage
+    });
+  };
+
+  // Update the percentage when a different discount is selected
+  const handleDiscountSelection = (discountId: string) => {
+    setSelectedDiscountId(discountId);
+    const selectedDiscount = existingDiscounts?.find(d => d.id.toString() === discountId);
+    if (selectedDiscount) {
+      setNewDiscountPercentage(selectedDiscount.discountPercentage);
+    }
   };
 
   return (
@@ -686,6 +753,112 @@ export default function ShopifySync() {
               {permissions && !permissions.hasDiscountPermissions && (
                 <p className="text-xs text-gray-500 text-center">
                   Discount creation requires write_price_rules permission
+                </p>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Modify Existing Discounts */}
+      <Card className="mt-8">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Tag className="h-5 w-5" />
+            Modify Existing Discounts
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div>
+            <p className="text-sm text-gray-600 mb-4">
+              Select an existing discount code to modify its percentage. Only discounts associated with BumpaGo users are shown.
+            </p>
+
+            {/* Loading state */}
+            {discountsLoading ? (
+              <div className="mb-4 p-3 bg-gray-50 rounded border animate-pulse">
+                <div className="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+              </div>
+            ) : !credentialsConfigured ? (
+              <div className="mb-4 p-3 bg-gray-50 border border-gray-200 rounded">
+                <div className="text-sm text-gray-600">
+                  Configure Shopify credentials to view existing discounts
+                </div>
+              </div>
+            ) : existingDiscounts && existingDiscounts.length === 0 ? (
+              <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
+                <div className="text-sm text-blue-700">
+                  No existing discount codes found. Create a discount code above to get started.
+                </div>
+              </div>
+            ) : null}
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Select Discount Code
+                </label>
+                <Select 
+                  value={selectedDiscountId} 
+                  onValueChange={handleDiscountSelection}
+                  disabled={!existingDiscounts || existingDiscounts.length === 0}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a discount code to modify..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {existingDiscounts?.map((discount: any) => (
+                      <SelectItem key={discount.id} value={discount.id.toString()}>
+                        <div className="flex items-center justify-between w-full">
+                          <span className="font-mono">{discount.code}</span>
+                          <div className="flex items-center gap-2 ml-4">
+                            <span className="text-gray-500">
+                              {discount.customerEmail}
+                            </span>
+                            <Badge variant={discount.isActive ? "default" : "secondary"}>
+                              {discount.discountPercentage}%
+                            </Badge>
+                          </div>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {selectedDiscountId && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    New Discount Percentage
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      value={newDiscountPercentage}
+                      onChange={(e) => setNewDiscountPercentage(parseInt(e.target.value) || 1)}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Enter percentage (1-100)"
+                    />
+                    <span className="text-sm text-gray-500">%</span>
+                  </div>
+                </div>
+              )}
+              
+              <Button 
+                onClick={handleUpdateDiscount}
+                disabled={updateDiscountMutation.isPending || !selectedDiscountId || !newDiscountPercentage || (permissions && !permissions.hasDiscountPermissions)}
+                className="w-full"
+              >
+                <Tag className={`h-4 w-4 mr-2 ${updateDiscountMutation.isPending ? 'animate-spin' : ''}`} />
+                {updateDiscountMutation.isPending ? 'Updating Discount...' : 'Update Discount'}
+              </Button>
+
+              {permissions && !permissions.hasDiscountPermissions && (
+                <p className="text-xs text-gray-500 text-center">
+                  Discount modification requires write_price_rules permission
                 </p>
               )}
             </div>

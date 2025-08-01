@@ -4901,6 +4901,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/admin/shopify/discount-codes", requireAdmin, async (req, res) => {
+    try {
+      const shopifyService = getShopifyService();
+      
+      // Get all users from BumpaGo to filter discounts
+      const storage = getStorage();
+      const users = await storage.getUsers();
+      const userEmails = users.map(user => user.email).filter(Boolean);
+      
+      console.log(`Fetching discount codes for ${userEmails.length} BumpaGo users`);
+      
+      const result = await shopifyService.getDiscountCodes(userEmails);
+
+      if (result.success) {
+        res.json({
+          success: true,
+          discounts: result.discounts
+        });
+      } else {
+        res.status(500).json({
+          success: false,
+          message: result.error || "Failed to fetch discount codes"
+        });
+      }
+    } catch (error: any) {
+      console.error("Error fetching discount codes:", error.message);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to fetch discount codes" });
+      }
+    }
+  });
+
   app.post("/api/admin/shopify/create-discount", requireAdmin, async (req, res) => {
     try {
       const { userEmail, discountPercentage = 5 } = req.body;
@@ -4940,6 +4974,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(400).json({ message: "Shopify credentials not configured" });
       } else {
         res.status(500).json({ message: "Failed to create discount code" });
+      }
+    }
+  });
+
+  app.put("/api/admin/shopify/update-discount", requireAdmin, async (req, res) => {
+    try {
+      const { priceRuleId, newDiscountPercentage } = req.body;
+      
+      if (!priceRuleId || !newDiscountPercentage) {
+        return res.status(400).json({ message: "Price rule ID and new discount percentage are required" });
+      }
+
+      if (newDiscountPercentage < 1 || newDiscountPercentage > 100) {
+        return res.status(400).json({ message: "Discount percentage must be between 1 and 100" });
+      }
+
+      const shopifyService = getShopifyService();
+      
+      console.log(`Updating discount to ${newDiscountPercentage}% for price rule ${priceRuleId}`);
+      
+      const result = await shopifyService.updateDiscountCode({
+        priceRuleId: priceRuleId,
+        newDiscountPercentage: newDiscountPercentage
+      });
+
+      if (result.success) {
+        res.json({
+          success: true,
+          discountCode: result.discountCode
+        });
+      } else {
+        res.status(500).json({
+          success: false,
+          message: result.error || "Failed to update discount code"
+        });
+      }
+    } catch (error: any) {
+      console.error("Error updating discount code:", error.message);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to update discount code" });
       }
     }
   });

@@ -424,6 +424,121 @@ export class ShopifyService {
     }
   }
 
+  // Get existing discount codes for BumpaGo users
+  async getDiscountCodes(customerEmails: string[] = []): Promise<{ success: boolean; discounts?: any[]; error?: string }> {
+    try {
+      console.log('Fetching existing discount codes...');
+      
+      // Get all price rules that contain "BumpaGo" in the title
+      const priceRules = await this.shopify.priceRule.list({ 
+        limit: 250 // Get up to 250 discount rules
+      });
+      
+      const bumpaGoRules = priceRules.filter(rule => 
+        rule.title && rule.title.includes('BumpaGo Discount')
+      );
+      
+      console.log(`Found ${bumpaGoRules.length} BumpaGo discount rules`);
+      
+      const discounts = [];
+      
+      for (const rule of bumpaGoRules) {
+        try {
+          // Get discount codes for this price rule
+          const codes = await this.shopify.discountCode.list(rule.id);
+          
+          for (const code of codes) {
+            // Get customer information if we have prerequisite customer IDs
+            let customerEmail = null;
+            if (rule.prerequisite_customer_ids && rule.prerequisite_customer_ids.length > 0) {
+              try {
+                const customer = await this.shopify.customer.get(rule.prerequisite_customer_ids[0]);
+                customerEmail = customer.email;
+              } catch (customerError) {
+                console.warn(`Could not fetch customer for discount ${code.code}`);
+              }
+            }
+            
+            // Only include discounts for BumpaGo users if we have customer emails filter
+            if (customerEmails.length === 0 || !customerEmail || customerEmails.includes(customerEmail)) {
+              discounts.push({
+                id: code.id,
+                code: code.code,
+                priceRuleId: rule.id,
+                customerEmail: customerEmail,
+                discountPercentage: Math.abs(parseFloat(rule.value || '0')), // Convert to positive percentage
+                usageLimit: rule.usage_limit,
+                usageCount: code.usage_count,
+                createdAt: code.created_at,
+                expiresAt: rule.ends_at,
+                isActive: new Date(rule.ends_at) > new Date() && rule.usage_limit > code.usage_count
+              });
+            }
+          }
+        } catch (codeError: any) {
+          console.warn(`Error fetching codes for rule ${rule.id}: ${codeError.message}`);
+        }
+      }
+      
+      console.log(`Found ${discounts.length} discount codes for BumpaGo users`);
+      
+      return {
+        success: true,
+        discounts: discounts.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) // Sort by newest first
+      };
+    } catch (error: any) {
+      console.error('Error fetching discount codes:', error.message);
+      return { 
+        success: false, 
+        error: error.message || 'Failed to fetch discount codes' 
+      };
+    }
+  }
+
+  // Update existing discount code percentage
+  async updateDiscountCode(options: {
+    priceRuleId: string;
+    newDiscountPercentage: number;
+  }): Promise<{ success: boolean; discountCode?: any; error?: string }> {
+    try {
+      console.log(`Updating discount code percentage to ${options.newDiscountPercentage}% for price rule ${options.priceRuleId}`);
+      
+      // Get the current price rule
+      const currentRule = await this.shopify.priceRule.get(parseInt(options.priceRuleId));
+      
+      // Update the price rule with new percentage
+      const updatedRule = await this.shopify.priceRule.update(parseInt(options.priceRuleId), {
+        value: `-${options.newDiscountPercentage}` // Negative for discount
+      });
+      
+      console.log(`Successfully updated discount percentage to ${options.newDiscountPercentage}%`);
+      
+      return {
+        success: true,
+        discountCode: {
+          priceRuleId: updatedRule.id,
+          discountPercentage: options.newDiscountPercentage,
+          title: updatedRule.title
+        }
+      };
+    } catch (error: any) {
+      console.error('Error updating discount code:', error.message);
+      
+      // Provide specific error message for permission issues
+      if (error.message.includes('403') || error.message.includes('Forbidden')) {
+        return { 
+          success: false, 
+          error: 'Insufficient permissions. The Shopify API access token needs "write_price_rules" permission to update discount codes.' 
+        };
+      }
+      
+      return { 
+        success: false, 
+        error: error.message || 'Failed to update discount code' 
+      };
+    }
+  }
+
   // Blog Operations
   async getBlogPosts(limit: number = 3): Promise<Array<{
     id: string;
