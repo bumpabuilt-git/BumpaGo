@@ -4874,6 +4874,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/admin/shopify/permissions", requireAdmin, async (req, res) => {
+    try {
+      const shopifyService = getShopifyService();
+      const result = await shopifyService.checkPermissions();
+      
+      if (result.success) {
+        res.json({
+          success: true,
+          scopes: result.scopes,
+          hasDiscountPermissions: result.scopes?.includes('write_price_rules') || result.scopes?.includes('write_discounts')
+        });
+      } else {
+        res.status(500).json({
+          success: false,
+          message: result.error || "Failed to check permissions"
+        });
+      }
+    } catch (error: any) {
+      console.error("Error checking permissions:", error.message);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to check permissions" });
+      }
+    }
+  });
+
   app.post("/api/admin/shopify/create-discount", requireAdmin, async (req, res) => {
     try {
       const { userEmail, discountPercentage = 5 } = req.body;

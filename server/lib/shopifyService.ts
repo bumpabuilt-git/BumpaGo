@@ -322,6 +322,27 @@ export class ShopifyService {
     };
   }
 
+  // Check API permissions
+  async checkPermissions(): Promise<{ success: boolean; scopes?: string[]; error?: string }> {
+    try {
+      console.log('Checking Shopify API permissions...');
+      const scopes = await this.shopify.accessScope.list();
+      const scopeList = scopes.map(scope => scope.handle);
+      console.log('Available Shopify API scopes:', scopeList);
+      
+      return {
+        success: true,
+        scopes: scopeList
+      };
+    } catch (error: any) {
+      console.error('Error checking permissions:', error.message);
+      return { 
+        success: false, 
+        error: error.message || 'Failed to check permissions' 
+      };
+    }
+  }
+
   // Discount Code Operations
   async createDiscountCode(options: {
     code: string;
@@ -387,6 +408,15 @@ export class ShopifyService {
       };
     } catch (error: any) {
       console.error('Error creating discount code:', error.message);
+      
+      // Provide specific error message for permission issues
+      if (error.message.includes('403') || error.message.includes('Forbidden')) {
+        return { 
+          success: false, 
+          error: 'Insufficient permissions. The Shopify API access token needs "write_price_rules" permission to create discount codes. Please update your Shopify app permissions to include Price Rules (read/write) access.' 
+        };
+      }
+      
       return { 
         success: false, 
         error: error.message || 'Failed to create discount code' 

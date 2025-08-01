@@ -46,12 +46,26 @@ export default function ShopifySync() {
     retry: false
   });
 
+  // Check if credentials are configured
+  const credentialsConfigured = !collectionsError?.message?.includes('credentials not configured');
+
   // Fetch products for selected collection
   const { data: products, isLoading: productsLoading } = useQuery({
     queryKey: ["/api/admin/shopify/collections", selectedCollectionId, "products"],
     queryFn: () => fetch(`/api/admin/shopify/collections/${selectedCollectionId}/products`).then(res => res.json()),
     enabled: !!selectedCollectionId,
     staleTime: 5 * 60 * 1000 // 5 minutes
+  });
+
+  // Fetch Shopify API permissions
+  const { data: permissions, isLoading: permissionsLoading } = useQuery({
+    queryKey: ["/api/admin/shopify/permissions"],
+    queryFn: () => fetch("/api/admin/shopify/permissions").then(res => {
+      if (!res.ok) throw new Error(`Failed to fetch permissions: ${res.statusText}`);
+      return res.json();
+    }),
+    retry: false,
+    enabled: credentialsConfigured
   });
 
   // Fetch all users for single user sync
@@ -244,9 +258,6 @@ export default function ShopifySync() {
     // For discount creation, selectedUserId is the email address
     createDiscountMutation.mutate(selectedUserId);
   };
-
-  // Check if credentials are configured
-  const credentialsConfigured = !collectionsError?.message?.includes('credentials not configured');
 
   return (
     <ModeratorRoute>
@@ -607,6 +618,35 @@ export default function ShopifySync() {
             <p className="text-sm text-gray-600 mb-4">
               Create personalized discount codes for BumpaGo users. Each discount is 5% off any order and can only be used once by the selected customer.
             </p>
+
+            {/* Permission Status */}
+            {permissionsLoading ? (
+              <div className="mb-4 p-3 bg-gray-50 rounded border animate-pulse">
+                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+              </div>
+            ) : permissions && !permissions.hasDiscountPermissions ? (
+              <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 text-amber-600" />
+                  <div>
+                    <div className="font-medium text-amber-800">Missing Permissions</div>
+                    <div className="text-sm text-amber-700">
+                      The Shopify API access token needs "write_price_rules" permission to create discount codes. 
+                      Please update your Shopify app permissions to include Price Rules (read/write) access.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : permissions?.hasDiscountPermissions ? (
+              <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded">
+                <div className="flex items-center gap-2">
+                  <CheckCircle className="h-4 w-4 text-green-600" />
+                  <div className="text-sm text-green-700">
+                    Discount permissions configured correctly
+                  </div>
+                </div>
+              </div>
+            ) : null}
             
             <div className="space-y-4">
               <div>
@@ -636,12 +676,18 @@ export default function ShopifySync() {
               
               <Button 
                 onClick={handleCreateDiscount}
-                disabled={createDiscountMutation.isPending || !selectedUserId || !credentialsConfigured}
+                disabled={createDiscountMutation.isPending || !selectedUserId || !credentialsConfigured || (permissions && !permissions.hasDiscountPermissions)}
                 className="w-full"
               >
                 <Tag className={`h-4 w-4 mr-2 ${createDiscountMutation.isPending ? 'animate-spin' : ''}`} />
                 {createDiscountMutation.isPending ? 'Creating Discount...' : 'Give Discount'}
               </Button>
+
+              {permissions && !permissions.hasDiscountPermissions && (
+                <p className="text-xs text-gray-500 text-center">
+                  Discount creation requires write_price_rules permission
+                </p>
+              )}
             </div>
           </div>
         </CardContent>
