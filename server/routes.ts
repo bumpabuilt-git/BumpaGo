@@ -4906,8 +4906,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const shopifyService = getShopifyService();
       
       // Get all users from BumpaGo to filter discounts
-      const storage = getStorage();
-      const users = await storage.getUsers();
+      const users = await storage.getAllUsers();
       const userEmails = users.map(user => user.email).filter(Boolean);
       
       console.log(`Fetching discount codes for ${userEmails.length} BumpaGo users`);
