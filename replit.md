@@ -49,4 +49,7 @@ Preferred communication style: Simple, everyday language.
 - **Forms**: React Hook Form with Zod.
 - **Rich Text**: TipTap editor.
 - **Real-time**: WebSocket.
-- **Shopify**: Integration for user sync and product display.
+- **Shopify**: Full integration including user sync, product display, and discount code generation with permission validation.
+
+## Recent Changes (August 2025)
+- **Shopify Discount System**: Implemented comprehensive discount code generation feature allowing admins to create 5% off single-use codes for specific users. Includes automatic Shopify customer creation/mapping, permission validation (write_price_rules/write_discounts), and real-time status indicators. Successfully tested and confirmed working with proper API permissions.
