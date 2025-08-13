@@ -225,11 +225,6 @@ function Router() {
       <Route path="/auth-action" component={AuthAction} />
       <Route path="/preferences" component={Preferences} />
       <Route path="/partners" component={BusinessPartnership} />
-      <Route path="/manage-locations">
-        <ProtectedRoute>
-          <ManageLocations />
-        </ProtectedRoute>
-      </Route>
       <Route path="/" component={NewDashboard} />
       <Route path="/dashboard" component={NewDashboard} />
       <Route path="/collect/:qrCode" component={Collection} />

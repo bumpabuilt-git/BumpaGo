@@ -36,7 +36,6 @@ export interface IStorage {
   // Location methods
   getAllLocations(): Promise<Location[]>;
   getLocationByQRCode(qrCode: string): Promise<Location | undefined>;
-  getLocationsByOwnerId(userId: number): Promise<Location[]>;
   getPopularLocations(): Promise<any[]>;
   createLocation(location: InsertLocation): Promise<Location>;
   updateLocation(id: number, updates: Partial<Location>): Promise<Location>;
