@@ -1,72 +1,163 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useUserLocations } from "@/hooks/useUserLocations";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MapPin, Edit, Package } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { MapPin, Edit, Trash2, Plus } from "lucide-react";
 import Layout from "@/components/Layout";
-import EditLocationModal from "@/components/EditLocationModal";
-import type { Location, Item, Hunt } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+import type { Location } from "@shared/schema";
+
+interface LocationFormData {
+  name: string;
+  description: string;
+  address: string;
+  contactInfo: string;
+  qrCode: string;
+}
 
 export default function ManageLocations() {
-  const { ownedLocations, isLoading: locationsLoading, error: locationsError } = useUserLocations();
+  const [isEditing, setIsEditing] = useState(false);
   const [editingLocation, setEditingLocation] = useState<Location | null>(null);
-
-  // Fetch items, hunts, and collections
-  const { data: items = [], isLoading: itemsLoading } = useQuery<Item[]>({
-    queryKey: ["/api/admin/items"],
-    enabled: ownedLocations.length > 0,
+  const [formData, setFormData] = useState<LocationFormData>({
+    name: "",
+    description: "",
+    address: "",
+    contactInfo: "",
+    qrCode: "",
   });
 
-  const { data: hunts = [], isLoading: huntsLoading } = useQuery<Hunt[]>({
-    queryKey: ["/api/hunts"],
-    enabled: ownedLocations.length > 0,
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch all locations for admin view
+  const { data: locations = [], isLoading } = useQuery<Location[]>({
+    queryKey: ["/api/admin/locations"],
   });
 
-  const { data: collections = [], isLoading: collectionsLoading } = useQuery<any[]>({
-    queryKey: ["/api/admin/collections"],
-    enabled: ownedLocations.length > 0,
+  const createLocationMutation = useMutation({
+    mutationFn: (locationData: LocationFormData) => 
+      fetch("/api/admin/locations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(locationData),
+      }).then(res => {
+        if (!res.ok) throw new Error(`Failed to create location: ${res.statusText}`);
+        return res.json();
+      }),
+    onSuccess: () => {
+      toast({ title: "Location created successfully" });
+      setIsEditing(false);
+      resetForm();
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/locations"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to create location",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
   });
 
-  // Group items by location
-  const getItemsForLocation = (locationId: string) => {
-    return items.filter(item => item.locationId === locationId);
+  const updateLocationMutation = useMutation({
+    mutationFn: ({ id, ...locationData }: LocationFormData & { id: string }) => 
+      fetch(`/api/admin/locations/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(locationData),
+      }).then(res => {
+        if (!res.ok) throw new Error(`Failed to update location: ${res.statusText}`);
+        return res.json();
+      }),
+    onSuccess: () => {
+      toast({ title: "Location updated successfully" });
+      setIsEditing(false);
+      setEditingLocation(null);
+      resetForm();
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/locations"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to update location",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const deleteLocationMutation = useMutation({
+    mutationFn: (id: string) => 
+      fetch(`/api/admin/locations/${id}`, {
+        method: "DELETE",
+      }).then(res => {
+        if (!res.ok) throw new Error(`Failed to delete location: ${res.statusText}`);
+        return res.json();
+      }),
+    onSuccess: () => {
+      toast({ title: "Location deleted successfully" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/locations"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to delete location",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const resetForm = () => {
+    setFormData({
+      name: "",
+      description: "",
+      address: "",
+      contactInfo: "",
+      qrCode: "",
+    });
   };
 
-  // Get hunt name by hunt ID
-  const getHuntName = (huntId: number) => {
-    const hunt = hunts.find(h => h.id === huntId);
-    return hunt?.name || "Unknown Hunt";
+  const handleEdit = (location: Location) => {
+    setEditingLocation(location);
+    setFormData({
+      name: location.name,
+      description: "", // No description field in current schema
+      address: `${location.street}, ${location.city}, ${location.state} ${location.zip}`,
+      contactInfo: location.phoneNumber || "",
+      qrCode: location.locationId,
+    });
+    setIsEditing(true);
   };
 
-  // Get collection count for an item
-  const getCollectionCount = (itemId: number) => {
-    return collections.filter(collection => 
-      collection.itemId === itemId && collection.photoStatus === 'approved'
-    ).length;
+  const handleCreate = () => {
+    setEditingLocation(null);
+    resetForm();
+    setIsEditing(true);
   };
 
-  const isLoading = locationsLoading || itemsLoading || huntsLoading || collectionsLoading;
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (editingLocation) {
+      updateLocationMutation.mutate({ id: editingLocation.id.toString(), ...formData });
+    } else {
+      createLocationMutation.mutate(formData);
+    }
+  };
+
+  const handleDelete = (location: Location) => {
+    if (confirm(`Are you sure you want to delete "${location.name}"? This action cannot be undone.`)) {
+      deleteLocationMutation.mutate(location.id.toString());
+    }
+  };
 
   if (isLoading) {
     return (
       <Layout>
         <div className="container mx-auto p-6">
           <div className="flex justify-center items-center h-64">
-            <div className="text-lg">Loading your locations...</div>
-          </div>
-        </div>
-      </Layout>
-    );
-  }
-
-  if (locationsError) {
-    return (
-      <Layout>
-        <div className="container mx-auto p-6">
-          <div className="flex justify-center items-center h-64">
-            <div className="text-lg text-red-600">Failed to load locations</div>
+            <div className="text-lg">Loading locations...</div>
           </div>
         </div>
       </Layout>
@@ -76,127 +167,154 @@ export default function ManageLocations() {
   return (
     <Layout>
       <div className="container mx-auto p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold mb-2">Manage Locations</h1>
-        <p className="text-gray-600">
-          Locations where you are listed as an owner
-        </p>
-      </div>
-
-      {ownedLocations.length === 0 ? (
-        <Card>
-          <CardContent className="p-8 text-center">
-            <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              No Locations Found
-            </h3>
+        <div className="mb-6 flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Manage Locations</h1>
             <p className="text-gray-600">
-              You are not currently listed as an owner for any locations.
+              Create, edit, and manage all locations
             </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          {ownedLocations.map((location) => {
-            const locationItems = getItemsForLocation(location.locationId);
-            
-            return (
-              <Card key={location.id} className="w-full">
-                {/* Location Header */}
-                <CardHeader className="pb-4">
+          </div>
+          <Button onClick={handleCreate} className="flex items-center gap-2">
+            <Plus className="h-4 w-4" />
+            Add New Location
+          </Button>
+        </div>
+
+        {isEditing && (
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>
+                {editingLocation ? "Edit Location" : "Create New Location"}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Name</label>
+                    <Input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-1">QR Code</label>
+                    <Input
+                      type="text"
+                      value={formData.qrCode}
+                      onChange={(e) => setFormData({ ...formData, qrCode: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Description</label>
+                  <Textarea
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    rows={3}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Address</label>
+                  <Input
+                    type="text"
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Contact Info</label>
+                  <Input
+                    type="text"
+                    value={formData.contactInfo}
+                    onChange={(e) => setFormData({ ...formData, contactInfo: e.target.value })}
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    type="submit"
+                    disabled={createLocationMutation.isPending || updateLocationMutation.isPending}
+                  >
+                    {editingLocation ? "Update Location" : "Create Location"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setIsEditing(false);
+                      setEditingLocation(null);
+                      resetForm();
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
+        {locations.length === 0 ? (
+          <Card>
+            <CardContent className="p-8 text-center">
+              <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">
+                No Locations Found
+              </h3>
+              <p className="text-gray-600">
+                Create your first location to get started.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-4">
+            {locations.map((location) => (
+              <Card key={location.id}>
+                <CardHeader>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
                       <MapPin className="h-5 w-5 text-gray-500" />
                       <div>
-                        <CardTitle className="text-xl font-semibold">{location.name}</CardTitle>
-                        <p className="text-gray-600 text-sm">
-                          {location.street}, {location.city}, {location.state} {location.zip}
-                        </p>
+                        <CardTitle>{location.name}</CardTitle>
+                        <p className="text-sm text-gray-600">ID: {location.locationId}</p>
                       </div>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setEditingLocation(location as any)}
-                      className="flex items-center space-x-1"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleEdit(location)}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDelete(location)}
+                        className="text-red-600 hover:text-red-700"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 </CardHeader>
-
-                {/* Items Section */}
-                <CardContent className="pt-0">
-                  {locationItems.length === 0 ? (
-                    <div className="flex items-center justify-center py-8 text-gray-500">
-                      <Package className="h-8 w-8 mr-2" />
-                      <span>No items assigned to this location</span>
-                    </div>
-                  ) : (
-                    <div>
-                      <h4 className="text-sm font-medium text-gray-700 mb-3">
-                        Items at this location ({locationItems.length})
-                      </h4>
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        {locationItems.map((item) => (
-                          <div
-                            key={item.id}
-                            className="flex items-center space-x-4 p-4 border rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
-                          >
-                            {/* Item Image */}
-                            <div className="flex-shrink-0">
-                              {item.imageUrl ? (
-                                <img
-                                  src={item.imageUrl}
-                                  alt={item.name}
-                                  className="w-20 h-20 rounded-lg object-cover"
-                                />
-                              ) : (
-                                <div className="w-20 h-20 rounded-lg bg-gray-200 flex items-center justify-center">
-                                  <Package className="h-10 w-10 text-gray-400" />
-                                </div>
-                              )}
-                            </div>
-                            
-                            {/* Item Info */}
-                            <div className="flex-1 min-w-0">
-                              <p className="text-base font-medium text-gray-900">
-                                {item.name}
-                              </p>
-                              <p className="text-sm text-gray-500">
-                                {getHuntName(item.huntId)}
-                              </p>
-                              <div className="flex items-center gap-2 mt-1">
-                                <p className="text-sm text-blue-600 font-medium">
-                                  {getCollectionCount(item.id)} collected
-                                </p>
-                                {item.isExclusive && (
-                                  <Badge variant="secondary" className="text-xs">
-                                    Exclusive
-                                  </Badge>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                <CardContent>
+                  <p className="text-sm text-gray-500 mb-1">📍 {location.street}, {location.city}, {location.state} {location.zip}</p>
+                  {location.phoneNumber && (
+                    <p className="text-sm text-gray-500">📞 {location.phoneNumber}</p>
+                  )}
+                  {location.website && (
+                    <p className="text-sm text-gray-500">🌐 {location.website}</p>
                   )}
                 </CardContent>
               </Card>
-            );
-          })}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
       </div>
-      
-      {editingLocation && (
-        <EditLocationModal
-          isOpen={!!editingLocation}
-          onClose={() => setEditingLocation(null)}
-          location={editingLocation}
-        />
-      )}
     </Layout>
   );
 }
