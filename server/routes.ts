@@ -5102,7 +5102,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/shopify/discount-codes", requireAdmin, async (req, res) => {
     try {
-      const { title, code, value, valueType, usageLimit, startsAt, endsAt, minimumAmount, oncePerCustomer } = req.body;
+      const { title, code, value, valueType, usageLimit, startsAt, endsAt, minimumAmount, oncePerCustomer, specificUserId } = req.body;
       
       if (!title || !code || !value || !valueType) {
         return res.status(400).json({ message: "Title, code, value, and valueType are required" });
@@ -5118,7 +5118,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         startsAt,
         endsAt,
         minimumAmount,
-        oncePerCustomer: oncePerCustomer ?? true
+        oncePerCustomer: oncePerCustomer ?? true,
+        specificUserId
       });
       
       res.json(discountCode);

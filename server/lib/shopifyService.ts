@@ -438,6 +438,7 @@ export class ShopifyService {
     endsAt?: string | null;
     minimumAmount?: number | null;
     oncePerCustomer?: boolean;
+    specificUserId?: string | null;
   }) {
     try {
       console.log('Creating discount code in Shopify:', discountData.code);
@@ -454,6 +455,36 @@ export class ShopifyService {
         customer_selection: 'all',
         once_per_customer: discountData.oncePerCustomer ?? true
       };
+
+      // If a specific user is selected, find their Shopify customer ID and restrict the discount
+      if (discountData.specificUserId) {
+        try {
+          const storage = require('../storage').getInstance();
+          const user = await storage.getUser(parseInt(discountData.specificUserId));
+          
+          if (user && user.email) {
+            console.log(`Looking up Shopify customer for user: ${user.email}`);
+            
+            // Search for the customer in Shopify by email
+            const customers = await this.shopify.customer.search({ query: `email:${user.email}` });
+            
+            if (customers && customers.length > 0) {
+              const customer = customers[0];
+              console.log(`Found Shopify customer ID: ${customer.id} for user: ${user.email}`);
+              
+              // Restrict discount to this specific customer
+              priceRuleData.customer_selection = 'prerequisite';
+              priceRuleData.prerequisite_customer_ids = [customer.id];
+            } else {
+              console.warn(`No Shopify customer found for email: ${user.email}`);
+              // Still create the discount but it won't be restricted to a specific customer
+            }
+          }
+        } catch (userError: any) {
+          console.warn('Error looking up user for customer-specific discount:', userError.message);
+          // Continue creating the discount without customer restriction
+        }
+      }
 
       // Add optional fields
       if (discountData.usageLimit) {

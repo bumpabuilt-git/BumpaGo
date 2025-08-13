@@ -47,7 +47,8 @@ export default function ShopifySync() {
     startsAt: "",
     endsAt: "",
     minimumAmount: "",
-    oncePerCustomer: true
+    oncePerCustomer: true,
+    specificUserId: "" // for user-specific discount codes
   });
   const [selectedDiscountId, setSelectedDiscountId] = useState<string>("");
   
@@ -230,7 +231,8 @@ export default function ShopifySync() {
         startsAt: "",
         endsAt: "",
         minimumAmount: "",
-        oncePerCustomer: true
+        oncePerCustomer: true,
+        specificUserId: ""
       });
     },
     onError: (error: any) => {
@@ -354,7 +356,8 @@ export default function ShopifySync() {
       startsAt: discountForm.startsAt || null,
       endsAt: discountForm.endsAt || null,
       minimumAmount: discountForm.minimumAmount ? parseFloat(discountForm.minimumAmount) * 100 : null,
-      oncePerCustomer: discountForm.oncePerCustomer
+      oncePerCustomer: discountForm.oncePerCustomer,
+      specificUserId: discountForm.specificUserId || null
     };
 
     createDiscountMutation.mutate(discountData);
@@ -822,6 +825,27 @@ export default function ShopifySync() {
                     onChange={(e) => setDiscountForm({...discountForm, endsAt: e.target.value})}
                   />
                 </div>
+              </div>
+              
+              {/* User Selection for Specific Discount */}
+              <div>
+                <Label htmlFor="specific-user">Apply to Specific User (Optional)</Label>
+                <Select 
+                  value={discountForm.specificUserId} 
+                  onValueChange={(value) => setDiscountForm({...discountForm, specificUserId: value})}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select user or leave blank for all users" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">All Users</SelectItem>
+                    {users?.map((user: any) => (
+                      <SelectItem key={user.id} value={user.id.toString()}>
+                        {user.firstName} {user.lastName} ({user.email})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               
               <div className="flex items-center space-x-2">
