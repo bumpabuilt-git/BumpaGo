@@ -839,9 +839,9 @@ export default function ShopifySync() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Users</SelectItem>
-                    {users?.map((user: any) => (
+                    {users?.filter((user: any) => user && user.id).map((user: any) => (
                       <SelectItem key={user.id} value={user.id.toString()}>
-                        {user.firstName} {user.lastName} ({user.email})
+                        {user.firstName || ''} {user.lastName || ''} ({user.email || 'No email'})
                       </SelectItem>
                     ))}
                   </SelectContent>
