@@ -1,0 +1,215 @@
+Uncaught Error: A <Select.Item /> must have a value prop that is not an empty string. This is because the Select value can be set to an empty string to clear the selection and show the placeholder.
+    at @radix-ui_react-select.js?v=0b1c9bae:872:13
+    at renderWithHooks (chunk-RPCDYKBN.js?v=0b1c9bae:11548:26)
+    at updateForwardRef (chunk-RPCDYKBN.js?v=0b1c9bae:14325:28)
+    at beginWork (chunk-RPCDYKBN.js?v=0b1c9bae:15946:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=0b1c9bae:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=0b1c9bae:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=0b1c9bae:3733:39)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=0b1c9bae:19765:15)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=0b1c9bae:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=0b1c9bae:19137:13)
+(anonymous) @ @radix-ui_react-select.js?v=0b1c9bae:872
+renderWithHooks @ chunk-RPCDYKBN.js?v=0b1c9bae:11548
+updateForwardRef @ chunk-RPCDYKBN.js?v=0b1c9bae:14325
+beginWork @ chunk-RPCDYKBN.js?v=0b1c9bae:15946
+callCallback2 @ chunk-RPCDYKBN.js?v=0b1c9bae:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=0b1c9bae:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=0b1c9bae:3733
+beginWork$1 @ chunk-RPCDYKBN.js?v=0b1c9bae:19765
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0b1c9bae:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0b1c9bae:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0b1c9bae:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0b1c9bae:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0b1c9bae:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0b1c9bae:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0b1c9bae:555
+flush @ @tanstack_react-query.js?v=0b1c9bae:569
+batch @ @tanstack_react-query.js?v=0b1c9bae:587
+dispatch_fn @ @tanstack_react-query.js?v=0b1c9bae:996
+setData @ @tanstack_react-query.js?v=0b1c9bae:696
+onSuccess @ @tanstack_react-query.js?v=0b1c9bae:897
+resolve @ @tanstack_react-query.js?v=0b1c9bae:456
+Promise.then
+run @ @tanstack_react-query.js?v=0b1c9bae:498
+start @ @tanstack_react-query.js?v=0b1c9bae:536
+fetch @ @tanstack_react-query.js?v=0b1c9bae:926
+executeFetch_fn @ @tanstack_react-query.js?v=0b1c9bae:2211
+onSubscribe @ @tanstack_react-query.js?v=0b1c9bae:1898
+subscribe @ @tanstack_react-query.js?v=0b1c9bae:24
+(anonymous) @ @tanstack_react-query.js?v=0b1c9bae:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0b1c9bae:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0b1c9bae:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0b1c9bae:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0b1c9bae:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0b1c9bae:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0b1c9bae:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0b1c9bae:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0b1c9bae:19447
+(anonymous) @ chunk-RPCDYKBN.js?v=0b1c9bae:19328
+workLoop @ chunk-RPCDYKBN.js?v=0b1c9bae:197
+flushWork @ chunk-RPCDYKBN.js?v=0b1c9bae:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0b1c9bae:384Understand this error
+@radix-ui_react-select.js?v=0b1c9bae:872 Uncaught Error: A <Select.Item /> must have a value prop that is not an empty string. This is because the Select value can be set to an empty string to clear the selection and show the placeholder.
+    at @radix-ui_react-select.js?v=0b1c9bae:872:13
+    at renderWithHooks (chunk-RPCDYKBN.js?v=0b1c9bae:11548:26)
+    at updateForwardRef (chunk-RPCDYKBN.js?v=0b1c9bae:14325:28)
+    at beginWork (chunk-RPCDYKBN.js?v=0b1c9bae:15946:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=0b1c9bae:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=0b1c9bae:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=0b1c9bae:3733:39)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=0b1c9bae:19765:15)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=0b1c9bae:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=0b1c9bae:19137:13)
+(anonymous) @ @radix-ui_react-select.js?v=0b1c9bae:872
+renderWithHooks @ chunk-RPCDYKBN.js?v=0b1c9bae:11548
+updateForwardRef @ chunk-RPCDYKBN.js?v=0b1c9bae:14325
+beginWork @ chunk-RPCDYKBN.js?v=0b1c9bae:15946
+callCallback2 @ chunk-RPCDYKBN.js?v=0b1c9bae:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=0b1c9bae:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=0b1c9bae:3733
+beginWork$1 @ chunk-RPCDYKBN.js?v=0b1c9bae:19765
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0b1c9bae:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0b1c9bae:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0b1c9bae:19116
+recoverFromConcurrentError @ chunk-RPCDYKBN.js?v=0b1c9bae:18736
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0b1c9bae:18879
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0b1c9bae:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0b1c9bae:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0b1c9bae:555
+flush @ @tanstack_react-query.js?v=0b1c9bae:569
+batch @ @tanstack_react-query.js?v=0b1c9bae:587
+dispatch_fn @ @tanstack_react-query.js?v=0b1c9bae:996
+setData @ @tanstack_react-query.js?v=0b1c9bae:696
+onSuccess @ @tanstack_react-query.js?v=0b1c9bae:897
+resolve @ @tanstack_react-query.js?v=0b1c9bae:456
+Promise.then
+run @ @tanstack_react-query.js?v=0b1c9bae:498
+start @ @tanstack_react-query.js?v=0b1c9bae:536
+fetch @ @tanstack_react-query.js?v=0b1c9bae:926
+executeFetch_fn @ @tanstack_react-query.js?v=0b1c9bae:2211
+onSubscribe @ @tanstack_react-query.js?v=0b1c9bae:1898
+subscribe @ @tanstack_react-query.js?v=0b1c9bae:24
+(anonymous) @ @tanstack_react-query.js?v=0b1c9bae:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0b1c9bae:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0b1c9bae:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0b1c9bae:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0b1c9bae:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0b1c9bae:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0b1c9bae:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0b1c9bae:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0b1c9bae:19447
+(anonymous) @ chunk-RPCDYKBN.js?v=0b1c9bae:19328
+workLoop @ chunk-RPCDYKBN.js?v=0b1c9bae:197
+flushWork @ chunk-RPCDYKBN.js?v=0b1c9bae:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0b1c9bae:384Understand this error
+Console.js:61 The above error occurred in the <SelectItem> component:
+
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=0b1c9bae:845:7
+    at _c11 (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/ui/select.tsx:208:13)
+    at div
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AXMZZQ2X.js?v=0b1c9bae:42:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=0b1c9bae:79:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=0b1c9bae:56:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-TPYHSINA.js?v=0b1c9bae:39:15
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=0b1c9bae:756:13
+    at div
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=0b1c9bae:79:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=0b1c9bae:56:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-TPYHSINA.js?v=0b1c9bae:39:15
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=0b1c9bae:38:15)
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=0b1c9bae:299:58
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=0b1c9bae:79:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=0b1c9bae:56:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AXMZZQ2X.js?v=0b1c9bae:42:13
+    at https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-BNESBGCN.js?v=0b1c9bae:258:22
+    at SelectPortal
+    at _c7 (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/ui/select.tsx:123:12)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=0b1c9bae:38:15)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=0b1c9bae:38:15)
+    at CollectionProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-TPYHSINA.js?v=0b1c9bae:29:13)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=0b1c9bae:38:15)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=0b1c9bae:38:15)
+    at Popper (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-KADFZHNY.js?v=0b1c9bae:1921:11)
+    at Select (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-select.js?v=0b1c9bae:87:5)
+    at div
+    at div
+    at div
+    at _c9 (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/ui/card.tsx:114:12)
+    at div
+    at _c (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/ui/card.tsx:20:11)
+    at div
+    at div
+    at div
+    at div
+    at Layout (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/Layout.tsx:35:34)
+    at ModeratorRoute (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/components/ModeratorRoute.tsx:23:42)
+    at ShopifySync (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/pages/ShopifySync.tsx:36:59)
+    at ProtectedRoute (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/App.tsx?v=7hsokamn-MhJm282nURAi:66:27)
+    at Route (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=0b1c9bae:323:16)
+    at Switch (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=0b1c9bae:379:17)
+    at Router (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/App.tsx?v=7hsokamn-MhJm282nURAi:95:29)
+    at Provider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=0b1c9bae:38:15)
+    at TooltipProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=0b1c9bae:63:5)
+    at QRCodeProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/contexts/QRCodeContext.tsx:21:34)
+    at AuthProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/src/contexts/AuthContext.tsx:31:32)
+    at QueryClientProvider (https://f870deae-5897-429c-beb7-3ca2e4e3aff0-00-1o0y9ek5qa0qc.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=0b1c9bae:2805:3)
+    at App
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+Mt.forEach.n.<computed> @ Console.js:61
+logCapturedError @ chunk-RPCDYKBN.js?v=0b1c9bae:14032
+update.callback @ chunk-RPCDYKBN.js?v=0b1c9bae:14052
+callCallback @ chunk-RPCDYKBN.js?v=0b1c9bae:11248
+commitUpdateQueue @ chunk-RPCDYKBN.js?v=0b1c9bae:11265
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=0b1c9bae:17093
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=0b1c9bae:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=0b1c9bae:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=0b1c9bae:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=0b1c9bae:19353
+commitRoot @ chunk-RPCDYKBN.js?v=0b1c9bae:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0b1c9bae:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0b1c9bae:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0b1c9bae:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0b1c9bae:555
+flush @ @tanstack_react-query.js?v=0b1c9bae:569
+batch @ @tanstack_react-query.js?v=0b1c9bae:587
+dispatch_fn @ @tanstack_react-query.js?v=0b1c9bae:996
+setData @ @tanstack_react-query.js?v=0b1c9bae:696
+onSuccess @ @tanstack_react-query.js?v=0b1c9bae:897
+resolve @ @tanstack_react-query.js?v=0b1c9bae:456
+Promise.then
+run @ @tanstack_react-query.js?v=0b1c9bae:498
+start @ @tanstack_react-query.js?v=0b1c9bae:536
+fetch @ @tanstack_react-query.js?v=0b1c9bae:926
+executeFetch_fn @ @tanstack_react-query.js?v=0b1c9bae:2211
+onSubscribe @ @tanstack_react-query.js?v=0b1c9bae:1898
+subscribe @ @tanstack_react-query.js?v=0b1c9bae:24
+(anonymous) @ @tanstack_react-query.js?v=0b1c9bae:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0b1c9bae:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0b1c9bae:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0b1c9bae:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0b1c9bae:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0b1c9bae:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0b1c9bae:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0b1c9bae:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0b1c9bae:19447
+(anonymous) @ chunk-RPCDYKBN.js?v=0b1c9bae:19328
+workLoop @ chunk-RPCDYKBN.js?v=0b1c9bae:197
+flushWork @ chunk-RPCDYKBN.js?v=0b1c9bae:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0b1c9bae:384Understand this error
+chunk-RPCDYKBN.js?v=0b1c9bae:9129 Uncaught Error: A <Select.Item /> must have a value prop that is not an empty string. This is because the Select value can be set to an empty string to clear the selection and show the placeholder.
+    at @radix-ui_react-select.js?v=0b1c9bae:872:13
+    at renderWithHooks (chunk-RPCDYKBN.js?v=0b1c9bae:11548:26)
+    at updateForwardRef (chunk-RPCDYKBN.js?v=0b1c9bae:14325:28)
+    at beginWork (chunk-RPCDYKBN.js?v=0b1c9bae:15946:22)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=0b1c9bae:19753:22)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=0b1c9bae:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=0b1c9bae:19137:13)
+    at renderRootSync (chunk-RPCDYKBN.js?v=0b1c9bae:19116:15)
+    at recoverFromConcurrentError (chunk-RPCDYKBN.js?v=0b1c9bae:18736:28)
+    at performSyncWorkOnRoot (chunk-RPCDYKBN.js?v=0b1c9bae:18879:28)

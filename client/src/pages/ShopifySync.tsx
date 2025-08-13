@@ -48,7 +48,7 @@ export default function ShopifySync() {
     endsAt: "",
     minimumAmount: "",
     oncePerCustomer: true,
-    specificUserId: "" // for user-specific discount codes
+    specificUserId: "all" // for user-specific discount codes
   });
   const [selectedDiscountId, setSelectedDiscountId] = useState<string>("");
   
@@ -232,7 +232,7 @@ export default function ShopifySync() {
         endsAt: "",
         minimumAmount: "",
         oncePerCustomer: true,
-        specificUserId: ""
+        specificUserId: "all"
       });
     },
     onError: (error: any) => {
@@ -357,7 +357,7 @@ export default function ShopifySync() {
       endsAt: discountForm.endsAt || null,
       minimumAmount: discountForm.minimumAmount ? parseFloat(discountForm.minimumAmount) * 100 : null,
       oncePerCustomer: discountForm.oncePerCustomer,
-      specificUserId: discountForm.specificUserId || null
+      specificUserId: discountForm.specificUserId && discountForm.specificUserId !== "all" ? discountForm.specificUserId : null
     };
 
     createDiscountMutation.mutate(discountData);
@@ -838,7 +838,7 @@ export default function ShopifySync() {
                     <SelectValue placeholder="Select user or leave blank for all users" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Users</SelectItem>
+                    <SelectItem value="all">All Users</SelectItem>
                     {users?.map((user: any) => (
                       <SelectItem key={user.id} value={user.id.toString()}>
                         {user.firstName} {user.lastName} ({user.email})
