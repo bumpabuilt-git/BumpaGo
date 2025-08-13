@@ -456,32 +456,47 @@ export class ShopifyService {
         once_per_customer: discountData.oncePerCustomer ?? true
       };
 
-      // If a specific user is selected, find their Shopify customer ID and restrict the discount
+      // If a specific user is selected, find or create their Shopify customer and restrict the discount
       if (discountData.specificUserId) {
         try {
           const storage = require('../storage').getInstance();
           const user = await storage.getUser(parseInt(discountData.specificUserId));
           
           if (user && user.email) {
-            console.log(`Looking up Shopify customer for user: ${user.email}`);
+            console.log(`Setting up customer-specific discount for user: ${user.email}`);
             
             // Search for the customer in Shopify by email
-            const customers = await this.shopify.customer.search({ query: `email:${user.email}` });
+            let customers = await this.shopify.customer.search({ query: `email:${user.email}` });
+            let customerId;
             
             if (customers && customers.length > 0) {
-              const customer = customers[0];
-              console.log(`Found Shopify customer ID: ${customer.id} for user: ${user.email}`);
+              customerId = customers[0].id;
+              console.log(`Found existing Shopify customer ID: ${customerId} for user: ${user.email}`);
+            } else {
+              console.log(`Creating new Shopify customer for email: ${user.email}`);
               
+              // Create a new customer in Shopify
+              const newCustomer = await this.shopify.customer.create({
+                email: user.email,
+                first_name: user.firstName || '',
+                last_name: user.lastName || '',
+                verified_email: false,
+                accepts_marketing: false
+              });
+              
+              customerId = newCustomer.id;
+              console.log(`Created new Shopify customer ID: ${customerId} for user: ${user.email}`);
+            }
+            
+            if (customerId) {
               // Restrict discount to this specific customer
               priceRuleData.customer_selection = 'prerequisite';
-              priceRuleData.prerequisite_customer_ids = [customer.id];
-            } else {
-              console.warn(`No Shopify customer found for email: ${user.email}`);
-              // Still create the discount but it won't be restricted to a specific customer
+              priceRuleData.prerequisite_customer_ids = [customerId];
+              console.log(`Restricting discount to customer ID: ${customerId}`);
             }
           }
         } catch (userError: any) {
-          console.warn('Error looking up user for customer-specific discount:', userError.message);
+          console.warn('Error setting up customer-specific discount:', userError.message);
           // Continue creating the discount without customer restriction
         }
       }
