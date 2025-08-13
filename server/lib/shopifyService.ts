@@ -442,6 +442,7 @@ export class ShopifyService {
   }) {
     try {
       console.log('Creating discount code in Shopify:', discountData.code);
+      console.log('Discount data received:', JSON.stringify(discountData, null, 2));
       
       // Create the price rule first
       const priceRuleData: any = {
