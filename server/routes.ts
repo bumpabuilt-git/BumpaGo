@@ -5124,8 +5124,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(discountCode);
     } catch (error: any) {
       console.error("Error creating discount code:", error);
+      
       if (error.message.includes('credentials not configured')) {
         res.status(400).json({ message: "Shopify credentials not configured" });
+      } else if (error.message.includes('Shopify validation error:')) {
+        // Pass through detailed Shopify validation errors to frontend
+        res.status(400).json({ message: error.message });
       } else {
         res.status(500).json({ message: "Failed to create discount code" });
       }

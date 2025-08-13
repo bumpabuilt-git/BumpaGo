@@ -460,9 +460,8 @@ export class ShopifyService {
         priceRuleData.usage_limit = discountData.usageLimit;
       }
 
-      if (discountData.startsAt) {
-        priceRuleData.starts_at = discountData.startsAt;
-      }
+      // starts_at is required by Shopify, default to current time if not provided
+      priceRuleData.starts_at = discountData.startsAt || new Date().toISOString();
 
       if (discountData.endsAt) {
         priceRuleData.ends_at = discountData.endsAt;
@@ -474,6 +473,7 @@ export class ShopifyService {
         };
       }
 
+      console.log('Creating price rule with data:', JSON.stringify(priceRuleData, null, 2));
       const priceRule = await this.shopify.priceRule.create(priceRuleData);
       
       // Now create the discount code for this price rule
@@ -499,6 +499,18 @@ export class ShopifyService {
       
     } catch (error: any) {
       console.error('Error creating discount code in Shopify:', error.message);
+      console.error('Error details:', error.response?.body || error);
+      
+      // If it's a validation error, provide more specific details
+      if (error.statusCode === 422) {
+        const errorBody = error.response?.body;
+        if (errorBody && errorBody.errors) {
+          throw new Error(`Shopify validation error: ${JSON.stringify(errorBody.errors)}`);
+        } else {
+          throw new Error(`Shopify validation error: ${error.message}`);
+        }
+      }
+      
       throw error;
     }
   }
