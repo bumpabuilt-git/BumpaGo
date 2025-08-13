@@ -373,6 +373,173 @@ export class ShopifyService {
       throw error;
     }
   }
+
+  // Discount Code Operations
+  async getAllDiscountCodes() {
+    try {
+      console.log('Fetching all discount codes from Shopify');
+      
+      // First get price rules (the main discount objects)
+      const priceRules = await this.shopify.priceRule.list({
+        limit: 250 // Max allowed by Shopify
+      });
+      
+      const discountCodes = [];
+      
+      // For each price rule, get its associated discount codes
+      for (const priceRule of priceRules) {
+        try {
+          const codes = await this.shopify.discountCode.list(priceRule.id, { limit: 250 });
+          
+          // Combine price rule data with discount code data
+          for (const code of codes) {
+            discountCodes.push({
+              id: priceRule.id.toString(),
+              code: code.code,
+              title: priceRule.title,
+              value: priceRule.value,
+              value_type: priceRule.value_type,
+              target_type: priceRule.target_type,
+              target_selection: priceRule.target_selection,
+              allocation_method: priceRule.allocation_method,
+              usage_limit: priceRule.usage_limit,
+              once_per_customer: priceRule.once_per_customer,
+              prerequisite_amount: priceRule.prerequisite_subtotal_range ? 
+                priceRule.prerequisite_subtotal_range.greater_than_or_equal_to : null,
+              starts_at: priceRule.starts_at,
+              ends_at: priceRule.ends_at,
+              created_at: priceRule.created_at,
+              updated_at: priceRule.updated_at,
+              status: new Date() >= new Date(priceRule.starts_at || 0) && 
+                     (priceRule.ends_at ? new Date() <= new Date(priceRule.ends_at) : true) ? 'active' : 'inactive'
+            });
+          }
+        } catch (codeError: any) {
+          console.error(`Error fetching codes for price rule ${priceRule.id}:`, codeError.message);
+        }
+      }
+      
+      console.log(`Successfully fetched ${discountCodes.length} discount codes`);
+      return discountCodes;
+      
+    } catch (error: any) {
+      console.error('Error fetching discount codes from Shopify:', error.message);
+      throw error;
+    }
+  }
+
+  async createDiscountCode(discountData: {
+    title: string;
+    code: string;
+    value: number;
+    valueType: 'percentage' | 'fixed_amount';
+    usageLimit?: number | null;
+    startsAt?: string | null;
+    endsAt?: string | null;
+    minimumAmount?: number | null;
+    oncePerCustomer?: boolean;
+  }) {
+    try {
+      console.log('Creating discount code in Shopify:', discountData.code);
+      
+      // Create the price rule first
+      const priceRuleData: any = {
+        title: discountData.title,
+        target_type: 'line_item',
+        target_selection: 'all',
+        allocation_method: 'across',
+        value_type: discountData.valueType,
+        value: discountData.valueType === 'percentage' ? 
+          `-${discountData.value}` : `-${discountData.value}`,
+        customer_selection: 'all',
+        once_per_customer: discountData.oncePerCustomer ?? true
+      };
+
+      // Add optional fields
+      if (discountData.usageLimit) {
+        priceRuleData.usage_limit = discountData.usageLimit;
+      }
+
+      if (discountData.startsAt) {
+        priceRuleData.starts_at = discountData.startsAt;
+      }
+
+      if (discountData.endsAt) {
+        priceRuleData.ends_at = discountData.endsAt;
+      }
+
+      if (discountData.minimumAmount) {
+        priceRuleData.prerequisite_subtotal_range = {
+          greater_than_or_equal_to: discountData.minimumAmount
+        };
+      }
+
+      const priceRule = await this.shopify.priceRule.create(priceRuleData);
+      
+      // Now create the discount code for this price rule
+      const discountCode = await this.shopify.discountCode.create(priceRule.id, {
+        code: discountData.code
+      });
+      
+      console.log('Successfully created discount code:', discountData.code);
+      
+      return {
+        id: priceRule.id.toString(),
+        code: discountCode.code,
+        title: priceRule.title,
+        value: priceRule.value,
+        value_type: priceRule.value_type,
+        usage_limit: priceRule.usage_limit,
+        once_per_customer: priceRule.once_per_customer,
+        starts_at: priceRule.starts_at,
+        ends_at: priceRule.ends_at,
+        created_at: priceRule.created_at,
+        status: 'active'
+      };
+      
+    } catch (error: any) {
+      console.error('Error creating discount code in Shopify:', error.message);
+      throw error;
+    }
+  }
+
+  async updateDiscountCode(priceRuleId: string, updates: any) {
+    try {
+      console.log('Updating discount code in Shopify:', priceRuleId);
+      
+      const updatedPriceRule = await this.shopify.priceRule.update(parseInt(priceRuleId), updates);
+      
+      console.log('Successfully updated discount code:', priceRuleId);
+      return updatedPriceRule;
+      
+    } catch (error: any) {
+      console.error('Error updating discount code in Shopify:', error.message);
+      throw error;
+    }
+  }
+
+  async deleteDiscountCode(priceRuleId: string) {
+    try {
+      console.log('Deleting discount code from Shopify:', priceRuleId);
+      
+      const priceRuleIdNum = parseInt(priceRuleId);
+      
+      // First get all discount codes for this price rule and delete them
+      const codes = await this.shopify.discountCode.list(priceRuleIdNum);
+      for (const code of codes) {
+        await this.shopify.discountCode.delete(priceRuleIdNum, code.id);
+      }
+      
+      // Then delete the price rule itself
+      await this.shopify.priceRule.delete(priceRuleIdNum);
+      
+      console.log('Successfully deleted discount code:', priceRuleId);
+      
+    } catch (error: any) {
+      console.error('Error deleting discount code from Shopify:', error.message);
+      throw error;
+    }
+  }
 }
 
 // Singleton instance

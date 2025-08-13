@@ -7,7 +7,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { Users, Package, RefreshCw, Store, AlertCircle, CheckCircle, ArrowLeft, ChevronDown } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Users, Package, RefreshCw, Store, AlertCircle, CheckCircle, ArrowLeft, ChevronDown, Percent, Copy, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ShopifyCollection } from "@shared/schema";
 import ModeratorRoute from "@/components/ModeratorRoute";
@@ -32,6 +36,21 @@ export default function ShopifySync() {
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [syncProgress, setSyncProgress] = useState<number>(0);
   const [syncResults, setSyncResults] = useState<SyncResult | null>(null);
+  
+  // Discount Code Management State
+  const [discountForm, setDiscountForm] = useState({
+    title: "",
+    code: "",
+    value: "",
+    type: "percentage", // percentage or fixed_amount
+    usageLimit: "",
+    startsAt: "",
+    endsAt: "",
+    minimumAmount: "",
+    oncePerCustomer: true
+  });
+  const [selectedDiscountId, setSelectedDiscountId] = useState<string>("");
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
@@ -59,6 +78,17 @@ export default function ShopifySync() {
     queryKey: ["/api/admin/users"],
     queryFn: () => fetch("/api/admin/users").then(res => res.json()),
     staleTime: 5 * 60 * 1000 // 5 minutes
+  });
+
+  // Fetch existing discount codes
+  const { data: discountCodes, isLoading: discountCodesLoading } = useQuery({
+    queryKey: ["/api/admin/shopify/discount-codes"],
+    queryFn: () => fetch("/api/admin/shopify/discount-codes").then(res => {
+      if (!res.ok) throw new Error(`Failed to fetch discount codes: ${res.statusText}`);
+      return res.json();
+    }),
+    enabled: credentialsConfigured,
+    staleTime: 2 * 60 * 1000 // 2 minutes
   });
 
   // Reliable streaming bulk user sync
@@ -171,6 +201,96 @@ export default function ShopifySync() {
     }
   });
 
+  // Create discount code mutation
+  const createDiscountMutation = useMutation({
+    mutationFn: (discountData: any) =>
+      fetch("/api/admin/shopify/discount-codes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(discountData)
+      }).then(res => {
+        if (!res.ok) throw new Error(`Failed to create discount: ${res.statusText}`);
+        return res.json();
+      }),
+    onSuccess: () => {
+      toast({
+        title: "Discount Created",
+        description: "Discount code successfully created in Shopify",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/shopify/discount-codes"] });
+      setDiscountForm({
+        title: "",
+        code: "",
+        value: "",
+        type: "percentage",
+        usageLimit: "",
+        startsAt: "",
+        endsAt: "",
+        minimumAmount: "",
+        oncePerCustomer: true
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Discount Creation Failed",
+        description: error.message || "Failed to create discount code",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Update discount code mutation
+  const updateDiscountMutation = useMutation({
+    mutationFn: ({ discountId, updates }: { discountId: string; updates: any }) =>
+      fetch(`/api/admin/shopify/discount-codes/${discountId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates)
+      }).then(res => {
+        if (!res.ok) throw new Error(`Failed to update discount: ${res.statusText}`);
+        return res.json();
+      }),
+    onSuccess: () => {
+      toast({
+        title: "Discount Updated",
+        description: "Discount code successfully updated",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/shopify/discount-codes"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Update Failed",
+        description: error.message || "Failed to update discount code",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Delete discount code mutation
+  const deleteDiscountMutation = useMutation({
+    mutationFn: (discountId: string) =>
+      fetch(`/api/admin/shopify/discount-codes/${discountId}`, {
+        method: "DELETE"
+      }).then(res => {
+        if (!res.ok) throw new Error(`Failed to delete discount: ${res.statusText}`);
+        return res.json();
+      }),
+    onSuccess: () => {
+      toast({
+        title: "Discount Deleted",
+        description: "Discount code successfully deleted",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/shopify/discount-codes"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Delete Failed",
+        description: error.message || "Failed to delete discount code",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleSyncUsers = () => {
     startReliableSync();
   };
@@ -208,6 +328,47 @@ export default function ShopifySync() {
       email: selectedUser.email,
       firstName: selectedUser.firstName,
       lastName: selectedUser.lastName
+    });
+  };
+
+  // Discount code helper functions
+  const handleCreateDiscount = () => {
+    if (!discountForm.title || !discountForm.code || !discountForm.value) {
+      toast({
+        title: "Invalid Form",
+        description: "Please fill in title, code, and value fields",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const discountData = {
+      title: discountForm.title,
+      code: discountForm.code.toUpperCase(),
+      value: discountForm.type === 'percentage' ? parseFloat(discountForm.value) : parseFloat(discountForm.value) * 100,
+      valueType: discountForm.type,
+      usageLimit: discountForm.usageLimit ? parseInt(discountForm.usageLimit) : null,
+      startsAt: discountForm.startsAt || null,
+      endsAt: discountForm.endsAt || null,
+      minimumAmount: discountForm.minimumAmount ? parseFloat(discountForm.minimumAmount) * 100 : null,
+      oncePerCustomer: discountForm.oncePerCustomer
+    };
+
+    createDiscountMutation.mutate(discountData);
+  };
+
+  const handleDeleteDiscount = (discountId: string) => {
+    if (confirm("Are you sure you want to delete this discount code? This action cannot be undone.")) {
+      deleteDiscountMutation.mutate(discountId);
+    }
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      toast({
+        title: "Copied",
+        description: "Discount code copied to clipboard",
+      });
     });
   };
 
@@ -556,6 +717,216 @@ export default function ShopifySync() {
                 </div>
               </div>
             )}
+          </CardContent>
+        </Card>
+
+        {/* Discount Code Management Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Percent className="h-5 w-5" />
+              Discount Code Management
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Create New Discount Form */}
+            <div className="space-y-4">
+              <h4 className="font-semibold">Create New Discount Code</h4>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <Label htmlFor="discount-title">Title</Label>
+                  <Input
+                    id="discount-title"
+                    placeholder="e.g., Summer Sale 2024"
+                    value={discountForm.title}
+                    onChange={(e) => setDiscountForm({...discountForm, title: e.target.value})}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="discount-code">Discount Code</Label>
+                  <Input
+                    id="discount-code"
+                    placeholder="e.g., SUMMER20"
+                    value={discountForm.code}
+                    onChange={(e) => setDiscountForm({...discountForm, code: e.target.value.toUpperCase()})}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="discount-type">Discount Type</Label>
+                  <Select 
+                    value={discountForm.type} 
+                    onValueChange={(value) => setDiscountForm({...discountForm, type: value})}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="percentage">Percentage (%)</SelectItem>
+                      <SelectItem value="fixed_amount">Fixed Amount ($)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="discount-value">
+                    Value {discountForm.type === 'percentage' ? '(%)' : '($)'}
+                  </Label>
+                  <Input
+                    id="discount-value"
+                    type="number"
+                    step={discountForm.type === 'percentage' ? '1' : '0.01'}
+                    min="0"
+                    max={discountForm.type === 'percentage' ? '100' : undefined}
+                    placeholder={discountForm.type === 'percentage' ? '20' : '10.00'}
+                    value={discountForm.value}
+                    onChange={(e) => setDiscountForm({...discountForm, value: e.target.value})}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="usage-limit">Usage Limit (Optional)</Label>
+                  <Input
+                    id="usage-limit"
+                    type="number"
+                    min="1"
+                    placeholder="e.g., 100"
+                    value={discountForm.usageLimit}
+                    onChange={(e) => setDiscountForm({...discountForm, usageLimit: e.target.value})}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="minimum-amount">Minimum Order Amount (Optional)</Label>
+                  <Input
+                    id="minimum-amount"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="e.g., 50.00"
+                    value={discountForm.minimumAmount}
+                    onChange={(e) => setDiscountForm({...discountForm, minimumAmount: e.target.value})}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="starts-at">Start Date (Optional)</Label>
+                  <Input
+                    id="starts-at"
+                    type="datetime-local"
+                    value={discountForm.startsAt}
+                    onChange={(e) => setDiscountForm({...discountForm, startsAt: e.target.value})}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="ends-at">End Date (Optional)</Label>
+                  <Input
+                    id="ends-at"
+                    type="datetime-local"
+                    value={discountForm.endsAt}
+                    onChange={(e) => setDiscountForm({...discountForm, endsAt: e.target.value})}
+                  />
+                </div>
+              </div>
+              
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="once-per-customer"
+                  checked={discountForm.oncePerCustomer}
+                  onCheckedChange={(checked) => setDiscountForm({...discountForm, oncePerCustomer: checked})}
+                />
+                <Label htmlFor="once-per-customer">One use per customer</Label>
+              </div>
+
+              <Button 
+                onClick={handleCreateDiscount}
+                disabled={createDiscountMutation.isPending || !credentialsConfigured}
+                className="w-full"
+              >
+                {createDiscountMutation.isPending ? "Creating..." : "Create Discount Code"}
+              </Button>
+            </div>
+
+            <Separator />
+
+            {/* Existing Discount Codes */}
+            <div className="space-y-4">
+              <h4 className="font-semibold">Existing Discount Codes</h4>
+              
+              {!credentialsConfigured ? (
+                <div className="text-sm text-gray-600 p-3 bg-gray-50 rounded border">
+                  Shopify credentials not configured
+                </div>
+              ) : discountCodesLoading ? (
+                <div className="space-y-2">
+                  {[1,2,3].map(i => (
+                    <div key={i} className="animate-pulse">
+                      <div className="h-16 bg-gray-200 rounded"></div>
+                    </div>
+                  ))}
+                </div>
+              ) : discountCodes && discountCodes.length > 0 ? (
+                <div className="space-y-2 max-h-96 overflow-y-auto">
+                  {discountCodes.map((discount: any) => (
+                    <div key={discount.id} className="flex items-center justify-between p-3 bg-gray-50 rounded border">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium">{discount.title}</span>
+                          <Badge variant="outline" className="font-mono text-xs">
+                            {discount.code}
+                          </Badge>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => copyToClipboard(discount.code)}
+                            className="h-6 w-6 p-0"
+                          >
+                            <Copy className="h-3 w-3" />
+                          </Button>
+                        </div>
+                        <div className="text-sm text-gray-600 mt-1">
+                          {discount.value_type === 'percentage' 
+                            ? `${discount.value}% off` 
+                            : `$${(discount.value / 100).toFixed(2)} off`
+                          }
+                          {discount.minimum_amount && 
+                            ` • Min: $${(discount.minimum_amount / 100).toFixed(2)}`
+                          }
+                          {discount.usage_limit && 
+                            ` • Limit: ${discount.usage_limit} uses`
+                          }
+                          {discount.once_per_customer && ` • One per customer`}
+                        </div>
+                        {(discount.starts_at || discount.ends_at) && (
+                          <div className="text-xs text-gray-500 mt-1">
+                            {discount.starts_at && `Starts: ${new Date(discount.starts_at).toLocaleDateString()}`}
+                            {discount.starts_at && discount.ends_at && " • "}
+                            {discount.ends_at && `Ends: ${new Date(discount.ends_at).toLocaleDateString()}`}
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 ml-4">
+                        <Badge 
+                          variant={discount.status === 'active' ? 'default' : 'secondary'}
+                        >
+                          {discount.status}
+                        </Badge>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleDeleteDiscount(discount.id)}
+                          disabled={deleteDiscountMutation.isPending}
+                          className="h-6 w-6 p-0 text-red-600 hover:text-red-800"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-gray-500">
+                  <Percent className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+                  <p>No discount codes found</p>
+                  <p className="text-sm">Create your first discount code above</p>
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>

@@ -5084,6 +5084,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Shopify Discount Code Management
+  app.get("/api/admin/shopify/discount-codes", requireAdmin, async (req, res) => {
+    try {
+      const shopifyService = getShopifyService();
+      const discountCodes = await shopifyService.getAllDiscountCodes();
+      res.json(discountCodes);
+    } catch (error: any) {
+      console.error("Error fetching discount codes:", error);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to fetch discount codes" });
+      }
+    }
+  });
+
+  app.post("/api/admin/shopify/discount-codes", requireAdmin, async (req, res) => {
+    try {
+      const { title, code, value, valueType, usageLimit, startsAt, endsAt, minimumAmount, oncePerCustomer } = req.body;
+      
+      if (!title || !code || !value || !valueType) {
+        return res.status(400).json({ message: "Title, code, value, and valueType are required" });
+      }
+
+      const shopifyService = getShopifyService();
+      const discountCode = await shopifyService.createDiscountCode({
+        title,
+        code: code.toUpperCase(),
+        value,
+        valueType,
+        usageLimit,
+        startsAt,
+        endsAt,
+        minimumAmount,
+        oncePerCustomer: oncePerCustomer ?? true
+      });
+      
+      res.json(discountCode);
+    } catch (error: any) {
+      console.error("Error creating discount code:", error);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to create discount code" });
+      }
+    }
+  });
+
+  app.put("/api/admin/shopify/discount-codes/:id", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+
+      const shopifyService = getShopifyService();
+      const updatedDiscount = await shopifyService.updateDiscountCode(id, updates);
+      
+      res.json(updatedDiscount);
+    } catch (error: any) {
+      console.error("Error updating discount code:", error);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to update discount code" });
+      }
+    }
+  });
+
+  app.delete("/api/admin/shopify/discount-codes/:id", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+
+      const shopifyService = getShopifyService();
+      await shopifyService.deleteDiscountCode(id);
+      
+      res.json({ message: "Discount code deleted successfully" });
+    } catch (error: any) {
+      console.error("Error deleting discount code:", error);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to delete discount code" });
+      }
+    }
+  });
+
   app.post("/api/admin/menu-links/reorder", requireAdmin, async (req, res) => {
     try {
       const { linkIds } = req.body;
