@@ -65,6 +65,9 @@ export default function ShopifySync() {
     retry: false
   });
 
+  // Determine if credentials are configured based on collections query
+  const credentialsConfigured = !collectionsError?.message?.includes('credentials not configured');
+
   // Fetch products for selected collection
   const { data: products, isLoading: productsLoading } = useQuery({
     queryKey: ["/api/admin/shopify/collections", selectedCollectionId, "products"],
@@ -371,9 +374,6 @@ export default function ShopifySync() {
       });
     });
   };
-
-  // Check if credentials are configured
-  const credentialsConfigured = !collectionsError?.message?.includes('credentials not configured');
 
   return (
     <ModeratorRoute>
