@@ -60,6 +60,34 @@ After updating the secrets:
 
 ## Troubleshooting
 
+**Current Issue: "Username and Password not accepted" Error**
+
+This error means Gmail is rejecting the authentication. Here's how to fix it:
+
+1. **Verify 2-Factor Authentication is enabled:**
+   - Go to [Google Account Security](https://myaccount.google.com/security)
+   - Ensure "2-Step Verification" is ON
+   - This is REQUIRED for App Passwords
+
+2. **Create a new App Password:**
+   - Go to [Google Account Security](https://myaccount.google.com/security)
+   - Click "2-Step Verification"
+   - Scroll down to "App passwords"
+   - Click "App passwords"
+   - Select "Mail" and "Other (Custom name)"
+   - Enter "BumpaGo Email" as the name
+   - Copy the 16-character password (no spaces)
+
+3. **Update Replit Secrets with the exact values:**
+   - `SMTP_USER`: `no-reply@bumpabuilt.com`
+   - `SMTP_PASSWORD`: The 16-character App Password (no spaces)
+   - `SMTP_HOST`: `smtp.gmail.com`
+
+**Important Notes:**
+- Regular Google passwords will NOT work - you MUST use an App Password
+- Remove any spaces from the App Password when entering it
+- The email must be managed through Google Workspace (not just forwarded)
+
 **Common Issues:**
 - **Authentication failed:** Make sure you're using the App Password, not your regular Google password
 - **Connection timeout:** Verify SMTP_HOST is set to `smtp.gmail.com`
