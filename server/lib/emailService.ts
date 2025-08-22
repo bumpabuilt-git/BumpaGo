@@ -4,7 +4,7 @@ import { formatEmailContent } from './emailTemplate';
 import { adminDb } from './firestore';
 import { generateUnsubscribeUrl, generatePreferenceUrl } from './tokenUtils';
 
-// Create reusable transporter object using Microsoft 365 SMTP
+// Create reusable transporter object using Gmail SMTP
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
   port: parseInt(process.env.SMTP_PORT || '587'),
@@ -16,7 +16,7 @@ const transporter = nodemailer.createTransport({
   pool: true, // Use pooled connections for better performance
   maxConnections: 5, // Limit concurrent connections to avoid overwhelming SMTP server
   maxMessages: 100, // Allow up to 100 messages per connection
-  rateLimit: 20, // Max 20 emails per second to respect provider limits
+  rateLimit: 14, // Gmail allows up to 15 emails per second, using 14 for safety
   tls: {
     rejectUnauthorized: false
   },
