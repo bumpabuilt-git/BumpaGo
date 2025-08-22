@@ -60,9 +60,9 @@ After updating the secrets:
 
 ## Troubleshooting
 
-**Current Issue: "Username and Password not accepted" Error**
+**Current Issue: "Username and Password not accepted" Error (STILL OCCURRING)**
 
-This error means Gmail is rejecting the authentication. Here's how to fix it:
+Gmail is still rejecting the authentication even after updating the App Password. Here's the step-by-step fix:
 
 1. **Verify 2-Factor Authentication is enabled:**
    - Go to [Google Account Security](https://myaccount.google.com/security)
