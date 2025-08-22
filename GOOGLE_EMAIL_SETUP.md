@@ -62,7 +62,7 @@ After updating the secrets:
 
 **Current Issue: "Username and Password not accepted" Error (STILL OCCURRING)**
 
-Gmail is still rejecting the authentication even after updating the App Password. Here's the step-by-step fix:
+Gmail is still rejecting the authentication after multiple attempts. The issue appears to be with the Google account setup. Here are the final troubleshooting steps:
 
 1. **Verify 2-Factor Authentication is enabled:**
    - Go to [Google Account Security](https://myaccount.google.com/security)
@@ -92,6 +92,30 @@ Gmail is still rejecting the authentication even after updating the App Password
 - **Authentication failed:** Make sure you're using the App Password, not your regular Google password
 - **Connection timeout:** Verify SMTP_HOST is set to `smtp.gmail.com`
 - **Rate limiting:** The app is configured to send 14 emails/second (within Gmail's 15/second limit)
+
+**Alternative Solutions Since Gmail Authentication Keeps Failing:**
+
+1. **Create a dedicated test Gmail account:**
+   - Create a fresh Gmail account specifically for this app (e.g., bumpago.test@gmail.com)
+   - Enable 2FA and generate an App Password
+   - This eliminates any Google Workspace or domain-specific issues
+
+2. **Try a different email service temporarily:**
+   - **SendGrid**: Free tier with 100 emails/day
+   - **Mailgun**: Free tier with 5,000 emails/month  
+   - **Amazon SES**: Very low cost, reliable service
+
+3. **Check if the email account actually exists:**
+   - Verify that `no-reply@bumpabuilt.com` is a real Google account
+   - If it's a Google Workspace account, check admin console settings
+   - Ensure SMTP authentication is enabled for the domain
+
+**Root Cause Analysis:**
+The persistent authentication failures suggest:
+- The Google account doesn't exist or isn't properly configured
+- Google Workspace has SMTP restrictions enabled
+- The App Password was created for a different account than the one being used
+- 2FA isn't properly enabled on the account
 
 **Security Note:** 
 App passwords are more secure than using your main password and can be revoked independently if needed.
