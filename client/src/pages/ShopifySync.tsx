@@ -55,6 +55,17 @@ export default function ShopifySync() {
   // User tagging state
   const [selectedTagUserId, setSelectedTagUserId] = useState<string>("");
   
+  // Users without tag checking state
+  const [usersWithoutTagData, setUsersWithoutTagData] = useState<{
+    total: number;
+    withoutTag: number;
+    withTag: number;
+    usersWithoutTag: Array<{id: number; email: string; firstName?: string; lastName?: string; shopifyCustomer?: any}>;
+    usersWithTag: Array<{id: number; email: string; firstName?: string; lastName?: string; shopifyCustomer: any}>;
+  } | null>(null);
+  const [isCheckingTag, setIsCheckingTag] = useState(false);
+  const [showUsersWithoutTag, setShowUsersWithoutTag] = useState(false);
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
@@ -420,6 +431,33 @@ export default function ShopifySync() {
     });
   };
 
+  const checkUsersWithoutTag = async () => {
+    setIsCheckingTag(true);
+    setUsersWithoutTagData(null);
+    setShowUsersWithoutTag(false);
+    
+    try {
+      const response = await fetch("/api/admin/shopify/users-without-tag?tag=BumpaGo User");
+      if (!response.ok) {
+        throw new Error(`Failed to check users without tag: ${response.statusText}`);
+      }
+      const data = await response.json();
+      setUsersWithoutTagData(data);
+      toast({
+        title: "Tag Check Complete",
+        description: `Found ${data.withoutTag} users without "BumpaGo User" tag`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to check users without tag",
+        variant: "destructive"
+      });
+    } finally {
+      setIsCheckingTag(false);
+    }
+  };
+
   return (
     <ModeratorRoute>
       <Layout>
@@ -549,6 +587,88 @@ export default function ShopifySync() {
                   <Users className={`h-4 w-4 mr-2 ${addTagMutation.isPending ? 'animate-spin' : ''}`} />
                   {addTagMutation.isPending ? 'Adding Tag...' : 'Add "BumpaGo" Tag'}
                 </Button>
+              </div>
+              
+              {/* Check Users Without Tag */}
+              <div className="space-y-3">
+                <Button 
+                  onClick={checkUsersWithoutTag}
+                  disabled={isCheckingTag || !credentialsConfigured}
+                  className="w-full"
+                  variant="outline"
+                >
+                  <Users className={`h-4 w-4 mr-2 ${isCheckingTag ? 'animate-spin' : ''}`} />
+                  {isCheckingTag ? 'Checking Tags...' : 'Check Users Without "BumpaGo User" Tag'}
+                </Button>
+                
+                {/* Tag Check Results */}
+                {usersWithoutTagData && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-3 gap-2 text-sm">
+                      <div className="text-center">
+                        <div className="font-semibold">{usersWithoutTagData.total}</div>
+                        <div className="text-gray-500">Total Users</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="font-semibold text-red-600">{usersWithoutTagData.withoutTag}</div>
+                        <div className="text-gray-500">Without Tag</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="font-semibold text-green-600">{usersWithoutTagData.withTag}</div>
+                        <div className="text-gray-500">With Tag</div>
+                      </div>
+                    </div>
+                    
+                    {usersWithoutTagData.withoutTag > 0 && (
+                      <Button 
+                        onClick={() => setShowUsersWithoutTag(!showUsersWithoutTag)}
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                      >
+                        <ChevronDown className={`h-4 w-4 mr-2 transform transition-transform ${showUsersWithoutTag ? 'rotate-180' : ''}`} />
+                        {showUsersWithoutTag ? 'Hide' : 'Show'} Users Without Tag
+                      </Button>
+                    )}
+                    
+                    {showUsersWithoutTag && usersWithoutTagData.usersWithoutTag.length > 0 && (
+                      <div className="max-h-60 overflow-y-auto border rounded-lg p-3 space-y-2">
+                        {usersWithoutTagData.usersWithoutTag.map((user) => (
+                          <div key={user.id} className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg">
+                            <div className="flex-1">
+                              <div className="font-medium">{user.email}</div>
+                              {user.firstName && user.lastName && (
+                                <div className="text-sm text-gray-500">
+                                  {user.firstName} {user.lastName}
+                                </div>
+                              )}
+                              <div className="text-xs text-gray-400">
+                                {user.shopifyCustomer ? 'In Shopify (missing tag)' : 'Not in Shopify'}
+                              </div>
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setSelectedTagUserId(user.id.toString());
+                                if (user.shopifyCustomer) {
+                                  // If user exists in Shopify, add the tag directly
+                                  addTagMutation.mutate({
+                                    email: user.email,
+                                    tag: "BumpaGo User"
+                                  });
+                                }
+                              }}
+                              disabled={addTagMutation.isPending}
+                            >
+                              {user.shopifyCustomer ? 'Add Tag' : 'Sync First'}
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 

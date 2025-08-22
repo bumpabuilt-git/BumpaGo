@@ -5204,6 +5204,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check users without specific tag endpoint
+  app.get("/api/admin/shopify/users-without-tag", requireAdmin, async (req, res) => {
+    try {
+      const tag = req.query.tag as string || "BumpaGo User";
+      
+      // Get all users from the database
+      const allUsers = await storage.getAllUsers();
+      
+      // Filter to valid users with email
+      const validUsers = allUsers
+        .filter(user => user.email && user.id && !isNaN(user.id))
+        .map(user => ({
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName
+        }));
+
+      console.log(`Checking ${validUsers.length} users for tag: ${tag}`);
+
+      const shopifyService = getShopifyService();
+      const result = await shopifyService.checkUsersWithoutTag(validUsers, tag);
+      
+      res.json(result);
+    } catch (error: any) {
+      console.error("Error checking users without tag:", error);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to check users without tag" });
+      }
+    }
+  });
+
   app.post("/api/admin/menu-links/reorder", requireAdmin, async (req, res) => {
     try {
       const { linkIds } = req.body;

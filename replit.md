@@ -32,7 +32,7 @@ Preferred communication style: Simple, everyday language.
 - **Data Flow**: Streamlined processes for collection (QR scan, validation, profile selection, recording), email delivery (template-based, batch processing, job scheduling), and content management (Firebase Storage, caching, real-time updates).
 - **UI/UX**: Consistent design with TailwindCSS and custom branding, optimized for mobile (e.g., square aspect ratio for QR scanner), clear visual hierarchy in dashboards and user interfaces.
 - **Email System**: Universal token-based unsubscribe system, secure email update process.
-- **Shopify Integration**: Syncs users as customers, fetches blog posts and product data.
+- **Shopify Integration**: Syncs users as customers, fetches blog posts and product data, customer tagging system for organization and targeting.
 - **Scheduled Item Release**: Precise item scheduling with mystery mode and location visibility controls.
 - **Raffle & Grand Prize System**: Comprehensive management of raffle entries, grand prize selection with eligibility checks and animated UI.
 

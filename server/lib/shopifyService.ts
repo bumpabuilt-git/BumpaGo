@@ -164,6 +164,71 @@ export class ShopifyService {
     }
   }
 
+  async checkUsersWithoutTag(users: Array<{id: number; email: string; firstName?: string; lastName?: string}>, targetTag: string): Promise<{
+    total: number;
+    withoutTag: number;
+    withTag: number;
+    usersWithoutTag: Array<{id: number; email: string; firstName?: string; lastName?: string; shopifyCustomer?: ShopifyCustomer}>;
+    usersWithTag: Array<{id: number; email: string; firstName?: string; lastName?: string; shopifyCustomer: ShopifyCustomer}>;
+  }> {
+    try {
+      console.log(`Checking ${users.length} users for tag: ${targetTag}`);
+      
+      const usersWithoutTag = [];
+      const usersWithTag = [];
+      
+      // Check each user for the specific tag
+      for (const user of users) {
+        try {
+          const shopifyCustomer = await this.getCustomerByEmail(user.email);
+          
+          if (shopifyCustomer) {
+            const customerTags = shopifyCustomer.tags ? shopifyCustomer.tags.split(',').map(tag => tag.trim()) : [];
+            const hasTargetTag = customerTags.includes(targetTag);
+            
+            if (hasTargetTag) {
+              usersWithTag.push({
+                ...user,
+                shopifyCustomer
+              });
+            } else {
+              usersWithoutTag.push({
+                ...user,
+                shopifyCustomer
+              });
+            }
+          } else {
+            // User doesn't exist in Shopify at all, so they definitely don't have the tag
+            usersWithoutTag.push({
+              ...user,
+              shopifyCustomer: undefined
+            });
+          }
+        } catch (error) {
+          console.error(`Error checking user ${user.email}:`, error);
+          // If there's an error checking this user, assume they don't have the tag
+          usersWithoutTag.push({
+            ...user,
+            shopifyCustomer: undefined
+          });
+        }
+      }
+      
+      console.log(`Tag check results: ${usersWithTag.length} with tag, ${usersWithoutTag.length} without tag`);
+      
+      return {
+        total: users.length,
+        withoutTag: usersWithoutTag.length,
+        withTag: usersWithTag.length,
+        usersWithoutTag,
+        usersWithTag
+      };
+    } catch (error: any) {
+      console.error('Error checking users for tag:', error.message);
+      throw error;
+    }
+  }
+
   async syncUserToShopify(userData: {
     email: string;
     firstName?: string;
