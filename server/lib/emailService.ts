@@ -6,9 +6,7 @@ import { generateUnsubscribeUrl, generatePreferenceUrl } from './tokenUtils';
 
 // Create reusable transporter object using Gmail SMTP
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: parseInt(process.env.SMTP_PORT || '587'),
-  secure: false, // true for 465, false for other ports
+  service: 'gmail', // Use Gmail service preset
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASSWORD,
@@ -17,10 +15,6 @@ const transporter = nodemailer.createTransport({
   maxConnections: 5, // Limit concurrent connections to avoid overwhelming SMTP server
   maxMessages: 100, // Allow up to 100 messages per connection
   rateLimit: 14, // Gmail allows up to 15 emails per second, using 14 for safety
-  tls: {
-    rejectUnauthorized: false
-  },
-  requireTLS: true,
   logger: process.env.NODE_ENV === 'development', // Only log in development
   debug: process.env.NODE_ENV === 'development' // Only debug in development
 });
