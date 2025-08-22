@@ -109,6 +109,61 @@ export class ShopifyService {
     }
   }
 
+  async updateCustomerTags(customerId: string, tags: string[]): Promise<ShopifyCustomer | null> {
+    try {
+      console.log('Updating customer tags for ID:', customerId);
+      console.log('New tags:', tags);
+      
+      const customer = await this.shopify.customer.update(parseInt(customerId), {
+        tags: tags.join(', ')
+      });
+      
+      console.log('Successfully updated customer tags');
+      
+      return {
+        id: customer.id.toString(),
+        email: customer.email,
+        firstName: customer.first_name || undefined,
+        lastName: customer.last_name || undefined,
+        phone: customer.phone || undefined,
+        acceptsMarketing: customer.email_marketing_consent ? customer.email_marketing_consent.state === 'subscribed' : false,
+        createdAt: customer.created_at,
+        updatedAt: customer.updated_at,
+        tags: customer.tags || ''
+      };
+    } catch (error: any) {
+      console.error('Error updating customer tags:', error.message);
+      return null;
+    }
+  }
+
+  async addTagToCustomer(email: string, newTag: string): Promise<{ success: boolean; customer?: ShopifyCustomer; error?: string }> {
+    try {
+      // First get the customer
+      const existingCustomer = await this.getCustomerByEmail(email);
+      if (!existingCustomer) {
+        return { success: false, error: 'Customer not found in Shopify' };
+      }
+
+      // Parse existing tags and add new one if not already present
+      const currentTags = existingCustomer.tags ? existingCustomer.tags.split(',').map(tag => tag.trim()) : [];
+      const tagSet = new Set([...currentTags, newTag]);
+      const updatedTags = Array.from(tagSet); // Remove duplicates
+
+      // Update customer with new tags
+      const updatedCustomer = await this.updateCustomerTags(existingCustomer.id, updatedTags);
+      
+      if (updatedCustomer) {
+        return { success: true, customer: updatedCustomer };
+      } else {
+        return { success: false, error: 'Failed to update customer tags' };
+      }
+    } catch (error: any) {
+      console.error('Error adding tag to customer:', error.message);
+      return { success: false, error: error.message };
+    }
+  }
+
   async syncUserToShopify(userData: {
     email: string;
     firstName?: string;

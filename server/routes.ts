@@ -5174,6 +5174,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add tag to customer endpoint
+  app.post("/api/admin/shopify/customers/add-tag", requireAdmin, async (req, res) => {
+    try {
+      const { email, tag } = req.body;
+
+      if (!email || !tag) {
+        return res.status(400).json({ message: "Email and tag are required" });
+      }
+
+      const shopifyService = getShopifyService();
+      const result = await shopifyService.addTagToCustomer(email, tag);
+      
+      if (result.success) {
+        res.json({ 
+          message: "Tag added successfully", 
+          customer: result.customer 
+        });
+      } else {
+        res.status(400).json({ message: result.error || "Failed to add tag" });
+      }
+    } catch (error: any) {
+      console.error("Error adding tag to customer:", error);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to add tag to customer" });
+      }
+    }
+  });
+
   app.post("/api/admin/menu-links/reorder", requireAdmin, async (req, res) => {
     try {
       const { linkIds } = req.body;

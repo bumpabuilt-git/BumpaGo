@@ -52,6 +52,9 @@ export default function ShopifySync() {
   });
   const [selectedDiscountId, setSelectedDiscountId] = useState<string>("");
   
+  // User tagging state
+  const [selectedTagUserId, setSelectedTagUserId] = useState<string>("");
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
@@ -296,6 +299,33 @@ export default function ShopifySync() {
     }
   });
 
+  // Add tag to customer mutation
+  const addTagMutation = useMutation({
+    mutationFn: ({ email, tag }: { email: string; tag: string }) =>
+      fetch("/api/admin/shopify/customers/add-tag", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, tag })
+      }).then(res => {
+        if (!res.ok) throw new Error(`Failed to add tag: ${res.statusText}`);
+        return res.json();
+      }),
+    onSuccess: (data) => {
+      toast({
+        title: "Tag Added Successfully",
+        description: `Added "BumpaGo" tag to customer: ${data.customer.email}`,
+      });
+      setSelectedTagUserId(""); // Reset selection
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to Add Tag",
+        description: error.message || "Failed to add tag to customer",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleSyncUsers = () => {
     startReliableSync();
   };
@@ -375,6 +405,18 @@ export default function ShopifySync() {
         title: "Copied",
         description: "Discount code copied to clipboard",
       });
+    });
+  };
+
+  const handleAddTag = () => {
+    if (!selectedTagUserId || !users) return;
+    
+    const selectedUser = users.find((user: any) => user.id && !isNaN(user.id) && user.id.toString() === selectedTagUserId);
+    if (!selectedUser) return;
+
+    addTagMutation.mutate({
+      email: selectedUser.email,
+      tag: "BumpaGo"
     });
   };
 
@@ -464,6 +506,48 @@ export default function ShopifySync() {
                 >
                   <RefreshCw className={`h-4 w-4 mr-2 ${syncSingleUserMutation.isPending ? 'animate-spin' : ''}`} />
                   {syncSingleUserMutation.isPending ? 'Syncing User...' : 'Sync Selected User'}
+                </Button>
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* User Tagging Section */}
+            <div>
+              <h4 className="font-semibold mb-3">Add Customer Tags</h4>
+              <p className="text-sm text-gray-600 mb-4">
+                Add a "BumpaGo" tag to existing Shopify customers for better organization and targeting.
+              </p>
+              
+              <div className="space-y-3">
+                <Select value={selectedTagUserId} onValueChange={setSelectedTagUserId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a user to tag in Shopify" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {users?.filter((user: any) => user.id && !isNaN(user.id)).map((user: any) => (
+                      <SelectItem key={user.id} value={user.id.toString()}>
+                        <div className="flex items-center justify-between w-full">
+                          <span>{user.email}</span>
+                          {user.firstName && user.lastName && (
+                            <span className="text-gray-500 ml-2">
+                              ({user.firstName} {user.lastName})
+                            </span>
+                          )}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                
+                <Button 
+                  onClick={handleAddTag}
+                  disabled={addTagMutation.isPending || !selectedTagUserId || !credentialsConfigured}
+                  className="w-full"
+                  variant="outline"
+                >
+                  <Users className={`h-4 w-4 mr-2 ${addTagMutation.isPending ? 'animate-spin' : ''}`} />
+                  {addTagMutation.isPending ? 'Adding Tag...' : 'Add "BumpaGo" Tag'}
                 </Button>
               </div>
             </div>
