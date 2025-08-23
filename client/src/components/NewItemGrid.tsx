@@ -256,14 +256,39 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
           if (!aIsScheduled && bIsScheduled) return -1;
           if (aIsScheduled && !bIsScheduled) return 1;
           
-          // 2. Within active items, exclusive items with quantity > 0 go first
+          // 2. Within active items, exclusive items with available quantity go first
           if (!aIsScheduled && !bIsScheduled) {
-            if (a.isExclusive && aQuantityLeft > 0 && (!b.isExclusive || bQuantityLeft === 0)) return -1;
-            if (b.isExclusive && bQuantityLeft > 0 && (!a.isExclusive || aQuantityLeft === 0)) return 1;
+            // Check if profile has already collected the item
+            let aIsCollectedByProfile = false;
+            let bIsCollectedByProfile = false;
             
-            // Exclusive items with 0 quantity go to bottom within active items
-            if (a.isExclusive && aQuantityLeft === 0 && (!b.isExclusive || bQuantityLeft > 0)) return 1;
-            if (b.isExclusive && bQuantityLeft === 0 && (!a.isExclusive || aQuantityLeft > 0)) return -1;
+            if (profileId && profileCollections && Array.isArray(profileCollections)) {
+              // Check for authenticated user collections
+              aIsCollectedByProfile = profileCollections.some((c: any) => c.itemId === a.id && c.photoStatus === 'approved');
+              bIsCollectedByProfile = profileCollections.some((c: any) => c.itemId === b.id && c.photoStatus === 'approved');
+            } else {
+              // Check for guest collections in localStorage
+              try {
+                const guestCollections = JSON.parse(localStorage.getItem('guestCollections') || '[]');
+                aIsCollectedByProfile = guestCollections.some((gc: any) => gc.itemId === a.id);
+                bIsCollectedByProfile = guestCollections.some((gc: any) => gc.itemId === b.id);
+              } catch (error) {
+                console.error('Error parsing guest collections:', error);
+              }
+            }
+            
+            // For exclusive items, check if they're still available to collect
+            const aIsExclusiveAvailable = a.isExclusive && (aQuantityLeft > 0 || !aIsCollectedByProfile);
+            const bIsExclusiveAvailable = b.isExclusive && (bQuantityLeft > 0 || !bIsCollectedByProfile);
+            
+            // Exclusive items that are still available to collect go first
+            if (aIsExclusiveAvailable && !bIsExclusiveAvailable) return -1;
+            if (bIsExclusiveAvailable && !aIsExclusiveAvailable) return 1;
+            
+            // Among exclusive items, prioritize those with more quantity remaining
+            if (aIsExclusiveAvailable && bIsExclusiveAvailable) {
+              if (aQuantityLeft !== bQuantityLeft) return bQuantityLeft - aQuantityLeft;
+            }
           }
           
           // 3. Within scheduled items, sort by release date (earliest first)
