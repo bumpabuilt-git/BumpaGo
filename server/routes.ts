@@ -5238,6 +5238,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Export users without tag as CSV
+  app.get("/api/admin/shopify/users-without-tag/export-csv", requireAdmin, async (req, res) => {
+    try {
+      const tag = req.query.tag as string || "BumpaGo User";
+      
+      // Get all users from the database
+      const allUsers = await storage.getAllUsers();
+      
+      // Filter to valid users with email
+      const validUsers = allUsers
+        .filter(user => user.email && user.id && !isNaN(user.id))
+        .map(user => ({
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName
+        }));
+
+      console.log(`Exporting CSV for ${validUsers.length} users missing tag: ${tag}`);
+
+      const shopifyService = getShopifyService();
+      const result = await shopifyService.checkUsersWithoutTag(validUsers, tag);
+      
+      // Create CSV content
+      const csvHeaders = 'Email,First Name,Last Name,Status\n';
+      const csvRows = result.usersWithoutTag.map(user => {
+        const email = user.email || '';
+        const firstName = user.firstName || '';
+        const lastName = user.lastName || '';
+        const status = user.shopifyCustomer ? 'In Shopify (missing tag)' : 'Not in Shopify';
+        return `"${email}","${firstName}","${lastName}","${status}"`;
+      }).join('\n');
+      
+      const csvContent = csvHeaders + csvRows;
+      
+      // Set headers for CSV download
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="users-without-${tag.replace(/\s+/g, '-').toLowerCase()}-tag-${new Date().toISOString().split('T')[0]}.csv"`);
+      
+      res.send(csvContent);
+    } catch (error: any) {
+      console.error("Error exporting users without tag CSV:", error);
+      if (error.message.includes('credentials not configured')) {
+        res.status(400).json({ message: "Shopify credentials not configured" });
+      } else {
+        res.status(500).json({ message: "Failed to export CSV" });
+      }
+    }
+  });
+
   app.post("/api/admin/menu-links/reorder", requireAdmin, async (req, res) => {
     try {
       const { linkIds } = req.body;

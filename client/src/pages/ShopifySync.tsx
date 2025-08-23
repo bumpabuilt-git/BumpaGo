@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Users, Package, RefreshCw, Store, AlertCircle, CheckCircle, ArrowLeft, ChevronDown, Percent, Copy, Trash2 } from "lucide-react";
+import { Users, Package, RefreshCw, Store, AlertCircle, CheckCircle, ArrowLeft, ChevronDown, Percent, Copy, Trash2, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ShopifyCollection } from "@shared/schema";
 import ModeratorRoute from "@/components/ModeratorRoute";
@@ -458,6 +458,43 @@ export default function ShopifySync() {
     }
   };
 
+  const exportUsersWithoutTag = async () => {
+    try {
+      const response = await fetch("/api/admin/shopify/users-without-tag/export-csv?tag=BumpaGo User");
+      if (!response.ok) {
+        throw new Error(`Failed to export CSV: ${response.statusText}`);
+      }
+      
+      // Get the filename from the Content-Disposition header
+      const contentDisposition = response.headers.get('Content-Disposition');
+      const filename = contentDisposition 
+        ? contentDisposition.split('filename=')[1]?.replace(/"/g, '') 
+        : `users-without-bumpaGo-user-tag-${new Date().toISOString().split('T')[0]}.csv`;
+      
+      // Create blob and download
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast({
+        title: "Export Complete",
+        description: `Downloaded ${filename}`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Export Failed",
+        description: error.message || "Failed to export CSV",
+        variant: "destructive"
+      });
+    }
+  };
+
   return (
     <ModeratorRoute>
       <Layout>
@@ -620,15 +657,27 @@ export default function ShopifySync() {
                     </div>
                     
                     {usersWithoutTagData.withoutTag > 0 && (
-                      <Button 
-                        onClick={() => setShowUsersWithoutTag(!showUsersWithoutTag)}
-                        variant="outline"
-                        size="sm"
-                        className="w-full"
-                      >
-                        <ChevronDown className={`h-4 w-4 mr-2 transform transition-transform ${showUsersWithoutTag ? 'rotate-180' : ''}`} />
-                        {showUsersWithoutTag ? 'Hide' : 'Show'} Users Without Tag
-                      </Button>
+                      <div className="space-y-2">
+                        <Button 
+                          onClick={() => setShowUsersWithoutTag(!showUsersWithoutTag)}
+                          variant="outline"
+                          size="sm"
+                          className="w-full"
+                        >
+                          <ChevronDown className={`h-4 w-4 mr-2 transform transition-transform ${showUsersWithoutTag ? 'rotate-180' : ''}`} />
+                          {showUsersWithoutTag ? 'Hide' : 'Show'} Users Without Tag
+                        </Button>
+                        
+                        <Button 
+                          onClick={exportUsersWithoutTag}
+                          variant="outline"
+                          size="sm"
+                          className="w-full"
+                        >
+                          <Download className="h-4 w-4 mr-2" />
+                          Export CSV
+                        </Button>
+                      </div>
                     )}
                     
                     {showUsersWithoutTag && usersWithoutTagData.usersWithoutTag.length > 0 && (
