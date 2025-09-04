@@ -504,7 +504,7 @@ export default function ManageLocations() {
                     }}
                     currentImageUrl={formData.logoUrl}
                     currentImagePath={formData.logoPath}
-                    folder="locations/logos"
+                    folder="location-logos"
                     maxSizeMB={5}
                   />
                 </div>
@@ -671,7 +671,7 @@ export default function ManageLocations() {
                     }}
                     currentImageUrl={formData.logoUrl}
                     currentImagePath={formData.logoPath}
-                    folder="locations/logos"
+                    folder="location-logos"
                     maxSizeMB={5}
                   />
                 </div>
