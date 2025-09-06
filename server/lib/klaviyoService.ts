@@ -270,6 +270,84 @@ class KlaviyoService {
     }
   }
 
+  // Calculate and update collection properties for a user after they collect an item
+  async updateCollectionProperties(email: string, collectedItem: any, hunt: any, profileId: number): Promise<{success: boolean, error?: string}> {
+    try {
+      const { storage } = await import('../storage');
+      
+      // Get all collections for this profile to calculate totals
+      const userCollections = await storage.getCollectionsByProfile(profileId);
+      
+      // Get all profiles for this user to calculate total across all profiles
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        throw new Error(`User not found for email: ${email}`);
+      }
+      
+      const allUserProfiles = await storage.getProfilesByUserId(user.id);
+      const allProfileIds = allUserProfiles.map(p => p.id);
+      
+      // Get all collections across all user's profiles
+      const allUserCollections = [];
+      for (const pid of allProfileIds) {
+        const collections = await storage.getCollectionsByProfile(pid);
+        allUserCollections.push(...collections);
+      }
+      
+      // Calculate totals
+      const totalItemsCollected = allUserCollections.length;
+      const huntCollections = allUserCollections.filter(c => {
+        // We need to get the item for each collection to check its hunt
+        return c.itemId && storage.getItem(c.itemId).then(item => item?.huntId === hunt.id);
+      });
+      
+      // For hunt-specific counts, we need to resolve the promises
+      const huntItemsCollected = [];
+      for (const collection of allUserCollections) {
+        if (collection.itemId) {
+          const item = await storage.getItem(collection.itemId);
+          if (item && item.huntId === hunt.id) {
+            huntItemsCollected.push(collection);
+          }
+        }
+      }
+      
+      // Sanitize names for properties
+      const sanitizedHuntName = this.sanitizePropertyName(hunt.name);
+      const sanitizedItemName = this.sanitizePropertyName(collectedItem.name);
+      
+      // Build properties object
+      const properties = {
+        // Total items collected across all hunts
+        bumpago_items_collected: totalItemsCollected,
+        
+        // Hunt-level collection flag (true if they've collected any item from this hunt)
+        [`bumpago_${sanitizedHuntName}_collection`]: true,
+        
+        // Total items collected in this specific hunt
+        [`bumpago_${sanitizedHuntName}_items_collected`]: huntItemsCollected.length,
+        
+        // Specific item collected (set to true)
+        [`bumpago_${sanitizedHuntName}_${sanitizedItemName}`]: true,
+        
+        // Latest collection date
+        bumpago_latest_collection: new Date().toISOString()
+      };
+      
+      console.log('Calculated collection properties:', properties);
+      
+      // Update the profile properties
+      return await this.updateProfileProperties(email, properties);
+      
+    } catch (error) {
+      console.error('Error updating collection properties:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      };
+    }
+  }
+
   // Send a test email to a specific user
   async sendTestEmail(userEmail: string, userName: string): Promise<KlaviyoTestResult> {
     if (!this.apiKey) {
