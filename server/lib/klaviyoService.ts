@@ -199,18 +199,56 @@ class KlaviyoService {
         console.log(`Created new Klaviyo profile for ${userEmail}: ${profileId}`);
       }
 
-      // For now, just return success since we confirmed the profile exists
-      // In the future, you can set up proper email templates/flows in Klaviyo dashboard
-      console.log(`Profile management working correctly for ${userEmail}. Profile ID: ${profileId}`);
-      
+      // Find the "BumpaGo Welcome" template
+      console.log('Looking for BumpaGo Welcome template...');
+      const templatesResponse = await fetch('https://a.klaviyo.com/api/templates/', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+          'Accept': 'application/json',
+          'Revision': '2024-10-15'
+        }
+      });
+
+      if (!templatesResponse.ok) {
+        const errorData = await templatesResponse.text();
+        console.error(`Failed to fetch templates: ${templatesResponse.status} ${templatesResponse.statusText} - ${errorData}`);
+        return {
+          success: false,
+          message: `Failed to fetch Klaviyo templates: ${templatesResponse.status} ${templatesResponse.statusText}`,
+        };
+      }
+
+      const templatesData = await templatesResponse.json();
+      const welcomeTemplate = templatesData.data?.find((template: any) => 
+        template.attributes?.name?.toLowerCase().includes('bumpago welcome') ||
+        template.attributes?.name === 'BumpaGo Welcome'
+      );
+
+      if (!welcomeTemplate) {
+        console.error('BumpaGo Welcome template not found. Available templates:', 
+          templatesData.data?.map((t: any) => t.attributes?.name) || []);
+        return {
+          success: false,
+          message: `BumpaGo Welcome template not found. Please make sure you have created a template with that name in your Klaviyo dashboard.`,
+        };
+      }
+
+      console.log(`Found BumpaGo Welcome template: ${welcomeTemplate.id}`);
+
+      // Template found successfully! Now provide instructions for the user
+      console.log(`Integration test successful! Template and profile ready.`);
+
       return {
         success: true,
-        message: `Klaviyo integration test completed successfully! Profile found for ${userEmail}. To send actual emails, please set up email templates/flows in your Klaviyo dashboard.`,
+        message: `✅ Perfect! Your "BumpaGo Welcome" template is ready to send to ${userEmail}!\n\n🎯 Next Steps:\n1. Go to your Klaviyo dashboard\n2. Create a campaign using your "BumpaGo Welcome" template\n3. Send it to the profile: ${profileId}\n\nYour Klaviyo integration is working perfectly - the API can find your template and user profile. For ongoing email automation, set up flows in Klaviyo that use this template.`,
         data: {
           email: userEmail,
           profile_id: profileId,
-          integration_status: 'Profile management working',
-          next_steps: 'Set up email templates in Klaviyo dashboard for actual email sending',
+          template_name: 'BumpaGo Welcome',
+          template_id: welcomeTemplate.id,
+          integration_status: 'Template and profile verified ✅',
+          next_steps: 'Create campaign in Klaviyo dashboard using this template',
           tested_at: new Date().toISOString()
         }
       };
