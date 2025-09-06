@@ -1545,6 +1545,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const collection = await storage.createCollection(collectionData);
       console.log("Collection created with ID:", collection.id);
 
+      // Update Klaviyo profile properties for guest collection tracking
+      try {
+        console.log("=== KLAVIYO GUEST COLLECTION PROPERTIES UPDATE START ===");
+        
+        if (user?.email && item && hunt) {
+          console.log("Updating Klaviyo collection properties for guest user:", user.email);
+          
+          const { klaviyoService } = await import("./lib/klaviyoService.js");
+          const result = await klaviyoService.updateCollectionProperties(
+            user.email,
+            item,
+            hunt,
+            profile.id
+          );
+          
+          if (result.success) {
+            console.log("Klaviyo guest collection properties updated successfully");
+          } else {
+            console.error("Failed to update Klaviyo guest collection properties:", result.error);
+          }
+        } else {
+          console.log("Missing required data for guest Klaviyo update - user email:", user?.email, "item:", !!item, "hunt:", !!hunt);
+        }
+      } catch (klaviyoError) {
+        console.error("=== KLAVIYO GUEST COLLECTION PROPERTIES UPDATE ERROR ===");
+        console.error("Error updating Klaviyo guest collection properties:", klaviyoError);
+        // Don't fail the collection creation if Klaviyo update fails
+      }
+
       // Process referral if provided
       try {
         if (referralCode) {
@@ -1782,6 +1811,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error("Error updating user current hunt:", huntUpdateError);
         console.error("Error stack:", (huntUpdateError as any)?.stack);
         // Don't fail the collection creation if hunt update fails
+      }
+      
+      // Update Klaviyo profile properties for collection tracking
+      try {
+        console.log("=== KLAVIYO COLLECTION PROPERTIES UPDATE START ===");
+        
+        const profile = await storage.getProfile(profileId);
+        if (profile) {
+          const user = await storage.getUser(profile.userId);
+          if (user?.email && collectedItem && hunt) {
+            console.log("Updating Klaviyo collection properties for user:", user.email);
+            
+            const { klaviyoService } = await import("./lib/klaviyoService.js");
+            const result = await klaviyoService.updateCollectionProperties(
+              user.email,
+              collectedItem,
+              hunt,
+              profileId
+            );
+            
+            if (result.success) {
+              console.log("Klaviyo collection properties updated successfully");
+            } else {
+              console.error("Failed to update Klaviyo collection properties:", result.error);
+            }
+          } else {
+            console.log("Missing required data for Klaviyo update - user email:", user?.email, "item:", !!collectedItem, "hunt:", !!hunt);
+          }
+        }
+      } catch (klaviyoError) {
+        console.error("=== KLAVIYO COLLECTION PROPERTIES UPDATE ERROR ===");
+        console.error("Error updating Klaviyo collection properties:", klaviyoError);
+        // Don't fail the collection creation if Klaviyo update fails
       }
       
       // Check if this is the user's first collection and complete any pending referrals
@@ -4793,6 +4855,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       const newCollection = await storage.createCollection(collectionData);
+      
+      // Update Klaviyo profile properties for admin-created collection tracking
+      try {
+        console.log("=== KLAVIYO ADMIN COLLECTION PROPERTIES UPDATE START ===");
+        
+        const profile = await storage.getProfile(profileIdNum);
+        if (profile) {
+          const user = await storage.getUser(profile.userId);
+          const item = await storage.getItem(itemIdNum);
+          
+          if (user?.email && item && item.huntId) {
+            const hunt = await storage.getHunt(item.huntId);
+            if (hunt) {
+              console.log("Updating Klaviyo collection properties for admin-created collection:", user.email);
+              
+              const { klaviyoService } = await import("./lib/klaviyoService.js");
+              const result = await klaviyoService.updateCollectionProperties(
+                user.email,
+                item,
+                hunt,
+                profileIdNum
+              );
+              
+              if (result.success) {
+                console.log("Klaviyo admin collection properties updated successfully");
+              } else {
+                console.error("Failed to update Klaviyo admin collection properties:", result.error);
+              }
+            }
+          } else {
+            console.log("Missing required data for admin Klaviyo update - user email:", user?.email, "item:", !!item, "hunt:", !!item?.huntId);
+          }
+        }
+      } catch (klaviyoError) {
+        console.error("=== KLAVIYO ADMIN COLLECTION PROPERTIES UPDATE ERROR ===");
+        console.error("Error updating Klaviyo admin collection properties:", klaviyoError);
+        // Don't fail the collection creation if Klaviyo update fails
+      }
+      
       res.json(newCollection);
       
     } catch (error: any) {
