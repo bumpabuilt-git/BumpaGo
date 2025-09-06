@@ -2553,6 +2553,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/admin/klaviyo/send-test-email', requireAdmin, async (req, res) => {
+    try {
+      const { userEmail, userName } = req.body;
+      
+      if (!userEmail) {
+        return res.status(400).json({
+          success: false,
+          message: 'User email is required'
+        });
+      }
+
+      const { klaviyoService } = await import('./lib/klaviyoService');
+      const result = await klaviyoService.sendTestEmail(userEmail, userName);
+      
+      if (result.success) {
+        res.json(result);
+      } else {
+        res.status(400).json(result);
+      }
+    } catch (error) {
+      console.error('Klaviyo send test email endpoint error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Internal server error occurred while sending test email'
+      });
+    }
+  });
+
   // Unified template test endpoint
   app.post('/api/admin/email/send-template-test', requireAdmin, async (req, res) => {
     try {

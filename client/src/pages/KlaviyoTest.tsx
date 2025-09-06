@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, CheckCircle, XCircle, AlertCircle, Loader2, Mail } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ArrowLeft, CheckCircle, XCircle, AlertCircle, Loader2, Mail, Send } from "lucide-react";
 import ModeratorRoute from "@/components/ModeratorRoute";
 import Layout from "@/components/Layout";
 import { useToast } from "@/hooks/use-toast";
@@ -13,11 +15,30 @@ interface KlaviyoTestResult {
   data?: any;
 }
 
+interface User {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+
 export default function KlaviyoTest() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<KlaviyoTestResult | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string>("");
+  const [sendingEmail, setSendingEmail] = useState(false);
+
+  // Fetch users for the dropdown
+  const { data: users, isLoading: usersLoading } = useQuery({
+    queryKey: ['/api/admin/users'],
+    queryFn: async () => {
+      const response = await fetch('/api/admin/users');
+      if (!response.ok) throw new Error('Failed to fetch users');
+      return response.json() as User[];
+    }
+  });
 
   const handleTestConnection = async () => {
     setTesting(true);
@@ -59,6 +80,66 @@ export default function KlaviyoTest() {
       });
     } finally {
       setTesting(false);
+    }
+  };
+
+  const handleSendTestEmail = async () => {
+    if (!selectedUserId) {
+      toast({
+        title: "No User Selected",
+        description: "Please select a user to send the test email to.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const selectedUser = users?.find(user => user.id.toString() === selectedUserId);
+    if (!selectedUser) {
+      toast({
+        title: "User Not Found",
+        description: "Selected user could not be found.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSendingEmail(true);
+
+    try {
+      const response = await fetch('/api/admin/klaviyo/send-test-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userEmail: selectedUser.email,
+          userName: selectedUser.firstName || selectedUser.lastName ? 
+            `${selectedUser.firstName} ${selectedUser.lastName}`.trim() : 'BumpaGo User'
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        toast({
+          title: "Email Sent Successfully",
+          description: `Test email sent to ${selectedUser.email}`,
+        });
+      } else {
+        toast({
+          title: "Email Send Failed",
+          description: result.message,
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Send Failed",
+        description: "Failed to send test email. Please check your connection and try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSendingEmail(false);
     }
   };
 
@@ -159,6 +240,76 @@ export default function KlaviyoTest() {
                         <p><span className="font-medium">Timezone:</span> {testResult.data.timezone}</p>
                       )}
                     </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Send Test Email Card */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Send className="h-5 w-5 text-purple-600" />
+                  <span>Send Test Email</span>
+                </CardTitle>
+                <CardDescription>
+                  Send a test email through Klaviyo to any BumpaGo user
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-900">Select User</label>
+                  <Select
+                    value={selectedUserId}
+                    onValueChange={setSelectedUserId}
+                    disabled={usersLoading || !users}
+                  >
+                    <SelectTrigger>
+                      <SelectValue 
+                        placeholder={usersLoading ? "Loading users..." : "Choose a user to send test email to"} 
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {users?.map((user) => (
+                        <SelectItem key={user.id} value={user.id.toString()}>
+                          {user.firstName || user.lastName ? 
+                            `${user.firstName} ${user.lastName}`.trim() : 'Unnamed User'} ({user.email})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <div>
+                    <p className="text-sm text-gray-600">
+                      This will send a simple test email to verify your Klaviyo integration is working.
+                    </p>
+                  </div>
+                  <Button 
+                    onClick={handleSendTestEmail}
+                    disabled={sendingEmail || !selectedUserId || !testResult?.success}
+                    className="bg-purple-600 hover:bg-purple-700"
+                  >
+                    {sendingEmail ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-4 w-4 mr-2" />
+                        Send Test Email
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                {!testResult?.success && (
+                  <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-md">
+                    <p className="text-sm text-yellow-800">
+                      Please test your connection first before sending emails.
+                    </p>
                   </div>
                 )}
               </CardContent>

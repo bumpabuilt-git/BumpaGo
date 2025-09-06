@@ -114,6 +114,146 @@ class KlaviyoService {
   getApiKey(): string | null {
     return this.apiKey;
   }
+
+  // Send a test email to a specific user
+  async sendTestEmail(userEmail: string, userName: string): Promise<KlaviyoTestResult> {
+    if (!this.apiKey) {
+      return {
+        success: false,
+        message: "Klaviyo API key is not configured.",
+      };
+    }
+
+    try {
+      // Create or update profile in Klaviyo
+      const profileResponse = await fetch('https://a.klaviyo.com/api/profiles/', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Revision': '2024-10-15'
+        },
+        body: JSON.stringify({
+          data: {
+            type: 'profile',
+            attributes: {
+              email: userEmail,
+              first_name: userName || 'BumpaGo User',
+              properties: {
+                source: 'BumpaGo Admin Test'
+              }
+            }
+          }
+        })
+      });
+
+      if (!profileResponse.ok) {
+        return {
+          success: false,
+          message: `Failed to create/update profile: ${profileResponse.status} ${profileResponse.statusText}`,
+        };
+      }
+
+      // Send email using Klaviyo's campaign API
+      const emailResponse = await fetch('https://a.klaviyo.com/api/campaigns/', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Revision': '2024-10-15'
+        },
+        body: JSON.stringify({
+          data: {
+            type: 'campaign',
+            attributes: {
+              name: `Test Email - ${new Date().toISOString()}`,
+              subject: 'Test Email from BumpaGo',
+              from_email: 'no-reply@bumpabuilt.com',
+              from_name: 'BumpaGo Team',
+              template_id: null,
+              content: {
+                html: `
+                  <html>
+                    <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                      <h2 style="color: #2563eb;">Hello ${userName || 'BumpaGo User'}!</h2>
+                      <p>This is a test email sent from your BumpaGo admin panel using Klaviyo.</p>
+                      <p>If you're receiving this, it means your Klaviyo integration is working correctly!</p>
+                      <div style="background-color: #f3f4f6; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                        <p><strong>Test Details:</strong></p>
+                        <ul>
+                          <li>Sent to: ${userEmail}</li>
+                          <li>Sent at: ${new Date().toLocaleString()}</li>
+                          <li>Method: Klaviyo API</li>
+                        </ul>
+                      </div>
+                      <p>Best regards,<br>The BumpaGo Team</p>
+                    </body>
+                  </html>
+                `,
+                text: `Hello ${userName || 'BumpaGo User'}!\n\nThis is a test email sent from your BumpaGo admin panel using Klaviyo.\n\nIf you're receiving this, it means your Klaviyo integration is working correctly!\n\nTest Details:\n- Sent to: ${userEmail}\n- Sent at: ${new Date().toLocaleString()}\n- Method: Klaviyo API\n\nBest regards,\nThe BumpaGo Team`
+              },
+              audiences: {
+                included: [
+                  {
+                    type: 'profile',
+                    id: null // Will be replaced with actual profile ID after creation
+                  }
+                ]
+              }
+            }
+          }
+        })
+      });
+
+      if (!emailResponse.ok) {
+        const errorData = await emailResponse.text();
+        return {
+          success: false,
+          message: `Failed to create email campaign: ${emailResponse.status} ${emailResponse.statusText} - ${errorData}`,
+        };
+      }
+
+      const campaignData = await emailResponse.json();
+      
+      // Send the campaign immediately
+      const sendResponse = await fetch(`https://a.klaviyo.com/api/campaigns/${campaignData.data.id}/send/`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Revision': '2024-10-15'
+        },
+        body: JSON.stringify({})
+      });
+
+      if (!sendResponse.ok) {
+        return {
+          success: false,
+          message: `Failed to send email campaign: ${sendResponse.status} ${sendResponse.statusText}`,
+        };
+      }
+
+      return {
+        success: true,
+        message: `Test email sent successfully to ${userEmail}`,
+        data: {
+          email: userEmail,
+          campaign_id: campaignData.data.id,
+          sent_at: new Date().toISOString()
+        }
+      };
+
+    } catch (error: any) {
+      console.error("Klaviyo send email error:", error);
+      return {
+        success: false,
+        message: `Failed to send email: ${error.message || 'Unknown error occurred'}`,
+      };
+    }
+  }
 }
 
 // Export singleton instance
