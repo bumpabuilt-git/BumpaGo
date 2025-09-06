@@ -31,12 +31,12 @@ export default function KlaviyoTest() {
   const [sendingEmail, setSendingEmail] = useState(false);
 
   // Fetch users for the dropdown
-  const { data: users, isLoading: usersLoading } = useQuery({
+  const { data: users, isLoading: usersLoading } = useQuery<User[]>({
     queryKey: ['/api/admin/users'],
     queryFn: async () => {
       const response = await fetch('/api/admin/users');
       if (!response.ok) throw new Error('Failed to fetch users');
-      return response.json() as User[];
+      return response.json();
     }
   });
 
