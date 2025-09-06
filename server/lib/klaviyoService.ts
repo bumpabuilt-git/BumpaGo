@@ -284,8 +284,8 @@ class KlaviyoService {
         throw new Error(`User not found for email: ${email}`);
       }
       
-      const allUserProfiles = await storage.getProfilesByUserId(user.id);
-      const allProfileIds = allUserProfiles.map(p => p.id);
+      const allUserProfiles = await storage.getProfilesByUser(user.id);
+      const allProfileIds = allUserProfiles.map((p: any) => p.id);
       
       // Get all collections across all user's profiles
       const allUserCollections = [];
@@ -296,12 +296,8 @@ class KlaviyoService {
       
       // Calculate totals
       const totalItemsCollected = allUserCollections.length;
-      const huntCollections = allUserCollections.filter(c => {
-        // We need to get the item for each collection to check its hunt
-        return c.itemId && storage.getItem(c.itemId).then(item => item?.huntId === hunt.id);
-      });
       
-      // For hunt-specific counts, we need to resolve the promises
+      // For hunt-specific counts, we need to resolve the promises properly
       const huntItemsCollected = [];
       for (const collection of allUserCollections) {
         if (collection.itemId) {
