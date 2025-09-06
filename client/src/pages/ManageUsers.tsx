@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Plus, User, Edit, Trash2, Search } from "lucide-react";
+import { ArrowLeft, Plus, User, Edit, Trash2, Search, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { generateRewardCode } from "@/lib/utils";
@@ -332,6 +332,39 @@ export default function ManageUsers() {
     );
   }) || [];
 
+  // CSV Export functionality
+  const exportUsersToCSV = () => {
+    if (!users || users.length === 0) {
+      toast({
+        title: "No Data",
+        description: "No users available to export",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Create CSV content with headers
+    const csvHeaders = "Email Address";
+    const csvRows = users.map((user: User) => user.email);
+    const csvContent = [csvHeaders, ...csvRows].join('\n');
+
+    // Create and download file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `users-emails-${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    toast({
+      title: "Export Complete",
+      description: `Exported ${users.length} user email addresses to CSV`,
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
@@ -359,10 +392,22 @@ export default function ManageUsers() {
               Back
             </Button>
             
-            <Button onClick={openAddDialog} className="flex items-center gap-2 bg-navy hover:bg-navy/90">
-              <Plus className="h-4 w-4" />
-              Add User
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                onClick={exportUsersToCSV}
+                className="flex items-center gap-2"
+                disabled={!users || users.length === 0}
+              >
+                <Download className="h-4 w-4" />
+                Export CSV
+              </Button>
+              
+              <Button onClick={openAddDialog} className="flex items-center gap-2 bg-navy hover:bg-navy/90">
+                <Plus className="h-4 w-4" />
+                Add User
+              </Button>
+            </div>
           </div>
 
           {/* Search Bar */}
