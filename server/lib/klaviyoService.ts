@@ -160,7 +160,14 @@ class KlaviyoService {
           type: 'profile',
           attributes: {
             email: email,
-            external_id: externalId
+            external_id: externalId,
+            subscriptions: {
+              email: {
+                marketing: {
+                  consent: 'SUBSCRIBED'
+                }
+              }
+            }
           }
         }
       };
