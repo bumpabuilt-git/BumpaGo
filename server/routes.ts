@@ -2533,6 +2533,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Klaviyo Integration endpoints
+  app.post('/api/admin/klaviyo/test', requireAdmin, async (req, res) => {
+    try {
+      const { klaviyoService } = await import('./lib/klaviyoService');
+      const result = await klaviyoService.testConnection();
+      
+      if (result.success) {
+        res.json(result);
+      } else {
+        res.status(400).json(result);
+      }
+    } catch (error) {
+      console.error('Klaviyo test endpoint error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Internal server error occurred while testing Klaviyo connection'
+      });
+    }
+  });
+
   // Unified template test endpoint
   app.post('/api/admin/email/send-template-test', requireAdmin, async (req, res) => {
     try {

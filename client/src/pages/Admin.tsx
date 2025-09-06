@@ -210,6 +210,19 @@ export default function Admin() {
               </CardHeader>
             </Card>
           )}
+
+          {/* Klaviyo Integration Card - Admin Only */}
+          {isAdmin && (
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-shadow" 
+              onClick={() => setLocation('/admin/klaviyo')}
+            >
+              <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
+                <Mail className="h-6 w-6 text-purple-600 mr-3" />
+                <CardTitle className="text-lg">Klaviyo Integration</CardTitle>
+              </CardHeader>
+            </Card>
+          )}
         </div>
         </div>
       </Layout>
