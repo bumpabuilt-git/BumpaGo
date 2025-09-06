@@ -125,34 +125,65 @@ class KlaviyoService {
     }
 
     try {
-      // Create or update profile in Klaviyo
-      const profileResponse = await fetch('https://a.klaviyo.com/api/profiles/', {
-        method: 'POST',
+      let profileId: string;
+
+      // First, check if a profile already exists for this email
+      const searchResponse = await fetch(`https://a.klaviyo.com/api/profiles/?filter=equals(email,"${userEmail}")`, {
+        method: 'GET',
         headers: {
           'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
           'Accept': 'application/json',
-          'Content-Type': 'application/json',
           'Revision': '2024-10-15'
-        },
-        body: JSON.stringify({
-          data: {
-            type: 'profile',
-            attributes: {
-              email: userEmail,
-              first_name: userName || 'BumpaGo User',
-              properties: {
-                source: 'BumpaGo Admin Test'
-              }
-            }
-          }
-        })
+        }
       });
 
-      if (!profileResponse.ok) {
+      if (!searchResponse.ok) {
         return {
           success: false,
-          message: `Failed to create/update profile: ${profileResponse.status} ${profileResponse.statusText}`,
+          message: `Failed to search for existing profile: ${searchResponse.status} ${searchResponse.statusText}`,
         };
+      }
+
+      const searchData = await searchResponse.json();
+
+      if (searchData.data && searchData.data.length > 0) {
+        // Profile already exists, use it
+        profileId = searchData.data[0].id;
+        console.log(`Found existing Klaviyo profile for ${userEmail}: ${profileId}`);
+      } else {
+        // Profile doesn't exist, create a new one
+        console.log(`Creating new Klaviyo profile for ${userEmail}`);
+        const profileResponse = await fetch('https://a.klaviyo.com/api/profiles/', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'Revision': '2024-10-15'
+          },
+          body: JSON.stringify({
+            data: {
+              type: 'profile',
+              attributes: {
+                email: userEmail,
+                first_name: userName || 'BumpaGo User',
+                properties: {
+                  source: 'BumpaGo Admin Test'
+                }
+              }
+            }
+          })
+        });
+
+        if (!profileResponse.ok) {
+          return {
+            success: false,
+            message: `Failed to create profile: ${profileResponse.status} ${profileResponse.statusText}`,
+          };
+        }
+
+        const profileData = await profileResponse.json();
+        profileId = profileData.data.id;
       }
 
       // Send email using Klaviyo's campaign API
@@ -198,7 +229,7 @@ class KlaviyoService {
                 included: [
                   {
                     type: 'profile',
-                    id: null // Will be replaced with actual profile ID after creation
+                    id: profileId
                   }
                 ]
               }
