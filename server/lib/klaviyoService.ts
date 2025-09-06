@@ -143,6 +143,63 @@ class KlaviyoService {
     }
   }
 
+  // Create a profile in Klaviyo
+  async createProfile(email: string, externalId: string): Promise<{success: boolean, profileId?: string, error?: string}> {
+    if (!this.apiKey) {
+      return {
+        success: false,
+        error: 'Klaviyo API key not configured'
+      };
+    }
+
+    try {
+      console.log('Creating Klaviyo profile for:', email, 'with external_id:', externalId);
+      
+      const profilePayload = {
+        data: {
+          type: 'profile',
+          attributes: {
+            email: email,
+            external_id: externalId
+          }
+        }
+      };
+
+      const response = await fetch('https://a.klaviyo.com/api/profiles/', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'revision': '2024-10-15'
+        },
+        body: JSON.stringify(profilePayload)
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        console.log('Klaviyo profile created successfully:', result.data?.id);
+        return {
+          success: true,
+          profileId: result.data?.id
+        };
+      } else {
+        const errorText = await response.text();
+        console.error('Failed to create Klaviyo profile:', response.status, errorText);
+        return {
+          success: false,
+          error: `API Error: ${response.status} - ${errorText}`
+        };
+      }
+    } catch (error) {
+      console.error('Error creating Klaviyo profile:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      };
+    }
+  }
+
   // Send a test email to a specific user
   async sendTestEmail(userEmail: string, userName: string): Promise<KlaviyoTestResult> {
     if (!this.apiKey) {
