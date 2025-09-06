@@ -651,6 +651,210 @@ The event will trigger your email automation flow in Klaviyo. Set up a flow trig
       };
     }
   }
+
+  // Send collection completion event to Klaviyo
+  async sendCollectionCompletionEvent(
+    userEmail: string, 
+    collectionName: string, 
+    grandPrizeValue?: string, 
+    collectionEndDate?: string
+  ): Promise<KlaviyoTestResult> {
+    if (!this.apiKey) {
+      return {
+        success: false,
+        message: "Klaviyo API key is not configured.",
+      };
+    }
+
+    try {
+      let profileId: string;
+
+      // Use Klaviyo's profile upsert (create or update) which handles existing profiles gracefully
+      console.log(`Creating/updating Klaviyo profile for collection completion: ${userEmail}`);
+      const profileResponse = await fetch('https://a.klaviyo.com/api/profiles/', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Revision': '2024-10-15'
+        },
+        body: JSON.stringify({
+          data: {
+            type: 'profile',
+            attributes: {
+              email: userEmail,
+              properties: {
+                source: 'BumpaGo Collection Completion'
+              }
+            }
+          }
+        })
+      });
+
+      if (!profileResponse.ok) {
+        if (profileResponse.status === 409) {
+          // Profile already exists - this is expected, now search for it
+          console.log(`Profile exists for ${userEmail}, searching for profile ID`);
+          const filterParam = encodeURIComponent(`equals(email,"${userEmail}")`);
+          const searchResponse = await fetch(`https://a.klaviyo.com/api/profiles/?filter=${filterParam}`, {
+            method: 'GET',
+            headers: {
+              'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+              'Accept': 'application/json',
+              'Revision': '2024-10-15'
+            }
+          });
+
+          if (!searchResponse.ok) {
+            const errorText = await searchResponse.text();
+            console.error(`Search profile failed: ${searchResponse.status} ${searchResponse.statusText} - ${errorText}`);
+            return {
+              success: false,
+              message: `Profile exists but couldn't retrieve it: ${searchResponse.status} ${searchResponse.statusText}`,
+            };
+          }
+
+          const searchData = await searchResponse.json();
+          if (searchData.data && searchData.data.length > 0) {
+            profileId = searchData.data[0].id;
+            console.log(`Found existing Klaviyo profile for ${userEmail}: ${profileId}`);
+          } else {
+            return {
+              success: false,
+              message: `Profile exists but couldn't find it in search results`,
+            };
+          }
+        } else {
+          const errorText = await profileResponse.text();
+          console.error(`Create profile failed: ${profileResponse.status} ${profileResponse.statusText} - ${errorText}`);
+          return {
+            success: false,
+            message: `Failed to create/update profile: ${profileResponse.status} ${profileResponse.statusText}`,
+          };
+        }
+      } else {
+        // New profile created successfully
+        const profileData = await profileResponse.json();
+        profileId = profileData.data.id;
+        console.log(`Created new Klaviyo profile for ${userEmail}: ${profileId}`);
+      }
+
+      // Create event properties
+      const eventProperties: any = {
+        source: 'bumpago',
+        bumpago_collection_name: collectionName,
+      };
+
+      if (grandPrizeValue) {
+        eventProperties.bumpago_grand_prize = grandPrizeValue;
+      }
+
+      if (collectionEndDate) {
+        eventProperties.bumpago_collection_end = collectionEndDate;
+      }
+
+      // Create Klaviyo event for collection completion
+      console.log('Creating bumpago_collection_complete event in Klaviyo...');
+      
+      const eventPayload = {
+        data: {
+          type: 'event',
+          attributes: {
+            metric: {
+              data: {
+                type: 'metric',
+                attributes: {
+                  name: 'bumpago_collection_complete'
+                }
+              }
+            },
+            profile: {
+              data: {
+                type: 'profile',
+                attributes: {
+                  email: userEmail
+                }
+              }
+            },
+            properties: eventProperties
+          }
+        }
+      };
+
+      const eventResponse = await fetch('https://a.klaviyo.com/api/events', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+          'Accept': 'application/vnd.api+json',
+          'Content-Type': 'application/vnd.api+json',
+          'Revision': '2025-07-15'
+        },
+        body: JSON.stringify(eventPayload)
+      });
+
+      if (!eventResponse.ok) {
+        const errorData = await eventResponse.text();
+        console.error(`Klaviyo event creation failed: ${eventResponse.status} ${eventResponse.statusText} - ${errorData}`);
+        
+        return {
+          success: false,
+          message: `❌ Failed to create bumpago_collection_complete event for ${userEmail}. Error: ${eventResponse.status} ${eventResponse.statusText}`,
+          data: {
+            error: errorData,
+            email: userEmail,
+            profile_id: profileId,
+            tested_at: new Date().toISOString()
+          }
+        };
+      }
+
+      // Handle successful event creation (202 status returns empty body)
+      let eventData: any = null;
+      const responseText = await eventResponse.text();
+      
+      if (responseText && responseText.trim()) {
+        try {
+          eventData = JSON.parse(responseText);
+        } catch {
+          eventData = { message: responseText };
+        }
+      }
+      
+      console.log(`Klaviyo bumpago_collection_complete event created successfully for ${userEmail}`);
+
+      return {
+        success: true,
+        message: `🎉 bumpago_collection_complete event created successfully for ${userEmail}!
+
+✅ Event sent to Klaviyo Events API
+✅ Profile: ${profileId}
+✅ Collection: ${collectionName}
+${grandPrizeValue ? `✅ Grand Prize: ${grandPrizeValue}` : ''}
+${collectionEndDate ? `✅ Collection End Date: ${collectionEndDate}` : ''}
+
+The event will trigger your collection completion email automation flow in Klaviyo.`,
+        data: {
+          email: userEmail,
+          profile_id: profileId,
+          event_id: eventData?.data?.id || 'created',
+          metric_name: 'bumpago_collection_complete',
+          delivery_method: 'Klaviyo Events API',
+          collection_name: collectionName,
+          grand_prize: grandPrizeValue,
+          collection_end_date: collectionEndDate,
+          created_at: new Date().toISOString()
+        }
+      };
+
+    } catch (error: any) {
+      console.error("Klaviyo collection completion event error:", error);
+      return {
+        success: false,
+        message: `Failed to send collection completion event: ${error.message || 'Unknown error occurred'}`,
+      };
+    }
+  }
 }
 
 // Export singleton instance

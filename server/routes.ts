@@ -2103,19 +2103,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Use the specific hunt that was completed, not just any active hunt
             const huntName = targetHunt?.name || "Scavenger Hunt";
             
-            console.log("=== COLLECTION COMPLETION EMAIL ===");
+            console.log("=== COLLECTION COMPLETION KLAVIYO EVENT ===");
             console.log("Profile:", profile.firstName, profile.lastName);
             console.log("User email:", user.email);
             console.log("Hunt name:", huntName);
+            console.log("Hunt has grand prize:", targetHunt.hasGrandPrize);
+            console.log("Hunt end date:", targetHunt.endDate);
             
-            // Send collection completion email with correct email address
-            const { sendCollectionCompletionEmailWithUserEmail } = await import('./lib/emailService');
-            await sendCollectionCompletionEmailWithUserEmail(user.email, profile.firstName, huntName);
+            // Send collection completion event to Klaviyo
+            const { klaviyoService } = await import('./lib/klaviyoService');
+            
+            // Prepare event properties
+            const grandPrizeValue = targetHunt.hasGrandPrize ? targetHunt.grandPrizeDescription || "Grand Prize Available" : undefined;
+            const collectionEndDate = targetHunt.endDate ? new Date(targetHunt.endDate).toISOString() : undefined;
+            
+            await klaviyoService.sendCollectionCompletionEvent(
+              user.email,
+              huntName,
+              grandPrizeValue,
+              collectionEndDate
+            );
+            
+            console.log("Klaviyo collection completion event sent successfully");
           } else {
             console.error("No user or email found for profile:", profileId);
           }
-        } catch (emailError) {
-          console.error("Failed to send collection completion email:", emailError);
+        } catch (eventError) {
+          console.error("Failed to send collection completion event:", eventError);
           // Continue anyway - we have the raffle entry record
         }
       }
