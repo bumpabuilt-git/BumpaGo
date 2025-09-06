@@ -120,6 +120,69 @@ class KlaviyoService {
     return this.apiKey;
   }
 
+  // Helper function to sanitize property names (lowercase, remove special characters)
+  private sanitizePropertyName(name: string): string {
+    return name
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_|_$/g, '');
+  }
+
+  // Update profile properties in Klaviyo
+  async updateProfileProperties(email: string, properties: Record<string, any>): Promise<{success: boolean, error?: string}> {
+    if (!this.apiKey) {
+      return {
+        success: false,
+        error: 'Klaviyo API key not configured'
+      };
+    }
+
+    try {
+      console.log('Updating Klaviyo profile properties for:', email, 'Properties:', properties);
+      
+      const profilePayload = {
+        data: {
+          type: 'profile',
+          attributes: {
+            email: email,
+            properties: properties
+          }
+        }
+      };
+
+      const response = await fetch('https://a.klaviyo.com/api/profiles/', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'revision': '2024-10-15'
+        },
+        body: JSON.stringify(profilePayload)
+      });
+
+      if (response.ok || response.status === 409) {
+        // 409 means profile exists and was updated
+        console.log('Klaviyo profile properties updated successfully for:', email);
+        return { success: true };
+      } else {
+        const errorText = await response.text();
+        console.error('Failed to update Klaviyo profile properties:', response.status, errorText);
+        return {
+          success: false,
+          error: `API Error: ${response.status} - ${errorText}`
+        };
+      }
+    } catch (error) {
+      console.error('Error updating Klaviyo profile properties:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      };
+    }
+  }
+
   // Helper method to get platform statistics using the same logic as the partners page
   private async getPlatformStats(): Promise<PlatformStats> {
     try {
