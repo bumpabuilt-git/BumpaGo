@@ -140,6 +140,14 @@ class KlaviyoService {
 
     try {
       console.log('Updating Klaviyo profile properties for:', email, 'Properties:', properties);
+      console.log('About to send PATCH payload:', JSON.stringify({
+        data: {
+          type: 'profile',
+          attributes: {
+            properties: properties
+          }
+        }
+      }, null, 2));
       
       // Step 1: Find the profile by email to get the profile ID
       const searchResponse = await fetch(`https://a.klaviyo.com/api/profiles/?filter=equals(email,"${email}")`, {
@@ -196,7 +204,16 @@ class KlaviyoService {
       });
 
       if (updateResponse.ok) {
+        const updateResult = await updateResponse.json();
         console.log('Klaviyo profile properties updated successfully for:', email);
+        console.log('Update response:', JSON.stringify(updateResult, null, 2));
+        
+        // Log the properties that were actually set
+        const updatedProperties = updateResult.data?.attributes?.properties;
+        if (updatedProperties) {
+          console.log('Properties now set in Klaviyo:', updatedProperties);
+        }
+        
         return { success: true };
       } else {
         const errorText = await updateResponse.text();
@@ -330,23 +347,40 @@ class KlaviyoService {
       const uniqueItemIds = new Set();
       const huntUniqueItemIds = new Set();
       
+      console.log('=== DEBUGGING UNIQUE ITEM CALCULATION ===');
+      console.log('Total collections found:', allUserCollections.length);
+      
       for (const collection of allUserCollections) {
         if (collection.itemId) {
           const item = await storage.getItem(collection.itemId);
           if (item) {
+            console.log(`Processing collection - Item ID: ${collection.itemId}, Name: ${item.name}, Hunt: ${item.huntId}`);
+            
             // Add to total unique items
             uniqueItemIds.add(collection.itemId);
+            console.log(`Added to total unique items. Current total: ${uniqueItemIds.size}`);
             
             // Add to hunt-specific unique items if it belongs to this hunt
             if (item.huntId === hunt.id) {
               huntUniqueItemIds.add(collection.itemId);
+              console.log(`Added to hunt-specific unique items. Current hunt total: ${huntUniqueItemIds.size}`);
             }
+          } else {
+            console.log(`Item not found for collection itemId: ${collection.itemId}`);
           }
+        } else {
+          console.log('Collection has no itemId:', collection);
         }
       }
       
       const totalItemsCollected = uniqueItemIds.size;
       const huntItemsCollectedCount = huntUniqueItemIds.size;
+      
+      console.log('=== FINAL CALCULATION RESULTS ===');
+      console.log('Unique item IDs:', Array.from(uniqueItemIds));
+      console.log('Hunt-specific unique item IDs:', Array.from(huntUniqueItemIds));
+      console.log('Total unique items collected:', totalItemsCollected);
+      console.log('Hunt-specific unique items collected:', huntItemsCollectedCount);
       
       // Sanitize names for properties
       const sanitizedHuntName = this.sanitizePropertyName(hunt.name);
