@@ -2860,7 +2860,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.createUser(userData);
       console.log("User created successfully:", user);
       
-      // Send Klaviyo welcome event to new admin-created users
+      // Step 1: Create Klaviyo profile with external_id (user's Firestore document ID)
+      try {
+        const klaviyoService = new KlaviyoService();
+        const profileResult = await klaviyoService.createProfile(user.email, user.firestoreDocId || user.id.toString());
+        if (profileResult.success) {
+          console.log('Klaviyo profile created successfully for admin-created user:', user.email, 'Profile ID:', profileResult.profileId);
+        } else {
+          console.error('Failed to create Klaviyo profile for admin-created user:', user.email, 'Error:', profileResult.error);
+        }
+      } catch (klaviyoProfileError) {
+        console.error('Error creating Klaviyo profile for admin-created user:', klaviyoProfileError);
+        // Continue with user creation flow even if Klaviyo profile creation fails
+      }
+      
+      // Step 2: Sync admin-created user to Shopify
+      try {
+        const shopifyService = getShopifyService();
+        const shopifyResult = await shopifyService.syncUserToShopify({
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          zipcode: user.zipcode
+        });
+        
+        if (shopifyResult.success) {
+          if (shopifyResult.existed) {
+            console.log('Admin-created user already existed in Shopify:', user.email);
+          } else {
+            console.log('Successfully synced admin-created user to Shopify:', user.email);
+          }
+        } else {
+          console.error('Failed to sync admin-created user to Shopify:', user.email);
+        }
+      } catch (shopifyError: any) {
+        console.error('Error syncing admin-created user to Shopify:', shopifyError.message);
+        // Don't fail user creation if Shopify sync fails
+      }
+      
+      // Step 3: Send Klaviyo welcome event to new admin-created users (final step)
       try {
         const klaviyoService = new KlaviyoService();
         const result = await klaviyoService.sendTestEmail(user.email, user.firstName || 'Friend');
