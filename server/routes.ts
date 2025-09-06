@@ -745,21 +745,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail user creation if referral processing fails
       }
       
-      // Send Klaviyo welcome event to new users
+      // Step 1: Create Klaviyo profile with external_id (user's Firestore document ID)
       try {
         const klaviyoService = new KlaviyoService();
-        const result = await klaviyoService.sendTestEmail(user.email, user.firstName || 'Friend');
-        if (result.success) {
-          console.log('Klaviyo welcome event sent successfully to:', user.email, 'Stats:', result.customProperties);
+        const profileResult = await klaviyoService.createProfile(user.email, user.firestoreDocId || user.id.toString());
+        if (profileResult.success) {
+          console.log('Klaviyo profile created successfully for:', user.email, 'Profile ID:', profileResult.profileId);
         } else {
-          console.error('Failed to send Klaviyo welcome event to:', user.email);
+          console.error('Failed to create Klaviyo profile for:', user.email, 'Error:', profileResult.error);
         }
-      } catch (klaviyoError) {
-        console.error('Error sending Klaviyo welcome event:', klaviyoError);
-        // Don't fail user creation if Klaviyo fails
+      } catch (klaviyoProfileError) {
+        console.error('Error creating Klaviyo profile:', klaviyoProfileError);
+        // Continue with user creation flow even if Klaviyo profile creation fails
       }
       
-      // Sync new user to Shopify automatically
+      // Step 2: Sync new user to Shopify
       try {
         const shopifyService = getShopifyService();
         const shopifyResult = await shopifyService.syncUserToShopify({
@@ -780,6 +780,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } catch (shopifyError: any) {
         console.error('Error syncing new user to Shopify:', shopifyError.message);
         // Don't fail user creation if Shopify sync fails
+      }
+      
+      // Step 3: Send Klaviyo welcome event (final step)
+      try {
+        const klaviyoService = new KlaviyoService();
+        const result = await klaviyoService.sendTestEmail(user.email, user.firstName || 'Friend');
+        if (result.success) {
+          console.log('Klaviyo welcome event sent successfully to:', user.email, 'Stats:', result.customProperties);
+        } else {
+          console.error('Failed to send Klaviyo welcome event to:', user.email);
+        }
+      } catch (klaviyoError) {
+        console.error('Error sending Klaviyo welcome event:', klaviyoError);
+        // Don't fail user creation if Klaviyo fails
       }
       
       // Email validation is disabled for new user registrations
