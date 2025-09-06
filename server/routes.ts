@@ -549,13 +549,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Helper function to calculate unique items collected for a user
+  async function calculateUniqueItemsForUser(userId: number): Promise<number> {
+    try {
+      // Get all profiles for this user
+      const allUserProfiles = await storage.getProfilesByUser(userId);
+      const allProfileIds = allUserProfiles.map((p: any) => p.id);
+      
+      // Get all collections across all user's profiles
+      const allUserCollections = [];
+      for (const pid of allProfileIds) {
+        const collections = await storage.getCollectionsByProfile(pid);
+        allUserCollections.push(...collections);
+      }
+      
+      // Calculate unique items collected (not total collections)
+      const uniqueItemIds = new Set();
+      
+      for (const collection of allUserCollections) {
+        if (collection.itemId) {
+          const item = await storage.getItem(collection.itemId);
+          if (item) {
+            // Add to total unique items
+            uniqueItemIds.add(collection.itemId);
+          }
+        }
+      }
+      
+      return uniqueItemIds.size;
+    } catch (error) {
+      console.error(`Error calculating unique items for user ${userId}:`, error);
+      return 0;
+    }
+  }
+
   // User management endpoints
   app.get("/api/admin/users", requireAdmin, async (req, res) => {
     try {
       console.log("Users API called - fetching users...");
       const users = await storage.getAllUsers();
       console.log("Users retrieved:", users.length, "users");
-      res.json(users);
+      
+      // Calculate unique items for each user
+      const usersWithItemCounts = await Promise.all(
+        users.map(async (user: any) => {
+          const uniqueItemsCount = await calculateUniqueItemsForUser(user.id);
+          return {
+            ...user,
+            uniqueItemsCollected: uniqueItemsCount
+          };
+        })
+      );
+      
+      console.log("Users with item counts calculated");
+      res.json(usersWithItemCounts);
     } catch (error) {
       console.error("Get users error:", error);
       res.status(500).json({ message: "Failed to fetch users" });

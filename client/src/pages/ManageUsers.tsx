@@ -27,6 +27,7 @@ interface User {
   roles: string[];
   status: string;
   createdAt: Date;
+  uniqueItemsCollected: number;
 }
 
 interface UserFormData {
@@ -344,8 +345,8 @@ export default function ManageUsers() {
     }
 
     // Create CSV content with headers
-    const csvHeaders = "Email Address";
-    const csvRows = users.map((user: User) => user.email);
+    const csvHeaders = "Email Address,Unique Items Collected";
+    const csvRows = users.map((user: User) => `"${user.email}",${user.uniqueItemsCollected || 0}`);
     const csvContent = [csvHeaders, ...csvRows].join('\n');
 
     // Create and download file
@@ -353,7 +354,7 @@ export default function ManageUsers() {
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
-    link.setAttribute('download', `users-emails-${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `users-data-${new Date().toISOString().split('T')[0]}.csv`);
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
@@ -361,7 +362,7 @@ export default function ManageUsers() {
 
     toast({
       title: "Export Complete",
-      description: `Exported ${users.length} user email addresses to CSV`,
+      description: `Exported ${users.length} users with unique items data to CSV`,
     });
   };
 
