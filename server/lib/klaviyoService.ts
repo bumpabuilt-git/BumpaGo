@@ -146,7 +146,7 @@ class KlaviyoService {
           type: 'profile',
           attributes: {
             email: email,
-            properties: properties
+            ...properties
           }
         }
       };
