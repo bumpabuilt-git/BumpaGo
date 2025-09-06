@@ -1820,24 +1820,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const profile = await storage.getProfile(profileId);
         if (profile) {
           const user = await storage.getUser(profile.userId);
-          if (user?.email && collectedItem && hunt) {
-            console.log("Updating Klaviyo collection properties for user:", user.email);
-            
-            const { klaviyoService } = await import("./lib/klaviyoService.js");
-            const result = await klaviyoService.updateCollectionProperties(
-              user.email,
-              collectedItem,
-              hunt,
-              profileId
-            );
-            
-            if (result.success) {
-              console.log("Klaviyo collection properties updated successfully");
+          if (user?.email && collectedItem && collectedItem.huntId) {
+            // Get the hunt for this item
+            const huntForKlaviyo = await storage.getHuntById(collectedItem.huntId);
+            if (huntForKlaviyo) {
+              console.log("Updating Klaviyo collection properties for user:", user.email);
+              
+              const { klaviyoService } = await import("./lib/klaviyoService.js");
+              const result = await klaviyoService.updateCollectionProperties(
+                user.email,
+                collectedItem,
+                huntForKlaviyo,
+                profileId
+              );
+              
+              if (result.success) {
+                console.log("Klaviyo collection properties updated successfully");
+              } else {
+                console.error("Failed to update Klaviyo collection properties:", result.error);
+              }
             } else {
-              console.error("Failed to update Klaviyo collection properties:", result.error);
+              console.log("Hunt not found for Klaviyo update - huntId:", collectedItem.huntId);
             }
           } else {
-            console.log("Missing required data for Klaviyo update - user email:", user?.email, "item:", !!collectedItem, "hunt:", !!hunt);
+            console.log("Missing required data for Klaviyo update - user email:", user?.email, "item:", !!collectedItem, "huntId:", collectedItem?.huntId);
           }
         }
       } catch (klaviyoError) {
