@@ -270,7 +270,7 @@ export default function KlaviyoTest() {
                       />
                     </SelectTrigger>
                     <SelectContent>
-                      {users?.map((user) => (
+                      {users?.filter(user => user.id !== null && user.id !== undefined).map((user) => (
                         <SelectItem key={user.id} value={user.id.toString()}>
                           {user.firstName || user.lastName ? 
                             `${user.firstName} ${user.lastName}`.trim() : 'Unnamed User'} ({user.email})
