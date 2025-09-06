@@ -141,37 +141,69 @@ class KlaviyoService {
     try {
       console.log('Updating Klaviyo profile properties for:', email, 'Properties:', properties);
       
-      const profilePayload = {
+      // Step 1: Find the profile by email to get the profile ID
+      const searchResponse = await fetch(`https://a.klaviyo.com/api/profiles/?filter=equals(email,"${email}")`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+          'Accept': 'application/json',
+          'revision': '2024-10-15'
+        }
+      });
+
+      if (!searchResponse.ok) {
+        const errorText = await searchResponse.text();
+        console.error('Failed to search for profile:', searchResponse.status, errorText);
+        return {
+          success: false,
+          error: `Profile search failed: ${searchResponse.status} - ${errorText}`
+        };
+      }
+
+      const searchResult = await searchResponse.json();
+      
+      if (!searchResult.data || searchResult.data.length === 0) {
+        console.error('Profile not found for email:', email);
+        return {
+          success: false,
+          error: 'Profile not found for email'
+        };
+      }
+
+      const profileId = searchResult.data[0].id;
+      console.log('Found profile ID:', profileId);
+
+      // Step 2: Update the profile with custom properties using PATCH
+      const updatePayload = {
         data: {
           type: 'profile',
+          id: profileId,
           attributes: {
-            email: email,
             properties: properties
           }
         }
       };
 
-      const response = await fetch('https://a.klaviyo.com/api/profiles/', {
-        method: 'POST',
+      const updateResponse = await fetch(`https://a.klaviyo.com/api/profiles/${profileId}/`, {
+        method: 'PATCH',
         headers: {
           'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
           'Accept': 'application/json',
           'Content-Type': 'application/json',
           'revision': '2024-10-15'
         },
-        body: JSON.stringify(profilePayload)
+        body: JSON.stringify(updatePayload)
       });
 
-      if (response.ok || response.status === 409) {
-        // 409 means profile exists and was updated
+      if (updateResponse.ok) {
         console.log('Klaviyo profile properties updated successfully for:', email);
         return { success: true };
       } else {
-        const errorText = await response.text();
-        console.error('Failed to update Klaviyo profile properties:', response.status, errorText);
+        const errorText = await updateResponse.text();
+        console.error('Failed to update Klaviyo profile properties:', updateResponse.status, errorText);
         return {
           success: false,
-          error: `API Error: ${response.status} - ${errorText}`
+          error: `Update failed: ${updateResponse.status} - ${errorText}`
         };
       }
     } catch (error) {
