@@ -745,17 +745,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail user creation if referral processing fails
       }
       
-      // Send welcome email to new users
+      // Send Klaviyo welcome event to new users
       try {
-        const welcomeEmailSent = await sendWelcomeEmail(user.email, user.firstName);
-        if (welcomeEmailSent) {
-          console.log('Welcome email sent successfully to:', user.email);
+        const klaviyoService = new KlaviyoService();
+        const result = await klaviyoService.sendTestEmail(user.email, user.firstName || 'Friend');
+        if (result.success) {
+          console.log('Klaviyo welcome event sent successfully to:', user.email, 'Stats:', result.customProperties);
         } else {
-          console.error('Failed to send welcome email to:', user.email);
+          console.error('Failed to send Klaviyo welcome event to:', user.email);
         }
-      } catch (emailError) {
-        console.error('Error sending welcome email:', emailError);
-        // Don't fail user creation if email fails
+      } catch (klaviyoError) {
+        console.error('Error sending Klaviyo welcome event:', klaviyoError);
+        // Don't fail user creation if Klaviyo fails
       }
       
       // Sync new user to Shopify automatically
@@ -1586,17 +1587,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail guest creation if Shopify sync fails
       }
 
-      // Send welcome email to new guest users
+      // Send Klaviyo welcome event to new guest users
       try {
-        const welcomeEmailSent = await sendWelcomeEmail(user.email, collectorFirstName);
-        if (welcomeEmailSent) {
-          console.log('Welcome email sent successfully to guest user:', user.email);
+        const klaviyoService = new KlaviyoService();
+        const result = await klaviyoService.sendTestEmail(user.email, collectorFirstName || 'Friend');
+        if (result.success) {
+          console.log('Klaviyo welcome event sent successfully to guest user:', user.email, 'Stats:', result.customProperties);
         } else {
-          console.error('Failed to send welcome email to guest user:', user.email);
+          console.error('Failed to send Klaviyo welcome event to guest user:', user.email);
         }
-      } catch (emailError) {
-        console.error('Error sending welcome email to guest user:', emailError);
-        // Don't fail guest creation if email fails
+      } catch (klaviyoError) {
+        console.error('Error sending Klaviyo welcome event to guest user:', klaviyoError);
+        // Don't fail guest creation if Klaviyo fails
       }
 
       res.json({ 
@@ -2830,17 +2832,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.createUser(userData);
       console.log("User created successfully:", user);
       
-      // Send welcome email to new admin-created users
+      // Send Klaviyo welcome event to new admin-created users
       try {
-        const welcomeEmailSent = await sendWelcomeEmail(user.email, user.firstName);
-        if (welcomeEmailSent) {
-          console.log('Welcome email sent successfully to admin-created user:', user.email);
+        const klaviyoService = new KlaviyoService();
+        const result = await klaviyoService.sendTestEmail(user.email, user.firstName || 'Friend');
+        if (result.success) {
+          console.log('Klaviyo welcome event sent successfully to admin-created user:', user.email, 'Stats:', result.customProperties);
         } else {
-          console.error('Failed to send welcome email to admin-created user:', user.email);
+          console.error('Failed to send Klaviyo welcome event to admin-created user:', user.email);
         }
-      } catch (emailError) {
-        console.error('Error sending welcome email to admin-created user:', emailError);
-        // Don't fail user creation if email fails
+      } catch (klaviyoError) {
+        console.error('Error sending Klaviyo welcome event to admin-created user:', klaviyoError);
+        // Don't fail user creation if Klaviyo fails
       }
       
       res.json(user);
