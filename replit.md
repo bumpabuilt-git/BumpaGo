@@ -20,7 +20,7 @@ Preferred communication style: Simple, everyday language.
 - **Runtime**: Node.js with Express.js
 - **Database**: Firebase Firestore (primary), Drizzle ORM for PostgreSQL (secondary, not active)
 - **Storage**: Firebase Storage
-- **Email Service**: SMTP with Nodemailer (Microsoft 365 configured)
+- **Email Service**: Klaviyo Events API for automated campaigns, SMTP with Nodemailer (Microsoft 365 configured) for legacy functions
 - **Real-time Features**: WebSocket connections
 - **Schema Validation**: Zod
 
@@ -31,7 +31,7 @@ Preferred communication style: Simple, everyday language.
 - **Administrative Features**: CMS with image uploads, email template editor, dashboards for managing users, locations, hunts, and items; moderation tools, email campaign scheduling, data cleanup.
 - **Data Flow**: Streamlined processes for collection (QR scan, validation, profile selection, recording), email delivery (template-based, batch processing, job scheduling), and content management (Firebase Storage, caching, real-time updates).
 - **UI/UX**: Consistent design with TailwindCSS and custom branding, optimized for mobile (e.g., square aspect ratio for QR scanner), clear visual hierarchy in dashboards and user interfaces.
-- **Email System**: Universal token-based unsubscribe system, secure email update process.
+- **Email System**: Klaviyo-driven event-based automation with collection completion events ("bumpago_collection_complete" metric), universal token-based unsubscribe system, secure email update process.
 - **Shopify Integration**: Syncs users as customers, fetches blog posts and product data, customer tagging system for organization and targeting.
 - **Scheduled Item Release**: Precise item scheduling with mystery mode and location visibility controls.
 - **Raffle & Grand Prize System**: Comprehensive management of raffle entries, grand prize selection with eligibility checks and animated UI.
@@ -45,8 +45,9 @@ Preferred communication style: Simple, everyday language.
 - **Admin SDK**: For server-side operations.
 
 ### Email Infrastructure
-- **SMTP Provider**: Configurable, typically Microsoft 365.
-- **Nodemailer**: For email delivery.
+- **Klaviyo Events API**: Primary system for automated email campaigns and user engagement tracking.
+- **SMTP Provider**: Configurable, typically Microsoft 365 (legacy).
+- **Nodemailer**: For email delivery (legacy).
 - **HTML Email Generation**: Template-based system.
 
 ### Third-party Libraries
@@ -56,3 +57,4 @@ Preferred communication style: Simple, everyday language.
 - **Rich Text**: TipTap editor.
 - **Real-time**: WebSockets.
 - **Shopify API**: For e-commerce integration.
+- **Klaviyo API**: For advanced email marketing, event tracking, and user engagement automation.
