@@ -549,8 +549,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Helper function to calculate unique items collected for a user
-  async function calculateUniqueItemsForUser(userId: number): Promise<number> {
+  // Helper function to calculate unique items and last collection date for a user
+  async function calculateUserCollectionStats(userId: number): Promise<{uniqueItems: number, lastCollected: string | null}> {
     try {
       // Get all profiles for this user
       const allUserProfiles = await storage.getProfilesByUser(userId);
@@ -565,6 +565,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Calculate unique items collected (not total collections)
       const uniqueItemIds = new Set();
+      let mostRecentCollectionDate: Date | null = null;
       
       for (const collection of allUserCollections) {
         if (collection.itemId) {
@@ -572,14 +573,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (item) {
             // Add to total unique items
             uniqueItemIds.add(collection.itemId);
+            
+            // Track most recent collection date
+            const collectionDate = collection.submittedAt?.toDate ? collection.submittedAt.toDate() : 
+                                 collection.submittedAt ? new Date(collection.submittedAt) : null;
+            
+            if (collectionDate && (!mostRecentCollectionDate || collectionDate > mostRecentCollectionDate)) {
+              mostRecentCollectionDate = collectionDate;
+            }
           }
         }
       }
       
-      return uniqueItemIds.size;
+      return {
+        uniqueItems: uniqueItemIds.size,
+        lastCollected: mostRecentCollectionDate ? mostRecentCollectionDate.toISOString() : null
+      };
     } catch (error) {
-      console.error(`Error calculating unique items for user ${userId}:`, error);
-      return 0;
+      console.error(`Error calculating collection stats for user ${userId}:`, error);
+      return { uniqueItems: 0, lastCollected: null };
     }
   }
 
@@ -590,19 +602,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const users = await storage.getAllUsers();
       console.log("Users retrieved:", users.length, "users");
       
-      // Calculate unique items for each user
-      const usersWithItemCounts = await Promise.all(
+      // Calculate unique items and last collection date for each user
+      const usersWithCollectionStats = await Promise.all(
         users.map(async (user: any) => {
-          const uniqueItemsCount = await calculateUniqueItemsForUser(user.id);
+          const stats = await calculateUserCollectionStats(user.id);
           return {
             ...user,
-            uniqueItemsCollected: uniqueItemsCount
+            uniqueItemsCollected: stats.uniqueItems,
+            lastCollected: stats.lastCollected
           };
         })
       );
       
-      console.log("Users with item counts calculated");
-      res.json(usersWithItemCounts);
+      console.log("Users with collection stats calculated");
+      res.json(usersWithCollectionStats);
     } catch (error) {
       console.error("Get users error:", error);
       res.status(500).json({ message: "Failed to fetch users" });

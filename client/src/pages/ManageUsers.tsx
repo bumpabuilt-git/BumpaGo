@@ -28,6 +28,7 @@ interface User {
   status: string;
   createdAt: Date;
   uniqueItemsCollected: number;
+  lastCollected: string | null;
 }
 
 interface UserFormData {
@@ -345,8 +346,10 @@ export default function ManageUsers() {
     }
 
     // Create CSV content with headers
-    const csvHeaders = "Email Address,Unique Items Collected";
-    const csvRows = users.map((user: User) => `"${user.email}",${user.uniqueItemsCollected || 0}`);
+    const csvHeaders = "Email Address,Unique Items Collected,Last Collected";
+    const csvRows = users.map((user: User) => 
+      `"${user.email}",${user.uniqueItemsCollected || 0},"${user.lastCollected || ''}"`
+    );
     const csvContent = [csvHeaders, ...csvRows].join('\n');
 
     // Create and download file
@@ -362,7 +365,7 @@ export default function ManageUsers() {
 
     toast({
       title: "Export Complete",
-      description: `Exported ${users.length} users with unique items data to CSV`,
+      description: `Exported ${users.length} users with collection data to CSV`,
     });
   };
 
