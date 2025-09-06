@@ -236,112 +236,99 @@ class KlaviyoService {
 
       console.log(`Found BumpaGo Welcome template: ${welcomeTemplate.id}`);
 
-      // Template integration successful! Now send using existing Gmail SMTP as fallback
-      // while providing all the Klaviyo details for future use
-      console.log('Sending welcome email via current SMTP with Klaviyo context...');
+      // Create Klaviyo event to trigger email automation flow
+      console.log('Creating bumpago_welcome event in Klaviyo...');
       
-      try {
-        // Use your existing Gmail SMTP to actually send the email
-        // This ensures the button works immediately while you set up Klaviyo flows
-        const testEmailContent = `
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background-color: #2563eb; color: white; padding: 20px; text-align: center; }
-        .content { background-color: #f9fafb; padding: 20px; }
-        .footer { text-align: center; padding: 20px; color: #6b7280; }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>Welcome to BumpaGo! 🎉</h1>
-    </div>
-    <div class="content">
-        <p>Hello ${userName || 'BumpaGo Explorer'}!</p>
-        <p>Welcome to the BumpaGo community! We're excited to have you join our digital scavenger hunt adventures.</p>
-        <p><strong>This email was sent using:</strong></p>
-        <ul>
-            <li>✅ Your Klaviyo integration (Profile: ${profileId})</li>
-            <li>✅ Your "BumpaGo Welcome" template (ID: ${welcomeTemplate.id})</li>
-            <li>📧 Current Gmail SMTP (as backup during transition)</li>
-        </ul>
-        <p>Ready to start your adventure? Open your BumpaGo app and start collecting!</p>
-    </div>
-    <div class="footer">
-        <p>Sent with ❤️ from the BumpaGo Team</p>
-        <p>This is a test email sent on ${new Date().toLocaleString()}</p>
-    </div>
-</body>
-</html>
-        `;
-
-        // Use existing email service from the server
-        const nodemailer = await import('nodemailer');
-        
-        // Use the existing SMTP configuration (Gmail)
-        const transporter = nodemailer.createTransport({
-          service: 'gmail',
-          auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASS,
+      const eventPayload = {
+        data: {
+          type: 'event',
+          attributes: {
+            metric: {
+              data: {
+                type: 'metric',
+                attributes: {
+                  name: 'bumpago_welcome'
+                }
+              }
+            },
+            profile: {
+              data: {
+                type: 'profile',
+                attributes: {
+                  email: userEmail
+                }
+              }
+            },
+            properties: {
+              source: 'bumpago',
+            },
           }
-        });
+        }
+      };
 
-        const mailOptions = {
-          from: `"BumpaGo Team" <${process.env.SMTP_USER}>`,
-          to: userEmail,
-          subject: '🎉 Welcome to BumpaGo - Let the Adventure Begin!',
-          html: testEmailContent,
-          text: `Welcome to BumpaGo!\n\nHello ${userName || 'BumpaGo Explorer'}!\n\nWelcome to the BumpaGo community! This email confirms your Klaviyo integration is working (Profile: ${profileId}, Template: ${welcomeTemplate.id}).\n\nReady to start your adventure? Open your BumpaGo app and start collecting!\n\nSent from the BumpaGo Team on ${new Date().toLocaleString()}`
-        };
+      const eventResponse = await fetch('https://a.klaviyo.com/api/events', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
+          'Accept': 'application/vnd.api+json',
+          'Content-Type': 'application/vnd.api+json',
+          'Revision': '2025-07-15'
+        },
+        body: JSON.stringify(eventPayload)
+      });
 
-        await transporter.sendMail(mailOptions);
-        console.log(`Test email sent successfully to ${userEmail} via Gmail SMTP`);
-
+      if (!eventResponse.ok) {
+        const errorData = await eventResponse.text();
+        console.error(`Klaviyo event creation failed: ${eventResponse.status} ${eventResponse.statusText} - ${errorData}`);
+        
         return {
-          success: true,
-          message: `🎉 Welcome email sent successfully to ${userEmail}! 
-
-✅ Email delivered via your current Gmail SMTP
-✅ Klaviyo integration verified (Profile: ${profileId})
-✅ Template "BumpaGo Welcome" found (ID: ${welcomeTemplate.id})
-
-Your button now works! For ongoing automation, set up flows in your Klaviyo dashboard using template ${welcomeTemplate.id}.`,
+          success: false,
+          message: `❌ Failed to create bumpago_welcome event for ${userEmail}. Error: ${eventResponse.status} ${eventResponse.statusText}`,
           data: {
+            error: errorData,
             email: userEmail,
             profile_id: profileId,
             template_name: 'BumpaGo Welcome',
             template_id: welcomeTemplate.id,
-            delivery_method: 'Gmail SMTP (backup during transition)',
-            klaviyo_ready: true,
-            sent_at: new Date().toISOString()
-          }
-        };
-
-      } catch (smtpError: any) {
-        console.error('SMTP send failed:', smtpError);
-        
-        return {
-          success: true,
-          message: `✅ Klaviyo integration verified for ${userEmail}! 
-
-Template: "BumpaGo Welcome" (${welcomeTemplate.id})
-Profile: ${profileId}
-
-Email sending failed (SMTP issue). Please check your Gmail SMTP configuration or set up email flows directly in your Klaviyo dashboard.`,
-          data: {
-            email: userEmail,
-            profile_id: profileId,
-            template_name: 'BumpaGo Welcome',
-            template_id: welcomeTemplate.id,
-            status: 'Klaviyo verified - SMTP needs configuration',
             tested_at: new Date().toISOString()
           }
         };
       }
+
+      // Handle successful event creation (202 status returns empty body)
+      let eventData: any = null;
+      const responseText = await eventResponse.text();
+      
+      if (responseText && responseText.trim()) {
+        try {
+          eventData = JSON.parse(responseText);
+        } catch {
+          eventData = { message: responseText };
+        }
+      }
+      
+      console.log(`Klaviyo bumpago_welcome event created successfully for ${userEmail}`);
+
+      return {
+        success: true,
+        message: `🎉 bumpago_welcome event created successfully for ${userEmail}!
+
+✅ Event sent to Klaviyo Events API
+✅ Profile: ${profileId}
+✅ Template ready: "BumpaGo Welcome" (${welcomeTemplate.id})
+
+The event will trigger your email automation flow in Klaviyo. Set up a flow triggered by the "bumpago_welcome" metric to send emails automatically.`,
+        data: {
+          email: userEmail,
+          profile_id: profileId,
+          template_name: 'BumpaGo Welcome',
+          template_id: welcomeTemplate.id,
+          event_id: eventData?.data?.id || 'created',
+          metric_name: 'bumpago_welcome',
+          delivery_method: 'Klaviyo Events API',
+          created_at: new Date().toISOString()
+        }
+      };
 
     } catch (error: any) {
       console.error("Klaviyo send email error:", error);
