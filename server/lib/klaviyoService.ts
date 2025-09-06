@@ -120,31 +120,18 @@ class KlaviyoService {
     return this.apiKey;
   }
 
-  // Helper method to get platform statistics
+  // Helper method to get platform statistics using the same logic as the partners page
   private async getPlatformStats(): Promise<PlatformStats> {
     try {
-      // Import Firestore collections
-      const { collections } = await import('../lib/firestore');
+      // Use the same storage method that the partners page uses
+      const { storage } = await import('../storage');
+      const stats = await storage.getPlatformStats();
       
-      // Get total items collected (total collections count)
-      const collectionsSnapshot = await collections.collections.get();
-      const totalItemsCollected = collectionsSnapshot.size;
-      
-      // Get unique collectors (unique user IDs from collections)
-      const uniqueUserIds = new Set<number>();
-      collectionsSnapshot.docs.forEach(doc => {
-        const data = doc.data();
-        if (data.userId) {
-          uniqueUserIds.add(data.userId);
-        }
-      });
-      const totalCollectors = uniqueUserIds.size;
-      
-      console.log(`Platform stats: ${totalItemsCollected} items collected by ${totalCollectors} collectors`);
+      console.log(`Platform stats: ${stats.totalCollections} items collected by ${stats.totalProfiles} collectors`);
       
       return {
-        items_collected: totalItemsCollected,
-        total_collectors: totalCollectors
+        items_collected: stats.totalCollections,
+        total_collectors: stats.totalProfiles
       };
     } catch (error) {
       console.error('Error getting platform stats:', error);
