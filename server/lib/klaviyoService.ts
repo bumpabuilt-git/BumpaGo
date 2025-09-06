@@ -4,6 +4,11 @@ interface KlaviyoTestResult {
   data?: any;
 }
 
+interface PlatformStats {
+  items_collected: number;
+  total_collectors: number;
+}
+
 class KlaviyoService {
   private apiKey: string | null = null;
 
@@ -113,6 +118,42 @@ class KlaviyoService {
   // Method to get API key (for future use)
   getApiKey(): string | null {
     return this.apiKey;
+  }
+
+  // Helper method to get platform statistics
+  private async getPlatformStats(): Promise<PlatformStats> {
+    try {
+      // Import Firestore collections
+      const { collections } = await import('../lib/firestore');
+      
+      // Get total items collected (total collections count)
+      const collectionsSnapshot = await collections.collections.get();
+      const totalItemsCollected = collectionsSnapshot.size;
+      
+      // Get unique collectors (unique user IDs from collections)
+      const uniqueUserIds = new Set<number>();
+      collectionsSnapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (data.userId) {
+          uniqueUserIds.add(data.userId);
+        }
+      });
+      const totalCollectors = uniqueUserIds.size;
+      
+      console.log(`Platform stats: ${totalItemsCollected} items collected by ${totalCollectors} collectors`);
+      
+      return {
+        items_collected: totalItemsCollected,
+        total_collectors: totalCollectors
+      };
+    } catch (error) {
+      console.error('Error getting platform stats:', error);
+      // Return fallback values if there's an error
+      return {
+        items_collected: 0,
+        total_collectors: 0
+      };
+    }
   }
 
   // Send a test email to a specific user
@@ -236,6 +277,9 @@ class KlaviyoService {
 
       console.log(`Found BumpaGo Welcome template: ${welcomeTemplate.id}`);
 
+      // Get platform statistics for custom properties
+      const platformStats = await this.getPlatformStats();
+
       // Create Klaviyo event to trigger email automation flow
       console.log('Creating bumpago_welcome event in Klaviyo...');
       
@@ -261,6 +305,8 @@ class KlaviyoService {
             },
             properties: {
               source: 'bumpago',
+              items_collected: platformStats.items_collected,
+              total_collectors: platformStats.total_collectors,
             },
           }
         }
@@ -316,6 +362,9 @@ class KlaviyoService {
 ✅ Event sent to Klaviyo Events API
 ✅ Profile: ${profileId}
 ✅ Template ready: "BumpaGo Welcome" (${welcomeTemplate.id})
+✅ Custom properties included:
+   • items_collected: ${platformStats.items_collected}
+   • total_collectors: ${platformStats.total_collectors}
 
 The event will trigger your email automation flow in Klaviyo. Set up a flow triggered by the "bumpago_welcome" metric to send emails automatically.`,
         data: {
