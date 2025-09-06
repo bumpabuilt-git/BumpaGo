@@ -326,19 +326,27 @@ class KlaviyoService {
         allUserCollections.push(...collections);
       }
       
-      // Calculate totals
-      const totalItemsCollected = allUserCollections.length;
+      // Calculate unique items collected (not total collections)
+      const uniqueItemIds = new Set();
+      const huntUniqueItemIds = new Set();
       
-      // For hunt-specific counts, we need to resolve the promises properly
-      const huntItemsCollected = [];
       for (const collection of allUserCollections) {
         if (collection.itemId) {
           const item = await storage.getItem(collection.itemId);
-          if (item && item.huntId === hunt.id) {
-            huntItemsCollected.push(collection);
+          if (item) {
+            // Add to total unique items
+            uniqueItemIds.add(collection.itemId);
+            
+            // Add to hunt-specific unique items if it belongs to this hunt
+            if (item.huntId === hunt.id) {
+              huntUniqueItemIds.add(collection.itemId);
+            }
           }
         }
       }
+      
+      const totalItemsCollected = uniqueItemIds.size;
+      const huntItemsCollectedCount = huntUniqueItemIds.size;
       
       // Sanitize names for properties
       const sanitizedHuntName = this.sanitizePropertyName(hunt.name);
@@ -353,7 +361,7 @@ class KlaviyoService {
         [`bumpago_${sanitizedHuntName}_collection`]: true,
         
         // Total items collected in this specific hunt
-        [`bumpago_${sanitizedHuntName}_items_collected`]: huntItemsCollected.length,
+        [`bumpago_${sanitizedHuntName}_items_collected`]: huntItemsCollectedCount,
         
         // Specific item collected (set to true)
         [`bumpago_${sanitizedHuntName}_${sanitizedItemName}`]: true,
