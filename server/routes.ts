@@ -10,6 +10,7 @@ import {
   sendEmailValidationLink, 
   sendCollectionCompletionEmailWithUserEmail 
 } from "./lib/emailService";
+import { KlaviyoService } from "./lib/klaviyoService";
 import * as emailService from "./lib/emailService";
 import { getShopifyService } from "./lib/shopifyService";
 import { generateRewardCode } from "../client/src/lib/utils";
