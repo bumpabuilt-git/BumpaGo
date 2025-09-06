@@ -1576,7 +1576,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail guest creation if referral processing fails
       }
 
-      // Sync new guest user to Shopify automatically
+      // Step 1: Create Klaviyo profile with external_id (user's Firestore document ID)
+      try {
+        const klaviyoService = new KlaviyoService();
+        const profileResult = await klaviyoService.createProfile(user.email, user.firestoreDocId || user.id.toString());
+        if (profileResult.success) {
+          console.log('Klaviyo profile created successfully for guest user:', user.email, 'Profile ID:', profileResult.profileId);
+        } else {
+          console.error('Failed to create Klaviyo profile for guest user:', user.email, 'Error:', profileResult.error);
+        }
+      } catch (klaviyoProfileError) {
+        console.error('Error creating Klaviyo profile for guest user:', klaviyoProfileError);
+        // Continue with guest creation flow even if Klaviyo profile creation fails
+      }
+
+      // Step 2: Sync new guest user to Shopify
       try {
         const shopifyService = getShopifyService();
         const shopifyResult = await shopifyService.syncUserToShopify({
@@ -1601,7 +1615,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail guest creation if Shopify sync fails
       }
 
-      // Send Klaviyo welcome event to new guest users
+      // Step 3: Send Klaviyo welcome event to new guest users (final step)
       try {
         const klaviyoService = new KlaviyoService();
         const result = await klaviyoService.sendTestEmail(user.email, collectorFirstName || 'Friend');
