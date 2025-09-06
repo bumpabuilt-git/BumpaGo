@@ -375,6 +375,8 @@ The event will trigger your email automation flow in Klaviyo. Set up a flow trig
           event_id: eventData?.data?.id || 'created',
           metric_name: 'bumpago_welcome',
           delivery_method: 'Klaviyo Events API',
+          items_collected: platformStats.items_collected,
+          total_collectors: platformStats.total_collectors,
           created_at: new Date().toISOString()
         }
       };
