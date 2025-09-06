@@ -1769,17 +1769,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log("About to start hunt update process...");
       
+      // Get the collected item for use in multiple sections
+      const items = await storage.getAllItems();
+      const collectedItem = items.find(i => i.id === itemId);
+      console.log("Collected item:", collectedItem);
+      
       // Update user's current hunt based on the collected item
       try {
         console.log("=== STARTING HUNT UPDATE PROCESS ===");
         console.log("ItemId:", itemId, "ProfileId:", profileId);
-        
-        // Get all items to find the collected item
-        const items = await storage.getAllItems();
         console.log("Total items found:", items.length);
-        
-        const collectedItem = items.find(i => i.id === itemId);
-        console.log("Collected item:", collectedItem);
         
         if (collectedItem && collectedItem.huntId) {
           console.log("Item has huntId:", collectedItem.huntId);
