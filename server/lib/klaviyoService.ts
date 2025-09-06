@@ -128,7 +128,9 @@ class KlaviyoService {
       let profileId: string;
 
       // First, check if a profile already exists for this email
-      const searchResponse = await fetch(`https://a.klaviyo.com/api/profiles/?filter=equals(email,"${userEmail}")`, {
+      const encodedEmail = encodeURIComponent(userEmail);
+      const filterParam = encodeURIComponent(`equals(email,"${userEmail}")`);
+      const searchResponse = await fetch(`https://a.klaviyo.com/api/profiles/?filter=${filterParam}`, {
         method: 'GET',
         headers: {
           'Authorization': `Klaviyo-API-Key ${this.apiKey}`,
@@ -138,6 +140,8 @@ class KlaviyoService {
       });
 
       if (!searchResponse.ok) {
+        const errorText = await searchResponse.text();
+        console.error(`Search profile failed: ${searchResponse.status} ${searchResponse.statusText} - ${errorText}`);
         return {
           success: false,
           message: `Failed to search for existing profile: ${searchResponse.status} ${searchResponse.statusText}`,
@@ -176,6 +180,8 @@ class KlaviyoService {
         });
 
         if (!profileResponse.ok) {
+          const errorText = await profileResponse.text();
+          console.error(`Create profile failed: ${profileResponse.status} ${profileResponse.statusText} - ${errorText}`);
           return {
             success: false,
             message: `Failed to create profile: ${profileResponse.status} ${profileResponse.statusText}`,
