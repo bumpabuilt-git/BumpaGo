@@ -24,6 +24,7 @@ interface ItemData {
   name: string;
   description?: string;
   imageUrl?: string;
+  locationId?: string;
   createdAt?: any;
 }
 
@@ -37,6 +38,7 @@ interface ItemLeaderboardEntry {
   collectionCount: number;
   rank: number;
   createdAt?: Date;
+  locationId?: string;
 }
 
 /**
@@ -252,7 +254,8 @@ export async function calculateItemLeaderboard(huntId: number): Promise<ItemLead
       isExclusive: stat.item.isExclusive,
       collectionCount: stat.collectionCount,
       rank: index + 1,
-      createdAt: stat.item.createdAt ? new Date(stat.item.createdAt._seconds * 1000) : undefined
+      createdAt: stat.item.createdAt ? new Date(stat.item.createdAt._seconds * 1000) : undefined,
+      locationId: stat.item.locationId
     }));
 
     console.log(`Calculated item leaderboard with ${itemLeaderboardEntries.length} entries`);
