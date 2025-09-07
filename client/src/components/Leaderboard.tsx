@@ -145,6 +145,11 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
     }
   };
 
+  // Helper function to check if a profile belongs to the current user
+  const isUserProfile = (profileId: number) => {
+    return userProfiles?.some(profile => profile.id === profileId) || false;
+  };
+
   // Helper function to render profile leaderboard
   const renderProfileLeaderboard = () => {
     if (leaderboard.length === 0) {
@@ -158,15 +163,16 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
     }
 
     return (
-      <>
-        {/* Profile Rankings */}
-        <div className="grid gap-3">
-          {leaderboard.map((entry, index) => (
+      <div className="grid gap-3">
+        {leaderboard.map((entry, index) => {
+          const isCurrentUser = isUserProfile(entry.id);
+          
+          return (
             <Card key={entry.id} className={`${index < 3 ? 'border-l-4' : ''} ${
               index === 0 ? 'border-l-yellow-500 bg-yellow-50' : 
               index === 1 ? 'border-l-gray-400 bg-gray-50' : 
               index === 2 ? 'border-l-amber-600 bg-amber-50' : ''
-            }`}>
+            } ${isCurrentUser ? 'ring-2 ring-blue-500' : ''}`}>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -175,9 +181,16 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                       <span className="text-lg font-bold text-gray-700">#{entry.rank}</span>
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">
-                        {entry.firstName} {entry.lastName.charAt(0)}.
-                      </h3>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-gray-900">
+                          {entry.firstName} {entry.lastName.charAt(0)}.
+                        </h3>
+                        {isCurrentUser && (
+                          <Badge variant="default" className="text-xs bg-blue-600">
+                            You
+                          </Badge>
+                        )}
+                      </div>
                       <div className="flex items-center gap-2 mt-1">
                         <Badge variant="secondary" className="text-xs">
                           {entry.regularCount}/{totalItems} Items
@@ -206,78 +219,9 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                 </div>
               </CardContent>
             </Card>
-          ))}
-        </div>
-
-        {/* User profiles section if provided */}
-        {userProfiles && userProfiles.length > 0 && (
-          <Card>
-            <CardContent className="pt-6">
-              <h3 className="text-lg font-semibold mb-4">Your Profiles</h3>
-              <div className="space-y-3">
-                {userProfiles.map((profile) => {
-                  // Find this profile in the leaderboard
-                  const leaderboardEntry = leaderboard.find(entry => entry.id === profile.id);
-                  
-                  return (
-                    <div key={profile.id} className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-200">
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2">
-                          {leaderboardEntry ? getRankIcon(leaderboardEntry.rank) : <User className="h-5 w-5 text-gray-400" />}
-                          <span className="font-medium text-gray-700">
-                            {leaderboardEntry ? `#${leaderboardEntry.rank}` : "Not ranked"}
-                          </span>
-                        </div>
-                        <div>
-                          <h4 className="font-medium text-gray-900">
-                            {profile.firstName} {profile.lastName.charAt(0)}.
-                          </h4>
-                          {leaderboardEntry && (
-                            <div className="flex items-center gap-2 mt-1">
-                              <Badge variant="secondary" className="text-xs">
-                                {leaderboardEntry.regularCount}/{totalItems} Items
-                              </Badge>
-                              {leaderboardEntry.exclusiveCount > 0 && (
-                                <Badge variant="outline" className="text-xs">
-                                  +{leaderboardEntry.exclusiveCount} Exclusive
-                                </Badge>
-                              )}
-                              {leaderboardEntry.isComplete && (
-                                <Badge className="text-xs bg-green-600">
-                                  Complete!
-                                </Badge>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        {leaderboardEntry ? (
-                          <>
-                            <div className="text-lg font-bold text-gray-700">
-                              {leaderboardEntry.regularCount + leaderboardEntry.exclusiveCount}
-                            </div>
-                            <div className="text-xs text-gray-500">
-                              {leaderboardEntry.isComplete 
-                                ? "Hunt Complete" 
-                                : "Collecting"
-                              }
-                            </div>
-                          </>
-                        ) : (
-                          <div className="text-sm text-gray-500">
-                            Start collecting!
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-      </>
+          );
+        })}
+      </div>
     );
   };
 
