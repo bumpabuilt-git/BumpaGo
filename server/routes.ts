@@ -2305,7 +2305,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const leaderboardEntries = await getHuntLeaderboard(huntId, 50);
       
       // Get hunt items for metadata (quick lookup)
-      const items = await storage.getItems();
+      const items = await storage.getAllItems();
       const huntItems = items.filter(item => item.huntId === huntId);
       const nonExclusiveItems = huntItems.filter(item => !item.isExclusive);
       const exclusiveItems = huntItems.filter(item => item.isExclusive);
