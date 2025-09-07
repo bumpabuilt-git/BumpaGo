@@ -381,6 +381,9 @@ export default function CollectorMap() {
                   disabled={!isGoogleMapsLoaded && showGoogleMap}
                 >
                   {showGoogleMap ? "Show Simple Map" : "Show Interactive Map"}
+                  {!isGoogleMapsLoaded && showGoogleMap && (
+                    <span className="ml-2 text-yellow-600">(API Key Issue)</span>
+                  )}
                 </Button>
               </CardTitle>
               <p className="text-sm text-gray-600">
@@ -440,9 +443,21 @@ export default function CollectorMap() {
                       </GoogleMap>
                     ) : (
                       <div className="w-full h-96 bg-gray-100 rounded-lg flex items-center justify-center">
-                        <div className="text-center">
-                          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
-                          <p className="text-gray-600">Loading Google Maps...</p>
+                        <div className="text-center max-w-md">
+                          <MapPin className="h-16 w-16 mx-auto mb-4 text-gray-400" />
+                          <h3 className="text-lg font-semibold text-gray-700 mb-2">
+                            Google Maps Unavailable
+                          </h3>
+                          <p className="text-gray-600 mb-4">
+                            Google Maps API key needs domain configuration. Please check the console for setup instructions.
+                          </p>
+                          <Button 
+                            onClick={() => setShowGoogleMap(false)}
+                            variant="outline"
+                            size="sm"
+                          >
+                            Use Simple Map Instead
+                          </Button>
                         </div>
                       </div>
                     )}
@@ -545,11 +560,17 @@ export default function CollectorMap() {
                 </div>
                 
                 {/* API Status */}
-                {!mapData?.googleMapsApiKey && (
+                {(!mapData?.googleMapsApiKey || !isGoogleMapsLoaded) && (
                   <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
-                    <p className="text-sm text-yellow-800">
-                      Google Maps API key not configured. Interactive map features are limited.
-                    </p>
+                    <h4 className="text-sm font-semibold text-yellow-800 mb-2">
+                      Google Maps Setup Required
+                    </h4>
+                    <div className="text-sm text-yellow-700 space-y-1">
+                      <p>• Go to Google Cloud Console → APIs & Services → Credentials</p>
+                      <p>• Edit your API key and add domain restrictions:</p>
+                      <p className="ml-4 font-mono text-xs">*.replit.dev/*, *.replit.app/*</p>
+                      <p>• Or temporarily remove restrictions for testing</p>
+                    </div>
                   </div>
                 )}
               </div>
