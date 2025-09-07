@@ -678,23 +678,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         zipCodeCounts[zipCode] = (zipCodeCounts[zipCode] || 0) + 1;
       });
       
-      // Create a mapping of zip codes to states (simplified for US zip codes)
+      // Create a mapping of zip codes to states (corrected for US zip codes)
       const getStateFromZipCode = (zipCode: string): string => {
-        const zip = parseInt(zipCode.slice(0, 3));
+        const zip = parseInt(zipCode.slice(0, 5)); // Use full 5-digit zip
+        const firstTwo = parseInt(zipCode.slice(0, 2)); // First 2 digits for better accuracy
         
-        // Basic US zip code to state mapping (simplified)
-        if (zip >= 6 && zip <= 27) return "CT";
-        if (zip >= 35 && zip <= 49) return "MA";
-        if (zip >= 50 && zip <= 99) return "RI";
-        if (zip >= 100 && zip <= 299) return "NY";
-        if (zip >= 300 && zip <= 499) return "PA";
-        if (zip >= 500 && zip <= 699) return "DC/MD/VA";
-        if (zip >= 700 && zip <= 999) return "NC/SC";
-        if (zip >= 200 && zip <= 205) return "NJ";
-        if (zip >= 206 && zip <= 269) return "MD";
-        if (zip >= 270 && zip <= 299) return "DC/VA";
-        if (zip >= 300 && zip <= 319) return "PA";
-        if (zip >= 320 && zip <= 329) return "NJ";
+        // Connecticut zip codes: 06001-06999
+        if (firstTwo === 6) return "CT";
+        
+        // Massachusetts zip codes: 01001-05999
+        if (firstTwo >= 1 && firstTwo <= 5) return "MA";
+        
+        // Rhode Island zip codes: 02801-02999 (specific ranges within 02)
+        if (zip >= 2801 && zip <= 2999) return "RI";
+        
+        // New York zip codes: 10001-14999
+        if (firstTwo >= 10 && firstTwo <= 14) return "NY";
+        
+        // Pennsylvania zip codes: 15001-19699
+        if (firstTwo >= 15 && firstTwo <= 19) return "PA";
+        
+        // New Jersey zip codes: 07001-08999
+        if (firstTwo >= 7 && firstTwo <= 8) return "NJ";
+        
+        // Maryland zip codes: 20600-21999
+        if (firstTwo >= 20 && firstTwo <= 21) return "MD";
+        
+        // Virginia zip codes: 22001-24699
+        if (firstTwo >= 22 && firstTwo <= 24) return "VA";
+        
+        // North Carolina zip codes: 27001-28999
+        if (firstTwo >= 27 && firstTwo <= 28) return "NC";
+        
+        // South Carolina zip codes: 29001-29999
+        if (firstTwo === 29) return "SC";
+        
         // Add more states as needed based on your user base
         return "Other";
       };
