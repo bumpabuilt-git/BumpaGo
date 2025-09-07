@@ -9,10 +9,12 @@ import CompletionModal from "@/components/CompletionModal";
 import ReferralCornerTab from "@/components/ReferralCornerTab";
 import BlogPosts from "@/components/BlogPosts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trophy, ChevronDown } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Trophy, ChevronDown, TrendingUp, Target, HandHeart, Users, MapPin } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { parseMarkdownLinks } from "@/lib/markdownUtils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -38,6 +40,12 @@ export default function NewDashboard() {
 
   const { data: hunts } = useQuery({
     queryKey: ["/api/admin/hunts"],
+  });
+
+  // Fetch platform statistics for business metrics section
+  const { data: platformStats } = useQuery<{totalProfiles: number; totalCollections: number; uniqueZipCodes: number}>({
+    queryKey: ["/api/platform-stats"],
+    refetchInterval: 60000, // Refetch every minute
   });
 
   const { data: profiles } = useQuery({
@@ -928,6 +936,65 @@ export default function NewDashboard() {
               huntId={currentHuntId}
               profileId={user ? selectedProfileId : undefined}
             />
+
+            {/* Business Engagement Metrics */}
+            <Card className="mt-8 bg-gradient-to-r from-navy/5 to-blue-50 border-navy/20">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-navy">
+                  <TrendingUp className="h-5 w-5" />
+                  Platform Engagement Metrics
+                </CardTitle>
+                <p className="text-gray-600">Showcase the growing BumpaGo community to potential business partners</p>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                  <div className="text-center p-4 bg-white rounded-lg border border-navy/10">
+                    <Target className="h-8 w-8 text-navy mx-auto mb-2" />
+                    <div className="text-3xl font-bold text-navy">{platformStats?.totalCollections?.toLocaleString() || 0}</div>
+                    <div className="text-sm font-medium text-gray-600">Items Collected</div>
+                    <div className="text-xs text-gray-500">Total discoveries made</div>
+                  </div>
+                  
+                  <div className="text-center p-4 bg-white rounded-lg border border-navy/10">
+                    <Users className="h-8 w-8 text-navy mx-auto mb-2" />
+                    <div className="text-3xl font-bold text-navy">{platformStats?.totalProfiles?.toLocaleString() || 0}</div>
+                    <div className="text-sm font-medium text-gray-600">Collector Profiles</div>
+                    <div className="text-xs text-gray-500">Active community members</div>
+                  </div>
+                  
+                  <div className="text-center p-4 bg-white rounded-lg border border-navy/10">
+                    <MapPin className="h-8 w-8 text-navy mx-auto mb-2" />
+                    <div className="text-3xl font-bold text-navy">{platformStats?.uniqueZipCodes?.toLocaleString() || 0}</div>
+                    <div className="text-sm font-medium text-gray-600">Zip Codes Reached</div>
+                    <div className="text-xs text-gray-500">Geographic coverage</div>
+                  </div>
+                </div>
+                
+                <div className="bg-white p-6 rounded-lg border border-navy/10">
+                  <div className="flex items-start gap-4">
+                    <HandHeart className="h-12 w-12 text-navy mt-1 flex-shrink-0" />
+                    <div className="flex-grow">
+                      <h3 className="text-lg font-semibold text-navy mb-2">Partner with BumpaGo</h3>
+                      <p className="text-gray-600 mb-4">
+                        Join our growing network of business partners and connect with an engaged community of local explorers. 
+                        Create custom scavenger hunts that drive foot traffic to your location while providing memorable 
+                        experiences for participants.
+                      </p>
+                      <div className="flex flex-col sm:flex-row gap-3">
+                        <Link href="/business-partnership">
+                          <Button className="bg-navy hover:bg-navy/90 text-white">
+                            Become a Partner
+                          </Button>
+                        </Link>
+                        <div className="text-sm text-gray-500">
+                          • Custom hunt creation • Location-based marketing • Community engagement
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </TabsContent>
 
