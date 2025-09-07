@@ -2341,6 +2341,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin endpoint to populate leaderboards with existing data
+  app.post("/api/admin/leaderboard/populate", async (req, res) => {
+    try {
+      console.log("Admin leaderboard population: Starting population process");
+      
+      // Import leaderboard service
+      const { calculateHuntLeaderboard, saveHuntLeaderboard } = await import('./lib/leaderboardService');
+      
+      // Get all hunts
+      const hunts = await storage.getHunts();
+      console.log(`Admin leaderboard population: Found ${hunts.length} hunts`);
+      
+      const results = [];
+      
+      for (const hunt of hunts) {
+        try {
+          console.log(`Admin leaderboard population: Processing hunt ${hunt.id} (${hunt.name})`);
+          
+          // Calculate leaderboard for this hunt
+          const leaderboardEntries = await calculateHuntLeaderboard(hunt.id);
+          console.log(`Admin leaderboard population: Calculated ${leaderboardEntries.length} entries for hunt ${hunt.id}`);
+          
+          // Save leaderboard to Firestore
+          if (leaderboardEntries.length > 0) {
+            await saveHuntLeaderboard(hunt.id, leaderboardEntries);
+            console.log(`Admin leaderboard population: Saved leaderboard for hunt ${hunt.id}`);
+            
+            results.push({
+              huntId: hunt.id,
+              huntName: hunt.name,
+              entriesCount: leaderboardEntries.length,
+              status: 'success'
+            });
+          } else {
+            results.push({
+              huntId: hunt.id,
+              huntName: hunt.name,
+              entriesCount: 0,
+              status: 'no_data'
+            });
+          }
+        } catch (error) {
+          console.error(`Admin leaderboard population: Error processing hunt ${hunt.id}:`, error);
+          results.push({
+            huntId: hunt.id,
+            huntName: hunt.name,
+            entriesCount: 0,
+            status: 'error',
+            error: error.message
+          });
+        }
+      }
+      
+      const successCount = results.filter(r => r.status === 'success').length;
+      const totalEntries = results.reduce((sum, r) => sum + r.entriesCount, 0);
+      
+      console.log(`Admin leaderboard population: Completed - ${successCount}/${hunts.length} hunts populated with ${totalEntries} total entries`);
+      
+      res.json({
+        success: true,
+        message: `Successfully populated ${successCount} hunt leaderboards with ${totalEntries} total entries`,
+        results
+      });
+      
+    } catch (error) {
+      console.error("Admin leaderboard population: Failed:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to populate leaderboards", 
+        error: error.message 
+      });
+    }
+  });
+
   // Raffle routes
   app.get("/api/raffle/stats", async (req, res) => {
     try {
