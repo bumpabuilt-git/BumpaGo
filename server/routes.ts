@@ -2415,6 +2415,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Item Leaderboard API - shows which items are most collected within a hunt
+  app.get("/api/item-leaderboard/:huntId", async (req, res) => {
+    try {
+      console.log(`Item Leaderboard API: Called with hunt ID ${req.params.huntId}`);
+      
+      const huntId = parseInt(req.params.huntId);
+      if (isNaN(huntId)) {
+        return res.status(400).json({ message: "Invalid hunt ID" });
+      }
+
+      // Import the item leaderboard function
+      const { calculateItemLeaderboard } = await import('./lib/leaderboardService');
+      
+      // Calculate item leaderboard on-demand (real-time)
+      const itemLeaderboard = await calculateItemLeaderboard(huntId);
+      
+      console.log(`Item Leaderboard API: Returning ${itemLeaderboard.length} items`);
+      
+      res.json({
+        items: itemLeaderboard,
+        totalItems: itemLeaderboard.length,
+        huntId: huntId
+      });
+
+    } catch (error) {
+      console.error('Error getting item leaderboard:', error);
+      console.error('Error stack:', error.stack);
+      res.status(500).json({ 
+        message: "Internal server error", 
+        error: error.message 
+      });
+    }
+  });
+
   // Raffle routes
   app.get("/api/raffle/stats", async (req, res) => {
     try {
