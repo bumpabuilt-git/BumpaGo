@@ -7,6 +7,7 @@ import AdminRoute from "@/components/AdminRoute";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { GoogleMap, useJsApiLoader, Marker, InfoWindow } from "@react-google-maps/api";
 
 interface ZipCodeData {
   zipCode: string;
@@ -20,11 +21,32 @@ interface CollectorMapData {
   uniqueZipCodes: ZipCodeData[];
   stateMetrics: { [key: string]: number };
   lastUpdated: string;
+  apiKey: string;
 }
+
+interface MarkerData {
+  zipCode: string;
+  userCount: number;
+  state: string;
+  latitude: number;
+  longitude: number;
+}
+
+// Google Maps API key from environment
+const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
 export default function CollectorMap() {
   const [, setLocation] = useLocation();
   const [selectedState, setSelectedState] = useState<string | null>(null);
+  const [mapMarkers, setMapMarkers] = useState<MarkerData[]>([]);
+  const [selectedMarker, setSelectedMarker] = useState<MarkerData | null>(null);
+  const [showGoogleMap, setShowGoogleMap] = useState(false);
+
+  // Load Google Maps API
+  const { isLoaded: isGoogleMapsLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: GOOGLE_MAPS_API_KEY || '',
+  });
 
   // Fetch collector map data with real-time updates (every 30 seconds)
   const { data: mapData, isLoading, refetch, isRefetching } = useQuery<CollectorMapData>({
@@ -33,12 +55,59 @@ export default function CollectorMap() {
     refetchIntervalInBackground: true,
   });
 
+  // Geocode zip codes when data changes
+  useEffect(() => {
+    if (mapData && mapData.uniqueZipCodes.length > 0 && isGoogleMapsLoaded) {
+      geocodeZipCodes();
+    }
+  }, [mapData, isGoogleMapsLoaded]);
+
+  const geocodeZipCodes = async () => {
+    if (!mapData || !isGoogleMapsLoaded) return;
+
+    const geocoder = new google.maps.Geocoder();
+    const markers: MarkerData[] = [];
+
+    for (const zipData of mapData.uniqueZipCodes) {
+      try {
+        const result = await new Promise<google.maps.GeocoderResult[]>((resolve, reject) => {
+          geocoder.geocode({ address: zipData.zipCode }, (results, status) => {
+            if (status === 'OK' && results) {
+              resolve(results);
+            } else {
+              reject(new Error(`Geocoding failed: ${status}`));
+            }
+          });
+        });
+
+        if (result.length > 0) {
+          const location = result[0].geometry.location;
+          markers.push({
+            zipCode: zipData.zipCode,
+            userCount: zipData.userCount,
+            state: zipData.state,
+            latitude: location.lat(),
+            longitude: location.lng(),
+          });
+        }
+      } catch (error) {
+        console.error(`Failed to geocode ${zipData.zipCode}:`, error);
+      }
+    }
+
+    setMapMarkers(markers);
+  };
+
   const handleRefresh = () => {
     refetch();
   };
 
   const handleStateClick = (state: string) => {
     setSelectedState(selectedState === state ? null : state);
+  };
+
+  const toggleMapView = () => {
+    setShowGoogleMap(!showGoogleMap);
   };
 
   // Create color scale based on user counts
@@ -299,85 +368,154 @@ export default function CollectorMap() {
             </Card>
           </div>
 
-          {/* Interactive US Map */}
+          {/* Map View Toggle */}
           <Card className="mt-6">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MapPin className="h-5 w-5" />
-                Geographic Distribution
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-5 w-5" />
+                  Geographic Distribution
+                </div>
+                <Button 
+                  variant="outline" 
+                  onClick={toggleMapView}
+                  disabled={!isGoogleMapsLoaded && showGoogleMap}
+                >
+                  {showGoogleMap ? "Show Simple Map" : "Show Interactive Map"}
+                </Button>
               </CardTitle>
               <p className="text-sm text-gray-600">
-                Click on state markers to view details. Darker colors indicate more users.
+                {showGoogleMap 
+                  ? "Interactive Google Maps with precise zip code locations. Click markers for details."
+                  : "Click on state markers to view details. Darker colors indicate more users."
+                }
               </p>
             </CardHeader>
             <CardContent>
               <div className="w-full">
-                {/* Simple US Map with State Markers */}
-                <div className="relative w-full h-96 bg-gray-50 rounded-lg border flex items-center justify-center">
-                  <svg 
-                    viewBox="0 0 800 400" 
-                    className="w-full h-full"
-                    style={{ maxWidth: '800px', maxHeight: '400px' }}
-                  >
-                    {/* US Outline */}
-                    <rect x="0" y="0" width="800" height="400" fill="#f9fafb" stroke="#e5e7eb" strokeWidth="1"/>
-                    
-                    {/* State Markers */}
-                    {Object.entries(stateCoords).map(([stateAbbrev, coords]) => {
-                      const userCount = mapData?.stateMetrics[stateAbbrev] || 0;
-                      const color = getStateColor(stateAbbrev);
-                      const radius = Math.max(8, Math.min(20, 8 + userCount * 2));
-                      
-                      return (
-                        <g key={stateAbbrev}>
-                          <circle
-                            cx={coords.x}
-                            cy={coords.y}
-                            r={radius}
-                            fill={color}
-                            stroke="#ffffff"
-                            strokeWidth="2"
-                            className={userCount > 0 ? "cursor-pointer hover:opacity-80" : ""}
-                            onClick={() => {
-                              if (userCount > 0) {
-                                handleStateClick(stateAbbrev);
-                              }
+                {showGoogleMap ? (
+                  /* Google Maps View */
+                  <div className="w-full h-96 rounded-lg overflow-hidden border">
+                    {isGoogleMapsLoaded ? (
+                      <GoogleMap
+                        mapContainerStyle={{ width: '100%', height: '100%' }}
+                        center={mapMarkers.length > 0 ? { lat: mapMarkers[0].latitude, lng: mapMarkers[0].longitude } : { lat: 39.8283, lng: -98.5795 }}
+                        zoom={mapMarkers.length === 1 ? 12 : 4}
+                        options={{
+                          zoomControl: true,
+                          streetViewControl: false,
+                          mapTypeControl: false,
+                          fullscreenControl: false,
+                        }}
+                      >
+                        {mapMarkers.map((marker) => (
+                          <Marker
+                            key={marker.zipCode}
+                            position={{ lat: marker.latitude, lng: marker.longitude }}
+                            onClick={() => setSelectedMarker(marker)}
+                            icon={{
+                              path: google.maps.SymbolPath.CIRCLE,
+                              scale: Math.max(8, Math.min(16, 8 + marker.userCount * 2)),
+                              fillColor: "#3b82f6",
+                              fillOpacity: 0.8,
+                              strokeColor: "#ffffff",
+                              strokeWeight: 2,
                             }}
+                          />
+                        ))}
+                        
+                        {selectedMarker && (
+                          <InfoWindow
+                            position={{ lat: selectedMarker.latitude, lng: selectedMarker.longitude }}
+                            onCloseClick={() => setSelectedMarker(null)}
                           >
-                            {userCount > 0 && (
-                              <title>
-                                {coords.name}: {userCount} user{userCount !== 1 ? 's' : ''}
-                              </title>
-                            )}
-                          </circle>
-                          <text
-                            x={coords.x}
-                            y={coords.y + 4}
-                            textAnchor="middle"
-                            className="text-xs font-medium fill-white pointer-events-none"
-                          >
-                            {stateAbbrev}
-                          </text>
-                          {userCount > 0 && (
+                            <div className="p-2">
+                              <h3 className="font-semibold">Zip Code: {selectedMarker.zipCode}</h3>
+                              <p className="text-sm text-gray-600">State: {selectedMarker.state}</p>
+                              <p className="text-sm font-medium">
+                                {selectedMarker.userCount} user{selectedMarker.userCount !== 1 ? 's' : ''}
+                              </p>
+                            </div>
+                          </InfoWindow>
+                        )}
+                      </GoogleMap>
+                    ) : (
+                      <div className="w-full h-96 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <div className="text-center">
+                          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
+                          <p className="text-gray-600">Loading Google Maps...</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  /* Simple SVG Map View */
+                  <div className="relative w-full h-96 bg-gray-50 rounded-lg border flex items-center justify-center">
+                    <svg 
+                      viewBox="0 0 800 400" 
+                      className="w-full h-full"
+                      style={{ maxWidth: '800px', maxHeight: '400px' }}
+                    >
+                      {/* US Outline */}
+                      <rect x="0" y="0" width="800" height="400" fill="#f9fafb" stroke="#e5e7eb" strokeWidth="1"/>
+                      
+                      {/* State Markers */}
+                      {Object.entries(stateCoords).map(([stateAbbrev, coords]) => {
+                        const userCount = mapData?.stateMetrics[stateAbbrev] || 0;
+                        const color = getStateColor(stateAbbrev);
+                        const radius = Math.max(8, Math.min(20, 8 + userCount * 2));
+                        
+                        return (
+                          <g key={stateAbbrev}>
+                            <circle
+                              cx={coords.x}
+                              cy={coords.y}
+                              r={radius}
+                              fill={color}
+                              stroke="#ffffff"
+                              strokeWidth="2"
+                              className={userCount > 0 ? "cursor-pointer hover:opacity-80" : ""}
+                              onClick={() => {
+                                if (userCount > 0) {
+                                  handleStateClick(stateAbbrev);
+                                }
+                              }}
+                            >
+                              {userCount > 0 && (
+                                <title>
+                                  {coords.name}: {userCount} user{userCount !== 1 ? 's' : ''}
+                                </title>
+                              )}
+                            </circle>
                             <text
                               x={coords.x}
-                              y={coords.y + radius + 16}
+                              y={coords.y + 4}
                               textAnchor="middle"
-                              className="text-xs font-bold fill-blue-700 pointer-events-none"
+                              className="text-xs font-medium fill-white pointer-events-none"
                             >
-                              {userCount}
+                              {stateAbbrev}
                             </text>
-                          )}
-                        </g>
-                      );
-                    })}
-                    
-                    {/* Title */}
-                    <text x="400" y="30" textAnchor="middle" className="text-lg font-semibold fill-gray-700">
-                      User Distribution Across United States
-                    </text>
-                  </svg>
-                </div>
+                            {userCount > 0 && (
+                              <text
+                                x={coords.x}
+                                y={coords.y + radius + 16}
+                                textAnchor="middle"
+                                className="text-xs font-bold fill-blue-700 pointer-events-none"
+                              >
+                                {userCount}
+                              </text>
+                            )}
+                          </g>
+                        );
+                      })}
+                      
+                      {/* Title */}
+                      <text x="400" y="30" textAnchor="middle" className="text-lg font-semibold fill-gray-700">
+                        User Distribution Across United States
+                      </text>
+                    </svg>
+                  </div>
+                )}
                 
                 {/* Map Legend */}
                 <div className="mt-4 flex items-center justify-center gap-4 text-sm">
@@ -406,6 +544,15 @@ export default function CollectorMap() {
                     <span>10+ users</span>
                   </div>
                 </div>
+                
+                {/* API Status */}
+                {mapData?.apiKey === "missing" && (
+                  <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
+                    <p className="text-sm text-yellow-800">
+                      Google Maps API key not configured. Interactive map features are limited.
+                    </p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>

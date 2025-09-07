@@ -659,7 +659,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Collector map endpoint for zip code analytics
+  // Geocode zip code to coordinates
+  app.get("/api/admin/geocode/:zipcode", requireAdmin, async (req, res) => {
+    try {
+      const { zipcode } = req.params;
+      const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
+      
+      if (!GOOGLE_MAPS_API_KEY) {
+        return res.status(500).json({ message: "Google Maps API key not configured" });
+      }
+
+      // Call Google Geocoding API
+      const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?address=${zipcode}&key=${GOOGLE_MAPS_API_KEY}`;
+      const response = await fetch(geocodeUrl);
+      const data = await response.json();
+
+      if (data.status === 'OK' && data.results.length > 0) {
+        const location = data.results[0].geometry.location;
+        res.json({
+          zipcode,
+          latitude: location.lat,
+          longitude: location.lng,
+          address: data.results[0].formatted_address
+        });
+      } else {
+        res.status(404).json({ message: "Zip code not found" });
+      }
+    } catch (error) {
+      console.error("Geocoding error:", error);
+      res.status(500).json({ message: "Failed to geocode zip code" });
+    }
+  });
+
+  // Collector map endpoint for zip code analytics with coordinates
   app.get("/api/admin/collector-map", requireAdmin, async (req, res) => {
     try {
       console.log("Collector map API called - fetching user zip code data...");
@@ -756,12 +788,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         statesRepresented: Object.keys(stateMetrics).length
       });
       
+      // For Google Maps integration, we'll geocode zip codes on the frontend
+      // to avoid making too many API calls from the backend
       res.json({
         totalUsers: users.length,
         usersWithZipCodes: usersWithZipCodes.length,
         uniqueZipCodes,
         stateMetrics,
-        lastUpdated: new Date().toISOString()
+        lastUpdated: new Date().toISOString(),
+        apiKey: process.env.GOOGLE_MAPS_API_KEY ? "configured" : "missing"
       });
     } catch (error) {
       console.error("Get collector map data error:", error);
