@@ -948,33 +948,29 @@ export default function NewDashboard() {
                 <p className="text-gray-600">Uniting Businesses and Communities Through Fun, Discovery, and Connection</p>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                  <div className="text-center p-4 bg-white rounded-lg border border-navy/10">
-                    <Target className="h-8 w-8 text-navy mx-auto mb-2" />
-                    <div className="text-3xl font-bold text-navy">{platformStats?.totalCollections?.toLocaleString() || 0}</div>
-                    <div className="text-sm font-medium text-gray-600">Items Collected</div>
-                    <div className="text-xs text-gray-500">Total discoveries made</div>
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+                  <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
+                    <Target className="h-6 w-6 text-navy mx-auto mb-1" />
+                    <div className="text-2xl font-bold text-navy">{platformStats?.totalCollections?.toLocaleString() || 0}</div>
+                    <div className="text-xs font-medium text-gray-600">Items Collected</div>
                   </div>
                   
-                  <div className="text-center p-4 bg-white rounded-lg border border-navy/10">
-                    <Users className="h-8 w-8 text-navy mx-auto mb-2" />
-                    <div className="text-3xl font-bold text-navy">{platformStats?.totalProfiles?.toLocaleString() || 0}</div>
-                    <div className="text-sm font-medium text-gray-600">Collector Profiles</div>
-                    <div className="text-xs text-gray-500">Active community members</div>
+                  <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
+                    <Users className="h-6 w-6 text-navy mx-auto mb-1" />
+                    <div className="text-2xl font-bold text-navy">{platformStats?.totalProfiles?.toLocaleString() || 0}</div>
+                    <div className="text-xs font-medium text-gray-600">Collector Profiles</div>
                   </div>
                   
-                  <div className="text-center p-4 bg-white rounded-lg border border-navy/10">
-                    <MapPin className="h-8 w-8 text-navy mx-auto mb-2" />
-                    <div className="text-3xl font-bold text-navy">{platformStats?.uniqueZipCodes?.toLocaleString() || 0}</div>
-                    <div className="text-sm font-medium text-gray-600">Zip Codes Reached</div>
-                    <div className="text-xs text-gray-500">Geographic coverage</div>
+                  <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
+                    <MapPin className="h-6 w-6 text-navy mx-auto mb-1" />
+                    <div className="text-2xl font-bold text-navy">{platformStats?.uniqueZipCodes?.toLocaleString() || 0}</div>
+                    <div className="text-xs font-medium text-gray-600">Zip Codes Reached</div>
                   </div>
 
-                  <div className="text-center p-4 bg-white rounded-lg border border-navy/10">
-                    <Building2 className="h-8 w-8 text-navy mx-auto mb-2" />
-                    <div className="text-3xl font-bold text-navy">{locations?.length?.toLocaleString() || 0}</div>
-                    <div className="text-sm font-medium text-gray-600">Partner Businesses</div>
-                    <div className="text-xs text-gray-500">Local partners hosting items</div>
+                  <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
+                    <Building2 className="h-6 w-6 text-navy mx-auto mb-1" />
+                    <div className="text-2xl font-bold text-navy">{locations?.length?.toLocaleString() || 0}</div>
+                    <div className="text-xs font-medium text-gray-600">Partner Businesses</div>
                   </div>
                 </div>
                 
