@@ -21,6 +21,22 @@ interface ItemData {
   id: number;
   huntId: number;
   isExclusive: boolean;
+  name: string;
+  description?: string;
+  imageUrl?: string;
+  createdAt?: any;
+}
+
+interface ItemLeaderboardEntry {
+  id: number;
+  huntId: number;
+  name: string;
+  description?: string;
+  imageUrl?: string;
+  isExclusive: boolean;
+  collectionCount: number;
+  rank: number;
+  createdAt?: Date;
 }
 
 /**
@@ -171,6 +187,79 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
 
   } catch (error) {
     console.error('Error calculating hunt leaderboard:', error);
+    throw error;
+  }
+}
+
+/**
+ * Calculate item leaderboard for a specific hunt (which items are most collected)
+ */
+export async function calculateItemLeaderboard(huntId: number): Promise<ItemLeaderboardEntry[]> {
+  console.log(`Calculating item leaderboard for hunt ${huntId}`);
+  
+  try {
+    // Get all required data in parallel
+    const [collectionsSnapshot, itemsSnapshot] = await Promise.all([
+      collections.collections.where('photoStatus', '==', 'approved').get(),
+      collections.items.where('huntId', '==', huntId).get()
+    ]);
+
+    const allCollections: CollectionData[] = collectionsSnapshot.docs.map(doc => ({
+      id: parseInt(doc.id),
+      ...doc.data()
+    })) as CollectionData[];
+
+    const huntItems: ItemData[] = itemsSnapshot.docs.map(doc => ({
+      id: parseInt(doc.id),
+      ...doc.data()
+    })) as ItemData[];
+
+    console.log(`Found ${huntItems.length} hunt items, ${allCollections.length} total collections`);
+
+    // Calculate collection count for each item
+    const itemStats = huntItems.map(item => {
+      // Count approved collections for this item
+      const itemCollections = allCollections.filter(collection => 
+        collection.itemId === item.id
+      );
+
+      return {
+        item,
+        collectionCount: itemCollections.length
+      };
+    });
+
+    // Sort by collection count (desc), then by creation date (asc) for ties
+    const sortedStats = itemStats.sort((a, b) => {
+      // First, sort by collection count (higher count wins)
+      if (a.collectionCount !== b.collectionCount) {
+        return b.collectionCount - a.collectionCount;
+      }
+
+      // If tied on collection count, earlier created item wins
+      const aTime = a.item.createdAt ? new Date(a.item.createdAt._seconds * 1000).getTime() : 0;
+      const bTime = b.item.createdAt ? new Date(b.item.createdAt._seconds * 1000).getTime() : 0;
+      return aTime - bTime;
+    });
+
+    // Create item leaderboard entries with ranks
+    const itemLeaderboardEntries: ItemLeaderboardEntry[] = sortedStats.map((stat, index) => ({
+      id: stat.item.id,
+      huntId,
+      name: stat.item.name,
+      description: stat.item.description,
+      imageUrl: stat.item.imageUrl,
+      isExclusive: stat.item.isExclusive,
+      collectionCount: stat.collectionCount,
+      rank: index + 1,
+      createdAt: stat.item.createdAt ? new Date(stat.item.createdAt._seconds * 1000) : undefined
+    }));
+
+    console.log(`Calculated item leaderboard with ${itemLeaderboardEntries.length} entries`);
+    return itemLeaderboardEntries;
+
+  } catch (error) {
+    console.error('Error calculating item leaderboard:', error);
     throw error;
   }
 }
