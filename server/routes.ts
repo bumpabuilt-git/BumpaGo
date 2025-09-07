@@ -2285,10 +2285,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Optimized Leaderboard API
+  // Fast Pre-computed Leaderboard API
   app.get("/api/leaderboard/:huntId", async (req, res) => {
     try {
-      console.log(`Leaderboard API: Called with hunt ID ${req.params.huntId}`);
+      console.log(`Fast Leaderboard API: Called with hunt ID ${req.params.huntId}`);
       
       const huntId = parseInt(req.params.huntId);
       
@@ -2296,119 +2296,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid hunt ID" });
       }
 
-      console.log(`Leaderboard API: Fetching data for hunt ${huntId}`);
+      console.log(`Fast Leaderboard API: Fetching pre-computed data for hunt ${huntId}`);
 
-      // Get all required data in parallel
-      const [profiles, collections, items] = await Promise.all([
-        storage.getAllProfiles(),
-        storage.getAllCollections(),
-        storage.getItems()
-      ]);
-
-      console.log(`Leaderboard API: Found ${profiles.length} profiles, ${collections.length} collections, ${items.length} items`);
-
-      // Filter items for this hunt
+      // Import leaderboard service
+      const { getHuntLeaderboard } = await import('./lib/leaderboardService');
+      
+      // Get pre-computed leaderboard data (super fast!)
+      const leaderboardEntries = await getHuntLeaderboard(huntId, 50);
+      
+      // Get hunt items for metadata (quick lookup)
+      const items = await storage.getItems();
       const huntItems = items.filter(item => item.huntId === huntId);
       const nonExclusiveItems = huntItems.filter(item => !item.isExclusive);
       const exclusiveItems = huntItems.filter(item => item.isExclusive);
 
-      // Helper function to get timestamp
-      const getTimestamp = (timestamp: any): number => {
-        if (timestamp && timestamp._seconds) {
-          return timestamp._seconds * 1000;
-        }
-        return new Date(timestamp).getTime();
-      };
-
-      // Calculate leaderboard data
-      const leaderboardData = profiles.map(profile => {
-        // Get all approved collections for this profile and hunt
-        const profileCollections = collections.filter(collection => 
-          collection.profileId === profile.id && 
-          collection.photoStatus === 'approved' &&
-          huntItems.some(item => item.id === collection.itemId)
-        );
-
-        // Remove duplicate collections by itemId (keep most recent)
-        const uniqueCollections = profileCollections.reduce((acc: any[], current: any) => {
-          const existing = acc.find(c => c.itemId === current.itemId);
-          if (!existing) {
-            acc.push(current);
-          } else if (getTimestamp(current.submittedAt) > getTimestamp(existing.submittedAt)) {
-            const index = acc.indexOf(existing);
-            acc[index] = current;
-          }
-          return acc;
-        }, []);
-
-        // Separate non-exclusive and exclusive collections
-        const nonExclusiveCollections = uniqueCollections.filter(collection => {
-          const item = huntItems.find(item => item.id === collection.itemId);
-          return item && !item.isExclusive;
-        });
-
-        const exclusiveCollections = uniqueCollections.filter(collection => {
-          const item = huntItems.find(item => item.id === collection.itemId);
-          return item && item.isExclusive;
-        });
-
-        // Calculate completion status
-        const isComplete = nonExclusiveCollections.length === nonExclusiveItems.length;
-
-        return {
-          id: profile.id,
-          firstName: profile.firstName,
-          lastName: profile.lastName,
-          userId: profile.userId,
-          regularCount: nonExclusiveCollections.length,
-          exclusiveCount: exclusiveCollections.length,
-          totalItems: nonExclusiveItems.length,
-          totalExclusiveItems: exclusiveItems.length,
-          isComplete,
-          completionDate: isComplete && nonExclusiveCollections.length > 0 ? Math.max(...nonExclusiveCollections.map(c => getTimestamp(c.submittedAt))) : null
-        };
-      });
-
-      // Filter out profiles with no collections
-      const participatingProfiles = leaderboardData.filter(profile => 
-        profile.regularCount > 0 || profile.exclusiveCount > 0
-      );
-
-      // Sort leaderboard
-      const sortedLeaderboard = participatingProfiles.sort((a, b) => {
-        // 1. Completed profiles first
-        if (a.isComplete && !b.isComplete) return -1;
-        if (!a.isComplete && b.isComplete) return 1;
-
-        // 2. Among completed profiles, sort by completion date (earliest first)
-        if (a.isComplete && b.isComplete) {
-          return (a.completionDate || 0) - (b.completionDate || 0);
-        }
-
-        // 3. Among non-completed profiles, sort by regular item count (highest first)
-        if (a.regularCount !== b.regularCount) {
-          return b.regularCount - a.regularCount;
-        }
-
-        // 4. If same regular count, sort by exclusive count (highest first)
-        return b.exclusiveCount - a.exclusiveCount;
-      });
-
-      // Add ranking
-      const rankedLeaderboard = sortedLeaderboard.map((profile, index) => ({
-        ...profile,
-        rank: index + 1
-      }));
-
-      res.json({
-        leaderboard: rankedLeaderboard,
+      // Transform to expected format for compatibility with existing frontend
+      const leaderboard = leaderboardEntries.map(entry => ({
+        id: entry.profileId,
+        firstName: entry.profile.firstName,
+        lastName: entry.profile.lastName,
+        userId: entry.profile.userId,
+        regularCount: entry.nonExclusiveCollections,
+        exclusiveCount: entry.exclusiveCollections,
         totalItems: nonExclusiveItems.length,
         totalExclusiveItems: exclusiveItems.length,
-        totalParticipants: participatingProfiles.length
+        isComplete: entry.isComplete,
+        rank: entry.rank,
+        completionDate: entry.completedAt ? entry.completedAt.getTime() : null
+      }));
+
+      console.log(`Fast Leaderboard API: Returning ${leaderboard.length} entries in ${Date.now()}ms`);
+
+      res.json({
+        leaderboard,
+        totalItems: nonExclusiveItems.length,
+        totalExclusiveItems: exclusiveItems.length,
+        totalParticipants: leaderboard.length
       });
 
     } catch (error) {
-      console.error("Error generating leaderboard:", error);
+      console.error("Error getting fast leaderboard:", error);
       console.error("Error stack:", error.stack);
       res.status(500).json({ message: "Internal server error", error: error.message });
     }
