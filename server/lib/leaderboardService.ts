@@ -1,4 +1,5 @@
 import { collections, Timestamp } from './firestore';
+import * as admin from 'firebase-admin';
 import type { LeaderboardEntry, InsertLeaderboard } from '@shared/schema';
 
 interface CollectionData {
@@ -155,8 +156,10 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
       return 0;
     });
 
-    // Assign ranks and create leaderboard entries
-    const leaderboardEntries: LeaderboardEntry[] = sortedStats.map((stat, index) => ({
+    // Filter out profiles with 0 collections and assign ranks
+    const filteredStats = sortedStats.filter(stat => stat.totalCollections > 0);
+    
+    const leaderboardEntries: LeaderboardEntry[] = filteredStats.map((stat, index) => ({
       id: 0, // Will be set when saved to Firestore
       huntId,
       profileId: stat.profile.id,
@@ -287,8 +290,9 @@ export async function updateProfileLeaderboards(profileId: number): Promise<void
     console.log(`Found ${huntIds.size} hunts for profile ${profileId}: ${Array.from(huntIds)}`);
 
     // Recalculate leaderboards for affected hunts
+    const huntIdsArray = Array.from(huntIds);
     await Promise.all(
-      Array.from(huntIds).map(async (huntId) => {
+      huntIdsArray.map(async (huntId) => {
         try {
           const leaderboard = await calculateHuntLeaderboard(huntId);
           await saveHuntLeaderboard(huntId, leaderboard);
@@ -326,30 +330,44 @@ export async function getHuntLeaderboard(huntId: number, limit: number = 50): Pr
     }
 
     // Get profile data for all entries
-    const leaderboardData = snapshot.docs.map(doc => ({
-      id: parseInt(doc.id),
-      ...doc.data()
-    }));
+    const leaderboardData = snapshot.docs.map(doc => {
+      const data = doc.data();
+      return {
+        id: parseInt(doc.id),
+        huntId: data.huntId,
+        profileId: data.profileId,
+        rank: data.rank,
+        totalCollections: data.totalCollections,
+        nonExclusiveCollections: data.nonExclusiveCollections,
+        exclusiveCollections: data.exclusiveCollections,
+        isComplete: data.isComplete,
+        completedAt: data.completedAt,
+        lastCollection: data.lastCollection,
+        calculatedAt: data.calculatedAt
+      };
+    });
 
     const profileIds = leaderboardData.map(entry => entry.profileId);
     const profilesMap = new Map<number, ProfileData>();
 
-    // Batch profile lookups (10 at a time due to Firestore 'in' limit)
-    const batchSize = 10;
-    for (let i = 0; i < profileIds.length; i += batchSize) {
-      const batchIds = profileIds.slice(i, i + batchSize);
-      const profilesSnapshot = await collections.profiles
-        .where('id', 'in', batchIds)
-        .get();
-      
-      profilesSnapshot.docs.forEach(doc => {
-        const data = doc.data() as ProfileData;
-        profilesMap.set(parseInt(doc.id), {
-          id: parseInt(doc.id),
-          ...data
-        });
-      });
-    }
+    // Get all profiles and filter by the ones we need
+    const allProfilesSnapshot = await collections.profiles.get();
+    const allProfiles = allProfilesSnapshot.docs.map(doc => {
+      const data = doc.data() as ProfileData;
+      return {
+        id: parseInt(doc.id),
+        userId: data.userId || 0,
+        firstName: data.firstName || 'Unknown',
+        lastName: data.lastName || 'Profile'
+      };
+    });
+    
+    // Create map of profiles we need
+    allProfiles.forEach(profile => {
+      if (profileIds.includes(profile.id)) {
+        profilesMap.set(profile.id, profile);
+      }
+    });
 
     // Combine leaderboard data with profile info
     const entries: LeaderboardEntry[] = leaderboardData.map(entry => ({
