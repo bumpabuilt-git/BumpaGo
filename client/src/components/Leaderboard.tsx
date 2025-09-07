@@ -83,7 +83,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
   // Helper function to get location name by ID
   const getLocationName = (locationId?: string) => {
     if (!locationId || !locations) return 'Unknown Location';
-    const location = locations.find(loc => loc.id === locationId);
+    const location = locations.find(loc => loc.locationId === locationId);
     return location?.name || 'Unknown Location';
   };
 
