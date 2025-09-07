@@ -33,7 +33,7 @@ interface LeaderboardResponse {
 export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) {
   // Get pre-computed leaderboard data (super fast!)
   const { data: leaderboardData, isLoading, error } = useQuery<LeaderboardResponse>({
-    queryKey: ["/api/leaderboard", huntId],
+    queryKey: [`/api/leaderboard/${huntId}`],
     enabled: !!huntId,
     staleTime: 5 * 60 * 1000, // 5 minutes cache
     gcTime: 10 * 60 * 1000, // 10 minutes in cache
