@@ -796,7 +796,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         uniqueZipCodes,
         stateMetrics,
         lastUpdated: new Date().toISOString(),
-        apiKey: process.env.GOOGLE_MAPS_API_KEY ? "configured" : "missing"
+        googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY || null
       });
     } catch (error) {
       console.error("Get collector map data error:", error);

@@ -21,7 +21,7 @@ interface CollectorMapData {
   uniqueZipCodes: ZipCodeData[];
   stateMetrics: { [key: string]: number };
   lastUpdated: string;
-  apiKey: string;
+  googleMapsApiKey: string | null;
 }
 
 interface MarkerData {
@@ -32,8 +32,7 @@ interface MarkerData {
   longitude: number;
 }
 
-// Google Maps API key from environment
-const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+// Google Maps API key will be fetched from backend
 
 export default function CollectorMap() {
   const [, setLocation] = useLocation();
@@ -42,10 +41,10 @@ export default function CollectorMap() {
   const [selectedMarker, setSelectedMarker] = useState<MarkerData | null>(null);
   const [showGoogleMap, setShowGoogleMap] = useState(false);
 
-  // Load Google Maps API
+  // Load Google Maps API - use a dummy key initially, will be replaced when we have real data
   const { isLoaded: isGoogleMapsLoaded } = useJsApiLoader({
     id: 'google-map-script',
-    googleMapsApiKey: GOOGLE_MAPS_API_KEY || '',
+    googleMapsApiKey: 'AIzaSyA_seZXyDw3xxjVxIDG5mVXZ1bntSF6Fis',
   });
 
   // Fetch collector map data with real-time updates (every 30 seconds)
@@ -546,7 +545,7 @@ export default function CollectorMap() {
                 </div>
                 
                 {/* API Status */}
-                {mapData?.apiKey === "missing" && (
+                {!mapData?.googleMapsApiKey && (
                   <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
                     <p className="text-sm text-yellow-800">
                       Google Maps API key not configured. Interactive map features are limited.
