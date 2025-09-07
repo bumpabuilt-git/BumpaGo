@@ -958,7 +958,7 @@ export default function NewDashboard() {
                   <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
                     <Users className="h-6 w-6 text-navy mx-auto mb-1" />
                     <div className="text-2xl font-bold text-navy">{platformStats?.totalProfiles?.toLocaleString() || 0}</div>
-                    <div className="text-xs font-medium text-gray-600">Collector Profiles</div>
+                    <div className="text-xs font-medium text-gray-600">Collectors</div>
                   </div>
                   
                   <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
@@ -970,31 +970,23 @@ export default function NewDashboard() {
                   <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
                     <Building2 className="h-6 w-6 text-navy mx-auto mb-1" />
                     <div className="text-2xl font-bold text-navy">{locations?.length?.toLocaleString() || 0}</div>
-                    <div className="text-xs font-medium text-gray-600">Partner Businesses</div>
+                    <div className="text-xs font-medium text-gray-600">Business Partners</div>
                   </div>
                 </div>
                 
                 <div className="bg-white p-6 rounded-lg border border-navy/10">
-                  <div className="flex items-start gap-4">
-                    <HandHeart className="h-12 w-12 text-navy mt-1 flex-shrink-0" />
-                    <div className="flex-grow">
-                      <h3 className="text-lg font-semibold text-navy mb-2">Partner with BumpaGo</h3>
-                      <p className="text-gray-600 mb-4">
-                        Join our growing network of business partners and connect with an engaged community of local explorers. 
-                        Create custom scavenger hunts that drive foot traffic to your location while providing memorable 
-                        experiences for participants.
-                      </p>
-                      <div className="flex flex-col sm:flex-row gap-3">
-                        <Link href="/business-partnership">
-                          <Button className="bg-navy hover:bg-navy/90 text-white">
-                            Become a Partner
-                          </Button>
-                        </Link>
-                        <div className="text-sm text-gray-500">
-                          • Custom hunt creation • Location-based marketing • Community engagement
-                        </div>
-                      </div>
-                    </div>
+                  <div className="text-center">
+                    <h3 className="text-lg font-semibold text-navy mb-2">Partner with BumpaGo</h3>
+                    <p className="text-gray-600 mb-4">
+                      Join our growing network of business partners and connect with an engaged community of local explorers. 
+                      Create custom scavenger hunts that drive foot traffic to your location while providing memorable 
+                      experiences for participants.
+                    </p>
+                    <Link href="/business-partnership">
+                      <Button className="bg-navy hover:bg-navy/90 text-white">
+                        Become a Partner
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               </CardContent>
