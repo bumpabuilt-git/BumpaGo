@@ -1006,7 +1006,7 @@ export default function NewDashboard() {
                       Create custom scavenger hunts that drive foot traffic to your location while providing memorable 
                       experiences for participants.
                     </p>
-                    <Link href="/business-partnership">
+                    <Link href="/partners">
                       <Button className="bg-navy hover:bg-navy/90 text-white">
                         Become a Partner
                       </Button>
