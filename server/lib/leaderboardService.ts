@@ -128,30 +128,22 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
     });
 
     // Sort by leaderboard rules: 
-    // 1. Total collections (desc)
-    // 2. Completion status (completed first)
-    // 3. Completion time (earlier is better)
-    // 4. Last collection time (earlier is better for ties)
+    // 1. Total collections (desc) - exclusive and regular items count equally
+    // 2. Last collection time (asc) - earlier collection time wins ties
     const sortedStats = profileStats.sort((a, b) => {
-      // First, sort by total collections
+      // First, sort by total collections (higher count wins)
       if (a.totalCollections !== b.totalCollections) {
         return b.totalCollections - a.totalCollections;
       }
 
-      // Then by completion status
-      if (a.isComplete !== b.isComplete) {
-        return a.isComplete ? -1 : 1;
-      }
-
-      // For completed hunts, sort by completion time
-      if (a.isComplete && b.isComplete && a.completedAt && b.completedAt) {
-        return a.completedAt.getTime() - b.completedAt.getTime();
-      }
-
-      // Finally, sort by last collection time
+      // If tied on collections, whoever collected their latest item earlier wins
       if (a.lastCollection && b.lastCollection) {
         return a.lastCollection.getTime() - b.lastCollection.getTime();
       }
+
+      // If one has collections and other doesn't, prioritize the one with collections
+      if (a.lastCollection && !b.lastCollection) return -1;
+      if (!a.lastCollection && b.lastCollection) return 1;
 
       return 0;
     });
