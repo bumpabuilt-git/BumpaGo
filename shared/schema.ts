@@ -402,3 +402,46 @@ export const updatePartnershipStatusSchema = z.object({
 });
 
 export type UpdatePartnershipStatus = z.infer<typeof updatePartnershipStatusSchema>;
+
+// Leaderboard entries for pre-computed rankings
+export const leaderboards = pgTable("leaderboards", {
+  id: serial("id").primaryKey(),
+  huntId: integer("hunt_id").notNull(),
+  profileId: integer("profile_id").notNull(),
+  rank: integer("rank").notNull(),
+  totalCollections: integer("total_collections").notNull().default(0),
+  nonExclusiveCollections: integer("non_exclusive_collections").notNull().default(0),
+  exclusiveCollections: integer("exclusive_collections").notNull().default(0),
+  isComplete: boolean("is_complete").notNull().default(false),
+  completedAt: timestamp("completed_at"),
+  lastCollection: timestamp("last_collection"),
+  calculatedAt: timestamp("calculated_at").defaultNow().notNull(),
+});
+
+export type Leaderboard = typeof leaderboards.$inferSelect;
+
+export const insertLeaderboardSchema = createInsertSchema(leaderboards);
+export type InsertLeaderboard = z.infer<typeof insertLeaderboardSchema>;
+
+// Leaderboard entry with profile information for display
+export const leaderboardEntrySchema = z.object({
+  id: z.number(),
+  huntId: z.number(),
+  profileId: z.number(),
+  rank: z.number(),
+  totalCollections: z.number(),
+  nonExclusiveCollections: z.number(),
+  exclusiveCollections: z.number(),
+  isComplete: z.boolean(),
+  completedAt: z.date().nullable(),
+  lastCollection: z.date().nullable(),
+  calculatedAt: z.date(),
+  profile: z.object({
+    id: z.number(),
+    firstName: z.string(),
+    lastName: z.string(),
+    userId: z.number(),
+  }),
+});
+
+export type LeaderboardEntry = z.infer<typeof leaderboardEntrySchema>;
