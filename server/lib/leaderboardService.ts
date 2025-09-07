@@ -312,10 +312,9 @@ export async function getHuntLeaderboard(huntId: number, limit: number = 50): Pr
   console.log(`Getting leaderboard for hunt ${huntId}, limit: ${limit}`);
   
   try {
+    // Query without orderBy to avoid composite index requirement
     const snapshot = await collections.leaderboards
       .where('huntId', '==', huntId)
-      .orderBy('rank')
-      .limit(limit)
       .get();
 
     if (snapshot.empty) {
@@ -373,8 +372,11 @@ export async function getHuntLeaderboard(huntId: number, limit: number = 50): Pr
       }
     }));
 
-    console.log(`Retrieved ${entries.length} leaderboard entries for hunt ${huntId}`);
-    return entries;
+    // Sort by rank and apply limit (since we removed orderBy from Firestore query)
+    const sortedEntries = entries.sort((a, b) => a.rank - b.rank).slice(0, limit);
+    
+    console.log(`Retrieved ${sortedEntries.length} leaderboard entries for hunt ${huntId}`);
+    return sortedEntries;
 
   } catch (error) {
     console.error('Error getting hunt leaderboard:', error);
