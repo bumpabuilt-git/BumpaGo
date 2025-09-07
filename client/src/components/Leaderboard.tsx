@@ -209,9 +209,11 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                         {entry.regularCount + entry.exclusiveCount}
                       </div>
                     </div>
-                    <div className="text-sm text-gray-500">
-                      {entry.isComplete ? "Hunt Complete" : "Collecting"}
-                    </div>
+                    {!entry.isComplete && (
+                      <div className="text-sm text-gray-500">
+                        Collecting
+                      </div>
+                    )}
                   </div>
                 </div>
               </CardContent>
