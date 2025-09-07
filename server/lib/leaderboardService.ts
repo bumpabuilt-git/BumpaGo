@@ -1,0 +1,383 @@
+import { collections, Timestamp } from './firestore';
+import type { LeaderboardEntry, InsertLeaderboard } from '@shared/schema';
+
+interface CollectionData {
+  id: number;
+  profileId: number;
+  itemId: number;
+  photoStatus: string;
+  submittedAt: any;
+}
+
+interface ProfileData {
+  id: number;
+  firstName: string;
+  lastName: string;
+  userId: number;
+}
+
+interface ItemData {
+  id: number;
+  huntId: number;
+  isExclusive: boolean;
+}
+
+/**
+ * Calculate leaderboard rankings for a specific hunt
+ */
+export async function calculateHuntLeaderboard(huntId: number): Promise<LeaderboardEntry[]> {
+  console.log(`Calculating leaderboard for hunt ${huntId}`);
+  
+  try {
+    // Get all required data in parallel
+    const [profilesSnapshot, collectionsSnapshot, itemsSnapshot] = await Promise.all([
+      collections.profiles.get(),
+      collections.collections.where('photoStatus', '==', 'approved').get(),
+      collections.items.where('huntId', '==', huntId).get()
+    ]);
+
+    const profiles: ProfileData[] = profilesSnapshot.docs.map(doc => ({
+      id: parseInt(doc.id),
+      ...doc.data()
+    })) as ProfileData[];
+
+    const allCollections: CollectionData[] = collectionsSnapshot.docs.map(doc => ({
+      id: parseInt(doc.id),
+      ...doc.data()
+    })) as CollectionData[];
+
+    const huntItems: ItemData[] = itemsSnapshot.docs.map(doc => ({
+      id: parseInt(doc.id),
+      ...doc.data()
+    })) as ItemData[];
+
+    console.log(`Found ${profiles.length} profiles, ${allCollections.length} collections, ${huntItems.length} hunt items`);
+
+    // Filter items by type
+    const nonExclusiveItems = huntItems.filter(item => !item.isExclusive);
+    const exclusiveItems = huntItems.filter(item => item.isExclusive);
+
+    // Helper function to get timestamp
+    const getTimestamp = (timestamp: any): number => {
+      if (timestamp && timestamp._seconds) {
+        return timestamp._seconds * 1000;
+      }
+      return new Date(timestamp).getTime();
+    };
+
+    // Calculate stats for each profile
+    const profileStats = profiles.map(profile => {
+      // Get all approved collections for this profile and hunt
+      const profileCollections = allCollections.filter(collection => 
+        collection.profileId === profile.id && 
+        huntItems.some(item => item.id === collection.itemId)
+      );
+
+      // Remove duplicate collections by itemId (keep most recent)
+      const uniqueCollections = profileCollections.reduce((acc: CollectionData[], current: CollectionData) => {
+        const existing = acc.find(c => c.itemId === current.itemId);
+        if (!existing) {
+          acc.push(current);
+        } else if (getTimestamp(current.submittedAt) > getTimestamp(existing.submittedAt)) {
+          const index = acc.indexOf(existing);
+          acc[index] = current;
+        }
+        return acc;
+      }, []);
+
+      // Separate by item type
+      const nonExclusiveCollections = uniqueCollections.filter(collection => {
+        const item = huntItems.find(item => item.id === collection.itemId);
+        return item && !item.isExclusive;
+      });
+
+      const exclusiveCollections = uniqueCollections.filter(collection => {
+        const item = huntItems.find(item => item.id === collection.itemId);
+        return item && item.isExclusive;
+      });
+
+      // Check if hunt is complete (collected all non-exclusive items)
+      const isComplete = nonExclusiveCollections.length === nonExclusiveItems.length;
+
+      // Find completion time (when they got their last non-exclusive item)
+      let completedAt: Date | null = null;
+      if (isComplete && nonExclusiveCollections.length > 0) {
+        const lastNonExclusiveCollection = nonExclusiveCollections
+          .sort((a, b) => getTimestamp(b.submittedAt) - getTimestamp(a.submittedAt))[0];
+        completedAt = new Date(getTimestamp(lastNonExclusiveCollection.submittedAt));
+      }
+
+      // Find last collection time
+      let lastCollection: Date | null = null;
+      if (uniqueCollections.length > 0) {
+        const lastCollectionData = uniqueCollections
+          .sort((a, b) => getTimestamp(b.submittedAt) - getTimestamp(a.submittedAt))[0];
+        lastCollection = new Date(getTimestamp(lastCollectionData.submittedAt));
+      }
+
+      return {
+        profile,
+        totalCollections: uniqueCollections.length,
+        nonExclusiveCollections: nonExclusiveCollections.length,
+        exclusiveCollections: exclusiveCollections.length,
+        isComplete,
+        completedAt,
+        lastCollection,
+      };
+    });
+
+    // Sort by leaderboard rules: 
+    // 1. Total collections (desc)
+    // 2. Completion status (completed first)
+    // 3. Completion time (earlier is better)
+    // 4. Last collection time (earlier is better for ties)
+    const sortedStats = profileStats.sort((a, b) => {
+      // First, sort by total collections
+      if (a.totalCollections !== b.totalCollections) {
+        return b.totalCollections - a.totalCollections;
+      }
+
+      // Then by completion status
+      if (a.isComplete !== b.isComplete) {
+        return a.isComplete ? -1 : 1;
+      }
+
+      // For completed hunts, sort by completion time
+      if (a.isComplete && b.isComplete && a.completedAt && b.completedAt) {
+        return a.completedAt.getTime() - b.completedAt.getTime();
+      }
+
+      // Finally, sort by last collection time
+      if (a.lastCollection && b.lastCollection) {
+        return a.lastCollection.getTime() - b.lastCollection.getTime();
+      }
+
+      return 0;
+    });
+
+    // Assign ranks and create leaderboard entries
+    const leaderboardEntries: LeaderboardEntry[] = sortedStats.map((stat, index) => ({
+      id: 0, // Will be set when saved to Firestore
+      huntId,
+      profileId: stat.profile.id,
+      rank: index + 1,
+      totalCollections: stat.totalCollections,
+      nonExclusiveCollections: stat.nonExclusiveCollections,
+      exclusiveCollections: stat.exclusiveCollections,
+      isComplete: stat.isComplete,
+      completedAt: stat.completedAt,
+      lastCollection: stat.lastCollection,
+      calculatedAt: new Date(),
+      profile: stat.profile,
+    }));
+
+    console.log(`Calculated leaderboard with ${leaderboardEntries.length} entries`);
+    return leaderboardEntries;
+
+  } catch (error) {
+    console.error('Error calculating hunt leaderboard:', error);
+    throw error;
+  }
+}
+
+/**
+ * Save leaderboard entries to Firestore
+ */
+export async function saveHuntLeaderboard(huntId: number, entries: LeaderboardEntry[]): Promise<void> {
+  console.log(`Saving ${entries.length} leaderboard entries for hunt ${huntId}`);
+  
+  try {
+    // First, delete existing leaderboard entries for this hunt
+    const existingSnapshot = await collections.leaderboards
+      .where('huntId', '==', huntId)
+      .get();
+
+    if (!existingSnapshot.empty) {
+      const batch = collections.leaderboards.firestore.batch();
+      existingSnapshot.docs.forEach(doc => {
+        batch.delete(doc.ref);
+      });
+      await batch.commit();
+      console.log(`Deleted ${existingSnapshot.size} existing leaderboard entries`);
+    }
+
+    // Save new entries in batches (Firestore batch limit is 500)
+    const batchSize = 500;
+    const batches = [];
+    
+    for (let i = 0; i < entries.length; i += batchSize) {
+      const batch = collections.leaderboards.firestore.batch();
+      const batchEntries = entries.slice(i, i + batchSize);
+      
+      batchEntries.forEach(entry => {
+        const id = Math.floor(Math.random() * 2147483647);
+        const docRef = collections.leaderboards.doc(id.toString());
+        batch.set(docRef, {
+          huntId: entry.huntId,
+          profileId: entry.profileId,
+          rank: entry.rank,
+          totalCollections: entry.totalCollections,
+          nonExclusiveCollections: entry.nonExclusiveCollections,
+          exclusiveCollections: entry.exclusiveCollections,
+          isComplete: entry.isComplete,
+          completedAt: entry.completedAt ? Timestamp.fromDate(entry.completedAt) : null,
+          lastCollection: entry.lastCollection ? Timestamp.fromDate(entry.lastCollection) : null,
+          calculatedAt: Timestamp.fromDate(entry.calculatedAt),
+        });
+      });
+      
+      batches.push(batch);
+    }
+
+    // Execute all batches
+    await Promise.all(batches.map(batch => batch.commit()));
+    console.log(`Successfully saved ${entries.length} leaderboard entries in ${batches.length} batches`);
+
+  } catch (error) {
+    console.error('Error saving hunt leaderboard:', error);
+    throw error;
+  }
+}
+
+/**
+ * Update leaderboard for a specific profile across all hunts
+ */
+export async function updateProfileLeaderboards(profileId: number): Promise<void> {
+  console.log(`Updating leaderboards for profile ${profileId}`);
+  
+  try {
+    // Get all hunts that this profile has collections in
+    const collectionsSnapshot = await collections.collections
+      .where('profileId', '==', profileId)
+      .where('photoStatus', '==', 'approved')
+      .get();
+
+    if (collectionsSnapshot.empty) {
+      console.log(`No approved collections found for profile ${profileId}`);
+      return;
+    }
+
+    // Get unique hunt IDs from collections
+    const collectionData = collectionsSnapshot.docs.map(doc => doc.data());
+    const itemIds = [...new Set(collectionData.map(c => c.itemId))];
+    
+    if (itemIds.length === 0) {
+      console.log(`No item IDs found for profile ${profileId}`);
+      return;
+    }
+
+    // Get hunt IDs from items (batch by 10 due to Firestore 'in' limit)
+    const huntIds = new Set<number>();
+    const batchSize = 10;
+    
+    for (let i = 0; i < itemIds.length; i += batchSize) {
+      const batchItemIds = itemIds.slice(i, i + batchSize);
+      const itemsSnapshot = await collections.items
+        .where('id', 'in', batchItemIds)
+        .get();
+      
+      itemsSnapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (data.huntId) {
+          huntIds.add(data.huntId);
+        }
+      });
+    }
+
+    console.log(`Found ${huntIds.size} hunts for profile ${profileId}: ${Array.from(huntIds)}`);
+
+    // Recalculate leaderboards for affected hunts
+    await Promise.all(
+      Array.from(huntIds).map(async (huntId) => {
+        try {
+          const leaderboard = await calculateHuntLeaderboard(huntId);
+          await saveHuntLeaderboard(huntId, leaderboard);
+          console.log(`Updated leaderboard for hunt ${huntId}`);
+        } catch (error) {
+          console.error(`Failed to update leaderboard for hunt ${huntId}:`, error);
+        }
+      })
+    );
+
+  } catch (error) {
+    console.error('Error updating profile leaderboards:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get current leaderboard for a hunt
+ */
+export async function getHuntLeaderboard(huntId: number, limit: number = 50): Promise<LeaderboardEntry[]> {
+  console.log(`Getting leaderboard for hunt ${huntId}, limit: ${limit}`);
+  
+  try {
+    const snapshot = await collections.leaderboards
+      .where('huntId', '==', huntId)
+      .orderBy('rank')
+      .limit(limit)
+      .get();
+
+    if (snapshot.empty) {
+      console.log(`No leaderboard found for hunt ${huntId}, calculating...`);
+      // If no pre-computed leaderboard exists, calculate it on-demand
+      const entries = await calculateHuntLeaderboard(huntId);
+      await saveHuntLeaderboard(huntId, entries);
+      return entries.slice(0, limit);
+    }
+
+    // Get profile data for all entries
+    const leaderboardData = snapshot.docs.map(doc => ({
+      id: parseInt(doc.id),
+      ...doc.data()
+    }));
+
+    const profileIds = leaderboardData.map(entry => entry.profileId);
+    const profilesMap = new Map<number, ProfileData>();
+
+    // Batch profile lookups (10 at a time due to Firestore 'in' limit)
+    const batchSize = 10;
+    for (let i = 0; i < profileIds.length; i += batchSize) {
+      const batchIds = profileIds.slice(i, i + batchSize);
+      const profilesSnapshot = await collections.profiles
+        .where('id', 'in', batchIds)
+        .get();
+      
+      profilesSnapshot.docs.forEach(doc => {
+        const data = doc.data() as ProfileData;
+        profilesMap.set(parseInt(doc.id), {
+          id: parseInt(doc.id),
+          ...data
+        });
+      });
+    }
+
+    // Combine leaderboard data with profile info
+    const entries: LeaderboardEntry[] = leaderboardData.map(entry => ({
+      id: entry.id,
+      huntId: entry.huntId,
+      profileId: entry.profileId,
+      rank: entry.rank,
+      totalCollections: entry.totalCollections,
+      nonExclusiveCollections: entry.nonExclusiveCollections,
+      exclusiveCollections: entry.exclusiveCollections,
+      isComplete: entry.isComplete,
+      completedAt: entry.completedAt?.toDate() || null,
+      lastCollection: entry.lastCollection?.toDate() || null,
+      calculatedAt: entry.calculatedAt?.toDate() || new Date(),
+      profile: profilesMap.get(entry.profileId) || {
+        id: entry.profileId,
+        firstName: 'Unknown',
+        lastName: 'Profile',
+        userId: 0
+      }
+    }));
+
+    console.log(`Retrieved ${entries.length} leaderboard entries for hunt ${huntId}`);
+    return entries;
+
+  } catch (error) {
+    console.error('Error getting hunt leaderboard:', error);
+    throw error;
+  }
+}
