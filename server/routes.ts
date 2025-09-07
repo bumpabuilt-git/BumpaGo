@@ -659,6 +659,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Collector map endpoint for zip code analytics
+  app.get("/api/admin/collector-map", requireAdmin, async (req, res) => {
+    try {
+      console.log("Collector map API called - fetching user zip code data...");
+      const users = await storage.getAllUsers();
+      console.log("Users retrieved for collector map:", users.length, "users");
+      
+      // Filter users with valid zip codes
+      const usersWithZipCodes = users.filter(user => 
+        user.zipcode && user.zipcode.trim() !== ""
+      );
+      
+      // Group users by zip code
+      const zipCodeCounts: { [key: string]: number } = {};
+      usersWithZipCodes.forEach(user => {
+        const zipCode = user.zipcode.trim();
+        zipCodeCounts[zipCode] = (zipCodeCounts[zipCode] || 0) + 1;
+      });
+      
+      // Create a mapping of zip codes to states (simplified for US zip codes)
+      const getStateFromZipCode = (zipCode: string): string => {
+        const zip = parseInt(zipCode.slice(0, 3));
+        
+        // Basic US zip code to state mapping (simplified)
+        if (zip >= 6 && zip <= 27) return "CT";
+        if (zip >= 35 && zip <= 49) return "MA";
+        if (zip >= 50 && zip <= 99) return "RI";
+        if (zip >= 100 && zip <= 299) return "NY";
+        if (zip >= 300 && zip <= 499) return "PA";
+        if (zip >= 500 && zip <= 699) return "DC/MD/VA";
+        if (zip >= 700 && zip <= 999) return "NC/SC";
+        if (zip >= 200 && zip <= 205) return "NJ";
+        if (zip >= 206 && zip <= 269) return "MD";
+        if (zip >= 270 && zip <= 299) return "DC/VA";
+        if (zip >= 300 && zip <= 319) return "PA";
+        if (zip >= 320 && zip <= 329) return "NJ";
+        // Add more states as needed based on your user base
+        return "Other";
+      };
+      
+      // Calculate state-level metrics
+      const stateMetrics: { [key: string]: number } = {};
+      Object.keys(zipCodeCounts).forEach(zipCode => {
+        const state = getStateFromZipCode(zipCode);
+        stateMetrics[state] = (stateMetrics[state] || 0) + zipCodeCounts[zipCode];
+      });
+      
+      // Prepare unique zip codes for map visualization
+      const uniqueZipCodes = Object.keys(zipCodeCounts).map(zipCode => ({
+        zipCode,
+        userCount: zipCodeCounts[zipCode],
+        state: getStateFromZipCode(zipCode)
+      }));
+      
+      console.log("Collector map data prepared:", {
+        totalUsers: users.length,
+        usersWithZipCodes: usersWithZipCodes.length,
+        uniqueZipCodes: uniqueZipCodes.length,
+        statesRepresented: Object.keys(stateMetrics).length
+      });
+      
+      res.json({
+        totalUsers: users.length,
+        usersWithZipCodes: usersWithZipCodes.length,
+        uniqueZipCodes,
+        stateMetrics,
+        lastUpdated: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Get collector map data error:", error);
+      res.status(500).json({ message: "Failed to fetch collector map data" });
+    }
+  });
+
   app.post("/api/admin/items", async (req, res) => {
     try {
       console.log("=== ITEM CREATION DEBUG ===");
