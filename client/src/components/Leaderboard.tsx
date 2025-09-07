@@ -190,19 +190,9 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                             You
                           </Badge>
                         )}
-                      </div>
-                      <div className="flex items-center gap-2 mt-1">
-                        <Badge variant="secondary" className="text-xs">
-                          {entry.regularCount}/{totalItems} Items
-                        </Badge>
                         {entry.exclusiveCount > 0 && (
                           <Badge variant="outline" className="text-xs">
                             +{entry.exclusiveCount} Exclusive
-                          </Badge>
-                        )}
-                        {entry.isComplete && (
-                          <Badge className="text-xs bg-green-600">
-                            Complete!
                           </Badge>
                         )}
                       </div>
@@ -212,8 +202,14 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                     <div className="text-2xl font-bold text-gray-700">
                       {entry.regularCount + entry.exclusiveCount}
                     </div>
-                    <div className="text-sm text-gray-500">
-                      {entry.isComplete ? "Hunt Complete" : "Collecting"}
+                    <div className="text-sm">
+                      {entry.isComplete ? (
+                        <Badge className="text-xs bg-green-600">
+                          Complete!
+                        </Badge>
+                      ) : (
+                        <span className="text-gray-500">Collecting</span>
+                      )}
                     </div>
                   </div>
                 </div>
