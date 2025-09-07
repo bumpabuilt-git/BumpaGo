@@ -26,6 +26,7 @@ interface PopulationResponse {
 export default function LeaderboardManagement() {
   const [, setLocation] = useLocation();
   const [populationResults, setPopulationResults] = useState<PopulationResult[]>([]);
+  const [itemLeaderboardResults, setItemLeaderboardResults] = useState<any>(null);
   const { toast } = useToast();
 
   const populateLeaderboardsMutation = useMutation({
@@ -49,6 +50,33 @@ export default function LeaderboardManagement() {
   const handlePopulateLeaderboards = () => {
     setPopulationResults([]);
     populateLeaderboardsMutation.mutate();
+  };
+
+  // Item leaderboard testing mutation
+  const testItemLeaderboardMutation = useMutation({
+    mutationFn: (huntId: number) => apiRequest('GET', `/api/item-leaderboard/${huntId}`),
+    onSuccess: (data: any, huntId: number) => {
+      setItemLeaderboardResults({
+        ...data,
+        huntName: huntId === 1750130299679 ? 'Bumpa Box' : huntId === 1748225726194 ? 'Scoop and Seek' : `Hunt ${huntId}`
+      });
+      toast({
+        title: "Item Leaderboard Test Complete",
+        description: `Retrieved ${data.totalItems} items from the hunt`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Item Leaderboard Test Failed",
+        description: error.message || "Failed to retrieve item leaderboard",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const testItemLeaderboard = (huntId: number, huntName: string) => {
+    setItemLeaderboardResults(null);
+    testItemLeaderboardMutation.mutate(huntId);
   };
 
   const getStatusIcon = (status: string) => {
@@ -224,6 +252,85 @@ export default function LeaderboardManagement() {
               </CardContent>
             </Card>
           )}
+
+          {/* Item Leaderboard Testing Card */}
+          <Card className="mt-8">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-green-600" />
+                Item Leaderboard Testing
+              </CardTitle>
+              <CardDescription>
+                Test item leaderboard functionality to see which items are most collected within hunts. 
+                Item leaderboards calculate in real-time, no pre-computation needed.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Button 
+                    onClick={() => testItemLeaderboard(1750130299679, "Bumpa Box")}
+                    disabled={testItemLeaderboardMutation.isPending}
+                    variant="outline"
+                    className="border-green-200 hover:bg-green-50"
+                  >
+                    {testItemLeaderboardMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Play className="h-4 w-4 mr-2" />
+                    )}
+                    Test Bumpa Box Items
+                  </Button>
+                  
+                  <Button 
+                    onClick={() => testItemLeaderboard(1748225726194, "Scoop and Seek")}
+                    disabled={testItemLeaderboardMutation.isPending}
+                    variant="outline"
+                    className="border-green-200 hover:bg-green-50"
+                  >
+                    {testItemLeaderboardMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Play className="h-4 w-4 mr-2" />
+                    )}
+                    Test Scoop & Seek Items
+                  </Button>
+                </div>
+                
+                {itemLeaderboardResults && (
+                  <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+                    <h4 className="font-semibold text-green-900 mb-2">
+                      Item Leaderboard Results for {itemLeaderboardResults.huntName}
+                    </h4>
+                    <div className="space-y-2">
+                      {itemLeaderboardResults.items.map((item: any, index: number) => (
+                        <div key={item.id} className="flex items-center justify-between py-2 px-3 bg-white rounded border">
+                          <div className="flex items-center space-x-3">
+                            <span className="text-sm font-medium text-gray-500">#{item.rank}</span>
+                            {item.imageUrl && (
+                              <img src={item.imageUrl} alt={item.name} className="w-8 h-8 rounded object-cover" />
+                            )}
+                            <div>
+                              <p className="font-medium text-sm">{item.name}</p>
+                              <p className="text-xs text-gray-500">
+                                {item.isExclusive ? 'Exclusive' : 'Regular'} Item
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-semibold text-sm">{item.collectionCount} collections</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs text-gray-500 mt-2">
+                      Total items: {itemLeaderboardResults.totalItems} • Hunt ID: {itemLeaderboardResults.huntId}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Performance Info Card */}
           <Card className="mt-8">
