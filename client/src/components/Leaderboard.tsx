@@ -57,12 +57,10 @@ interface Location {
 }
 
 export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) {
-  const [activeTab, setActiveTab] = useState<'profiles' | 'items'>('profiles');
-
   // Get pre-computed leaderboard data (super fast!)
   const { data: leaderboardData, isLoading: profilesLoading, error: profilesError } = useQuery<LeaderboardResponse>({
     queryKey: [`/api/leaderboard/${huntId}`],
-    enabled: !!huntId && activeTab === 'profiles',
+    enabled: !!huntId,
     staleTime: 5 * 60 * 1000, // 5 minutes cache
     gcTime: 10 * 60 * 1000, // 10 minutes in cache
   });
@@ -70,7 +68,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
   // Get item leaderboard data
   const { data: itemLeaderboardData, isLoading: itemsLoading, error: itemsError } = useQuery<ItemLeaderboardResponse>({
     queryKey: [`/api/item-leaderboard/${huntId}`],
-    enabled: !!huntId && activeTab === 'items',
+    enabled: !!huntId,
     staleTime: 2 * 60 * 1000, // 2 minutes cache
     gcTime: 5 * 60 * 1000, // 5 minutes in cache
   });
@@ -78,7 +76,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
   // Get locations data for showing location names
   const { data: locations } = useQuery<Location[]>({
     queryKey: ['/api/locations'],
-    enabled: !!huntId && activeTab === 'items',
+    enabled: !!huntId,
     staleTime: 10 * 60 * 1000, // 10 minutes cache
   });
 
@@ -99,17 +97,14 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
     );
   }
 
-  const isLoading = activeTab === 'profiles' ? profilesLoading : itemsLoading;
-  const currentError = activeTab === 'profiles' ? profilesError : itemsError;
-
-  if (isLoading) {
+  if (profilesLoading) {
     return (
       <Card>
         <CardContent className="pt-6">
           <div className="flex items-center justify-center py-8">
             <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
             <span className="ml-2 text-gray-600">
-              Loading {activeTab === 'profiles' ? 'profile' : 'item'} leaderboard...
+              Loading leaderboard...
             </span>
           </div>
         </CardContent>
@@ -117,7 +112,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
     );
   }
 
-  if (currentError) {
+  if (profilesError) {
     return (
       <Card>
         <CardContent className="pt-6">
@@ -279,40 +274,46 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
 
   return (
     <div className="space-y-6">
-      {/* Toggle between Profile and Item Leaderboards */}
+      {/* Profile Rankings Section */}
       <Card>
         <CardContent className="pt-6">
-          <div className="flex items-center justify-center">
-            <div className="flex bg-gray-100 rounded-lg p-1">
-              <Button
-                variant={activeTab === 'profiles' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setActiveTab('profiles')}
-                className={`flex items-center gap-2 ${
-                  activeTab === 'profiles' ? 'bg-white shadow-sm' : 'hover:bg-gray-200'
-                }`}
-              >
-                <Users className="h-4 w-4" />
-                Profile Rankings
-              </Button>
-              <Button
-                variant={activeTab === 'items' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setActiveTab('items')}
-                className={`flex items-center gap-2 ${
-                  activeTab === 'items' ? 'bg-white shadow-sm' : 'hover:bg-gray-200'
-                }`}
-              >
-                <Package className="h-4 w-4" />
-                Item Rankings
-              </Button>
-            </div>
+          <div className="flex items-center gap-2 mb-4">
+            <Users className="h-5 w-5 text-blue-600" />
+            <h2 className="text-lg font-semibold">Profile Rankings</h2>
+          </div>
+        </CardContent>
+      </Card>
+      
+      {renderProfileLeaderboard()}
+
+      {/* Item Rankings Section */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex items-center gap-2 mb-4">
+            <Package className="h-5 w-5 text-green-600" />
+            <h2 className="text-lg font-semibold">Item Rankings</h2>
           </div>
         </CardContent>
       </Card>
 
-      {/* Render appropriate leaderboard based on active tab */}
-      {activeTab === 'profiles' ? renderProfileLeaderboard() : renderItemLeaderboard()}
+      {itemsLoading ? (
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+              <span className="ml-2 text-gray-600 text-sm">Loading item rankings...</span>
+            </div>
+          </CardContent>
+        </Card>
+      ) : itemsError ? (
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-center text-red-500 text-sm">Error loading item rankings.</p>
+          </CardContent>
+        </Card>
+      ) : (
+        renderItemLeaderboard()
+      )}
     </div>
   );
 }
