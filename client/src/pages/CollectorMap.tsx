@@ -7,7 +7,6 @@ import AdminRoute from "@/components/AdminRoute";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ComposableMap, Geographies, Geography } from "react-simple-maps";
 
 interface ZipCodeData {
   zipCode: string;
@@ -42,12 +41,8 @@ export default function CollectorMap() {
     setSelectedState(selectedState === state ? null : state);
   };
 
-  // US states topojson URL
-  const geoUrl = "https://cdn.jsdelivr.net/npm/us-atlas@3/states-110m.json";
-
   // Create color scale based on user counts
-  const getStateColor = (stateName: string) => {
-    const stateAbbrev = getStateAbbreviation(stateName);
+  const getStateColor = (stateAbbrev: string) => {
     const userCount = mapData?.stateMetrics[stateAbbrev] || 0;
     
     if (userCount === 0) return "#f3f4f6"; // gray-100
@@ -58,21 +53,58 @@ export default function CollectorMap() {
     return "#1d4ed8"; // blue-700
   };
 
-  // Convert full state names to abbreviations for matching
-  const getStateAbbreviation = (stateName: string): string => {
-    const stateMap: { [key: string]: string } = {
-      "Alabama": "AL", "Alaska": "AK", "Arizona": "AZ", "Arkansas": "AR", "California": "CA",
-      "Colorado": "CO", "Connecticut": "CT", "Delaware": "DE", "Florida": "FL", "Georgia": "GA",
-      "Hawaii": "HI", "Idaho": "ID", "Illinois": "IL", "Indiana": "IN", "Iowa": "IA",
-      "Kansas": "KS", "Kentucky": "KY", "Louisiana": "LA", "Maine": "ME", "Maryland": "MD",
-      "Massachusetts": "MA", "Michigan": "MI", "Minnesota": "MN", "Mississippi": "MS", "Missouri": "MO",
-      "Montana": "MT", "Nebraska": "NE", "Nevada": "NV", "New Hampshire": "NH", "New Jersey": "NJ",
-      "New Mexico": "NM", "New York": "NY", "North Carolina": "NC", "North Dakota": "ND", "Ohio": "OH",
-      "Oklahoma": "OK", "Oregon": "OR", "Pennsylvania": "PA", "Rhode Island": "RI", "South Carolina": "SC",
-      "South Dakota": "SD", "Tennessee": "TN", "Texas": "TX", "Utah": "UT", "Vermont": "VT",
-      "Virginia": "VA", "Washington": "WA", "West Virginia": "WV", "Wisconsin": "WI", "Wyoming": "WY"
-    };
-    return stateMap[stateName] || stateName;
+  // State abbreviations to coordinates mapping for simple visualization
+  const stateCoords: { [key: string]: { x: number; y: number; name: string } } = {
+    "CT": { x: 740, y: 180, name: "Connecticut" },
+    "MA": { x: 750, y: 160, name: "Massachusetts" },
+    "RI": { x: 760, y: 175, name: "Rhode Island" },
+    "NY": { x: 680, y: 140, name: "New York" },
+    "NJ": { x: 720, y: 190, name: "New Jersey" },
+    "PA": { x: 680, y: 190, name: "Pennsylvania" },
+    "MD": { x: 700, y: 220, name: "Maryland" },
+    "VA": { x: 680, y: 240, name: "Virginia" },
+    "NC": { x: 660, y: 270, name: "North Carolina" },
+    "SC": { x: 640, y: 290, name: "South Carolina" },
+    "FL": { x: 640, y: 360, name: "Florida" },
+    "CA": { x: 80, y: 240, name: "California" },
+    "TX": { x: 320, y: 320, name: "Texas" },
+    "IL": { x: 520, y: 200, name: "Illinois" },
+    "OH": { x: 600, y: 180, name: "Ohio" },
+    "MI": { x: 580, y: 140, name: "Michigan" },
+    "WI": { x: 520, y: 120, name: "Wisconsin" },
+    "MN": { x: 480, y: 100, name: "Minnesota" },
+    "IA": { x: 480, y: 160, name: "Iowa" },
+    "MO": { x: 460, y: 220, name: "Missouri" },
+    "AR": { x: 440, y: 260, name: "Arkansas" },
+    "LA": { x: 420, y: 320, name: "Louisiana" },
+    "MS": { x: 480, y: 280, name: "Mississippi" },
+    "AL": { x: 540, y: 280, name: "Alabama" },
+    "TN": { x: 560, y: 240, name: "Tennessee" },
+    "KY": { x: 580, y: 220, name: "Kentucky" },
+    "WV": { x: 640, y: 210, name: "West Virginia" },
+    "IN": { x: 560, y: 180, name: "Indiana" },
+    "GA": { x: 600, y: 300, name: "Georgia" },
+    "CO": { x: 360, y: 200, name: "Colorado" },
+    "NM": { x: 320, y: 260, name: "New Mexico" },
+    "AZ": { x: 240, y: 280, name: "Arizona" },
+    "UT": { x: 240, y: 200, name: "Utah" },
+    "NV": { x: 160, y: 220, name: "Nevada" },
+    "ID": { x: 200, y: 120, name: "Idaho" },
+    "WA": { x: 140, y: 60, name: "Washington" },
+    "OR": { x: 120, y: 120, name: "Oregon" },
+    "MT": { x: 280, y: 100, name: "Montana" },
+    "ND": { x: 380, y: 80, name: "North Dakota" },
+    "SD": { x: 380, y: 140, name: "South Dakota" },
+    "NE": { x: 400, y: 180, name: "Nebraska" },
+    "KS": { x: 400, y: 220, name: "Kansas" },
+    "OK": { x: 380, y: 260, name: "Oklahoma" },
+    "WY": { x: 300, y: 140, name: "Wyoming" },
+    "AK": { x: 120, y: 380, name: "Alaska" },
+    "HI": { x: 240, y: 380, name: "Hawaii" },
+    "VT": { x: 740, y: 140, name: "Vermont" },
+    "NH": { x: 750, y: 140, name: "New Hampshire" },
+    "ME": { x: 780, y: 120, name: "Maine" },
+    "DE": { x: 720, y: 210, name: "Delaware" }
   };
 
   const filteredZipCodes = selectedState 
@@ -275,86 +307,102 @@ export default function CollectorMap() {
                 Geographic Distribution
               </CardTitle>
               <p className="text-sm text-gray-600">
-                Click on states to view details. Darker colors indicate more users.
+                Click on state markers to view details. Darker colors indicate more users.
               </p>
             </CardHeader>
             <CardContent>
               <div className="w-full">
-                <ComposableMap projection="geoAlbersUsa" className="w-full h-96">
-                  <Geographies geography={geoUrl}>
-                    {({ geographies }: { geographies: any[] }) =>
-                      geographies.map((geo: any) => {
-                        const stateName = geo.properties.name;
-                        const stateAbbrev = getStateAbbreviation(stateName);
-                        const userCount = mapData?.stateMetrics[stateAbbrev] || 0;
-                        
-                        return (
-                          <Geography
-                            key={geo.rsmKey}
-                            geography={geo}
+                {/* Simple US Map with State Markers */}
+                <div className="relative w-full h-96 bg-gray-50 rounded-lg border flex items-center justify-center">
+                  <svg 
+                    viewBox="0 0 800 400" 
+                    className="w-full h-full"
+                    style={{ maxWidth: '800px', maxHeight: '400px' }}
+                  >
+                    {/* US Outline */}
+                    <rect x="0" y="0" width="800" height="400" fill="#f9fafb" stroke="#e5e7eb" strokeWidth="1"/>
+                    
+                    {/* State Markers */}
+                    {Object.entries(stateCoords).map(([stateAbbrev, coords]) => {
+                      const userCount = mapData?.stateMetrics[stateAbbrev] || 0;
+                      const color = getStateColor(stateAbbrev);
+                      const radius = Math.max(8, Math.min(20, 8 + userCount * 2));
+                      
+                      return (
+                        <g key={stateAbbrev}>
+                          <circle
+                            cx={coords.x}
+                            cy={coords.y}
+                            r={radius}
+                            fill={color}
+                            stroke="#ffffff"
+                            strokeWidth="2"
+                            className={userCount > 0 ? "cursor-pointer hover:opacity-80" : ""}
                             onClick={() => {
                               if (userCount > 0) {
                                 handleStateClick(stateAbbrev);
                               }
                             }}
-                            style={{
-                              default: {
-                                fill: getStateColor(stateName),
-                                outline: "none",
-                                stroke: "#ffffff",
-                                strokeWidth: 0.5,
-                              },
-                              hover: {
-                                fill: userCount > 0 ? "#1e40af" : "#f3f4f6", // blue-800 or gray-100
-                                outline: "none",
-                                stroke: "#ffffff",
-                                strokeWidth: 0.5,
-                                cursor: userCount > 0 ? "pointer" : "default",
-                              },
-                              pressed: {
-                                fill: "#1e3a8a", // blue-900
-                                outline: "none",
-                                stroke: "#ffffff",
-                                strokeWidth: 0.5,
-                              },
-                            }}
                           >
                             {userCount > 0 && (
                               <title>
-                                {stateName}: {userCount} user{userCount !== 1 ? 's' : ''}
+                                {coords.name}: {userCount} user{userCount !== 1 ? 's' : ''}
                               </title>
                             )}
-                          </Geography>
-                        );
-                      })
-                    }
-                  </Geographies>
-                </ComposableMap>
+                          </circle>
+                          <text
+                            x={coords.x}
+                            y={coords.y + 4}
+                            textAnchor="middle"
+                            className="text-xs font-medium fill-white pointer-events-none"
+                          >
+                            {stateAbbrev}
+                          </text>
+                          {userCount > 0 && (
+                            <text
+                              x={coords.x}
+                              y={coords.y + radius + 16}
+                              textAnchor="middle"
+                              className="text-xs font-bold fill-blue-700 pointer-events-none"
+                            >
+                              {userCount}
+                            </text>
+                          )}
+                        </g>
+                      );
+                    })}
+                    
+                    {/* Title */}
+                    <text x="400" y="30" textAnchor="middle" className="text-lg font-semibold fill-gray-700">
+                      User Distribution Across United States
+                    </text>
+                  </svg>
+                </div>
                 
                 {/* Map Legend */}
                 <div className="mt-4 flex items-center justify-center gap-4 text-sm">
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-gray-100 rounded"></div>
+                    <div className="w-4 h-4 bg-gray-100 rounded-full border-2 border-white"></div>
                     <span>0 users</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-blue-100 rounded"></div>
+                    <div className="w-4 h-4 bg-blue-100 rounded-full border-2 border-white"></div>
                     <span>1 user</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-blue-300 rounded"></div>
+                    <div className="w-4 h-4 bg-blue-300 rounded-full border-2 border-white"></div>
                     <span>2-3 users</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-blue-400 rounded"></div>
+                    <div className="w-4 h-4 bg-blue-400 rounded-full border-2 border-white"></div>
                     <span>4-5 users</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-blue-500 rounded"></div>
+                    <div className="w-4 h-4 bg-blue-500 rounded-full border-2 border-white"></div>
                     <span>6-10 users</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-blue-700 rounded"></div>
+                    <div className="w-4 h-4 bg-blue-700 rounded-full border-2 border-white"></div>
                     <span>10+ users</span>
                   </div>
                 </div>
