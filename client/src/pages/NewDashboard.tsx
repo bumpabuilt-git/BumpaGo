@@ -11,7 +11,7 @@ import BlogPosts from "@/components/BlogPosts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trophy, ChevronDown, TrendingUp, Target, HandHeart, Users, MapPin, Building2 } from "lucide-react";
+import { Trophy, ChevronDown, TrendingUp, Target, HandHeart, Users, MapPin, Building2, Loader } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
@@ -43,13 +43,13 @@ export default function NewDashboard() {
   });
 
   // Fetch platform statistics for business metrics section
-  const { data: platformStats } = useQuery<{totalProfiles: number; totalCollections: number; uniqueZipCodes: number}>({
+  const { data: platformStats, isLoading: platformStatsLoading } = useQuery<{totalProfiles: number; totalCollections: number; uniqueZipCodes: number}>({
     queryKey: ["/api/platform-stats"],
     refetchInterval: 60000, // Refetch every minute
   });
 
   // Fetch locations to count participating businesses
-  const { data: locations } = useQuery({
+  const { data: locations, isLoading: locationsLoading } = useQuery({
     queryKey: ["/api/locations"],
   });
 
@@ -951,25 +951,49 @@ export default function NewDashboard() {
                 <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
                   <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
                     <Target className="h-6 w-6 text-navy mx-auto mb-1" />
-                    <div className="text-2xl font-bold text-navy">{platformStats?.totalCollections?.toLocaleString() || 0}</div>
+                    <div className="text-2xl font-bold text-navy">
+                      {platformStatsLoading ? (
+                        <Loader className="h-6 w-6 animate-spin mx-auto" />
+                      ) : (
+                        platformStats?.totalCollections?.toLocaleString() || 0
+                      )}
+                    </div>
                     <div className="text-xs font-medium text-gray-600">Items Collected</div>
                   </div>
                   
                   <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
                     <Users className="h-6 w-6 text-navy mx-auto mb-1" />
-                    <div className="text-2xl font-bold text-navy">{platformStats?.totalProfiles?.toLocaleString() || 0}</div>
+                    <div className="text-2xl font-bold text-navy">
+                      {platformStatsLoading ? (
+                        <Loader className="h-6 w-6 animate-spin mx-auto" />
+                      ) : (
+                        platformStats?.totalProfiles?.toLocaleString() || 0
+                      )}
+                    </div>
                     <div className="text-xs font-medium text-gray-600">Collectors</div>
                   </div>
                   
                   <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
                     <MapPin className="h-6 w-6 text-navy mx-auto mb-1" />
-                    <div className="text-2xl font-bold text-navy">{platformStats?.uniqueZipCodes?.toLocaleString() || 0}</div>
+                    <div className="text-2xl font-bold text-navy">
+                      {platformStatsLoading ? (
+                        <Loader className="h-6 w-6 animate-spin mx-auto" />
+                      ) : (
+                        platformStats?.uniqueZipCodes?.toLocaleString() || 0
+                      )}
+                    </div>
                     <div className="text-xs font-medium text-gray-600">Zip Codes Reached</div>
                   </div>
 
                   <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
                     <Building2 className="h-6 w-6 text-navy mx-auto mb-1" />
-                    <div className="text-2xl font-bold text-navy">{locations?.length?.toLocaleString() || 0}</div>
+                    <div className="text-2xl font-bold text-navy">
+                      {locationsLoading ? (
+                        <Loader className="h-6 w-6 animate-spin mx-auto" />
+                      ) : (
+                        locations?.length?.toLocaleString() || 0
+                      )}
+                    </div>
                     <div className="text-xs font-medium text-gray-600">Business Partners</div>
                   </div>
                 </div>
