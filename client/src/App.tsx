@@ -33,6 +33,7 @@ import ManageMenuLinks from "@/pages/ManageMenuLinks";
 import ShopifySync from "@/pages/ShopifySync";
 import Partners from "@/pages/admin/Partners";
 import KlaviyoTest from "@/pages/KlaviyoTest";
+import CollectorMap from "@/pages/CollectorMap";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import { Preferences } from "@/pages/Preferences";
@@ -342,6 +343,11 @@ function Router() {
       <Route path="/admin/klaviyo">
         <ProtectedRoute>
           <KlaviyoTest />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/collector-map">
+        <ProtectedRoute>
+          <CollectorMap />
         </ProtectedRoute>
       </Route>
       <Route path="/terms-of-service" component={TermsOfService} />
