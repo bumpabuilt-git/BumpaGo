@@ -41,11 +41,22 @@ export default function CollectorMap() {
   const [selectedMarker, setSelectedMarker] = useState<MarkerData | null>(null);
   const [showGoogleMap, setShowGoogleMap] = useState(false);
 
-  // Load Google Maps API - use a dummy key initially, will be replaced when we have real data
-  const { isLoaded: isGoogleMapsLoaded } = useJsApiLoader({
+  // Load Google Maps API - use the API key from backend
+  const { isLoaded: isGoogleMapsLoaded, loadError } = useJsApiLoader({
     id: 'google-map-script',
-    googleMapsApiKey: 'AIzaSyA_seZXyDw3xxjVxIDG5mVXZ1bntSF6Fis',
+    googleMapsApiKey: mapData?.googleMapsApiKey || 'AIzaSyA_seZXyDw3xxjVxIDG5mVXZ1bntSF6Fis',
+    libraries: ['geometry', 'places']
   });
+  
+  // Debug logging
+  useEffect(() => {
+    console.log('Google Maps Status:', {
+      isLoaded: isGoogleMapsLoaded,
+      hasError: !!loadError,
+      error: loadError?.message,
+      apiKey: mapData?.googleMapsApiKey ? 'present' : 'missing'
+    });
+  }, [isGoogleMapsLoaded, loadError, mapData?.googleMapsApiKey]);
 
   // Fetch collector map data with real-time updates (every 30 seconds)
   const { data: mapData, isLoading, refetch, isRefetching } = useQuery<CollectorMapData>({
@@ -62,38 +73,51 @@ export default function CollectorMap() {
   }, [mapData, isGoogleMapsLoaded]);
 
   const geocodeZipCodes = async () => {
-    if (!mapData || !isGoogleMapsLoaded) return;
+    if (!mapData || !isGoogleMapsLoaded || !mapData.googleMapsApiKey) return;
 
+    console.log('Starting geocoding with API key:', mapData.googleMapsApiKey ? 'present' : 'missing');
+    
     const geocoder = new google.maps.Geocoder();
     const markers: MarkerData[] = [];
 
     for (const zipData of mapData.uniqueZipCodes) {
       try {
+        console.log(`Geocoding ${zipData.zipCode}...`);
         const result = await new Promise<google.maps.GeocoderResult[]>((resolve, reject) => {
-          geocoder.geocode({ address: zipData.zipCode }, (results, status) => {
-            if (status === 'OK' && results) {
-              resolve(results);
-            } else {
-              reject(new Error(`Geocoding failed: ${status}`));
+          geocoder.geocode(
+            { 
+              address: `${zipData.zipCode}, USA`,
+              region: 'US'
+            }, 
+            (results, status) => {
+              console.log(`Geocoding result for ${zipData.zipCode}:`, status, results?.length || 0);
+              if (status === 'OK' && results && results.length > 0) {
+                resolve(results);
+              } else {
+                reject(new Error(`Geocoding failed for ${zipData.zipCode}: ${status}`));
+              }
             }
-          });
+          );
         });
 
         if (result.length > 0) {
           const location = result[0].geometry.location;
-          markers.push({
+          const marker = {
             zipCode: zipData.zipCode,
             userCount: zipData.userCount,
             state: zipData.state,
             latitude: location.lat(),
             longitude: location.lng(),
-          });
+          };
+          markers.push(marker);
+          console.log(`Successfully geocoded ${zipData.zipCode}:`, marker);
         }
       } catch (error) {
-        console.error(`Failed to geocode ${zipData.zipCode}:`, error);
+        console.error(`Geocoding Service: ${error.message || error}`);
       }
     }
 
+    console.log(`Geocoding complete. Found ${markers.length} markers.`);
     setMapMarkers(markers);
   };
 
