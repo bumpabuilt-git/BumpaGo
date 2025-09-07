@@ -199,17 +199,18 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-gray-700">
-                      {entry.regularCount + entry.exclusiveCount}
-                    </div>
-                    <div className="text-sm">
-                      {entry.isComplete ? (
+                    <div className="flex items-center justify-end gap-2">
+                      {entry.isComplete && (
                         <Badge className="text-xs bg-green-600">
                           Complete!
                         </Badge>
-                      ) : (
-                        <span className="text-gray-500">Collecting</span>
                       )}
+                      <div className="text-2xl font-bold text-gray-700">
+                        {entry.regularCount + entry.exclusiveCount}
+                      </div>
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      {entry.isComplete ? "Hunt Complete" : "Collecting"}
                     </div>
                   </div>
                 </div>
