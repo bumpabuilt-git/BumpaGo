@@ -41,6 +41,13 @@ export default function CollectorMap() {
   const [selectedMarker, setSelectedMarker] = useState<MarkerData | null>(null);
   const [showGoogleMap, setShowGoogleMap] = useState(false);
 
+  // Fetch collector map data with real-time updates (every 30 seconds)
+  const { data: mapData, isLoading, refetch, isRefetching } = useQuery<CollectorMapData>({
+    queryKey: ["/api/admin/collector-map"],
+    refetchInterval: 30000, // Refetch every 30 seconds for real-time updates
+    refetchIntervalInBackground: true,
+  });
+
   // Load Google Maps API - use the API key from backend
   const { isLoaded: isGoogleMapsLoaded, loadError } = useJsApiLoader({
     id: 'google-map-script',
@@ -57,13 +64,6 @@ export default function CollectorMap() {
       apiKey: mapData?.googleMapsApiKey ? 'present' : 'missing'
     });
   }, [isGoogleMapsLoaded, loadError, mapData?.googleMapsApiKey]);
-
-  // Fetch collector map data with real-time updates (every 30 seconds)
-  const { data: mapData, isLoading, refetch, isRefetching } = useQuery<CollectorMapData>({
-    queryKey: ["/api/admin/collector-map"],
-    refetchInterval: 30000, // Refetch every 30 seconds for real-time updates
-    refetchIntervalInBackground: true,
-  });
 
   // Geocode zip codes when data changes
   useEffect(() => {
