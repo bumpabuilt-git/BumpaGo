@@ -150,49 +150,43 @@ export default function BusinessPartnership() {
         <div className="grid md:grid-cols-3 gap-6 mb-12">
           <Card>
             <CardContent className="pt-6">
-              <div className="flex items-start gap-4">
+              <div className="flex items-center gap-4 mb-2">
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                   <Users className="h-6 w-6 text-blue-600" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Increased Foot Traffic</h3>
-                  <p className="text-gray-600">
-                    Attract new customers and families to your location through our engaging scavenger hunt platform
-                  </p>
-                </div>
+                <h3 className="text-lg font-semibold text-gray-900">Increased Foot Traffic</h3>
               </div>
+              <p className="text-gray-600">
+                Attract new customers and families to your location through our engaging scavenger hunt platform
+              </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="pt-6">
-              <div className="flex items-start gap-4">
+              <div className="flex items-center gap-4 mb-2">
                 <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
                   <Sparkles className="h-6 w-6 text-green-600" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Enhanced Customer Experience</h3>
-                  <p className="text-gray-600">
-                    Create memorable moments for families while they discover and collect unique digital items at your business
-                  </p>
-                </div>
+                <h3 className="text-lg font-semibold text-gray-900">Enhanced Customer Experience</h3>
               </div>
+              <p className="text-gray-600">
+                Create memorable moments for families while they discover and collect unique digital items at your business
+              </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="pt-6">
-              <div className="flex items-start gap-4">
+              <div className="flex items-center gap-4 mb-2">
                 <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
                   <Store className="h-6 w-6 text-purple-600" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Community Recognition</h3>
-                  <p className="text-gray-600">
-                    Become a recognized partner in the BumpaGo community and showcase your business to local families
-                  </p>
-                </div>
+                <h3 className="text-lg font-semibold text-gray-900">Community Recognition</h3>
               </div>
+              <p className="text-gray-600">
+                Become a recognized partner in the BumpaGo community and showcase your business to local families
+              </p>
             </CardContent>
           </Card>
         </div>
