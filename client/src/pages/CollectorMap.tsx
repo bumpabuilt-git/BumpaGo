@@ -7,6 +7,7 @@ import AdminRoute from "@/components/AdminRoute";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ComposableMap, Geographies, Geography } from "react-simple-maps";
 
 interface ZipCodeData {
   zipCode: string;
@@ -39,6 +40,39 @@ export default function CollectorMap() {
 
   const handleStateClick = (state: string) => {
     setSelectedState(selectedState === state ? null : state);
+  };
+
+  // US states topojson URL
+  const geoUrl = "https://cdn.jsdelivr.net/npm/us-atlas@3/states-110m.json";
+
+  // Create color scale based on user counts
+  const getStateColor = (stateName: string) => {
+    const stateAbbrev = getStateAbbreviation(stateName);
+    const userCount = mapData?.stateMetrics[stateAbbrev] || 0;
+    
+    if (userCount === 0) return "#f3f4f6"; // gray-100
+    if (userCount <= 1) return "#dbeafe"; // blue-100
+    if (userCount <= 3) return "#93c5fd"; // blue-300
+    if (userCount <= 5) return "#60a5fa"; // blue-400
+    if (userCount <= 10) return "#3b82f6"; // blue-500
+    return "#1d4ed8"; // blue-700
+  };
+
+  // Convert full state names to abbreviations for matching
+  const getStateAbbreviation = (stateName: string): string => {
+    const stateMap: { [key: string]: string } = {
+      "Alabama": "AL", "Alaska": "AK", "Arizona": "AZ", "Arkansas": "AR", "California": "CA",
+      "Colorado": "CO", "Connecticut": "CT", "Delaware": "DE", "Florida": "FL", "Georgia": "GA",
+      "Hawaii": "HI", "Idaho": "ID", "Illinois": "IL", "Indiana": "IN", "Iowa": "IA",
+      "Kansas": "KS", "Kentucky": "KY", "Louisiana": "LA", "Maine": "ME", "Maryland": "MD",
+      "Massachusetts": "MA", "Michigan": "MI", "Minnesota": "MN", "Mississippi": "MS", "Missouri": "MO",
+      "Montana": "MT", "Nebraska": "NE", "Nevada": "NV", "New Hampshire": "NH", "New Jersey": "NJ",
+      "New Mexico": "NM", "New York": "NY", "North Carolina": "NC", "North Dakota": "ND", "Ohio": "OH",
+      "Oklahoma": "OK", "Oregon": "OR", "Pennsylvania": "PA", "Rhode Island": "RI", "South Carolina": "SC",
+      "South Dakota": "SD", "Tennessee": "TN", "Texas": "TX", "Utah": "UT", "Vermont": "VT",
+      "Virginia": "VA", "Washington": "WA", "West Virginia": "WV", "Wisconsin": "WI", "Wyoming": "WY"
+    };
+    return stateMap[stateName] || stateName;
   };
 
   const filteredZipCodes = selectedState 
@@ -233,20 +267,96 @@ export default function CollectorMap() {
             </Card>
           </div>
 
-          {/* Visual Map Placeholder */}
+          {/* Interactive US Map */}
           <Card className="mt-6">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <MapPin className="h-5 w-5" />
                 Geographic Distribution
               </CardTitle>
+              <p className="text-sm text-gray-600">
+                Click on states to view details. Darker colors indicate more users.
+              </p>
             </CardHeader>
             <CardContent>
-              <div className="bg-gray-100 rounded-lg p-8 text-center h-64 flex items-center justify-center">
-                <div className="text-gray-500">
-                  <MapPin className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p className="text-lg font-medium">Interactive Map Visualization</p>
-                  <p className="text-sm">Coming soon - detailed geographic representation</p>
+              <div className="w-full">
+                <ComposableMap projection="geoAlbersUsa" className="w-full h-96">
+                  <Geographies geography={geoUrl}>
+                    {({ geographies }: { geographies: any[] }) =>
+                      geographies.map((geo: any) => {
+                        const stateName = geo.properties.name;
+                        const stateAbbrev = getStateAbbreviation(stateName);
+                        const userCount = mapData?.stateMetrics[stateAbbrev] || 0;
+                        
+                        return (
+                          <Geography
+                            key={geo.rsmKey}
+                            geography={geo}
+                            onClick={() => {
+                              if (userCount > 0) {
+                                handleStateClick(stateAbbrev);
+                              }
+                            }}
+                            style={{
+                              default: {
+                                fill: getStateColor(stateName),
+                                outline: "none",
+                                stroke: "#ffffff",
+                                strokeWidth: 0.5,
+                              },
+                              hover: {
+                                fill: userCount > 0 ? "#1e40af" : "#f3f4f6", // blue-800 or gray-100
+                                outline: "none",
+                                stroke: "#ffffff",
+                                strokeWidth: 0.5,
+                                cursor: userCount > 0 ? "pointer" : "default",
+                              },
+                              pressed: {
+                                fill: "#1e3a8a", // blue-900
+                                outline: "none",
+                                stroke: "#ffffff",
+                                strokeWidth: 0.5,
+                              },
+                            }}
+                          >
+                            {userCount > 0 && (
+                              <title>
+                                {stateName}: {userCount} user{userCount !== 1 ? 's' : ''}
+                              </title>
+                            )}
+                          </Geography>
+                        );
+                      })
+                    }
+                  </Geographies>
+                </ComposableMap>
+                
+                {/* Map Legend */}
+                <div className="mt-4 flex items-center justify-center gap-4 text-sm">
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-gray-100 rounded"></div>
+                    <span>0 users</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-blue-100 rounded"></div>
+                    <span>1 user</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-blue-300 rounded"></div>
+                    <span>2-3 users</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-blue-400 rounded"></div>
+                    <span>4-5 users</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-blue-500 rounded"></div>
+                    <span>6-10 users</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-blue-700 rounded"></div>
+                    <span>10+ users</span>
+                  </div>
                 </div>
               </div>
             </CardContent>
