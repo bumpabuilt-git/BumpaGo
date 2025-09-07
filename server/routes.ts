@@ -680,40 +680,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Create a mapping of zip codes to states (corrected for US zip codes)
       const getStateFromZipCode = (zipCode: string): string => {
-        const zip = parseInt(zipCode.slice(0, 5)); // Use full 5-digit zip
         const firstTwo = parseInt(zipCode.slice(0, 2)); // First 2 digits for better accuracy
+        const fullZip = parseInt(zipCode); // Full zip code for specific ranges
+        
+        console.log(`Mapping zip code ${zipCode}: firstTwo=${firstTwo}, fullZip=${fullZip}`);
         
         // Connecticut zip codes: 06001-06999
-        if (firstTwo === 6) return "CT";
+        if (firstTwo === 6) {
+          console.log(`Zip ${zipCode} mapped to CT`);
+          return "CT";
+        }
         
         // Massachusetts zip codes: 01001-05999
-        if (firstTwo >= 1 && firstTwo <= 5) return "MA";
+        if (firstTwo >= 1 && firstTwo <= 5) {
+          console.log(`Zip ${zipCode} mapped to MA`);
+          return "MA";
+        }
         
         // Rhode Island zip codes: 02801-02999 (specific ranges within 02)
-        if (zip >= 2801 && zip <= 2999) return "RI";
+        if (fullZip >= 2801 && fullZip <= 2999) {
+          console.log(`Zip ${zipCode} mapped to RI`);
+          return "RI";
+        }
         
         // New York zip codes: 10001-14999
-        if (firstTwo >= 10 && firstTwo <= 14) return "NY";
+        if (firstTwo >= 10 && firstTwo <= 14) {
+          console.log(`Zip ${zipCode} mapped to NY`);
+          return "NY";
+        }
         
         // Pennsylvania zip codes: 15001-19699
-        if (firstTwo >= 15 && firstTwo <= 19) return "PA";
+        if (firstTwo >= 15 && firstTwo <= 19) {
+          console.log(`Zip ${zipCode} mapped to PA`);
+          return "PA";
+        }
         
         // New Jersey zip codes: 07001-08999
-        if (firstTwo >= 7 && firstTwo <= 8) return "NJ";
+        if (firstTwo >= 7 && firstTwo <= 8) {
+          console.log(`Zip ${zipCode} mapped to NJ`);
+          return "NJ";
+        }
         
         // Maryland zip codes: 20600-21999
-        if (firstTwo >= 20 && firstTwo <= 21) return "MD";
+        if (firstTwo >= 20 && firstTwo <= 21) {
+          console.log(`Zip ${zipCode} mapped to MD`);
+          return "MD";
+        }
         
         // Virginia zip codes: 22001-24699
-        if (firstTwo >= 22 && firstTwo <= 24) return "VA";
+        if (firstTwo >= 22 && firstTwo <= 24) {
+          console.log(`Zip ${zipCode} mapped to VA`);
+          return "VA";
+        }
         
         // North Carolina zip codes: 27001-28999
-        if (firstTwo >= 27 && firstTwo <= 28) return "NC";
+        if (firstTwo >= 27 && firstTwo <= 28) {
+          console.log(`Zip ${zipCode} mapped to NC`);
+          return "NC";
+        }
         
         // South Carolina zip codes: 29001-29999
-        if (firstTwo === 29) return "SC";
+        if (firstTwo === 29) {
+          console.log(`Zip ${zipCode} mapped to SC`);
+          return "SC";
+        }
         
-        // Add more states as needed based on your user base
+        console.log(`Zip ${zipCode} mapped to Other`);
         return "Other";
       };
       
