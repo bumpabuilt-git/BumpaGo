@@ -866,7 +866,25 @@ export class FirestoreStorage implements IStorage {
       photoModeratedAt: new Date(),
     });
     const doc = await docRef.get();
-    return { id, ...doc.data() } as Collection;
+    const collection = { id, ...doc.data() } as Collection;
+    
+    // Update leaderboards when a collection is approved
+    if (action === "approve" && collection.profileId) {
+      try {
+        // Import leaderboard service dynamically to avoid circular dependencies
+        const { updateProfileLeaderboards } = await import('./leaderboardService');
+        // Update in background - don't wait for completion
+        updateProfileLeaderboards(collection.profileId).catch(error => {
+          console.error('Failed to update leaderboards after collection approval:', error);
+        });
+        console.log(`Triggered leaderboard update for profile ${collection.profileId}`);
+      } catch (error) {
+        console.error('Failed to trigger leaderboard update:', error);
+        // Don't fail the moderation if leaderboard update fails
+      }
+    }
+    
+    return collection;
   }
 
   // Hunt completion methods
