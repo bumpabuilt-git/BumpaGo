@@ -147,173 +147,168 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
 
   // Helper function to render profile leaderboard
   const renderProfileLeaderboard = () => {
-    if (leaderboard.length === 0) {
-      return (
-        <Card>
-          <CardContent className="pt-6">
-            <p className="text-center text-gray-500">No collectors found for this hunt yet.</p>
-          </CardContent>
-        </Card>
-      );
-    }
-
     return (
-      <div className="grid gap-3">
-        {leaderboard.map((entry, index) => {
-          const isCurrentUser = isUserProfile(entry.id);
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex items-center gap-2 mb-6">
+            <Users className="h-5 w-5 text-blue-600" />
+            <h2 className="text-lg font-semibold">Profile Rankings</h2>
+          </div>
           
-          return (
-            <Card key={entry.id} className={`${index < 3 ? 'border-l-4' : ''} ${
-              index === 0 ? 'border-l-yellow-500 bg-yellow-50' : 
-              index === 1 ? 'border-l-gray-400 bg-gray-50' : 
-              index === 2 ? 'border-l-amber-600 bg-amber-50' : ''
-            } ${isCurrentUser ? 'ring-2 ring-blue-500' : ''}`}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2">
-                      {getRankIcon(entry.rank)}
-                      <span className="text-lg font-bold text-gray-700">#{entry.rank}</span>
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-gray-900">
-                          {entry.firstName} {entry.lastName.charAt(0)}.
-                        </h3>
-                        {isCurrentUser && (
-                          <Badge variant="default" className="text-xs bg-blue-600">
-                            You
-                          </Badge>
-                        )}
-                        {entry.exclusiveCount > 0 && (
-                          <Badge variant="outline" className="text-xs">
-                            +{entry.exclusiveCount} Exclusive
-                          </Badge>
-                        )}
+          {leaderboard.length === 0 ? (
+            <p className="text-center text-gray-500 py-4">No collectors found for this hunt yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {leaderboard.map((entry, index) => {
+                const isCurrentUser = isUserProfile(entry.id);
+                
+                return (
+                  <div key={entry.id} className={`p-4 rounded-lg border ${index < 3 ? 'border-l-4' : ''} ${
+                    index === 0 ? 'border-l-yellow-500 bg-yellow-50' : 
+                    index === 1 ? 'border-l-gray-400 bg-gray-50' : 
+                    index === 2 ? 'border-l-amber-600 bg-amber-50' : 'bg-white'
+                  } ${isCurrentUser ? 'ring-2 ring-blue-500' : ''}`}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
+                          {getRankIcon(entry.rank)}
+                          <span className="text-lg font-bold text-gray-700">#{entry.rank}</span>
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-semibold text-gray-900">
+                              {entry.firstName} {entry.lastName.charAt(0)}.
+                            </h3>
+                            {isCurrentUser && (
+                              <Badge variant="default" className="text-xs bg-blue-600">
+                                You
+                              </Badge>
+                            )}
+                            {entry.exclusiveCount > 0 && (
+                              <Badge variant="outline" className="text-xs">
+                                +{entry.exclusiveCount} Exclusive
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          {entry.isComplete && (
+                            <Badge className="text-xs bg-green-600">
+                              Complete!
+                            </Badge>
+                          )}
+                          <div className="text-2xl font-bold text-gray-700">
+                            {entry.regularCount + entry.exclusiveCount}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      {entry.isComplete && (
-                        <Badge className="text-xs bg-green-600">
-                          Complete!
-                        </Badge>
-                      )}
-                      <div className="text-2xl font-bold text-gray-700">
-                        {entry.regularCount + entry.exclusiveCount}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     );
   };
 
   // Helper function to render item leaderboard
   const renderItemLeaderboard = () => {
-    if (itemLeaderboard.length === 0) {
+    if (itemsError) {
       return (
         <Card>
           <CardContent className="pt-6">
-            <p className="text-center text-gray-500">No items found for this hunt yet.</p>
+            <div className="flex items-center gap-2 mb-4">
+              <Package className="h-5 w-5 text-green-600" />
+              <h2 className="text-lg font-semibold">Item Rankings</h2>
+            </div>
+            <p className="text-center text-red-500 text-sm">Error loading item rankings.</p>
           </CardContent>
         </Card>
       );
     }
 
-    return (
-      <div className="grid gap-3">
-        {itemLeaderboard.map((item, index) => (
-          <Card key={item.id} className={`${index < 3 ? 'border-l-4' : ''} ${
-            index === 0 ? 'border-l-yellow-500 bg-yellow-50' : 
-            index === 1 ? 'border-l-gray-400 bg-gray-50' : 
-            index === 2 ? 'border-l-amber-600 bg-amber-50' : ''
-          }`}>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2">
-                    {getRankIcon(item.rank)}
-                    <span className="text-lg font-bold text-gray-700">#{item.rank}</span>
-                  </div>
-                  {item.imageUrl && (
-                    <img src={item.imageUrl} alt={item.name} className="w-12 h-12 rounded object-cover" />
-                  )}
-                  <div>
-                    <h3 className="font-semibold text-gray-900">{item.name}</h3>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Badge variant={item.isExclusive ? "default" : "secondary"} className="text-xs">
-                        {item.isExclusive ? 'Exclusive' : 'Regular'}
-                      </Badge>
-                      <span className="text-xs text-gray-500">
-                        at {getLocationName(item.locationId)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-2xl font-bold text-gray-700">
-                    {item.collectionCount}
-                  </div>
-                  <div className="text-sm text-gray-500">
-                    {item.collectionCount === 1 ? 'collection' : 'collections'}
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    );
-  };
-
-  return (
-    <div className="space-y-6">
-      {/* Profile Rankings Section */}
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Users className="h-5 w-5 text-blue-600" />
-            <h2 className="text-lg font-semibold">Profile Rankings</h2>
-          </div>
-        </CardContent>
-      </Card>
-      
-      {renderProfileLeaderboard()}
-
-      {/* Item Rankings Section */}
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Package className="h-5 w-5 text-green-600" />
-            <h2 className="text-lg font-semibold">Item Rankings</h2>
-          </div>
-        </CardContent>
-      </Card>
-
-      {itemsLoading ? (
+    if (itemsLoading) {
+      return (
         <Card>
           <CardContent className="pt-6">
+            <div className="flex items-center gap-2 mb-4">
+              <Package className="h-5 w-5 text-green-600" />
+              <h2 className="text-lg font-semibold">Item Rankings</h2>
+            </div>
             <div className="flex items-center justify-center py-4">
               <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
               <span className="ml-2 text-gray-600 text-sm">Loading item rankings...</span>
             </div>
           </CardContent>
         </Card>
-      ) : itemsError ? (
-        <Card>
-          <CardContent className="pt-6">
-            <p className="text-center text-red-500 text-sm">Error loading item rankings.</p>
-          </CardContent>
-        </Card>
-      ) : (
-        renderItemLeaderboard()
-      )}
+      );
+    }
+
+    return (
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex items-center gap-2 mb-6">
+            <Package className="h-5 w-5 text-green-600" />
+            <h2 className="text-lg font-semibold">Item Rankings</h2>
+          </div>
+          
+          {itemLeaderboard.length === 0 ? (
+            <p className="text-center text-gray-500 py-4">No items found for this hunt yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {itemLeaderboard.map((item, index) => (
+                <div key={item.id} className={`p-4 rounded-lg border ${index < 3 ? 'border-l-4' : ''} ${
+                  index === 0 ? 'border-l-yellow-500 bg-yellow-50' : 
+                  index === 1 ? 'border-l-gray-400 bg-gray-50' : 
+                  index === 2 ? 'border-l-amber-600 bg-amber-50' : 'bg-white'
+                }`}>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
+                        {getRankIcon(item.rank)}
+                        <span className="text-lg font-bold text-gray-700">#{item.rank}</span>
+                      </div>
+                      {item.imageUrl && (
+                        <img src={item.imageUrl} alt={item.name} className="w-12 h-12 rounded object-cover" />
+                      )}
+                      <div>
+                        <h3 className="font-semibold text-gray-900">{item.name}</h3>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Badge variant={item.isExclusive ? "default" : "secondary"} className="text-xs">
+                            {item.isExclusive ? 'Exclusive' : 'Regular'}
+                          </Badge>
+                          <span className="text-xs text-gray-500">
+                            at {getLocationName(item.locationId)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-gray-700">
+                        {item.collectionCount}
+                      </div>
+                      <div className="text-sm text-gray-500">
+                        {item.collectionCount === 1 ? 'collection' : 'collections'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      {renderProfileLeaderboard()}
+      {renderItemLeaderboard()}
     </div>
   );
 }
