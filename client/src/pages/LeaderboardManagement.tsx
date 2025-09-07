@@ -29,7 +29,7 @@ export default function LeaderboardManagement() {
   const { toast } = useToast();
 
   const populateLeaderboardsMutation = useMutation({
-    mutationFn: () => apiRequest('/api/admin/leaderboard/populate', 'POST'),
+    mutationFn: () => apiRequest('POST', '/api/admin/leaderboard/populate'),
     onSuccess: (data: PopulationResponse) => {
       setPopulationResults(data.results);
       toast({
