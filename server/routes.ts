@@ -2350,7 +2350,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { calculateHuntLeaderboard, saveHuntLeaderboard } = await import('./lib/leaderboardService');
       
       // Get all hunts
-      const hunts = await storage.getHunts();
+      const hunts = await storage.getAllHunts();
       console.log(`Admin leaderboard population: Found ${hunts.length} hunts`);
       
       const results = [];
