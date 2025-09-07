@@ -11,7 +11,7 @@ import BlogPosts from "@/components/BlogPosts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trophy, ChevronDown, TrendingUp, Target, HandHeart, Users, MapPin } from "lucide-react";
+import { Trophy, ChevronDown, TrendingUp, Target, HandHeart, Users, MapPin, Building2 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
@@ -48,6 +48,11 @@ export default function NewDashboard() {
     refetchInterval: 60000, // Refetch every minute
   });
 
+  // Fetch locations to count participating businesses
+  const { data: locations } = useQuery({
+    queryKey: ["/api/locations"],
+  });
+
   const { data: profiles } = useQuery({
     queryKey: ["/api/profiles/by-firebase", user?.uid],
     queryFn: async () => {
@@ -75,10 +80,6 @@ export default function NewDashboard() {
     enabled: true,
   });
 
-  const { data: locations } = useQuery({
-    queryKey: ["/api/locations"],
-    enabled: true,
-  });
 
   const { data: collections } = useQuery({
     queryKey: ["/api/admin/collections"],
@@ -942,12 +943,12 @@ export default function NewDashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-navy">
                   <TrendingUp className="h-5 w-5" />
-                  Platform Engagement Metrics
+                  The BumpaGo Impact
                 </CardTitle>
-                <p className="text-gray-600">Showcase the growing BumpaGo community to potential business partners</p>
+                <p className="text-gray-600">Uniting Businesses and Communities Through Fun, Discovery, and Connection</p>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                   <div className="text-center p-4 bg-white rounded-lg border border-navy/10">
                     <Target className="h-8 w-8 text-navy mx-auto mb-2" />
                     <div className="text-3xl font-bold text-navy">{platformStats?.totalCollections?.toLocaleString() || 0}</div>
@@ -967,6 +968,13 @@ export default function NewDashboard() {
                     <div className="text-3xl font-bold text-navy">{platformStats?.uniqueZipCodes?.toLocaleString() || 0}</div>
                     <div className="text-sm font-medium text-gray-600">Zip Codes Reached</div>
                     <div className="text-xs text-gray-500">Geographic coverage</div>
+                  </div>
+
+                  <div className="text-center p-4 bg-white rounded-lg border border-navy/10">
+                    <Building2 className="h-8 w-8 text-navy mx-auto mb-2" />
+                    <div className="text-3xl font-bold text-navy">{locations?.length?.toLocaleString() || 0}</div>
+                    <div className="text-sm font-medium text-gray-600">Partner Businesses</div>
+                    <div className="text-xs text-gray-500">Local partners hosting items</div>
                   </div>
                 </div>
                 
