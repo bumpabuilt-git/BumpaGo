@@ -251,54 +251,71 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
           const bQuantityLeft = getQuantityLeft(b);
           const aIsScheduled = a.status === "scheduled";
           const bIsScheduled = b.status === "scheduled";
+          const aIsExclusive = a.isExclusive;
+          const bIsExclusive = b.isExclusive;
           
-          // 1. Active items come before scheduled items
-          if (!aIsScheduled && bIsScheduled) return -1;
-          if (aIsScheduled && !bIsScheduled) return 1;
+          // Check if profile has already collected the item (needed for priority calculations)
+          let aIsCollectedByProfile = false;
+          let bIsCollectedByProfile = false;
           
-          // 2. Within active items, exclusive items with available quantity go first
-          if (!aIsScheduled && !bIsScheduled) {
-            // Check if profile has already collected the item
-            let aIsCollectedByProfile = false;
-            let bIsCollectedByProfile = false;
-            
-            if (profileId && profileCollections && Array.isArray(profileCollections)) {
-              // Check for authenticated user collections
-              aIsCollectedByProfile = profileCollections.some((c: any) => c.itemId === a.id && c.photoStatus === 'approved');
-              bIsCollectedByProfile = profileCollections.some((c: any) => c.itemId === b.id && c.photoStatus === 'approved');
-            } else {
-              // Check for guest collections in localStorage
-              try {
-                const guestCollections = JSON.parse(localStorage.getItem('guestCollections') || '[]');
-                aIsCollectedByProfile = guestCollections.some((gc: any) => gc.itemId === a.id);
-                bIsCollectedByProfile = guestCollections.some((gc: any) => gc.itemId === b.id);
-              } catch (error) {
-                console.error('Error parsing guest collections:', error);
-              }
-            }
-            
-            // For exclusive items, check if they're still available to collect
-            const aIsExclusiveAvailable = a.isExclusive && (aQuantityLeft > 0 || !aIsCollectedByProfile);
-            const bIsExclusiveAvailable = b.isExclusive && (bQuantityLeft > 0 || !bIsCollectedByProfile);
-            
-            // Exclusive items that are still available to collect go first
-            if (aIsExclusiveAvailable && !bIsExclusiveAvailable) return -1;
-            if (bIsExclusiveAvailable && !aIsExclusiveAvailable) return 1;
-            
-            // Among exclusive items, prioritize those with more quantity remaining
-            if (aIsExclusiveAvailable && bIsExclusiveAvailable) {
-              if (aQuantityLeft !== bQuantityLeft) return bQuantityLeft - aQuantityLeft;
+          if (profileId && profileCollections && Array.isArray(profileCollections)) {
+            // Check for authenticated user collections
+            aIsCollectedByProfile = profileCollections.some((c: any) => c.itemId === a.id && c.photoStatus === 'approved');
+            bIsCollectedByProfile = profileCollections.some((c: any) => c.itemId === b.id && c.photoStatus === 'approved');
+          } else {
+            // Check for guest collections in localStorage
+            try {
+              const guestCollections = JSON.parse(localStorage.getItem('guestCollections') || '[]');
+              aIsCollectedByProfile = guestCollections.some((gc: any) => gc.itemId === a.id);
+              bIsCollectedByProfile = guestCollections.some((gc: any) => gc.itemId === b.id);
+            } catch (error) {
+              console.error('Error parsing guest collections:', error);
             }
           }
           
-          // 3. Within scheduled items, sort by release date (earliest first)
-          if (aIsScheduled && bIsScheduled) {
+          // For exclusive items, check if they're still available to collect
+          const aIsExclusiveAvailable = aIsExclusive && (aQuantityLeft > 0 || !aIsCollectedByProfile);
+          const bIsExclusiveAvailable = bIsExclusive && (bQuantityLeft > 0 || !bIsCollectedByProfile);
+          
+          // NEW PRIORITY ORDER:
+          // 1. Exclusive active items (available to collect)
+          // 2. Exclusive scheduled items (ordered by release date)
+          // 3. Regular active items
+          // 4. Regular scheduled items (ordered by release date)
+          
+          // 1. Active exclusive items come first
+          if (aIsExclusiveAvailable && !aIsScheduled && (!bIsExclusiveAvailable || bIsScheduled)) return -1;
+          if (bIsExclusiveAvailable && !bIsScheduled && (!aIsExclusiveAvailable || aIsScheduled)) return 1;
+          
+          // 2. Among active exclusive items, prioritize those with more quantity remaining
+          if (aIsExclusiveAvailable && !aIsScheduled && bIsExclusiveAvailable && !bIsScheduled) {
+            if (aQuantityLeft !== bQuantityLeft) return bQuantityLeft - aQuantityLeft;
+            return 0;
+          }
+          
+          // 3. Scheduled exclusive items come after active exclusive items
+          if (aIsExclusive && aIsScheduled && (!bIsExclusive || !bIsScheduled)) return -1;
+          if (bIsExclusive && bIsScheduled && (!aIsExclusive || !aIsScheduled)) return 1;
+          
+          // 4. Among scheduled exclusive items, sort by release date (earliest first)
+          if (aIsExclusive && aIsScheduled && bIsExclusive && bIsScheduled) {
             const aTimestamp = getScheduledTimestamp(a);
             const bTimestamp = getScheduledTimestamp(b);
             return aTimestamp - bTimestamp;
           }
           
-          // 4. If same status, maintain original order
+          // 5. Regular active items come after all exclusive items
+          if (!aIsExclusive && !aIsScheduled && !bIsExclusive && bIsScheduled) return -1;
+          if (!bIsExclusive && !bIsScheduled && !aIsExclusive && aIsScheduled) return 1;
+          
+          // 6. Among regular scheduled items, sort by release date (earliest first)
+          if (!aIsExclusive && aIsScheduled && !bIsExclusive && bIsScheduled) {
+            const aTimestamp = getScheduledTimestamp(a);
+            const bTimestamp = getScheduledTimestamp(b);
+            return aTimestamp - bTimestamp;
+          }
+          
+          // 7. If same category, maintain original order
           return 0;
         }).map((item: any, index: number) => {
           const assignedLocation = getAssignedLocation(item);
