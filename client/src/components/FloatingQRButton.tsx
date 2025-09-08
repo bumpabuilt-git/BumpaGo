@@ -62,24 +62,18 @@ export default function FloatingQRButton() {
         queryClient.invalidateQueries({ queryKey: ['/api/collections', selectedProfileId] });
       }
       
-      // Delay cache invalidation to ensure backend has processed the collection
-      setTimeout(() => {
-        console.log('Clearing leaderboard cache after collection...');
-        
-        if (selectedItem?.huntId) {
-          // Remove specific hunt leaderboard cache completely
-          queryClient.removeQueries({ queryKey: [`/api/leaderboard/${selectedItem.huntId}`] });
-          queryClient.removeQueries({ queryKey: [`/api/item-leaderboard/${selectedItem.huntId}`] });
-          
-          // Force immediate refetch of fresh data
-          queryClient.refetchQueries({ queryKey: [`/api/leaderboard/${selectedItem.huntId}`] });
-          queryClient.refetchQueries({ queryKey: [`/api/item-leaderboard/${selectedItem.huntId}`] });
-        }
-        
-        // Also invalidate general leaderboard queries
-        queryClient.invalidateQueries({ queryKey: ['/api/leaderboard'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/item-leaderboard'] });
-      }, 500); // Wait 500ms for backend processing
+      // Light cache invalidation - backend will recalculate in background
+      console.log('Invalidating leaderboard cache after collection...');
+      
+      if (selectedItem?.huntId) {
+        // Invalidate specific hunt leaderboard cache
+        queryClient.invalidateQueries({ queryKey: [`/api/leaderboard/${selectedItem.huntId}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/item-leaderboard/${selectedItem.huntId}`] });
+      }
+      
+      // Also invalidate general leaderboard queries
+      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/item-leaderboard'] });
       
       toast({
         title: "Success!",

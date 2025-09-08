@@ -61,16 +61,18 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
   const { data: leaderboardData, isLoading: profilesLoading, error: profilesError } = useQuery<LeaderboardResponse>({
     queryKey: [`/api/leaderboard/${huntId}`],
     enabled: !!huntId,
-    staleTime: 5 * 60 * 1000, // 5 minutes cache
-    gcTime: 10 * 60 * 1000, // 10 minutes in cache
+    staleTime: 30000, // 30 seconds - allow automatic background refresh
+    gcTime: 5 * 60 * 1000, // 5 minutes in cache
+    refetchInterval: 10000, // Check for updates every 10 seconds
   });
 
   // Get item leaderboard data
   const { data: itemLeaderboardData, isLoading: itemsLoading, error: itemsError } = useQuery<ItemLeaderboardResponse>({
     queryKey: [`/api/item-leaderboard/${huntId}`],
     enabled: !!huntId,
-    staleTime: 2 * 60 * 1000, // 2 minutes cache
+    staleTime: 30000, // 30 seconds - allow automatic background refresh
     gcTime: 5 * 60 * 1000, // 5 minutes in cache
+    refetchInterval: 10000, // Check for updates every 10 seconds
   });
 
   // Get locations data for showing location names

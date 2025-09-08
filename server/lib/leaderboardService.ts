@@ -327,6 +327,22 @@ export async function saveHuntLeaderboard(huntId: number, entries: LeaderboardEn
 }
 
 /**
+ * Combined function to calculate and save leaderboard for a hunt
+ * Used for background recalculation after collections
+ */
+export async function calculateAndSaveHuntLeaderboard(huntId: number): Promise<void> {
+  console.log(`Calculate and save leaderboard for hunt ${huntId}...`);
+  try {
+    const entries = await calculateHuntLeaderboard(huntId);
+    await saveHuntLeaderboard(huntId, entries);
+    console.log(`Successfully recalculated and saved leaderboard for hunt ${huntId}`);
+  } catch (error) {
+    console.error(`Error in calculateAndSaveHuntLeaderboard for hunt ${huntId}:`, error);
+    throw error;
+  }
+}
+
+/**
  * Update leaderboard for a specific profile across all hunts
  */
 export async function updateProfileLeaderboards(profileId: number): Promise<void> {

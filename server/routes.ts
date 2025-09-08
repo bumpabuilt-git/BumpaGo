@@ -2097,6 +2097,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       res.json(collection);
+
+      // Background leaderboard recalculation - don't block the response
+      if (collectedItem?.huntId) {
+        setImmediate(async () => {
+          try {
+            console.log(`Background leaderboard recalculation starting for hunt ${collectedItem.huntId}...`);
+            const { calculateAndSaveHuntLeaderboard } = await import("./lib/leaderboardService.js");
+            await calculateAndSaveHuntLeaderboard(collectedItem.huntId);
+            console.log(`Background leaderboard recalculation completed for hunt ${collectedItem.huntId}`);
+          } catch (leaderboardError) {
+            console.error("Background leaderboard recalculation failed:", leaderboardError);
+          }
+        });
+      }
     } catch (error) {
       console.error("=== COLLECTION CREATION ERROR ===");
       console.error("Error type:", typeof error);
