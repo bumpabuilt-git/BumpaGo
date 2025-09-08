@@ -184,11 +184,6 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                                 You
                               </Badge>
                             )}
-                            {entry.exclusiveCount > 0 && (
-                              <Badge variant="outline" className="text-xs">
-                                +{entry.exclusiveCount} Exclusive
-                              </Badge>
-                            )}
                           </div>
                         </div>
                       </div>
@@ -199,8 +194,17 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                               Complete!
                             </Badge>
                           )}
-                          <div className="text-2xl font-bold text-gray-700">
-                            {entry.regularCount + entry.exclusiveCount}
+                          <div className="text-2xl font-bold text-gray-700 flex items-center gap-1">
+                            <span>{entry.regularCount}</span>
+                            {entry.exclusiveCount > 0 && (
+                              <>
+                                <span className="text-lg">+</span>
+                                <span className="flex items-center gap-1">
+                                  {entry.exclusiveCount}
+                                  <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
+                                </span>
+                              </>
+                            )}
                           </div>
                         </div>
                       </div>
