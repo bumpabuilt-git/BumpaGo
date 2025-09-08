@@ -937,84 +937,6 @@ export default function NewDashboard() {
               huntId={currentHuntId}
               profileId={user ? selectedProfileId : undefined}
             />
-
-            {/* Business Engagement Metrics */}
-            <Card className="mt-8 bg-gradient-to-r from-navy/5 to-blue-50 border-navy/20">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-navy">
-                  <TrendingUp className="h-5 w-5" />
-                  The BumpaGo Impact
-                </CardTitle>
-                <p className="text-gray-600">Uniting Businesses and Communities Through Fun, Discovery, and Connection</p>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-                  <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
-                    <Target className="h-6 w-6 text-navy mx-auto mb-1" />
-                    <div className="text-2xl font-bold text-navy">
-                      {platformStatsLoading ? (
-                        <Loader className="h-6 w-6 animate-spin mx-auto" />
-                      ) : (
-                        platformStats?.totalCollections?.toLocaleString() || 0
-                      )}
-                    </div>
-                    <div className="text-xs font-medium text-gray-600">Items Collected</div>
-                  </div>
-                  
-                  <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
-                    <Users className="h-6 w-6 text-navy mx-auto mb-1" />
-                    <div className="text-2xl font-bold text-navy">
-                      {platformStatsLoading ? (
-                        <Loader className="h-6 w-6 animate-spin mx-auto" />
-                      ) : (
-                        platformStats?.totalProfiles?.toLocaleString() || 0
-                      )}
-                    </div>
-                    <div className="text-xs font-medium text-gray-600">Collectors</div>
-                  </div>
-                  
-                  <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
-                    <MapPin className="h-6 w-6 text-navy mx-auto mb-1" />
-                    <div className="text-2xl font-bold text-navy">
-                      {platformStatsLoading ? (
-                        <Loader className="h-6 w-6 animate-spin mx-auto" />
-                      ) : (
-                        platformStats?.uniqueZipCodes?.toLocaleString() || 0
-                      )}
-                    </div>
-                    <div className="text-xs font-medium text-gray-600">Zip Codes Reached</div>
-                  </div>
-
-                  <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
-                    <Building2 className="h-6 w-6 text-navy mx-auto mb-1" />
-                    <div className="text-2xl font-bold text-navy">
-                      {locationsLoading ? (
-                        <Loader className="h-6 w-6 animate-spin mx-auto" />
-                      ) : (
-                        locations?.length?.toLocaleString() || 0
-                      )}
-                    </div>
-                    <div className="text-xs font-medium text-gray-600">Business Partners</div>
-                  </div>
-                </div>
-                
-                <div className="bg-white p-6 rounded-lg border border-navy/10">
-                  <div className="text-center">
-                    <h3 className="text-lg font-semibold text-navy mb-2">Partner with BumpaGo</h3>
-                    <p className="text-gray-600 mb-4">
-                      Join our growing network of business partners and connect with an engaged community of local explorers. 
-                      Create custom scavenger hunts that drive foot traffic to your location while providing memorable 
-                      experiences for participants.
-                    </p>
-                    <Link href="/partners">
-                      <Button className="bg-navy hover:bg-navy/90 text-white">
-                        Become a Partner
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
           </div>
         </TabsContent>
 
@@ -1024,6 +946,86 @@ export default function NewDashboard() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Business Engagement Metrics - Always Visible */}
+      <div className="container mx-auto px-4 py-6">
+        <Card className="bg-gradient-to-r from-navy/5 to-blue-50 border-navy/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-navy">
+              <TrendingUp className="h-5 w-5" />
+              The BumpaGo Impact
+            </CardTitle>
+            <p className="text-gray-600">Uniting Businesses and Communities Through Fun, Discovery, and Connection</p>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+              <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
+                <Target className="h-6 w-6 text-navy mx-auto mb-1" />
+                <div className="text-2xl font-bold text-navy">
+                  {platformStatsLoading ? (
+                    <Loader className="h-6 w-6 animate-spin mx-auto" />
+                  ) : (
+                    platformStats?.totalCollections?.toLocaleString() || 0
+                  )}
+                </div>
+                <div className="text-xs font-medium text-gray-600">Items Collected</div>
+              </div>
+              
+              <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
+                <Users className="h-6 w-6 text-navy mx-auto mb-1" />
+                <div className="text-2xl font-bold text-navy">
+                  {platformStatsLoading ? (
+                    <Loader className="h-6 w-6 animate-spin mx-auto" />
+                  ) : (
+                    platformStats?.totalProfiles?.toLocaleString() || 0
+                  )}
+                </div>
+                <div className="text-xs font-medium text-gray-600">Collectors</div>
+              </div>
+              
+              <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
+                <MapPin className="h-6 w-6 text-navy mx-auto mb-1" />
+                <div className="text-2xl font-bold text-navy">
+                  {platformStatsLoading ? (
+                    <Loader className="h-6 w-6 animate-spin mx-auto" />
+                  ) : (
+                    platformStats?.uniqueZipCodes?.toLocaleString() || 0
+                  )}
+                </div>
+                <div className="text-xs font-medium text-gray-600">Zip Codes Reached</div>
+              </div>
+
+              <div className="text-center p-3 bg-white rounded-lg border border-navy/10">
+                <Building2 className="h-6 w-6 text-navy mx-auto mb-1" />
+                <div className="text-2xl font-bold text-navy">
+                  {locationsLoading ? (
+                    <Loader className="h-6 w-6 animate-spin mx-auto" />
+                  ) : (
+                    locations?.length?.toLocaleString() || 0
+                  )}
+                </div>
+                <div className="text-xs font-medium text-gray-600">Business Partners</div>
+              </div>
+            </div>
+            
+            <div className="bg-white p-6 rounded-lg border border-navy/10">
+              <div className="text-center">
+                <h3 className="text-lg font-semibold text-navy mb-2">Partner with BumpaGo</h3>
+                <p className="text-gray-600 mb-4">
+                  Join our growing network of business partners and connect with an engaged community of local explorers. 
+                  Create custom scavenger hunts that drive foot traffic to your location while providing memorable 
+                  experiences for participants.
+                </p>
+                <Link href="/partners">
+                  <Button className="bg-navy hover:bg-navy/90 text-white">
+                    Become a Partner
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Floating Corner Tab for Referrals */}
       {user && userData && (
