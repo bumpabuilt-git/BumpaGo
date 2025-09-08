@@ -62,6 +62,10 @@ export default function FloatingQRButton() {
         queryClient.invalidateQueries({ queryKey: ['/api/collections', selectedProfileId] });
       }
       
+      // Invalidate leaderboard queries for all hunts to refresh rankings
+      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/item-leaderboard'] });
+      
       toast({
         title: "Success!",
         description: "Item collected successfully!",
