@@ -165,7 +165,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-lg font-bold text-gray-700">#{entry.rank}</span>
+                <span className="text-lg font-bold text-gray-700">{entry.rank}</span>
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -293,16 +293,19 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-2">
-                        <span className="text-lg font-bold text-gray-700">#{item.rank}</span>
+                        <span className="text-lg font-bold text-gray-700">{item.rank}</span>
                       </div>
                       {item.imageUrl && (
                         <img src={item.imageUrl} alt={item.name} className="w-12 h-12 rounded object-cover" />
                       )}
                       <div>
-                        <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                          {item.isExclusive && <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />}
-                          {item.name} <span className="text-xs text-gray-500">at {getLocationName(item.locationId)}</span>
-                        </h3>
+                        <div>
+                          <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                            {item.isExclusive && <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />}
+                            {item.name}
+                          </h3>
+                          <span className="text-xs text-gray-500 block">at {getLocationName(item.locationId)}</span>
+                        </div>
                       </div>
                     </div>
                     <div className="text-right">

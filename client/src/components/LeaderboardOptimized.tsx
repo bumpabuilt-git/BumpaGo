@@ -104,7 +104,7 @@ export default function LeaderboardOptimized({ huntId, userProfiles }: Leaderboa
                         flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm
                         ${getRankStyling(entry.rank)}
                       `}>
-                        {entry.rank}
+{entry.rank}
                       </div>
                       <div>
                         <div className="font-medium text-gray-900">
