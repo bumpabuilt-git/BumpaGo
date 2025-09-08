@@ -149,6 +149,64 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
 
   // Helper function to render profile leaderboard
   const renderProfileLeaderboard = () => {
+    // Split leaderboard into top 10 and user's lower-ranked profiles
+    const top10 = leaderboard.slice(0, 10);
+    const userLowerRanked = leaderboard.slice(10).filter(entry => isUserProfile(entry.id));
+    
+    const renderLeaderboardEntry = (entry: any, index: number, isUserLowerRanked = false) => {
+      const isCurrentUser = isUserProfile(entry.id);
+      
+      return (
+        <div key={entry.id} className={`p-4 rounded-lg border ${entry.rank <= 3 ? 'border-l-4' : ''} ${
+          entry.rank === 1 ? 'border-l-yellow-500 bg-yellow-50' : 
+          entry.rank === 2 ? 'border-l-gray-400 bg-gray-50' : 
+          entry.rank === 3 ? 'border-l-amber-600 bg-amber-50' : 'bg-white'
+        } ${isCurrentUser ? 'ring-2 ring-blue-500' : ''} ${isUserLowerRanked ? 'bg-blue-50' : ''}`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                {getRankIcon(entry.rank)}
+                <span className="text-lg font-bold text-gray-700">#{entry.rank}</span>
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-semibold text-gray-900">
+                    {entry.firstName} {entry.lastName.charAt(0)}.
+                  </h3>
+                  {isCurrentUser && (
+                    <Badge variant="default" className="text-xs bg-blue-600">
+                      You
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="flex items-center justify-end gap-2">
+                {entry.isComplete && (
+                  <Badge className="text-xs bg-green-600">
+                    Complete!
+                  </Badge>
+                )}
+                <div className="text-2xl font-bold text-gray-700 flex items-center gap-1">
+                  <span>{entry.regularCount}</span>
+                  {entry.exclusiveCount > 0 && (
+                    <>
+                      <span className="text-lg">+</span>
+                      <span className="flex items-center gap-1">
+                        {entry.exclusiveCount}
+                        <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+    
     return (
       <Card>
         <CardContent className="pt-6">
@@ -161,59 +219,20 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
             <p className="text-center text-gray-500 py-4">No collectors found for this hunt yet.</p>
           ) : (
             <div className="space-y-3">
-              {leaderboard.map((entry, index) => {
-                const isCurrentUser = isUserProfile(entry.id);
-                
-                return (
-                  <div key={entry.id} className={`p-4 rounded-lg border ${index < 3 ? 'border-l-4' : ''} ${
-                    index === 0 ? 'border-l-yellow-500 bg-yellow-50' : 
-                    index === 1 ? 'border-l-gray-400 bg-gray-50' : 
-                    index === 2 ? 'border-l-amber-600 bg-amber-50' : 'bg-white'
-                  } ${isCurrentUser ? 'ring-2 ring-blue-500' : ''}`}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2">
-                          {getRankIcon(entry.rank)}
-                          <span className="text-lg font-bold text-gray-700">#{entry.rank}</span>
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-semibold text-gray-900">
-                              {entry.firstName} {entry.lastName.charAt(0)}.
-                            </h3>
-                            {isCurrentUser && (
-                              <Badge variant="default" className="text-xs bg-blue-600">
-                                You
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          {entry.isComplete && (
-                            <Badge className="text-xs bg-green-600">
-                              Complete!
-                            </Badge>
-                          )}
-                          <div className="text-2xl font-bold text-gray-700 flex items-center gap-1">
-                            <span>{entry.regularCount}</span>
-                            {entry.exclusiveCount > 0 && (
-                              <>
-                                <span className="text-lg">+</span>
-                                <span className="flex items-center gap-1">
-                                  {entry.exclusiveCount}
-                                  <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
-                                </span>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+              {/* Top 10 Collectors */}
+              {top10.map((entry, index) => renderLeaderboardEntry(entry, index))}
+              
+              {/* User's Lower-Ranked Profiles */}
+              {userLowerRanked.length > 0 && (
+                <>
+                  <div className="flex items-center gap-2 py-2">
+                    <div className="flex-1 border-t border-gray-300"></div>
+                    <span className="text-sm text-gray-500 px-2">Your Other Collectors</span>
+                    <div className="flex-1 border-t border-gray-300"></div>
                   </div>
-                );
-              })}
+                  {userLowerRanked.map((entry, index) => renderLeaderboardEntry(entry, index, true))}
+                </>
+              )}
             </div>
           )}
         </CardContent>
