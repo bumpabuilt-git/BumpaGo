@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Crown, Trophy, Medal, User, Loader2, Users, Package } from "lucide-react";
+import { Crown, Trophy, Medal, User, Loader2, Users, Package, Star } from "lucide-react";
 
 interface LeaderboardProps {
   huntId?: number | null;
@@ -276,22 +276,15 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                         <img src={item.imageUrl} alt={item.name} className="w-12 h-12 rounded object-cover" />
                       )}
                       <div>
-                        <h3 className="font-semibold text-gray-900">
+                        <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                          {item.isExclusive && <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />}
                           {item.name} <span className="text-xs text-gray-500">at {getLocationName(item.locationId)}</span>
                         </h3>
-                        <div className="flex items-center gap-2 mt-1">
-                          <Badge variant={item.isExclusive ? "default" : "secondary"} className="text-xs">
-                            {item.isExclusive ? 'Exclusive' : 'Regular'}
-                          </Badge>
-                        </div>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="text-2xl font-bold text-gray-700">
                         {item.collectionCount}
-                      </div>
-                      <div className="text-sm text-gray-500">
-                        {item.collectionCount === 1 ? 'collection' : 'collections'}
                       </div>
                     </div>
                   </div>
