@@ -154,7 +154,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
         <CardContent className="pt-6">
           <div className="flex items-center gap-2 mb-6">
             <Users className="h-5 w-5 text-blue-600" />
-            <h2 className="text-lg font-semibold">Profile Rankings</h2>
+            <h2 className="text-lg font-semibold">Collector Rankings</h2>
           </div>
           
           {leaderboard.length === 0 ? (

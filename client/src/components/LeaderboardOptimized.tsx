@@ -138,7 +138,7 @@ export default function LeaderboardOptimized({ huntId, userProfiles }: Leaderboa
         )}
       </div>
 
-      {/* User Profile Rankings */}
+      {/* User Collector Rankings */}
       {userProfileRankings.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-lg font-semibold text-gray-900">Your Collectors</h3>
