@@ -62,27 +62,16 @@ export default function FloatingQRButton() {
         queryClient.invalidateQueries({ queryKey: ['/api/collections', selectedProfileId] });
       }
       
-      // Nuclear cache reset and force backend recalculation
-      console.log('Collection successful, clearing all caches and triggering recalculation');
-      
-      // Clear ALL cached data
-      queryClient.clear();
-      
-      // Force backend leaderboard recalculation for this hunt
+      // Invalidate leaderboard cache to refresh data
       if (selectedItem?.huntId) {
-        setTimeout(async () => {
-          try {
-            // Trigger backend recalculation
-            await fetch('/api/admin/leaderboard/populate', { method: 'POST' });
-            
-            // Force fresh data fetch after recalculation
-            queryClient.invalidateQueries({ queryKey: [`/api/leaderboard/${selectedItem.huntId}`] });
-            queryClient.invalidateQueries({ queryKey: [`/api/item-leaderboard/${selectedItem.huntId}`] });
-          } catch (error) {
-            console.error('Failed to recalculate leaderboard:', error);
-          }
-        }, 1000); // Wait 1 second for collection to be fully processed
+        // Remove specific hunt leaderboard cache completely
+        queryClient.removeQueries({ queryKey: [`/api/leaderboard/${selectedItem.huntId}`] });
+        queryClient.removeQueries({ queryKey: [`/api/item-leaderboard/${selectedItem.huntId}`] });
       }
+      
+      // Also invalidate general leaderboard queries
+      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/item-leaderboard'] });
       
       toast({
         title: "Success!",
