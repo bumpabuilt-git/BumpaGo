@@ -128,19 +128,29 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
   const totalItems = leaderboardData?.totalItems || 0;
   const itemLeaderboard = itemLeaderboardData?.items || [];
 
-  // Function to get rank icon
-  const getRankIcon = (rank: number) => {
-    switch (rank) {
+  // Function to get ordinal suffix
+  const getOrdinalSuffix = (rank: number) => {
+    if (rank >= 11 && rank <= 13) {
+      return 'th';
+    }
+    switch (rank % 10) {
       case 1:
-        return <Crown className="h-5 w-5 text-yellow-500" />;
+        return 'st';
       case 2:
-        return <Trophy className="h-5 w-5 text-gray-400" />;
+        return 'nd';
       case 3:
-        return <Medal className="h-5 w-5 text-amber-600" />;
+        return 'rd';
       default:
-        return <User className="h-5 w-5 text-gray-400" />;
+        return 'th';
     }
   };
+
+  // Function to render rank with ordinal suffix
+  const renderRankWithOrdinal = (rank: number) => (
+    <span className="text-lg font-bold text-gray-700">
+      {rank}<sup className="text-xs">{getOrdinalSuffix(rank)}</sup>
+    </span>
+  );
 
   // Helper function to check if a profile belongs to the current user
   const isUserProfile = (profileId: number) => {
@@ -165,7 +175,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-lg font-bold text-gray-700">{entry.rank}</span>
+                {renderRankWithOrdinal(entry.rank)}
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -293,7 +303,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-2">
-                        <span className="text-lg font-bold text-gray-700">{item.rank}</span>
+                        {renderRankWithOrdinal(item.rank)}
                       </div>
                       {item.imageUrl && (
                         <img src={item.imageUrl} alt={item.name} className="w-12 h-12 rounded object-cover" />

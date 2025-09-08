@@ -40,15 +40,29 @@ export default function LeaderboardOptimized({ huntId, userProfiles }: Leaderboa
     });
   }, [userProfiles, leaderboard]);
 
-  // Get rank icon based on position
-  const getRankIcon = (rank: number) => {
-    switch (rank) {
-      case 1: return <Crown className="h-4 w-4 text-yellow-500" />;
-      case 2: return <Trophy className="h-4 w-4 text-gray-400" />;
-      case 3: return <Medal className="h-4 w-4 text-amber-600" />;
-      default: return <User className="h-4 w-4 text-gray-500" />;
+  // Function to get ordinal suffix
+  const getOrdinalSuffix = (rank: number) => {
+    if (rank >= 11 && rank <= 13) {
+      return 'th';
+    }
+    switch (rank % 10) {
+      case 1:
+        return 'st';
+      case 2:
+        return 'nd';
+      case 3:
+        return 'rd';
+      default:
+        return 'th';
     }
   };
+
+  // Function to render rank with ordinal suffix
+  const renderRankWithOrdinal = (rank: number) => (
+    <span className="font-bold text-sm">
+      {rank}<sup className="text-xs">{getOrdinalSuffix(rank)}</sup>
+    </span>
+  );
 
   // Get rank styling
   const getRankStyling = (rank: number) => {
@@ -104,7 +118,7 @@ export default function LeaderboardOptimized({ huntId, userProfiles }: Leaderboa
                         flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm
                         ${getRankStyling(entry.rank)}
                       `}>
-{entry.rank}
+{renderRankWithOrdinal(entry.rank)}
                       </div>
                       <div>
                         <div className="font-medium text-gray-900">
@@ -152,7 +166,7 @@ export default function LeaderboardOptimized({ huntId, userProfiles }: Leaderboa
                         flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm
                         ${entry.isRanked ? getRankStyling(entry.rank) : 'bg-gray-100 text-gray-500'}
                       `}>
-                        {entry.isRanked ? entry.rank : '—'}
+                        {entry.isRanked ? renderRankWithOrdinal(entry.rank) : '—'}
                       </div>
                       <div>
                         <div className="font-medium text-gray-900">
