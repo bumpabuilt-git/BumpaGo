@@ -62,7 +62,12 @@ export default function FloatingQRButton() {
         queryClient.invalidateQueries({ queryKey: ['/api/collections', selectedProfileId] });
       }
       
-      // Invalidate leaderboard queries for all hunts to refresh rankings
+      // Invalidate leaderboard queries for the specific hunt to refresh rankings
+      if (selectedItem?.huntId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/leaderboard/${selectedItem.huntId}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/item-leaderboard/${selectedItem.huntId}`] });
+      }
+      // Also invalidate general leaderboard queries as fallback
       queryClient.invalidateQueries({ queryKey: ['/api/leaderboard'] });
       queryClient.invalidateQueries({ queryKey: ['/api/item-leaderboard'] });
       
