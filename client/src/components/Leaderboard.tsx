@@ -276,14 +276,13 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                         <img src={item.imageUrl} alt={item.name} className="w-12 h-12 rounded object-cover" />
                       )}
                       <div>
-                        <h3 className="font-semibold text-gray-900">{item.name}</h3>
+                        <h3 className="font-semibold text-gray-900">
+                          {item.name} <span className="text-xs text-gray-500">at {getLocationName(item.locationId)}</span>
+                        </h3>
                         <div className="flex items-center gap-2 mt-1">
                           <Badge variant={item.isExclusive ? "default" : "secondary"} className="text-xs">
                             {item.isExclusive ? 'Exclusive' : 'Regular'}
                           </Badge>
-                          <span className="text-xs text-gray-500">
-                            at {getLocationName(item.locationId)}
-                          </span>
                         </div>
                       </div>
                     </div>
