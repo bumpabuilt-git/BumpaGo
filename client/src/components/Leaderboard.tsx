@@ -165,7 +165,6 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                {getRankIcon(entry.rank)}
                 <span className="text-lg font-bold text-gray-700">#{entry.rank}</span>
               </div>
               <div>
@@ -294,7 +293,6 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-2">
-                        {getRankIcon(item.rank)}
                         <span className="text-lg font-bold text-gray-700">#{item.rank}</span>
                       </div>
                       {item.imageUrl && (

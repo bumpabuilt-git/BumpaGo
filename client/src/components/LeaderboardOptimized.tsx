@@ -104,7 +104,7 @@ export default function LeaderboardOptimized({ huntId, userProfiles }: Leaderboa
                         flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm
                         ${getRankStyling(entry.rank)}
                       `}>
-                        {entry.rank <= 3 ? getRankIcon(entry.rank) : entry.rank}
+                        {entry.rank}
                       </div>
                       <div>
                         <div className="font-medium text-gray-900">
@@ -152,11 +152,7 @@ export default function LeaderboardOptimized({ huntId, userProfiles }: Leaderboa
                         flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm
                         ${entry.isRanked ? getRankStyling(entry.rank) : 'bg-gray-100 text-gray-500'}
                       `}>
-                        {entry.isRanked ? (
-                          entry.rank <= 3 ? getRankIcon(entry.rank) : entry.rank
-                        ) : (
-                          <User className="h-4 w-4" />
-                        )}
+                        {entry.isRanked ? entry.rank : '—'}
                       </div>
                       <div>
                         <div className="font-medium text-gray-900">
