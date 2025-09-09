@@ -146,11 +146,16 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
   };
 
   // Function to render rank with ordinal suffix
-  const renderRankWithOrdinal = (rank: number) => (
-    <span className="text-lg font-bold text-gray-700">
-      {rank}<sup className="text-xs">{getOrdinalSuffix(rank)}</sup>
-    </span>
-  );
+  const renderRankWithOrdinal = (rank: number | null) => {
+    if (rank === null) {
+      return <span className="text-lg font-bold text-gray-500">—</span>;
+    }
+    return (
+      <span className="text-lg font-bold text-gray-700">
+        {rank}<sup className="text-xs">{getOrdinalSuffix(rank)}</sup>
+      </span>
+    );
+  };
 
   // Helper function to check if a profile belongs to the current user
   const isUserProfile = (profileId: number) => {
@@ -162,6 +167,24 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
     // Split leaderboard into top 10 and user's lower-ranked profiles
     const top10 = leaderboard.slice(0, 10);
     const userLowerRanked = leaderboard.slice(10).filter(entry => isUserProfile(entry.id));
+    
+    // Find user profiles that are not on the leaderboard at all (no collections)
+    const userProfilesOnLeaderboard = leaderboard.map(entry => entry.id);
+    const userProfilesNotOnLeaderboard = userProfiles?.filter(profile => 
+      !userProfilesOnLeaderboard.includes(profile.id)
+    ) || [];
+    
+    // Create entries for user profiles not on leaderboard
+    const unrankedUserProfiles = userProfilesNotOnLeaderboard.map(profile => ({
+      id: profile.id,
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      regularCount: 0,
+      exclusiveCount: 0,
+      totalCount: 0,
+      isComplete: false,
+      rank: null // No rank since they have no collections
+    }));
     
     const renderLeaderboardEntry = (entry: any, index: number, isUserLowerRanked = false) => {
       const isCurrentUser = isUserProfile(entry.id);
@@ -232,14 +255,17 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
               {top10.map((entry, index) => renderLeaderboardEntry(entry, index))}
               
               {/* User's Lower-Ranked Profiles */}
-              {userLowerRanked.length > 0 && (
+              {(userLowerRanked.length > 0 || unrankedUserProfiles.length > 0) && (
                 <>
                   <div className="flex items-center gap-2 py-2">
                     <div className="flex-1 border-t border-gray-300"></div>
                     <span className="text-sm text-gray-500 px-2">Your Other Collectors</span>
                     <div className="flex-1 border-t border-gray-300"></div>
                   </div>
+                  {/* Ranked user profiles below top 10 */}
                   {userLowerRanked.map((entry, index) => renderLeaderboardEntry(entry, index, true))}
+                  {/* Unranked user profiles (no collections yet) */}
+                  {unrankedUserProfiles.map((entry, index) => renderLeaderboardEntry(entry, index, true))}
                 </>
               )}
             </div>
