@@ -65,6 +65,9 @@ interface Item {
   quantityAvailable: number | null;
   scheduledReleaseDate?: Date | null;
   showLocationForScheduled?: boolean; // Toggle for showing location on scheduled items
+  mysteryMode?: boolean; // Hide details until collected
+  hasMultipleQRs?: boolean; // Enable multi-QR reward system
+  qrGenerationStatus?: string; // QR generation status
   createdAt: Date;
   huntName?: string;
   locationName?: string;
@@ -85,6 +88,7 @@ interface ItemFormData {
   releaseType: "now" | "schedule"; // Form control
   showLocationForScheduled?: boolean; // Toggle for showing location on scheduled items
   mysteryMode?: boolean; // Hide details until collected
+  hasMultipleQRs?: boolean; // Enable multi-QR reward system
 }
 
 export default function ManageItems() {
@@ -114,6 +118,7 @@ export default function ManageItems() {
     releaseType: "now", // Default to "Release Now"
     showLocationForScheduled: false, // Default to not showing location for scheduled items
     mysteryMode: false, // Default to showing item details
+    hasMultipleQRs: false, // Default to single QR code
   });
 
   // Fetch all items
@@ -289,6 +294,9 @@ export default function ManageItems() {
       quantityAvailable: null,
       scheduledReleaseDate: null,
       releaseType: "now",
+      showLocationForScheduled: false,
+      mysteryMode: false,
+      hasMultipleQRs: false,
     });
     setSelectedItem(null);
     setIsEditing(false);
@@ -412,6 +420,7 @@ export default function ManageItems() {
       releaseType: item.status === "scheduled" ? "schedule" : "now",
       showLocationForScheduled: (item as any).showLocationForScheduled || false,
       mysteryMode: (item as any).mysteryMode || false,
+      hasMultipleQRs: (item as any).hasMultipleQRs || false,
     });
     setShowEditDialog(true);
   };
@@ -793,6 +802,22 @@ export default function ManageItems() {
                 </div>
               )}
 
+              <div>
+                <Label htmlFor="add-multiple-qrs">QR Code System</Label>
+                <Select
+                  value={formData.hasMultipleQRs ? "true" : "false"}
+                  onValueChange={(value) => setFormData({ ...formData, hasMultipleQRs: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="false">Single QR Code</SelectItem>
+                    <SelectItem value="true">Multi-QR Rewards System 🎁</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" onClick={() => setShowAddDialog(false)}>
                   Cancel
@@ -1010,6 +1035,22 @@ export default function ManageItems() {
                   </Select>
                 </div>
               )}
+
+              <div>
+                <Label htmlFor="edit-multiple-qrs">QR Code System</Label>
+                <Select
+                  value={formData.hasMultipleQRs ? "true" : "false"}
+                  onValueChange={(value) => setFormData({ ...formData, hasMultipleQRs: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="false">Single QR Code</SelectItem>
+                    <SelectItem value="true">Multi-QR Rewards System 🎁</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
               <div className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" onClick={() => setShowEditDialog(false)}>
