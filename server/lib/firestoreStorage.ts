@@ -24,7 +24,8 @@ import type {
   Collection, InsertCollection, HuntCompletion, InsertHuntCompletion,
   RaffleEntry, InsertRaffleEntry, RaffleResult, InsertRaffleResult,
   Referral, InsertReferral, GrandPrizeWinner, InsertGrandPrizeWinner,
-  MenuLink, InsertMenuLink, PartnershipInquiry, InsertPartnershipInquiry
+  MenuLink, InsertMenuLink, PartnershipInquiry, InsertPartnershipInquiry,
+  ItemRewardType, InsertItemRewardType, ItemRewardInstance, InsertItemRewardInstance
 } from "@shared/schema";
 
 export class FirestoreStorage implements IStorage {
@@ -176,8 +177,8 @@ export class FirestoreStorage implements IStorage {
     console.log("=== FIRESTORE CREATE USER DEBUG ===");
     console.log("Input userData:", JSON.stringify(userData, null, 2));
     
-    // Use a smaller numeric ID that fits within 32-bit integer limits
-    const id = Math.floor(Math.random() * 2147483647);
+    // Use timestamp-based ID for consistency and reduced collision risk
+    const id = Date.now();
     const docRef = collections.users.doc(id.toString());
     
     // Set default email preferences with announcements enabled
@@ -3389,10 +3390,16 @@ export class FirestoreStorage implements IStorage {
         .where('itemId', '==', itemId)
         .get();
       
-      return snapshot.docs.map(doc => ({
-        id: parseInt(doc.id),
-        ...doc.data()
-      }));
+      return snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: parseInt(doc.id),
+          ...data,
+          createdAt: data?.createdAt?.toDate?.() || data?.createdAt,
+          updatedAt: data?.updatedAt?.toDate?.() || data?.updatedAt,
+          expiresAt: data?.expiresAt?.toDate?.() || data?.expiresAt
+        };
+      });
     } catch (error) {
       console.error("Error getting item reward types:", error);
       throw error;
@@ -3472,10 +3479,16 @@ export class FirestoreStorage implements IStorage {
         .where('itemId', '==', itemId)
         .get();
       
-      return snapshot.docs.map(doc => ({
-        id: parseInt(doc.id),
-        ...doc.data()
-      }));
+      return snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: parseInt(doc.id),
+          ...data,
+          createdAt: data?.createdAt?.toDate?.() || data?.createdAt,
+          claimedAt: data?.claimedAt?.toDate?.() || data?.claimedAt,
+          redeemedAt: data?.redeemedAt?.toDate?.() || data?.redeemedAt
+        };
+      });
     } catch (error) {
       console.error("Error getting item reward instances:", error);
       throw error;
@@ -3493,7 +3506,14 @@ export class FirestoreStorage implements IStorage {
       if (snapshot.empty) return undefined;
       
       const doc = snapshot.docs[0];
-      return { id: parseInt(doc.id), ...doc.data() } as any;
+      const data = doc.data();
+      return {
+        id: parseInt(doc.id),
+        ...data,
+        createdAt: data?.createdAt?.toDate?.() || data?.createdAt,
+        claimedAt: data?.claimedAt?.toDate?.() || data?.claimedAt,
+        redeemedAt: data?.redeemedAt?.toDate?.() || data?.redeemedAt
+      } as any;
     } catch (error) {
       console.error("Error getting item reward instance by QR code:", error);
       throw error;
@@ -3655,7 +3675,7 @@ export class FirestoreStorage implements IStorage {
         });
         
         // 7. Create the collection with the specific reward instance
-        const collectionId = Date.now();
+        const collectionId = Date.now() + Math.floor(Math.random() * 1000);
         const collectionRef = collections.collections.doc(collectionId.toString());
         
         const collectionData = {
@@ -3768,10 +3788,16 @@ export class FirestoreStorage implements IStorage {
       }
       
       const snapshot = await query.get();
-      const instances = snapshot.docs.map(doc => ({
-        id: parseInt(doc.id),
-        ...doc.data()
-      }));
+      const instances = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: parseInt(doc.id),
+          ...data,
+          createdAt: data?.createdAt?.toDate?.() || data?.createdAt,
+          claimedAt: data?.claimedAt?.toDate?.() || data?.claimedAt,
+          redeemedAt: data?.redeemedAt?.toDate?.() || data?.redeemedAt
+        };
+      });
       
       // Filter out expired rewards
       const now = new Date();
@@ -3797,5 +3823,365 @@ export class FirestoreStorage implements IStorage {
       console.error("Error getting unclaimed reward instances:", error);
       throw error;
     }
+  }
+
+  // Admin reward management methods
+  async getAllRewardTypes(): Promise<ItemRewardType[]> {
+    try {
+      const snapshot = await collections.itemRewardTypes.get();
+      return snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: parseInt(doc.id),
+          ...data,
+          createdAt: data?.createdAt?.toDate?.() || data?.createdAt,
+          updatedAt: data?.updatedAt?.toDate?.() || data?.updatedAt,
+          expiresAt: data?.expiresAt?.toDate?.() || data?.expiresAt
+        } as ItemRewardType;
+      });
+    } catch (error) {
+      console.error("Error getting all reward types:", error);
+      throw error;
+    }
+  }
+
+  async createRewardType(rewardType: InsertItemRewardType): Promise<ItemRewardType> {
+    try {
+      const id = Date.now();
+      const docRef = collections.itemRewardTypes.doc(id.toString());
+      
+      const rewardTypeData = {
+        ...rewardType,
+        id,
+        createdAt: FieldValue.serverTimestamp()
+      };
+      
+      await docRef.set(rewardTypeData);
+      
+      return {
+        ...rewardTypeData,
+        id,
+        createdAt: new Date()
+      } as ItemRewardType;
+    } catch (error) {
+      console.error("Error creating reward type:", error);
+      throw error;
+    }
+  }
+
+  async updateRewardType(id: number, updates: Partial<ItemRewardType>): Promise<ItemRewardType> {
+    try {
+      const docRef = collections.itemRewardTypes.doc(id.toString());
+      const doc = await docRef.get();
+      
+      if (!doc.exists) {
+        throw new Error(`Reward type with ID ${id} not found`);
+      }
+      
+      const updatedData = {
+        ...updates,
+        updatedAt: FieldValue.serverTimestamp()
+      };
+      
+      await docRef.update(updatedData);
+      
+      const updatedDoc = await docRef.get();
+      const data = updatedDoc.data();
+      return {
+        id,
+        ...data,
+        createdAt: data?.createdAt?.toDate?.() || data?.createdAt,
+        updatedAt: data?.updatedAt?.toDate?.() || data?.updatedAt,
+        expiresAt: data?.expiresAt?.toDate?.() || data?.expiresAt
+      } as ItemRewardType;
+    } catch (error) {
+      console.error("Error updating reward type:", error);
+      throw error;
+    }
+  }
+
+  async deleteRewardType(id: number): Promise<void> {
+    try {
+      // Check if there are any instances using this reward type
+      const instancesSnapshot = await collections.itemRewardInstances
+        .where('rewardTypeId', '==', id)
+        .limit(1)
+        .get();
+      
+      if (!instancesSnapshot.empty) {
+        throw new Error("Cannot delete reward type that has existing instances");
+      }
+      
+      await collections.itemRewardTypes.doc(id.toString()).delete();
+    } catch (error) {
+      console.error("Error deleting reward type:", error);
+      throw error;
+    }
+  }
+
+  async getAllRewardInstances(): Promise<ItemRewardInstance[]> {
+    try {
+      const snapshot = await collections.itemRewardInstances.get();
+      return snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: parseInt(doc.id),
+          ...data,
+          createdAt: data?.createdAt?.toDate?.() || data?.createdAt,
+          claimedAt: data?.claimedAt?.toDate?.() || data?.claimedAt,
+          redeemedAt: data?.redeemedAt?.toDate?.() || data?.redeemedAt
+        } as ItemRewardInstance;
+      });
+    } catch (error) {
+      console.error("Error getting all reward instances:", error);
+      throw error;
+    }
+  }
+
+  async createBulkRewardInstances(itemId: number, rewardTypeId: number, quantity: number): Promise<ItemRewardInstance[]> {
+    try {
+      const instances: ItemRewardInstance[] = [];
+      const batch = adminDb.batch();
+      
+      // Verify reward type exists
+      const rewardTypeDoc = await collections.itemRewardTypes.doc(rewardTypeId.toString()).get();
+      if (!rewardTypeDoc.exists) {
+        throw new Error(`Reward type with ID ${rewardTypeId} not found`);
+      }
+      
+      // Verify item exists
+      const itemDoc = await collections.items.doc(itemId.toString()).get();
+      if (!itemDoc.exists) {
+        throw new Error(`Item with ID ${itemId} not found`);
+      }
+      
+      for (let i = 0; i < quantity; i++) {
+        // Use timestamp + counter for unique sequential IDs
+        const id = Date.now() + i;
+        const qrCode = await this.generateQRCode();
+        
+        const instanceData = {
+          id,
+          itemId,
+          rewardTypeId,
+          qrCode,
+          status: 'available',
+          claimedBy: null,
+          claimedAt: null,
+          redeemedBy: null,
+          redeemedAt: null,
+          createdAt: FieldValue.serverTimestamp()
+        };
+        
+        const docRef = collections.itemRewardInstances.doc(id.toString());
+        batch.set(docRef, instanceData);
+        
+        instances.push({
+          ...instanceData,
+          createdAt: new Date()
+        } as ItemRewardInstance);
+      }
+      
+      await batch.commit();
+      return instances;
+    } catch (error) {
+      console.error("Error creating bulk reward instances:", error);
+      throw error;
+    }
+  }
+
+  async deleteRewardInstance(id: number): Promise<void> {
+    try {
+      const doc = await collections.itemRewardInstances.doc(id.toString()).get();
+      if (!doc.exists) {
+        throw new Error(`Reward instance with ID ${id} not found`);
+      }
+      
+      const data = doc.data();
+      if (data?.status === 'claimed' || data?.status === 'redeemed') {
+        throw new Error("Cannot delete claimed or redeemed reward instances");
+      }
+      
+      await collections.itemRewardInstances.doc(id.toString()).delete();
+    } catch (error) {
+      console.error("Error deleting reward instance:", error);
+      throw error;
+    }
+  }
+
+  async exportRewardQRCodes(status?: string, itemId?: number): Promise<Buffer> {
+    try {
+      // This is a placeholder - in a real implementation, you'd generate QR codes
+      // and zip them into a file. For now, we'll return a simple buffer.
+      let query: any = collections.itemRewardInstances;
+      
+      if (status) {
+        query = query.where('status', '==', status);
+      }
+      if (itemId) {
+        query = query.where('itemId', '==', itemId);
+      }
+      
+      const snapshot = await query.get();
+      const instances = snapshot.docs.map(doc => doc.data());
+      
+      // Create a simple CSV for now (in production, you'd create actual QR codes)
+      const csvContent = 'QR Code,Item ID,Reward Type ID,Status\n' +
+        instances.map(instance => 
+          `${instance.qrCode},${instance.itemId},${instance.rewardTypeId},${instance.status}`
+        ).join('\n');
+      
+      return Buffer.from(csvContent, 'utf-8');
+    } catch (error) {
+      console.error("Error exporting QR codes:", error);
+      throw error;
+    }
+  }
+
+  async getRewardAnalytics(timeRange: number, huntId?: number): Promise<any> {
+    try {
+      const now = new Date();
+      const startDate = new Date(now.getTime() - (timeRange * 24 * 60 * 60 * 1000));
+      
+      // Get all reward instances
+      let instancesQuery: any = collections.itemRewardInstances;
+      if (huntId) {
+        // First get items for the hunt, then filter instances
+        const itemsSnapshot = await collections.items.where('huntId', '==', huntId).get();
+        const itemIds = itemsSnapshot.docs.map(doc => parseInt(doc.id));
+        
+        if (itemIds.length > 0) {
+          instancesQuery = instancesQuery.where('itemId', 'in', itemIds.slice(0, 10)); // Firestore limit
+        }
+      }
+      
+      const instancesSnapshot = await instancesQuery.get();
+      const instances = instancesSnapshot.docs.map(doc => doc.data());
+      
+      // Calculate analytics
+      const totalInstances = instances.length;
+      const claimedInstances = instances.filter(i => i.status === 'claimed').length;
+      const redeemedInstances = instances.filter(i => i.status === 'redeemed').length;
+      const availableInstances = instances.filter(i => i.status === 'available').length;
+      
+      // Recent activity (within time range)
+      const recentClaimed = instances.filter(i => 
+        i.claimedAt && new Date(i.claimedAt.toDate()) >= startDate
+      ).length;
+      
+      const recentRedeemed = instances.filter(i => 
+        i.redeemedAt && new Date(i.redeemedAt.toDate()) >= startDate
+      ).length;
+      
+      return {
+        total: totalInstances,
+        claimed: claimedInstances,
+        redeemed: redeemedInstances,
+        available: availableInstances,
+        recentClaimed,
+        recentRedeemed,
+        claimRate: totalInstances > 0 ? (claimedInstances / totalInstances) * 100 : 0,
+        redemptionRate: claimedInstances > 0 ? (redeemedInstances / claimedInstances) * 100 : 0
+      };
+    } catch (error) {
+      console.error("Error getting reward analytics:", error);
+      throw error;
+    }
+  }
+
+  async exportRewardAnalytics(timeRange: number, huntId?: number): Promise<string> {
+    try {
+      const analytics = await this.getRewardAnalytics(timeRange, huntId);
+      
+      // Create CSV export
+      const csvContent = [
+        'Metric,Value',
+        `Total Instances,${analytics.total}`,
+        `Claimed Instances,${analytics.claimed}`,
+        `Redeemed Instances,${analytics.redeemed}`,
+        `Available Instances,${analytics.available}`,
+        `Recent Claims (${timeRange} days),${analytics.recentClaimed}`,
+        `Recent Redemptions (${timeRange} days),${analytics.recentRedeemed}`,
+        `Claim Rate,${analytics.claimRate.toFixed(2)}%`,
+        `Redemption Rate,${analytics.redemptionRate.toFixed(2)}%`
+      ].join('\n');
+      
+      return csvContent;
+    } catch (error) {
+      console.error("Error exporting reward analytics:", error);
+      throw error;
+    }
+  }
+
+  private async generateQRCode(): Promise<string> {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+    let attempts = 0;
+    const maxAttempts = 25; // Increased max attempts for better reliability
+    
+    while (attempts < maxAttempts) {
+      let result = 'QR';
+      
+      // Use high-precision timestamp + random counter for better uniqueness
+      const timestamp = Date.now().toString(36).slice(-4).toUpperCase();
+      const randomSeed = Math.floor(Math.random() * 1000).toString(36).toUpperCase();
+      result += timestamp + randomSeed;
+      
+      // Add more random characters for remaining length (increased entropy)
+      for (let i = 0; i < 4; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      
+      // Comprehensive collision detection with batch queries for efficiency
+      try {
+        console.log(`Generating QR code attempt ${attempts + 1}: ${result}`);
+        
+        // Use Promise.all for parallel collision checks (faster)
+        const [instancesCheck, itemsCheck] = await Promise.all([
+          collections.itemRewardInstances
+            .where('qrCode', '==', result)
+            .limit(1)
+            .get(),
+          collections.items
+            .where('qrCode', '==', result)  
+            .limit(1)
+            .get()
+        ]);
+        
+        // Check both collections for uniqueness
+        if (instancesCheck.empty && itemsCheck.empty) {
+          console.log(`Successfully generated unique QR code: ${result} after ${attempts + 1} attempts`);
+          return result; // No collision found, return the unique QR code
+        }
+        
+        // Log collision details for debugging
+        if (!instancesCheck.empty) {
+          console.log(`QR code collision with reward instance: ${result}`);
+        }
+        if (!itemsCheck.empty) {
+          console.log(`QR code collision with regular item: ${result}`);
+        }
+        
+      } catch (error) {
+        console.error('Error checking QR code uniqueness on attempt', attempts + 1, ':', error);
+        
+        // On database errors, fall back to generated code if we're past halfway point
+        if (attempts > maxAttempts / 2) {
+          console.warn('Database check failed, using generated QR code as fallback:', result);
+          return result;
+        }
+      }
+      
+      attempts++;
+      
+      // Add small delay between attempts to avoid overwhelming the database
+      if (attempts > 5) {
+        await new Promise(resolve => setTimeout(resolve, 10 * attempts)); // Exponential backoff
+      }
+    }
+    
+    // If we couldn't generate a unique code after max attempts, throw detailed error
+    const errorMsg = `Failed to generate unique QR code after ${maxAttempts} attempts. This may indicate high collision rate or database issues.`;
+    console.error(errorMsg);
+    throw new Error(errorMsg);
   }
 }

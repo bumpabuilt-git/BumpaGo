@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Users, MapPin, Package, Calendar, Mail, Edit3, CheckCircle, Database, Shield, Gift, Trophy, Ticket, Link2, ShoppingCart, Building2, Map, TrendingUp } from "lucide-react";
+import { ArrowLeft, Users, MapPin, Package, Calendar, Mail, Edit3, CheckCircle, Database, Shield, Gift, Trophy, Ticket, Link2, ShoppingCart, Building2, Map, TrendingUp, Tag, QrCode, BarChart3 } from "lucide-react";
 import ModeratorRoute from "@/components/ModeratorRoute";
 import Layout from "@/components/Layout";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
@@ -62,6 +62,45 @@ export default function Admin() {
               <CardTitle className="text-lg">Items</CardTitle>
             </CardHeader>
           </Card>
+
+          {/* Reward Types Card - Admin Only */}
+          {isAdmin && (
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-shadow" 
+              onClick={() => setLocation('/admin/reward-types')}
+            >
+              <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
+                <Tag className="h-6 w-6 text-purple-600 mr-3" />
+                <CardTitle className="text-lg">Reward Types</CardTitle>
+              </CardHeader>
+            </Card>
+          )}
+
+          {/* Reward Instances Card - Admin Only */}
+          {isAdmin && (
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-shadow" 
+              onClick={() => setLocation('/admin/reward-instances')}
+            >
+              <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
+                <QrCode className="h-6 w-6 text-indigo-600 mr-3" />
+                <CardTitle className="text-lg">Reward Instances</CardTitle>
+              </CardHeader>
+            </Card>
+          )}
+
+          {/* Reward Analytics Card - Admin Only */}
+          {isAdmin && (
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-shadow" 
+              onClick={() => setLocation('/admin/reward-analytics')}
+            >
+              <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
+                <BarChart3 className="h-6 w-6 text-emerald-600 mr-3" />
+                <CardTitle className="text-lg">Reward Analytics</CardTitle>
+              </CardHeader>
+            </Card>
+          )}
 
           {/* Collections Card */}
           <Card 

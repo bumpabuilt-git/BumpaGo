@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema, insertPartnershipInquirySchema, addPartnershipNoteSchema, updatePartnershipStatusSchema, type BlogPost } from "@shared/schema";
+import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema, insertPartnershipInquirySchema, addPartnershipNoteSchema, updatePartnershipStatusSchema, insertItemRewardTypeSchema, insertItemRewardInstanceSchema, type BlogPost } from "@shared/schema";
+import { z } from "zod";
 import xml2js from 'xml2js';
 import { 
   sendRewardEmail, 
@@ -5398,6 +5399,182 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error fetching blog posts:", error);
       res.status(500).json({ message: "Failed to fetch blog posts" });
+    }
+  });
+
+  // Reward Management API Routes
+  app.get("/api/admin/reward-types", requireAdmin, async (req, res) => {
+    try {
+      const rewardTypes = await storage.getAllRewardTypes();
+      res.json(rewardTypes);
+    } catch (error) {
+      console.error("Error fetching reward types:", error);
+      res.status(500).json({ error: "Failed to fetch reward types" });
+    }
+  });
+
+  app.post("/api/admin/reward-types", requireAdmin, async (req, res) => {
+    try {
+      // Validate request body using Zod schema
+      const validatedData = insertItemRewardTypeSchema.parse(req.body);
+      const rewardType = await storage.createRewardType(validatedData);
+      res.json(rewardType);
+    } catch (error: any) {
+      console.error("Error creating reward type:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ 
+          error: "Invalid request data", 
+          details: error.issues 
+        });
+      }
+      res.status(500).json({ error: "Failed to create reward type" });
+    }
+  });
+
+  app.put("/api/admin/reward-types/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      // Validate request body using Zod schema (partial for updates)
+      const updateSchema = insertItemRewardTypeSchema.partial();
+      const validationResult = updateSchema.safeParse(req.body);
+      
+      if (!validationResult.success) {
+        return res.status(400).json({
+          error: "Invalid request data",
+          details: validationResult.error.issues
+        });
+      }
+      
+      const rewardType = await storage.updateRewardType(id, validationResult.data);
+      res.json(rewardType);
+    } catch (error) {
+      console.error("Error updating reward type:", error);
+      res.status(500).json({ error: "Failed to update reward type" });
+    }
+  });
+
+  app.delete("/api/admin/reward-types/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteRewardType(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting reward type:", error);
+      res.status(500).json({ error: "Failed to delete reward type" });
+    }
+  });
+
+  app.get("/api/admin/reward-instances", requireAdmin, async (req, res) => {
+    try {
+      const instances = await storage.getAllRewardInstances();
+      res.json(instances);
+    } catch (error) {
+      console.error("Error fetching reward instances:", error);
+      res.status(500).json({ error: "Failed to fetch reward instances" });
+    }
+  });
+
+  app.post("/api/admin/reward-instances/bulk", requireAdmin, async (req, res) => {
+    try {
+      // Validate request body for bulk creation
+      const bulkSchema = z.object({
+        itemId: z.number().positive("Item ID must be positive"),
+        rewardTypeId: z.number().positive("Reward Type ID must be positive"), 
+        quantity: z.number().positive("Quantity must be positive").max(1000, "Cannot create more than 1000 instances at once")
+      });
+      
+      const validatedData = bulkSchema.parse(req.body);
+      const { itemId, rewardTypeId, quantity } = validatedData;
+      
+      const instances = await storage.createBulkRewardInstances(itemId, rewardTypeId, quantity);
+      res.json(instances);
+    } catch (error: any) {
+      console.error("Error creating bulk reward instances:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ 
+          error: "Invalid request data", 
+          details: error.issues 
+        });
+      }
+      res.status(500).json({ error: "Failed to create bulk reward instances" });
+    }
+  });
+
+  app.delete("/api/admin/reward-instances/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteRewardInstance(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting reward instance:", error);
+      res.status(500).json({ error: "Failed to delete reward instance" });
+    }
+  });
+
+  app.post("/api/admin/reward-instances/export-qr", requireAdmin, async (req, res) => {
+    try {
+      // Validate request body for export parameters
+      const exportSchema = z.object({
+        status: z.enum(['available', 'claimed', 'redeemed']).optional(),
+        itemId: z.number().positive().optional()
+      });
+      
+      const validationResult = exportSchema.safeParse(req.body);
+      
+      if (!validationResult.success) {
+        return res.status(400).json({
+          error: "Invalid request data",
+          details: validationResult.error.issues
+        });
+      }
+      
+      const { status, itemId } = validationResult.data;
+      const csvBuffer = await storage.exportRewardQRCodes(status, itemId);
+      
+      res.set({
+        'Content-Type': 'text/csv',
+        'Content-Disposition': 'attachment; filename="reward-qr-codes.csv"'
+      });
+      
+      res.send(csvBuffer);
+    } catch (error) {
+      console.error("Error exporting QR codes:", error);
+      res.status(500).json({ error: "Failed to export QR codes" });
+    }
+  });
+
+  app.get("/api/admin/reward-analytics", requireAdmin, async (req, res) => {
+    try {
+      const { timeRange, huntId } = req.query;
+      const analytics = await storage.getRewardAnalytics(
+        timeRange ? parseInt(timeRange as string) : 30,
+        huntId ? parseInt(huntId as string) : undefined
+      );
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching reward analytics:", error);
+      res.status(500).json({ error: "Failed to fetch reward analytics" });
+    }
+  });
+
+  app.get("/api/admin/reward-analytics/export", requireAdmin, async (req, res) => {
+    try {
+      const { timeRange, huntId } = req.query;
+      const csvData = await storage.exportRewardAnalytics(
+        timeRange ? parseInt(timeRange as string) : 30,
+        huntId ? parseInt(huntId as string) : undefined
+      );
+      
+      res.set({
+        'Content-Type': 'text/csv',
+        'Content-Disposition': 'attachment; filename="reward-analytics.csv"'
+      });
+      
+      res.send(csvData);
+    } catch (error) {
+      console.error("Error exporting analytics:", error);
+      res.status(500).json({ error: "Failed to export analytics" });
     }
   });
 

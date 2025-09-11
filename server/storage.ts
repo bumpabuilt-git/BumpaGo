@@ -120,6 +120,18 @@ export interface IStorage {
   markRewardInstanceRedeemed(instanceId: number, redeemedBy: string): Promise<ItemRewardInstance>;
   updateItemRewardInstance(id: number, updates: Partial<ItemRewardInstance>): Promise<ItemRewardInstance>;
   getUnclaimedRewardInstances(itemId: number, rewardTypeId?: number): Promise<ItemRewardInstance[]>;
+  
+  // Admin reward management methods
+  getAllRewardTypes(): Promise<ItemRewardType[]>;
+  createRewardType(rewardType: InsertItemRewardType): Promise<ItemRewardType>;
+  updateRewardType(id: number, updates: Partial<ItemRewardType>): Promise<ItemRewardType>;
+  deleteRewardType(id: number): Promise<void>;
+  getAllRewardInstances(): Promise<ItemRewardInstance[]>;
+  createBulkRewardInstances(itemId: number, rewardTypeId: number, quantity: number): Promise<ItemRewardInstance[]>;
+  deleteRewardInstance(id: number): Promise<void>;
+  exportRewardQRCodes(status?: string, itemId?: number): Promise<Buffer>;
+  getRewardAnalytics(timeRange: number, huntId?: number): Promise<any>;
+  exportRewardAnalytics(timeRange: number, huntId?: number): Promise<string>;
 }
 
 export class MemStorage implements IStorage {
