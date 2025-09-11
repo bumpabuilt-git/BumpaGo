@@ -669,19 +669,43 @@ export default function ManageItems() {
               </div>
 
               <div>
-                <Label htmlFor="add-qrcode">QR Code *</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="add-qrcode"
-                    value={formData.qrCode}
-                    onChange={(e) => setFormData({ ...formData, qrCode: e.target.value })}
-                    placeholder="Enter QR code"
-                  />
-                  <Button type="button" variant="outline" onClick={generateQRCode}>
-                    Generate
-                  </Button>
-                </div>
+                <Label htmlFor="add-qr-system">QR Code System</Label>
+                <Select
+                  value={formData.hasMultipleQRs ? "true" : "false"}
+                  onValueChange={(value) => setFormData({ ...formData, hasMultipleQRs: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="false">Single QR Code</SelectItem>
+                    <SelectItem value="true">Multi-QR Rewards System 🎁</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
+
+              {!formData.hasMultipleQRs ? (
+                <div>
+                  <Label htmlFor="add-qrcode">QR Code *</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="add-qrcode"
+                      value={formData.qrCode}
+                      onChange={(e) => setFormData({ ...formData, qrCode: e.target.value })}
+                      placeholder="Enter QR code"
+                    />
+                    <Button type="button" variant="outline" onClick={generateQRCode}>
+                      Generate
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                    ℹ️ <strong>Multi-QR Mode:</strong> QR codes will be generated separately using the reward management system. Leave the QR code field empty for multi-QR items.
+                  </p>
+                </div>
+              )}
 
               <div>
                 <Label>Item Image</Label>
@@ -802,22 +826,6 @@ export default function ManageItems() {
                 </div>
               )}
 
-              <div>
-                <Label htmlFor="add-multiple-qrs">QR Code System</Label>
-                <Select
-                  value={formData.hasMultipleQRs ? "true" : "false"}
-                  onValueChange={(value) => setFormData({ ...formData, hasMultipleQRs: value === "true" })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="false">Single QR Code</SelectItem>
-                    <SelectItem value="true">Multi-QR Rewards System 🎁</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
               <div className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" onClick={() => setShowAddDialog(false)}>
                   Cancel
@@ -903,19 +911,43 @@ export default function ManageItems() {
               </div>
 
               <div>
-                <Label htmlFor="edit-qrcode">QR Code *</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="edit-qrcode"
-                    value={formData.qrCode}
-                    onChange={(e) => setFormData({ ...formData, qrCode: e.target.value })}
-                    placeholder="Enter QR code"
-                  />
-                  <Button type="button" variant="outline" onClick={generateQRCode}>
-                    Generate
-                  </Button>
-                </div>
+                <Label htmlFor="edit-qr-system">QR Code System</Label>
+                <Select
+                  value={formData.hasMultipleQRs ? "true" : "false"}
+                  onValueChange={(value) => setFormData({ ...formData, hasMultipleQRs: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="false">Single QR Code</SelectItem>
+                    <SelectItem value="true">Multi-QR Rewards System 🎁</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
+
+              {!formData.hasMultipleQRs ? (
+                <div>
+                  <Label htmlFor="edit-qrcode">QR Code *</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="edit-qrcode"
+                      value={formData.qrCode}
+                      onChange={(e) => setFormData({ ...formData, qrCode: e.target.value })}
+                      placeholder="Enter QR code"
+                    />
+                    <Button type="button" variant="outline" onClick={generateQRCode}>
+                      Generate
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                    ℹ️ <strong>Multi-QR Mode:</strong> QR codes will be generated separately using the reward management system. Leave the QR code field empty for multi-QR items.
+                  </p>
+                </div>
+              )}
 
               <div>
                 <Label>Item Image</Label>
@@ -1035,22 +1067,6 @@ export default function ManageItems() {
                   </Select>
                 </div>
               )}
-
-              <div>
-                <Label htmlFor="edit-multiple-qrs">QR Code System</Label>
-                <Select
-                  value={formData.hasMultipleQRs ? "true" : "false"}
-                  onValueChange={(value) => setFormData({ ...formData, hasMultipleQRs: value === "true" })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="false">Single QR Code</SelectItem>
-                    <SelectItem value="true">Multi-QR Rewards System 🎁</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
 
               <div className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" onClick={() => setShowEditDialog(false)}>
