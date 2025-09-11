@@ -14,6 +14,8 @@ export default function FloatingQRButton() {
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [selectedLocation, setSelectedLocation] = useState<any>(null);
   const [selectedProfileId, setSelectedProfileId] = useState<number>(0);
+  const [scannedQRCode, setScannedQRCode] = useState<string>('');
+  const [isMultiQRScan, setIsMultiQRScan] = useState<boolean>(false);
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -34,7 +36,9 @@ export default function FloatingQRButton() {
           profileId,
           itemId,
           photoUrl: null,
-          photoStatus: withPhoto ? 'pending' : 'approved'
+          photoStatus: withPhoto ? 'pending' : 'approved',
+          qrCode: scannedQRCode,
+          isMultiQRScan: isMultiQRScan
         })
       });
       
@@ -101,9 +105,21 @@ export default function FloatingQRButton() {
 
   const handleItemFound = (item: any, location: any, fromQRScan = true) => {
     console.log("FloatingQRButton: Item found via QR scan:", item, "Location:", location);
+    
+    // Extract multi-QR context if present
+    const multiQRContext = item._multiQRContext;
+    const qrCode = multiQRContext?.scannedQRCode || item.qrCode || '';
+    const isMultiQR = !!multiQRContext;
+    
+    console.log("Multi-QR context:", multiQRContext);
+    console.log("Scanned QR code:", qrCode);
+    console.log("Is multi-QR scan:", isMultiQR);
+    
     setSelectedItem(item);
     setSelectedLocation(location);
     setSelectedProfileId(currentProfile?.id || 0);
+    setScannedQRCode(qrCode);
+    setIsMultiQRScan(isMultiQR);
     setIsQRModalOpen(false);
     setIsCollectionModalOpen(true);
   };
@@ -123,6 +139,8 @@ export default function FloatingQRButton() {
     setSelectedItem(null);
     setSelectedLocation(null);
     setSelectedProfileId(0);
+    setScannedQRCode('');
+    setIsMultiQRScan(false);
   };
 
   const handleCameraCapture = () => {

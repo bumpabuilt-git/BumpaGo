@@ -77,6 +77,7 @@ export const collections = {
   leaderboards: adminDb.collection('leaderboards'),
   itemRewardTypes: adminDb.collection('itemRewardTypes'),
   itemRewardInstances: adminDb.collection('itemRewardInstances'),
+  collectionsGuards: adminDb.collection('collectionsGuards'),
 };
 
 // Export FieldValue and Timestamp for use in other files

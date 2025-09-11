@@ -1892,15 +1892,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("=== COLLECTION POST ROUTE HIT ===");
       console.log("Collection creation request body:", JSON.stringify(req.body, null, 2));
       
+      // 1. SECURITY: Verify Firebase authentication token
+      const authToken = req.headers.authorization?.split('Bearer ')[1];
+      if (!authToken) {
+        console.error("Missing Firebase auth token");
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
+      let decodedToken;
+      try {
+        decodedToken = await admin.auth().verifyIdToken(authToken);
+        console.log("Firebase auth verified for user:", decodedToken.uid);
+      } catch (authError) {
+        console.error("Firebase auth verification failed:", authError);
+        return res.status(401).json({ message: "Invalid authentication token" });
+      }
+      
       // Validate required fields
-      const { profileId, itemId } = req.body;
+      const { profileId, itemId, qrCode } = req.body;
       console.log("Extracted profileId:", profileId, "type:", typeof profileId);
       console.log("Extracted itemId:", itemId, "type:", typeof itemId);
+      console.log("Extracted qrCode:", qrCode);
       
       if (!profileId || !itemId) {
         console.error("Missing required fields - profileId:", profileId, "itemId:", itemId);
         return res.status(400).json({ message: "Missing required fields: profileId and itemId" });
       }
+      
+      // 2. SECURITY: Verify that the profileId belongs to the authenticated user
+      console.log("Verifying profile ownership...");
+      const profile = await storage.getProfile(profileId);
+      if (!profile) {
+        console.error("Profile not found:", profileId);
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      
+      const profileOwner = await storage.getUser(profile.userId);
+      if (!profileOwner || profileOwner.firebaseUid !== decodedToken.uid) {
+        console.error("Profile ownership verification failed. Profile belongs to:", profileOwner?.firebaseUid, "but token is for:", decodedToken.uid);
+        return res.status(403).json({ message: "You can only create collections for your own profiles" });
+      }
+      
+      console.log("Profile ownership verified successfully");
+      
+      // Server-side detection of multi-QR (never trust client)
+      const isMultiQRScan = qrCode && qrCode.startsWith('MQR');
       
       // Check if item is exclusive and if it's still available
       console.log("Checking item availability...");
@@ -1967,10 +2003,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`Exclusive item still available - ${item.quantityAvailable - totalCollected} remaining`);
       }
       
-      // Try creating the collection directly
-      console.log("Attempting collection creation...");
-      const collection = await storage.createCollection(req.body);
-      console.log("Collection created successfully:", JSON.stringify(collection, null, 2));
+      // Handle multi-QR reward selection with transactional safety
+      let collectionResult;
+      
+      if (isMultiQRScan) {
+        console.log("=== MULTI-QR TRANSACTIONAL COLLECTION START ===");
+        console.log("Processing multi-QR collection for item:", itemId, "profile:", profileId);
+        
+        try {
+          // Use transactional multi-QR collection creation with atomic constraints
+          collectionResult = await storage.createMultiQRCollection({
+            profileId,
+            itemId,
+            qrCode,
+            photoUrl: req.body.photoUrl || null,
+            photoStatus: req.body.photoStatus || 'approved'
+          });
+          
+          console.log("Multi-QR collection created successfully:", collectionResult);
+        } catch (error: any) {
+          console.error("Multi-QR collection failed:", error);
+          
+          if (error.message?.includes('ALREADY_COLLECTED')) {
+            return res.status(409).json({ 
+              message: "You have already collected this item. Each player can only collect one reward per item.",
+              error: "ALREADY_COLLECTED"
+            });
+          } else if (error.message?.includes('NO_REWARDS_AVAILABLE')) {
+            return res.status(409).json({ 
+              message: "All rewards for this item have been claimed. Try again later or scan a different item.",
+              error: "NO_REWARDS_AVAILABLE"
+            });
+          } else {
+            return res.status(500).json({ 
+              message: "Failed to create collection. Please try again.",
+              error: "COLLECTION_FAILED"
+            });
+          }
+        }
+        
+        console.log("=== MULTI-QR TRANSACTIONAL COLLECTION COMPLETE ===");
+      } else {
+        // Regular collection creation for non-multi-QR items
+        console.log("Creating regular collection...");
+        collectionResult = await storage.createCollection(req.body);
+        console.log("Regular collection created successfully:", collectionResult);
+      }
+      
+      const collection = collectionResult;
       
       console.log("About to start hunt update process...");
       

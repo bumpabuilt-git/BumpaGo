@@ -1301,12 +1301,68 @@ export class FirestoreStorage implements IStorage {
   async getItemByQRCode(qrCode: string): Promise<Item | undefined> {
     console.log("Firestore: Searching for QR code:", qrCode);
     
+    // Check if this is a multi-QR reward instance (starts with MQR prefix)
+    if (qrCode.startsWith('MQR')) {
+      console.log("Firestore: Detected multi-QR code, looking up reward instance:", qrCode);
+      
+      // Look up the reward instance by QR code
+      const rewardInstance = await this.getItemRewardInstanceByQRCode(qrCode);
+      if (!rewardInstance) {
+        console.log("Firestore: No reward instance found for multi-QR code:", qrCode);
+        return undefined;
+      }
+      
+      console.log("Firestore: Found reward instance:", rewardInstance);
+      
+      // Get the associated item data
+      const itemSnapshot = await collections.items.doc(rewardInstance.itemId.toString()).get();
+      if (!itemSnapshot.exists) {
+        console.log("Firestore: Item not found for reward instance itemId:", rewardInstance.itemId);
+        return undefined;
+      }
+      
+      const data = itemSnapshot.data();
+      console.log("Firestore: Found parent item data for multi-QR:", data);
+      
+      // Return the item with multi-QR context
+      const item = {
+        id: data.id || parseInt(itemSnapshot.id) || Math.floor(Math.random() * 1000000000),
+        huntId: data.huntId || 0,
+        locationId: data.locationId || 0,
+        name: data.name || "Unnamed Item",
+        description: data.description || "No description provided",
+        qrCode: qrCode, // Use the scanned multi-QR code, not the item's main QR
+        imageUrl: data.imageUrl || null,
+        imagePath: data.imagePath || null,
+        isActive: data.isActive !== false,
+        isExclusive: data.isExclusive || false,
+        quantityAvailable: data.quantityAvailable || null,
+        status: data.status || (data.isActive !== false ? "active" : "inactive"),
+        scheduledReleaseDate: data.scheduledReleaseDate || null,
+        showLocationForScheduled: data.showLocationForScheduled || false,
+        mysteryMode: data.mysteryMode || false,
+        hasMultipleQRs: true, // Always true for multi-QR context
+        qrGenerationStatus: data.qrGenerationStatus || 'not_generated',
+        createdAt: data.createdAt || new Date(),
+        // Add multi-QR specific metadata for the collection API
+        _multiQRContext: {
+          rewardInstanceId: rewardInstance.id,
+          rewardTypeId: rewardInstance.rewardTypeId,
+          isMultiQRScan: true
+        }
+      } as Item & { _multiQRContext?: any };
+      
+      console.log("Firestore: Returning multi-QR item with context:", item);
+      return item;
+    }
+    
+    // Standard item lookup for regular QR codes
     const snapshot = await collections.items
       .where('qrCode', '==', qrCode)
       .where('isActive', '==', true)
       .get();
     
-    console.log("Firestore: QR code query snapshot size:", snapshot.size);
+    console.log("Firestore: Standard QR code query snapshot size:", snapshot.size);
     
     if (snapshot.empty) {
       console.log("Firestore: No items found for QR code:", qrCode);
@@ -1325,7 +1381,7 @@ export class FirestoreStorage implements IStorage {
     
     const doc = snapshot.docs[0];
     const data = doc.data();
-    console.log("Firestore: Found item data:", data);
+    console.log("Firestore: Found standard item data:", data);
     
     const item = {
       id: data.id || parseInt(doc.id) || Math.floor(Math.random() * 1000000000),
@@ -1348,7 +1404,7 @@ export class FirestoreStorage implements IStorage {
       createdAt: data.createdAt || new Date(),
     } as Item;
     
-    console.log("Firestore: Returning item:", item);
+    console.log("Firestore: Returning standard item:", item);
     return item;
   }
 
@@ -3483,6 +3539,162 @@ export class FirestoreStorage implements IStorage {
       });
     } catch (error) {
       console.error("Error claiming reward instance:", error);
+      throw error;
+    }
+  }
+
+  async createMultiQRCollection(data: {
+    profileId: number;
+    itemId: number;
+    qrCode: string;
+    photoUrl?: string | null;
+    photoStatus?: string;
+  }): Promise<any> {
+    console.log('Firestore: Creating multi-QR collection with transaction:', data);
+    
+    try {
+      return await adminDb.runTransaction(async (transaction) => {
+        // 1. Check if profile has already collected this item (atomic constraint)
+        const guardDocId = `${data.itemId}_${data.profileId}`;
+        const guardRef = collections.collectionsGuards.doc(guardDocId);
+        const guardDoc = await transaction.get(guardRef);
+        
+        if (guardDoc.exists) {
+          console.log('Profile has already collected this item - returning existing collection');
+          // Make operation idempotent: return existing collection details
+          const guardData = guardDoc.data();
+          const existingCollectionRef = collections.collections.doc(guardData?.collectionId?.toString());
+          const existingCollectionDoc = await transaction.get(existingCollectionRef);
+          
+          if (existingCollectionDoc.exists) {
+            const existingRewardRef = collections.itemRewardInstances.doc(guardData?.rewardInstanceId?.toString());
+            const existingRewardDoc = await transaction.get(existingRewardRef);
+            
+            return {
+              ...existingCollectionDoc.data(),
+              rewardInstance: existingRewardDoc.exists ? {
+                id: guardData.rewardInstanceId,
+                ...existingRewardDoc.data()
+              } : null
+            };
+          } else {
+            throw new Error('ALREADY_COLLECTED: This profile has already collected this item');
+          }
+        }
+        
+        // 2. Verify qrCode→itemId consistency by looking up the reward instance
+        const rewardInstanceSnapshot = await collections.itemRewardInstances
+          .where('qrCode', '==', data.qrCode)
+          .limit(1)
+          .get();
+        
+        if (rewardInstanceSnapshot.empty) {
+          console.log('No reward instance found for QR code:', data.qrCode);
+          throw new Error('INVALID_QR_CODE: QR code not found in reward instances');
+        }
+        
+        const rewardInstanceDoc = rewardInstanceSnapshot.docs[0];
+        const rewardInstanceData = rewardInstanceDoc.data();
+        
+        // Critical security check: ensure qrCode belongs to the claimed item
+        if (rewardInstanceData.itemId !== data.itemId) {
+          console.log(`QR code mismatch: qrCode ${data.qrCode} belongs to item ${rewardInstanceData.itemId}, not ${data.itemId}`);
+          throw new Error('INVALID_QR_CODE: QR code does not belong to this item');
+        }
+        
+        // 2. Get unclaimed reward instances for this item
+        const instancesSnapshot = await collections.itemRewardInstances
+          .where('itemId', '==', data.itemId)
+          .where('status', '==', 'active')
+          .where('claimedBy', '==', null)
+          .get();
+        
+        if (instancesSnapshot.empty) {
+          console.log('No unclaimed rewards available for item:', data.itemId);
+          throw new Error('NO_REWARDS_AVAILABLE: All rewards for this item have been claimed');
+        }
+        
+        // 3. Filter out expired instances
+        const now = new Date();
+        const availableInstances = [];
+        
+        for (const doc of instancesSnapshot.docs) {
+          const instanceData = doc.data();
+          
+          // Check expiry if rewardType has one
+          if (instanceData?.rewardTypeId) {
+            const rewardTypeRef = collections.itemRewardTypes.doc(instanceData.rewardTypeId.toString());
+            const rewardTypeDoc = await transaction.get(rewardTypeRef);
+            const rewardTypeData = rewardTypeDoc.data();
+            
+            if (rewardTypeData?.expiresAt && now > rewardTypeData.expiresAt.toDate()) {
+              continue; // Skip expired instance
+            }
+          }
+          
+          availableInstances.push({ doc, data: instanceData });
+        }
+        
+        if (availableInstances.length === 0) {
+          console.log('No non-expired rewards available for item:', data.itemId);
+          throw new Error('NO_REWARDS_AVAILABLE: All available rewards have expired');
+        }
+        
+        // 4. Randomly select one of the available instances
+        const randomIndex = Math.floor(Math.random() * availableInstances.length);
+        const selectedInstance = availableInstances[randomIndex];
+        const selectedInstanceDoc = selectedInstance.doc;
+        const selectedInstanceData = selectedInstance.data;
+        
+        console.log('Selected reward instance:', selectedInstanceDoc.id, 'from', availableInstances.length, 'available');
+        
+        // 5. Atomically claim the selected reward instance
+        transaction.update(selectedInstanceDoc.ref, {
+          claimedBy: data.profileId,
+          claimedAt: FieldValue.serverTimestamp()
+        });
+        
+        // 7. Create the collection with the specific reward instance
+        const collectionId = Date.now();
+        const collectionRef = collections.collections.doc(collectionId.toString());
+        
+        const collectionData = {
+          id: collectionId,
+          profileId: data.profileId,
+          itemId: data.itemId,
+          photoUrl: data.photoUrl || null,
+          photoStatus: data.photoStatus || 'approved',
+          rewardInstanceId: parseInt(selectedInstanceDoc.id),
+          qrCode: data.qrCode,
+          createdAt: FieldValue.serverTimestamp()
+        };
+        
+        transaction.set(collectionRef, collectionData);
+        
+        // 8. Create the guard document to prevent double collection
+        transaction.set(guardRef, {
+          itemId: data.itemId,
+          profileId: data.profileId,
+          rewardInstanceId: parseInt(selectedInstanceDoc.id),
+          collectionId: collectionId,
+          createdAt: FieldValue.serverTimestamp()
+        });
+        
+        console.log('Multi-QR collection created successfully with reward:', selectedInstanceDoc.id);
+        
+        return {
+          ...collectionData,
+          createdAt: new Date(),
+          rewardInstance: {
+            ...selectedInstanceData,
+            id: parseInt(selectedInstanceDoc.id),
+            claimedBy: data.profileId,
+            claimedAt: new Date()
+          }
+        };
+      });
+    } catch (error) {
+      console.error("Error creating multi-QR collection:", error);
       throw error;
     }
   }
