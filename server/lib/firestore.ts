@@ -50,7 +50,7 @@ if (!getApps().length) {
     
   } catch (error) {
     console.error('Failed to initialize Firebase Admin:', error);
-    console.error('Error details:', error.message);
+    console.error('Error details:', (error as Error).message);
     throw error;
   }
 }
@@ -75,6 +75,8 @@ export const collections = {
   emailTemplates: adminDb.collection('EmailTemplates'),
   partnershipInquiries: adminDb.collection('partnership_inquiries'),
   leaderboards: adminDb.collection('leaderboards'),
+  itemRewardTypes: adminDb.collection('itemRewardTypes'),
+  itemRewardInstances: adminDb.collection('itemRewardInstances'),
 };
 
 // Export FieldValue and Timestamp for use in other files

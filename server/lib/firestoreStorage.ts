@@ -1,5 +1,23 @@
 import { collections, adminDb, FieldValue, Timestamp } from "./firestore";
 import type { IStorage } from "../storage";
+
+/*
+ * REQUIRED FIRESTORE INDEXES for Multi-QR Reward System:
+ * 
+ * Collection: itemRewardInstances
+ * Composite indexes needed:
+ * 1. itemId (Ascending) + status (Ascending) + claimedBy (Ascending)
+ * 2. itemId (Ascending) + rewardTypeId (Ascending) + claimedBy (Ascending) + status (Ascending)  
+ * 3. qrCode (Ascending) + status (Ascending)
+ * 4. rewardTypeId (Ascending)
+ * 
+ * Collection: itemRewardTypes
+ * Single-field indexes (auto-created):
+ * - itemId
+ * 
+ * These indexes are required for the reward system queries in production.
+ * Add them via Firebase Console > Firestore > Indexes before deploying.
+ */
 import type { 
   User, InsertUser, Profile, InsertProfile, Location, InsertLocation,
   Hunt, InsertHunt, Item, InsertItem,
@@ -3286,7 +3304,14 @@ export class FirestoreStorage implements IStorage {
   async createItemRewardType(rewardType: any): Promise<any> {
     try {
       const id = Math.floor(Math.random() * 2147483647);
-      const docRef = adminDb.collection('itemRewardTypes').doc(id.toString());
+      const docRef = collections.itemRewardTypes.doc(id.toString());
+      
+      // Validate that the item exists
+      const itemRef = collections.items.doc(rewardType.itemId.toString());
+      const itemDoc = await itemRef.get();
+      if (!itemDoc.exists) {
+        throw new Error(`Item with ID ${rewardType.itemId} does not exist`);
+      }
       
       await docRef.set({
         ...rewardType,
@@ -3304,7 +3329,7 @@ export class FirestoreStorage implements IStorage {
 
   async getItemRewardTypes(itemId: number): Promise<any[]> {
     try {
-      const snapshot = await adminDb.collection('itemRewardTypes')
+      const snapshot = await collections.itemRewardTypes
         .where('itemId', '==', itemId)
         .get();
       
@@ -3320,7 +3345,7 @@ export class FirestoreStorage implements IStorage {
 
   async updateItemRewardType(id: number, updates: any): Promise<any> {
     try {
-      const docRef = adminDb.collection('itemRewardTypes').doc(id.toString());
+      const docRef = collections.itemRewardTypes.doc(id.toString());
       await docRef.update(updates);
       
       const doc = await docRef.get();
@@ -3333,7 +3358,17 @@ export class FirestoreStorage implements IStorage {
 
   async deleteItemRewardType(id: number): Promise<void> {
     try {
-      await adminDb.collection('itemRewardTypes').doc(id.toString()).delete();
+      // Check if any instances exist
+      const instancesSnapshot = await collections.itemRewardInstances
+        .where('rewardTypeId', '==', id)
+        .limit(1)
+        .get();
+      
+      if (!instancesSnapshot.empty) {
+        throw new Error('Cannot delete reward type: reward instances exist');
+      }
+      
+      await collections.itemRewardTypes.doc(id.toString()).delete();
     } catch (error) {
       console.error("Error deleting item reward type:", error);
       throw error;
@@ -3343,12 +3378,28 @@ export class FirestoreStorage implements IStorage {
   async createItemRewardInstance(rewardInstance: any): Promise<any> {
     try {
       const id = Math.floor(Math.random() * 2147483647);
-      const docRef = adminDb.collection('itemRewardInstances').doc(id.toString());
+      const docRef = collections.itemRewardInstances.doc(id.toString());
+      
+      // Validate that rewardType exists and belongs to same item
+      const rewardTypeRef = collections.itemRewardTypes.doc(rewardInstance.rewardTypeId.toString());
+      const rewardTypeDoc = await rewardTypeRef.get();
+      if (!rewardTypeDoc.exists) {
+        throw new Error(`Reward type with ID ${rewardInstance.rewardTypeId} does not exist`);
+      }
+      
+      const rewardTypeData = rewardTypeDoc.data();
+      if (rewardTypeData?.itemId !== rewardInstance.itemId) {
+        throw new Error('Reward type does not belong to the specified item');
+      }
       
       await docRef.set({
         ...rewardInstance,
         id,
         createdAt: new Date(),
+        claimedBy: null,
+        claimedAt: null,
+        redeemedBy: null,
+        redeemedAt: null,
       });
 
       const doc = await docRef.get();
@@ -3361,7 +3412,7 @@ export class FirestoreStorage implements IStorage {
 
   async getItemRewardInstances(itemId: number): Promise<any[]> {
     try {
-      const snapshot = await adminDb.collection('itemRewardInstances')
+      const snapshot = await collections.itemRewardInstances
         .where('itemId', '==', itemId)
         .get();
       
@@ -3377,7 +3428,7 @@ export class FirestoreStorage implements IStorage {
 
   async getItemRewardInstanceByQRCode(qrCode: string): Promise<any | undefined> {
     try {
-      const snapshot = await adminDb.collection('itemRewardInstances')
+      const snapshot = await collections.itemRewardInstances
         .where('qrCode', '==', qrCode)
         .where('status', '==', 'active')
         .limit(1)
@@ -3395,14 +3446,41 @@ export class FirestoreStorage implements IStorage {
 
   async claimRewardInstance(instanceId: number, profileId: number): Promise<any> {
     try {
-      const docRef = adminDb.collection('itemRewardInstances').doc(instanceId.toString());
-      await docRef.update({
-        claimedBy: profileId,
-        claimedAt: new Date(),
+      return await adminDb.runTransaction(async (transaction) => {
+        const docRef = collections.itemRewardInstances.doc(instanceId.toString());
+        const doc = await transaction.get(docRef);
+        
+        if (!doc.exists) {
+          throw new Error('Reward instance not found');
+        }
+        
+        const data = doc.data();
+        if (data?.status !== 'active') {
+          throw new Error('Reward instance is not active');
+        }
+        
+        if (data?.claimedBy !== null) {
+          throw new Error('Reward instance already claimed');
+        }
+        
+        // Check expiry if rewardType has one
+        if (data?.rewardTypeId) {
+          const rewardTypeRef = collections.itemRewardTypes.doc(data.rewardTypeId.toString());
+          const rewardTypeDoc = await transaction.get(rewardTypeRef);
+          const rewardTypeData = rewardTypeDoc.data();
+          
+          if (rewardTypeData?.expiresAt && new Date() > rewardTypeData.expiresAt.toDate()) {
+            throw new Error('Reward type has expired');
+          }
+        }
+        
+        transaction.update(docRef, {
+          claimedBy: profileId,
+          claimedAt: FieldValue.serverTimestamp(),
+        });
+        
+        return { id: instanceId, ...data, claimedBy: profileId, claimedAt: new Date() };
       });
-      
-      const doc = await docRef.get();
-      return { id: instanceId, ...doc.data() } as any;
     } catch (error) {
       console.error("Error claiming reward instance:", error);
       throw error;
@@ -3411,14 +3489,34 @@ export class FirestoreStorage implements IStorage {
 
   async markRewardInstanceRedeemed(instanceId: number, redeemedBy: string): Promise<any> {
     try {
-      const docRef = adminDb.collection('itemRewardInstances').doc(instanceId.toString());
-      await docRef.update({
-        redeemedBy,
-        redeemedAt: new Date(),
+      return await adminDb.runTransaction(async (transaction) => {
+        const docRef = collections.itemRewardInstances.doc(instanceId.toString());
+        const doc = await transaction.get(docRef);
+        
+        if (!doc.exists) {
+          throw new Error('Reward instance not found');
+        }
+        
+        const data = doc.data();
+        if (data?.status !== 'active') {
+          throw new Error('Reward instance is not active');
+        }
+        
+        if (data?.claimedBy === null) {
+          throw new Error('Reward instance has not been claimed yet');
+        }
+        
+        if (data?.redeemedBy !== null) {
+          throw new Error('Reward instance already redeemed');
+        }
+        
+        transaction.update(docRef, {
+          redeemedBy,
+          redeemedAt: FieldValue.serverTimestamp(),
+        });
+        
+        return { id: instanceId, ...data, redeemedBy, redeemedAt: new Date() };
       });
-      
-      const doc = await docRef.get();
-      return { id: instanceId, ...doc.data() } as any;
     } catch (error) {
       console.error("Error marking reward instance as redeemed:", error);
       throw error;
@@ -3427,8 +3525,16 @@ export class FirestoreStorage implements IStorage {
 
   async updateItemRewardInstance(id: number, updates: any): Promise<any> {
     try {
-      const docRef = adminDb.collection('itemRewardInstances').doc(id.toString());
-      await docRef.update(updates);
+      const docRef = collections.itemRewardInstances.doc(id.toString());
+      
+      // Don't allow updating claim/redeem fields directly - use specific methods
+      const sanitizedUpdates = { ...updates };
+      delete sanitizedUpdates.claimedBy;
+      delete sanitizedUpdates.claimedAt;
+      delete sanitizedUpdates.redeemedBy;
+      delete sanitizedUpdates.redeemedAt;
+      
+      await docRef.update(sanitizedUpdates);
       
       const doc = await docRef.get();
       return { id, ...doc.data() } as any;
@@ -3440,7 +3546,7 @@ export class FirestoreStorage implements IStorage {
 
   async getUnclaimedRewardInstances(itemId: number, rewardTypeId?: number): Promise<any[]> {
     try {
-      let query = adminDb.collection('itemRewardInstances')
+      let query = collections.itemRewardInstances
         .where('itemId', '==', itemId)
         .where('claimedBy', '==', null)
         .where('status', '==', 'active');
@@ -3450,11 +3556,31 @@ export class FirestoreStorage implements IStorage {
       }
       
       const snapshot = await query.get();
-      
-      return snapshot.docs.map(doc => ({
+      const instances = snapshot.docs.map(doc => ({
         id: parseInt(doc.id),
         ...doc.data()
       }));
+      
+      // Filter out expired rewards
+      const now = new Date();
+      const validInstances = [];
+      
+      for (const instance of instances) {
+        // Check if rewardType has expired
+        if (instance.rewardTypeId) {
+          const rewardTypeRef = collections.itemRewardTypes.doc(instance.rewardTypeId.toString());
+          const rewardTypeDoc = await rewardTypeRef.get();
+          const rewardTypeData = rewardTypeDoc.data();
+          
+          if (rewardTypeData?.expiresAt && now > rewardTypeData.expiresAt.toDate()) {
+            continue; // Skip expired rewards
+          }
+        }
+        
+        validInstances.push(instance);
+      }
+      
+      return validInstances;
     } catch (error) {
       console.error("Error getting unclaimed reward instances:", error);
       throw error;

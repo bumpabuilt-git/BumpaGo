@@ -289,6 +289,12 @@ export type InsertItem = z.infer<typeof insertItemSchema>;
 export type Collection = typeof collections.$inferSelect;
 export type InsertCollection = z.infer<typeof insertCollectionSchema>;
 
+export type ItemRewardType = typeof itemRewardTypes.$inferSelect;
+export type InsertItemRewardType = z.infer<typeof insertItemRewardTypeSchema>;
+
+export type ItemRewardInstance = typeof itemRewardInstances.$inferSelect;
+export type InsertItemRewardInstance = z.infer<typeof insertItemRewardInstanceSchema>;
+
 export type HuntCompletion = typeof huntCompletions.$inferSelect;
 export type InsertHuntCompletion = z.infer<typeof insertHuntCompletionSchema>;
 
