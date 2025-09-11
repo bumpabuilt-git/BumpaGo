@@ -303,10 +303,10 @@ export default function ManageItems() {
   };
 
   const handleSubmit = async () => {
-    if (!formData.huntId || !formData.locationId || !formData.name.trim() || !formData.qrCode.trim()) {
+    if (!formData.huntId || !formData.locationId || !formData.name.trim() || (!formData.hasMultipleQRs && !formData.qrCode.trim())) {
       toast({
         title: "Error",
-        description: "Please fill in all required fields",
+        description: !formData.hasMultipleQRs ? "Please fill in all required fields" : "Please fill in all required fields (QR code not required for Multi-QR mode)",
         variant: "destructive",
       });
       return;
