@@ -4,7 +4,8 @@ import {
   type Hunt, type InsertHunt, type Item, type InsertItem,
   type Collection, type InsertCollection, type HuntCompletion, type InsertHuntCompletion,
   type RaffleEntry, type InsertRaffleEntry, type RaffleResult, type InsertRaffleResult,
-  type Referral, type InsertReferral, type PartnershipInquiry, type InsertPartnershipInquiry
+  type Referral, type InsertReferral, type PartnershipInquiry, type InsertPartnershipInquiry,
+  type ItemRewardType, type InsertItemRewardType, type ItemRewardInstance, type InsertItemRewardInstance
 } from "@shared/schema";
 
 export interface IStorage {
@@ -105,6 +106,20 @@ export interface IStorage {
 
   // Platform statistics methods
   getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number; uniqueZipCodes: number }>;
+
+  // Multi-QR Reward system methods
+  createItemRewardType(rewardType: InsertItemRewardType): Promise<ItemRewardType>;
+  getItemRewardTypes(itemId: number): Promise<ItemRewardType[]>;
+  updateItemRewardType(id: number, updates: Partial<ItemRewardType>): Promise<ItemRewardType>;
+  deleteItemRewardType(id: number): Promise<void>;
+
+  createItemRewardInstance(rewardInstance: InsertItemRewardInstance): Promise<ItemRewardInstance>;
+  getItemRewardInstances(itemId: number): Promise<ItemRewardInstance[]>;
+  getItemRewardInstanceByQRCode(qrCode: string): Promise<ItemRewardInstance | undefined>;
+  claimRewardInstance(instanceId: number, profileId: number): Promise<ItemRewardInstance>;
+  markRewardInstanceRedeemed(instanceId: number, redeemedBy: string): Promise<ItemRewardInstance>;
+  updateItemRewardInstance(id: number, updates: Partial<ItemRewardInstance>): Promise<ItemRewardInstance>;
+  getUnclaimedRewardInstances(itemId: number, rewardTypeId?: number): Promise<ItemRewardInstance[]>;
 }
 
 export class MemStorage implements IStorage {

@@ -1232,6 +1232,8 @@ export class FirestoreStorage implements IStorage {
           scheduledReleaseDate: data.scheduledReleaseDate || null,
           showLocationForScheduled: data.showLocationForScheduled || false,
           mysteryMode: data.mysteryMode || false,
+          hasMultipleQRs: data.hasMultipleQRs || false,
+          qrGenerationStatus: data.qrGenerationStatus || 'not_generated',
         };
         
         console.log("Firestore: Final mapped item:", JSON.stringify(itemWithAllFields, null, 2));
@@ -1270,6 +1272,10 @@ export class FirestoreStorage implements IStorage {
         quantityAvailable: data.quantityAvailable || null,
         status: data.status || (data.isActive !== false ? "active" : "inactive"),
         scheduledReleaseDate: data.scheduledReleaseDate || null,
+        showLocationForScheduled: data.showLocationForScheduled || false,
+        mysteryMode: data.mysteryMode || false,
+        hasMultipleQRs: data.hasMultipleQRs || false,
+        qrGenerationStatus: data.qrGenerationStatus || 'not_generated',
       };
     }) as Item[];
   }
@@ -1315,6 +1321,12 @@ export class FirestoreStorage implements IStorage {
       isActive: data.isActive !== false,
       isExclusive: data.isExclusive || false,
       quantityAvailable: data.quantityAvailable || null,
+      status: data.status || (data.isActive !== false ? "active" : "inactive"),
+      scheduledReleaseDate: data.scheduledReleaseDate || null,
+      showLocationForScheduled: data.showLocationForScheduled || false,
+      mysteryMode: data.mysteryMode || false,
+      hasMultipleQRs: data.hasMultipleQRs || false,
+      qrGenerationStatus: data.qrGenerationStatus || 'not_generated',
       createdAt: data.createdAt || new Date(),
     } as Item;
     
@@ -1344,6 +1356,12 @@ export class FirestoreStorage implements IStorage {
         imagePath: data.imagePath || null,
         isExclusive: data.isExclusive || false,
         quantityAvailable: data.quantityAvailable || null,
+        status: data.status || (data.isActive !== false ? "active" : "inactive"),
+        scheduledReleaseDate: data.scheduledReleaseDate || null,
+        showLocationForScheduled: data.showLocationForScheduled || false,
+        mysteryMode: data.mysteryMode || false,
+        hasMultipleQRs: data.hasMultipleQRs || false,
+        qrGenerationStatus: data.qrGenerationStatus || 'not_generated',
       } as Item;
       
       console.log("Firestore: Found item:", JSON.stringify(item, null, 2));
@@ -3260,6 +3278,185 @@ export class FirestoreStorage implements IStorage {
       return { totalProfiles, totalCollections, uniqueZipCodes };
     } catch (error) {
       console.error("Error fetching platform stats:", error);
+      throw error;
+    }
+  }
+
+  // Multi-QR Reward system methods
+  async createItemRewardType(rewardType: any): Promise<any> {
+    try {
+      const id = Math.floor(Math.random() * 2147483647);
+      const docRef = adminDb.collection('itemRewardTypes').doc(id.toString());
+      
+      await docRef.set({
+        ...rewardType,
+        id,
+        createdAt: new Date(),
+      });
+
+      const doc = await docRef.get();
+      return { id, ...doc.data() } as any;
+    } catch (error) {
+      console.error("Error creating item reward type:", error);
+      throw error;
+    }
+  }
+
+  async getItemRewardTypes(itemId: number): Promise<any[]> {
+    try {
+      const snapshot = await adminDb.collection('itemRewardTypes')
+        .where('itemId', '==', itemId)
+        .get();
+      
+      return snapshot.docs.map(doc => ({
+        id: parseInt(doc.id),
+        ...doc.data()
+      }));
+    } catch (error) {
+      console.error("Error getting item reward types:", error);
+      throw error;
+    }
+  }
+
+  async updateItemRewardType(id: number, updates: any): Promise<any> {
+    try {
+      const docRef = adminDb.collection('itemRewardTypes').doc(id.toString());
+      await docRef.update(updates);
+      
+      const doc = await docRef.get();
+      return { id, ...doc.data() } as any;
+    } catch (error) {
+      console.error("Error updating item reward type:", error);
+      throw error;
+    }
+  }
+
+  async deleteItemRewardType(id: number): Promise<void> {
+    try {
+      await adminDb.collection('itemRewardTypes').doc(id.toString()).delete();
+    } catch (error) {
+      console.error("Error deleting item reward type:", error);
+      throw error;
+    }
+  }
+
+  async createItemRewardInstance(rewardInstance: any): Promise<any> {
+    try {
+      const id = Math.floor(Math.random() * 2147483647);
+      const docRef = adminDb.collection('itemRewardInstances').doc(id.toString());
+      
+      await docRef.set({
+        ...rewardInstance,
+        id,
+        createdAt: new Date(),
+      });
+
+      const doc = await docRef.get();
+      return { id, ...doc.data() } as any;
+    } catch (error) {
+      console.error("Error creating item reward instance:", error);
+      throw error;
+    }
+  }
+
+  async getItemRewardInstances(itemId: number): Promise<any[]> {
+    try {
+      const snapshot = await adminDb.collection('itemRewardInstances')
+        .where('itemId', '==', itemId)
+        .get();
+      
+      return snapshot.docs.map(doc => ({
+        id: parseInt(doc.id),
+        ...doc.data()
+      }));
+    } catch (error) {
+      console.error("Error getting item reward instances:", error);
+      throw error;
+    }
+  }
+
+  async getItemRewardInstanceByQRCode(qrCode: string): Promise<any | undefined> {
+    try {
+      const snapshot = await adminDb.collection('itemRewardInstances')
+        .where('qrCode', '==', qrCode)
+        .where('status', '==', 'active')
+        .limit(1)
+        .get();
+      
+      if (snapshot.empty) return undefined;
+      
+      const doc = snapshot.docs[0];
+      return { id: parseInt(doc.id), ...doc.data() } as any;
+    } catch (error) {
+      console.error("Error getting item reward instance by QR code:", error);
+      throw error;
+    }
+  }
+
+  async claimRewardInstance(instanceId: number, profileId: number): Promise<any> {
+    try {
+      const docRef = adminDb.collection('itemRewardInstances').doc(instanceId.toString());
+      await docRef.update({
+        claimedBy: profileId,
+        claimedAt: new Date(),
+      });
+      
+      const doc = await docRef.get();
+      return { id: instanceId, ...doc.data() } as any;
+    } catch (error) {
+      console.error("Error claiming reward instance:", error);
+      throw error;
+    }
+  }
+
+  async markRewardInstanceRedeemed(instanceId: number, redeemedBy: string): Promise<any> {
+    try {
+      const docRef = adminDb.collection('itemRewardInstances').doc(instanceId.toString());
+      await docRef.update({
+        redeemedBy,
+        redeemedAt: new Date(),
+      });
+      
+      const doc = await docRef.get();
+      return { id: instanceId, ...doc.data() } as any;
+    } catch (error) {
+      console.error("Error marking reward instance as redeemed:", error);
+      throw error;
+    }
+  }
+
+  async updateItemRewardInstance(id: number, updates: any): Promise<any> {
+    try {
+      const docRef = adminDb.collection('itemRewardInstances').doc(id.toString());
+      await docRef.update(updates);
+      
+      const doc = await docRef.get();
+      return { id, ...doc.data() } as any;
+    } catch (error) {
+      console.error("Error updating item reward instance:", error);
+      throw error;
+    }
+  }
+
+  async getUnclaimedRewardInstances(itemId: number, rewardTypeId?: number): Promise<any[]> {
+    try {
+      let query = adminDb.collection('itemRewardInstances')
+        .where('itemId', '==', itemId)
+        .where('claimedBy', '==', null)
+        .where('status', '==', 'active');
+      
+      if (rewardTypeId) {
+        query = query.where('rewardTypeId', '==', rewardTypeId);
+      }
+      
+      const snapshot = await query.get();
+      
+      return snapshot.docs.map(doc => ({
+        id: parseInt(doc.id),
+        ...doc.data()
+      }));
+    } catch (error) {
+      console.error("Error getting unclaimed reward instances:", error);
       throw error;
     }
   }
