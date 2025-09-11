@@ -93,8 +93,6 @@ export const items = pgTable("items", {
   quantityAvailable: integer("quantity_available"),
   scheduledReleaseDate: timestamp("scheduled_release_date"), // When to activate scheduled items
   mysteryMode: boolean("mystery_mode").notNull().default(false), // Hide details until collected
-  hasMultipleQRs: boolean("has_multiple_qrs").notNull().default(false), // Multi-QR reward items
-  qrGenerationStatus: text("qr_generation_status").notNull().default("not_generated"), // not_generated, generated, partial
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -102,7 +100,6 @@ export const collections = pgTable("collections", {
   id: serial("id").primaryKey(),
   profileId: integer("profile_id").notNull(),
   itemId: integer("item_id").notNull().references(() => items.id),
-  rewardInstanceId: integer("reward_instance_id"), // Links to specific reward claimed from multi-QR items
   photoUrl: text("photo_url"),
   photoStatus: text("photo_status").notNull().default("pending"), // pending, approved, rejected
   sharedToSocial: boolean("shared_to_social").notNull().default(false),
@@ -110,33 +107,6 @@ export const collections = pgTable("collections", {
   submittedAt: timestamp("submitted_at").defaultNow().notNull(),
   reviewedAt: timestamp("reviewed_at"),
   reviewedBy: text("reviewed_by"),
-});
-
-// Multi-QR Item Reward Types
-export const itemRewardTypes = pgTable("item_reward_types", {
-  id: serial("id").primaryKey(),
-  itemId: integer("item_id").notNull().references(() => items.id),
-  title: text("title").notNull(),
-  description: text("description").notNull(),
-  quantity: integer("quantity").notNull(),
-  expiresAt: timestamp("expires_at"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  createdBy: text("created_by").notNull(), // Admin user who created this reward type
-});
-
-// Multi-QR Item Reward Instances (individual QR codes and reward assignments)
-export const itemRewardInstances = pgTable("item_reward_instances", {
-  id: serial("id").primaryKey(),
-  itemId: integer("item_id").notNull().references(() => items.id),
-  rewardTypeId: integer("reward_type_id").notNull().references(() => itemRewardTypes.id),
-  qrCode: text("qr_code").notNull().unique(),
-  status: text("status").notNull().default("active"), // active, deactivated
-  claimedBy: integer("claimed_by"), // Profile ID who claimed this reward
-  claimedAt: timestamp("claimed_at"),
-  redeemedBy: text("redeemed_by"), // Admin user who marked as redeemed
-  redeemedAt: timestamp("redeemed_at"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  createdBy: text("created_by").notNull(), // Admin user who generated the QR codes
 });
 
 export const huntCompletions = pgTable("hunt_completions", {
@@ -229,16 +199,6 @@ export const insertCollectionSchema = createInsertSchema(collections).omit({
   reviewedAt: true,
 });
 
-export const insertItemRewardTypeSchema = createInsertSchema(itemRewardTypes).omit({
-  id: true,
-  createdAt: true,
-});
-
-export const insertItemRewardInstanceSchema = createInsertSchema(itemRewardInstances).omit({
-  id: true,
-  createdAt: true,
-});
-
 export const insertHuntCompletionSchema = createInsertSchema(huntCompletions).omit({
   id: true,
   completedAt: true,
@@ -289,12 +249,6 @@ export type InsertItem = z.infer<typeof insertItemSchema>;
 export type Collection = typeof collections.$inferSelect;
 export type InsertCollection = z.infer<typeof insertCollectionSchema>;
 
-export type ItemRewardType = typeof itemRewardTypes.$inferSelect;
-export type InsertItemRewardType = z.infer<typeof insertItemRewardTypeSchema>;
-
-export type ItemRewardInstance = typeof itemRewardInstances.$inferSelect;
-export type InsertItemRewardInstance = z.infer<typeof insertItemRewardInstanceSchema>;
-
 export type HuntCompletion = typeof huntCompletions.$inferSelect;
 export type InsertHuntCompletion = z.infer<typeof insertHuntCompletionSchema>;
 
@@ -312,12 +266,6 @@ export type InsertGrandPrizeWinner = z.infer<typeof insertGrandPrizeWinnerSchema
 
 export type MenuLink = typeof menuLinks.$inferSelect;
 export type InsertMenuLink = z.infer<typeof insertMenuLinkSchema>;
-
-export type ItemRewardType = typeof itemRewardTypes.$inferSelect;
-export type InsertItemRewardType = z.infer<typeof insertItemRewardTypeSchema>;
-
-export type ItemRewardInstance = typeof itemRewardInstances.$inferSelect;
-export type InsertItemRewardInstance = z.infer<typeof insertItemRewardInstanceSchema>;
 
 // Blog Post Schema (for RSS feed integration)
 export const blogPostSchema = z.object({

@@ -30,9 +30,6 @@ import DataCleanup from "@/pages/DataCleanup";
 import CollectionModeration from "@/pages/CollectionModeration";
 import RaffleEntryModeration from "@/pages/RaffleEntryModeration";
 import ManageMenuLinks from "@/pages/ManageMenuLinks";
-import ManageRewardTypes from "@/pages/ManageRewardTypes";
-import ManageRewardInstances from "@/pages/ManageRewardInstances";
-import RewardAnalytics from "@/pages/RewardAnalytics";
 import ShopifySync from "@/pages/ShopifySync";
 import Partners from "@/pages/admin/Partners";
 import KlaviyoTest from "@/pages/KlaviyoTest";
@@ -332,21 +329,6 @@ function Router() {
       <Route path="/admin/menu-links">
         <ProtectedRoute>
           <ManageMenuLinks />
-        </ProtectedRoute>
-      </Route>
-      <Route path="/admin/reward-types">
-        <ProtectedRoute>
-          <ManageRewardTypes />
-        </ProtectedRoute>
-      </Route>
-      <Route path="/admin/reward-instances">
-        <ProtectedRoute>
-          <ManageRewardInstances />
-        </ProtectedRoute>
-      </Route>
-      <Route path="/admin/reward-analytics">
-        <ProtectedRoute>
-          <RewardAnalytics />
         </ProtectedRoute>
       </Route>
       <Route path="/admin/shopify">
