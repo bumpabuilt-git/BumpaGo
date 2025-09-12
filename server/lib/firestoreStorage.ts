@@ -3682,14 +3682,12 @@ export class FirestoreStorage implements IStorage {
         return undefined;
       }
       
-      const now = admin.firestore.Timestamp.now();
-      
       // Update the reward instance with claiming information
       await doc.ref.update({
         status: 'claimed',
         userId: userId,
         profileId: profileId,
-        claimedAt: now
+        claimedAt: FieldValue.serverTimestamp()
       });
       
       // Get the updated document and return the mapped instance
