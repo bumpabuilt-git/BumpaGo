@@ -68,8 +68,6 @@ export default function RewardQRManager() {
   const { toast } = useToast();
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
   const [showGenerateDialog, setShowGenerateDialog] = useState(false);
-  const [generateQuantity, setGenerateQuantity] = useState<number>(1);
-  const [generateBatchId, setGenerateBatchId] = useState<string>("");
 
   // Fetch all items with rewards enabled
   const { data: items } = useQuery({
@@ -113,7 +111,7 @@ export default function RewardQRManager() {
 
   // Generate reward instances mutation
   const generateInstancesMutation = useMutation({
-    mutationFn: async (data: { itemId: number; rewardTypeId: number; quantity: number; batchId?: string }) => {
+    mutationFn: async (data: { itemId: number; rewardTypeId: number; quantity: number }) => {
       return await apiRequest("POST", "/api/admin/reward-instances/generate", data);
     },
     onSuccess: () => {
@@ -124,8 +122,6 @@ export default function RewardQRManager() {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/reward-instances/item", selectedItemId] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/reward-instances/stats", selectedItemId] });
       setShowGenerateDialog(false);
-      setGenerateQuantity(1);
-      setGenerateBatchId("");
     },
     onError: (error: any) => {
       toast({
@@ -169,7 +165,7 @@ export default function RewardQRManager() {
   const selectedItem = items?.find(item => item.id === selectedItemId);
 
   const handleGenerateInstances = () => {
-    if (!selectedItemId || !rewardTypes?.length) return;
+    if (!selectedItemId || !rewardTypes?.length || instancesNeeded <= 0) return;
     
     // For now, use the first active reward type
     const activeRewardType = rewardTypes.find((type: RewardType) => type.isActive);
@@ -185,8 +181,7 @@ export default function RewardQRManager() {
     generateInstancesMutation.mutate({
       itemId: selectedItemId,
       rewardTypeId: activeRewardType.id,
-      quantity: generateQuantity,
-      batchId: generateBatchId || undefined,
+      quantity: instancesNeeded,
     });
   };
 
@@ -290,12 +285,13 @@ export default function RewardQRManager() {
           {selectedItemId && (
             <div className="mb-6 flex gap-4">
               <Button 
-                onClick={() => setShowGenerateDialog(true)}
+                onClick={() => instancesNeeded > 0 ? setShowGenerateDialog(true) : handleGenerateInstances()}
+                disabled={instancesNeeded <= 0}
                 className="flex items-center gap-2"
                 data-testid="button-generate-qrs"
               >
                 <Plus className="h-4 w-4" />
-                Generate Reward QRs
+                {instancesNeeded > 0 ? `Generate ${instancesNeeded} Reward QRs` : "All QRs Generated"}
               </Button>
               
               {rewardInstances && rewardInstances.length > 0 && (
@@ -382,32 +378,21 @@ export default function RewardQRManager() {
               <DialogHeader>
                 <DialogTitle>Generate Reward QR Codes</DialogTitle>
                 <DialogDescription>
-                  Create unique QR codes for reward instances
+                  Generate {instancesNeeded} unique QR codes to match the required reward quantities for this item
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
-                <div>
-                  <Label htmlFor="quantity">Quantity</Label>
-                  <Input
-                    id="quantity"
-                    type="number"
-                    min="1"
-                    max="1000"
-                    value={generateQuantity}
-                    onChange={(e) => setGenerateQuantity(parseInt(e.target.value) || 1)}
-                    data-testid="input-quantity"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="batchId">Batch ID (Optional)</Label>
-                  <Input
-                    id="batchId"
-                    placeholder="e.g., BATCH-001"
-                    value={generateBatchId}
-                    onChange={(e) => setGenerateBatchId(e.target.value)}
-                    data-testid="input-batch-id"
-                  />
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="text-sm font-medium text-blue-800">Generation Summary</div>
+                  <div className="text-sm text-blue-700 mt-1">
+                    • Required instances: {totalRequiredInstances}
+                  </div>
+                  <div className="text-sm text-blue-700">
+                    • Existing instances: {totalExistingInstances}
+                  </div>
+                  <div className="text-sm text-blue-700 font-medium">
+                    • Will generate: {instancesNeeded} new instances
+                  </div>
                 </div>
                 
                 <div className="flex justify-end gap-2">
@@ -422,7 +407,7 @@ export default function RewardQRManager() {
                     disabled={generateInstancesMutation.isPending}
                     data-testid="button-confirm-generate"
                   >
-                    {generateInstancesMutation.isPending ? "Generating..." : "Generate"}
+                    {generateInstancesMutation.isPending ? "Generating..." : `Generate ${instancesNeeded} QR Codes`}
                   </Button>
                 </div>
               </div>
