@@ -233,7 +233,7 @@ export default function NewDashboard() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               qrCode: variables.rewardQRCode,
-              userId: user.id,
+              userId: userData?.id,
               profileId: variables.profileId
             })
           });

@@ -25,6 +25,13 @@ export default function FloatingQRButton() {
     enabled: !!user?.uid,
   });
 
+  // Get user data to access the database user ID
+  const { data: userData } = useQuery({
+    queryKey: ["/api/users", user?.uid],
+    queryFn: () => fetch(`/api/users/${user?.uid}`).then(res => res.json()),
+    enabled: !!user?.uid,
+  });
+
   // Collection mutation
   const collectMutation = useMutation({
     mutationFn: async ({ profileId, itemId, withPhoto, rewardQRCode }: { profileId: number; itemId: number; withPhoto: boolean; rewardQRCode?: string }) => {
@@ -85,7 +92,7 @@ export default function FloatingQRButton() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               qrCode: variables.rewardQRCode,
-              userId: user.id,
+              userId: userData?.id,
               profileId: variables.profileId
             })
           });
