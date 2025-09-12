@@ -165,12 +165,33 @@ export default function ManageRewards() {
 
   const openEditDialog = (reward: RewardType) => {
     setEditingReward(reward);
+    
+    // Debug the expiration date format
+    console.log('Debug: reward.expirationDate raw:', reward.expirationDate);
+    console.log('Debug: reward.expirationDate type:', typeof reward.expirationDate);
+    
+    let formattedDate = "";
+    if (reward.expirationDate) {
+      // Handle different date formats that might come from the API
+      const date = new Date(reward.expirationDate);
+      console.log('Debug: converted to Date:', date);
+      console.log('Debug: date.toISOString():', date.toISOString());
+      console.log('Debug: date.toDateString():', date.toDateString());
+      
+      // Extract just the date part in Eastern Time to avoid timezone conversion
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      formattedDate = `${year}-${month}-${day}`;
+      console.log('Debug: final formatted date:', formattedDate);
+    }
+    
     form.reset({
       itemId: reward.itemId,
       name: reward.name,
       description: reward.description,
       quantityAvailable: reward.quantityAvailable,
-      expirationDate: reward.expirationDate ? reward.expirationDate.toString().split('T')[0] : "",
+      expirationDate: formattedDate,
       isActive: reward.isActive,
     });
     setShowEditDialog(true);
