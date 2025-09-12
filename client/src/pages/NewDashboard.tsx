@@ -354,6 +354,86 @@ export default function NewDashboard() {
     // Use API lookup to find item across all hunts instead of filtering by current hunt
     const processQRCodeFromURL = async () => {
       try {
+        // Check if this is a reward QR code format: [item_qr_code]-R-[suffix]
+        const rewardQRMatch = qrCode.match(/^(.+)-R-(.+)$/);
+        
+        if (rewardQRMatch) {
+          console.log("Detected reward QR code:", qrCode);
+          const [, baseItemQR, suffix] = rewardQRMatch;
+          console.log("Base item QR:", baseItemQR, "Suffix:", suffix);
+          
+          // First, get the reward instance details
+          const rewardResponse = await fetch(`/api/reward-instances/by-qr/${encodeURIComponent(qrCode)}`);
+          
+          if (!rewardResponse.ok) {
+            if (rewardResponse.status === 404) {
+              console.log("No reward instance found for QR code:", qrCode);
+              toast({
+                title: "Reward Not Found",
+                description: "This reward QR code is not valid or has been removed.",
+                variant: "destructive",
+              });
+              return;
+            }
+            throw new Error(`Server error: ${rewardResponse.status}`);
+          }
+          
+          const rewardInstance = await rewardResponse.json();
+          console.log("Found reward instance:", rewardInstance);
+          
+          // Now fetch the base item using the parsed QR code
+          const itemResponse = await fetch(`/api/items/by-qr/${encodeURIComponent(baseItemQR)}`);
+          
+          if (!itemResponse.ok) {
+            console.log("Base item not found for reward QR code:", baseItemQR);
+            toast({
+              title: "Item Not Found", 
+              description: "The item associated with this reward is no longer available.",
+              variant: "destructive",
+            });
+            return;
+          }
+          
+          const foundItem = await itemResponse.json();
+          
+          // Find the location for this item
+          const foundLocation = locations.find((location: any) => location.locationId === foundItem.locationId);
+          
+          if (!foundLocation) {
+            console.log("Location not found for item:", foundItem.locationId);
+            toast({
+              title: "Location Not Found",
+              description: "We couldn't find the location for this item.",
+              variant: "destructive",
+            });
+            return;
+          }
+          
+          // Get reward type information
+          const rewardTypeResponse = await fetch(`/api/reward-types/${rewardInstance.rewardTypeId}`);
+          const rewardType = await rewardTypeResponse.json();
+          
+          // Check if reward is already claimed
+          const isClaimed = rewardInstance.status === 'claimed';
+          
+          // Set reward modal data
+          setRewardData({
+            rewardTypeName: rewardType.name,
+            isClaimed
+          });
+          
+          // Store pending collection data for when user clicks "Let's Go"
+          setPendingCollectionData({
+            item: foundItem,
+            location: foundLocation
+          });
+          
+          // Show reward modal first
+          setShowRewardModal(true);
+          return;
+        }
+        
+        // Regular QR code processing (non-reward)
         const response = await fetch(`/api/items/by-qr/${encodeURIComponent(qrCode)}`);
         
         if (!response.ok) {
@@ -551,6 +631,30 @@ export default function NewDashboard() {
     setSelectedLocation(location);
     setFromQRScan(false);
     setIsModalOpen(true);
+  };
+
+  // Reward modal handlers
+  const handleRewardModalClose = () => {
+    setShowRewardModal(false);
+    setRewardData(null);
+    setPendingCollectionData(null);
+  };
+
+  const handleRewardLetsGo = () => {
+    setShowRewardModal(false);
+    
+    if (pendingCollectionData) {
+      // Show collection confirmation modal with the stored data
+      setSelectedItem(pendingCollectionData.item);
+      setSelectedLocation(pendingCollectionData.location);
+      setFromQRScan(true);
+      setIsModalOpen(true);
+      
+      // Clear pending data
+      setPendingCollectionData(null);
+    }
+    
+    setRewardData(null);
   };
 
   const handleCollect = (profileId: number, withPhoto: boolean) => {
@@ -1288,6 +1392,15 @@ export default function NewDashboard() {
           </div>
         );
       })()}
+
+      {/* Reward Celebration Modal */}
+      <RewardCelebrationModal
+        isOpen={showRewardModal}
+        onClose={handleRewardModalClose}
+        onLetsGo={handleRewardLetsGo}
+        rewardTypeName={rewardData?.rewardTypeName || ""}
+        isClaimed={rewardData?.isClaimed || false}
+      />
 
       {/* Collection Confirmation Modal */}
       <CollectionConfirmationModal
