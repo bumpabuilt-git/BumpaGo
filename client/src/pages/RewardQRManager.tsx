@@ -343,7 +343,7 @@ export default function RewardQRManager() {
               Back to Admin
             </Button>
             
-            <h1 className="text-3xl font-bold">Reward QR Manager</h1>
+            <h1 className="text-3xl font-bold">Rewards Manager</h1>
             <div /> {/* Spacer for center alignment */}
           </div>
 

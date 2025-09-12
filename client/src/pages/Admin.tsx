@@ -66,7 +66,7 @@ export default function Admin() {
           {/* Rewards Card */}
           <Card 
             className="cursor-pointer hover:shadow-lg transition-shadow" 
-            onClick={() => setLocation('/admin/rewards')}
+            onClick={() => setLocation('/admin/reward-qr-manager')}
           >
             <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
               <Trophy className="h-6 w-6 text-blue-600 mr-3" />
