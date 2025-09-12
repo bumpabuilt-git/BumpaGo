@@ -3428,6 +3428,7 @@ export class FirestoreStorage implements IStorage {
             expirationDate: data.expirationDate?.toDate() || null,
             createdAt: data.createdAt?.toDate() || new Date(),
             claimedAt: data.claimedAt?.toDate() || null,
+            firstScannedAt: data.firstScannedAt?.toDate() || null,
           });
         }
       });
@@ -3467,6 +3468,7 @@ export class FirestoreStorage implements IStorage {
             expirationDate: data.expirationDate?.toDate() || null,
             createdAt: data.createdAt?.toDate() || new Date(),
             claimedAt: data.claimedAt?.toDate() || null,
+            firstScannedAt: data.firstScannedAt?.toDate() || null,
           });
         }
       });
@@ -3509,6 +3511,7 @@ export class FirestoreStorage implements IStorage {
         expirationDate: data.expirationDate ? data.expirationDate.toDate() : null,
         createdAt: data.createdAt ? data.createdAt.toDate() : new Date(),
         claimedAt: data.claimedAt ? data.claimedAt.toDate() : null,
+        firstScannedAt: data.firstScannedAt ? data.firstScannedAt.toDate() : null,
       };
       
       console.log(`Firestore: Found reward instance:`, mappedInstance);
