@@ -164,12 +164,11 @@ export default function RewardQRManager() {
 
   const selectedItem = items?.find(item => item.id === selectedItemId);
 
-  const handleGenerateInstances = () => {
+  const handleGenerateInstances = async () => {
     if (!selectedItemId || !rewardTypes?.length || instancesNeeded <= 0) return;
     
-    // For now, use the first active reward type
-    const activeRewardType = rewardTypes.find((type: RewardType) => type.isActive);
-    if (!activeRewardType) {
+    const activeRewardTypes = rewardTypes.filter((type: RewardType) => type.isActive);
+    if (!activeRewardTypes.length) {
       toast({
         title: "Error",
         description: "No active reward types found for this item",
@@ -178,11 +177,23 @@ export default function RewardQRManager() {
       return;
     }
 
-    generateInstancesMutation.mutate({
-      itemId: selectedItemId,
-      rewardTypeId: activeRewardType.id,
-      quantity: instancesNeeded,
-    });
+    try {
+      // Generate instances for each active reward type based on their quantity
+      for (const rewardType of activeRewardTypes) {
+        const existingForType = rewardInstances.filter(instance => instance.rewardTypeId === rewardType.id).length;
+        const neededForType = Math.max(0, rewardType.quantityAvailable - existingForType);
+        
+        if (neededForType > 0) {
+          await generateInstancesMutation.mutateAsync({
+            itemId: selectedItemId,
+            rewardTypeId: rewardType.id,
+            quantity: neededForType,
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Failed to generate instances:', error);
+    }
   };
 
   return (
@@ -241,21 +252,75 @@ export default function RewardQRManager() {
             </CardContent>
           </Card>
 
-          {/* Instance Statistics */}
+          {/* Reward Types Overview */}
+          {selectedItemId && rewardTypes && rewardTypes.length > 0 && (
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Reward Types for {selectedItem?.name}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {rewardTypes.map((rewardType: RewardType) => {
+                    const existingForType = rewardInstances.filter(instance => instance.rewardTypeId === rewardType.id).length;
+                    const neededForType = Math.max(0, rewardType.quantityAvailable - existingForType);
+                    
+                    return (
+                      <div key={rewardType.id} className="border rounded-lg p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <div>
+                            <h3 className="font-medium">{rewardType.name}</h3>
+                            <p className="text-sm text-gray-600">{rewardType.description}</p>
+                          </div>
+                          <Badge variant={rewardType.isActive ? "default" : "secondary"}>
+                            {rewardType.isActive ? "Active" : "Inactive"}
+                          </Badge>
+                        </div>
+                        
+                        <div className="grid grid-cols-3 gap-4 mt-3">
+                          <div className="text-center">
+                            <div className="text-lg font-bold">{rewardType.quantityAvailable}</div>
+                            <div className="text-xs text-gray-600">Required</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-lg font-bold">{existingForType}</div>
+                            <div className="text-xs text-gray-600">Generated</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-lg font-bold text-orange-600">
+                              {neededForType}
+                            </div>
+                            <div className="text-xs text-gray-600">Needed</div>
+                          </div>
+                        </div>
+                        
+                        {neededForType > 0 && rewardType.isActive && (
+                          <div className="mt-2 text-xs text-orange-600">
+                            ⚠️ {neededForType} more QR code{neededForType !== 1 ? 's' : ''} needed for this reward
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Overall Statistics */}
           {selectedItemId && instanceStats && (
             <Card className="mb-6">
               <CardHeader>
-                <CardTitle>Instance Statistics</CardTitle>
+                <CardTitle>Overall Instance Statistics</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="text-center">
                     <div className="text-2xl font-bold">{totalRequiredInstances}</div>
-                    <div className="text-sm text-gray-600">Required</div>
+                    <div className="text-sm text-gray-600">Total Required</div>
                   </div>
                   <div className="text-center">
                     <div className="text-2xl font-bold">{totalExistingInstances}</div>
-                    <div className="text-sm text-gray-600">Existing</div>
+                    <div className="text-sm text-gray-600">Generated</div>
                   </div>
                   <div className="text-center">
                     <div className="text-2xl font-bold">{instanceStats.unclaimedInstances}</div>
@@ -272,7 +337,7 @@ export default function RewardQRManager() {
                     <div className="flex items-center gap-2 text-orange-700">
                       <AlertCircle className="h-4 w-4" />
                       <span className="font-medium">
-                        {instancesNeeded} additional instance{instancesNeeded !== 1 ? 's' : ''} needed
+                        {instancesNeeded} additional instance{instancesNeeded !== 1 ? 's' : ''} needed across all reward types
                       </span>
                     </div>
                   </div>
@@ -326,46 +391,60 @@ export default function RewardQRManager() {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {rewardInstances.map((instance: RewardInstance) => (
-                      <div 
-                        key={instance.id}
-                        className="flex items-center justify-between p-3 border rounded-lg"
-                        data-testid={`instance-${instance.id}`}
-                      >
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-sm">{instance.qrCodeFull}</span>
-                            <Badge 
-                              variant={instance.status === 'unclaimed' ? 'outline' : 
-                                     instance.status === 'claimed' ? 'default' : 'secondary'}
-                            >
-                              {instance.status}
-                            </Badge>
-                            {instance.batchId && (
-                              <Badge variant="outline">
-                                Batch: {instance.batchId}
-                              </Badge>
-                            )}
-                          </div>
-                          <div className="text-xs text-gray-500 mt-1">
-                            Created: {new Date(instance.createdAt).toLocaleString()}
-                            {instance.claimedAt && (
-                              <span> • Claimed: {new Date(instance.claimedAt).toLocaleString()}</span>
-                            )}
-                          </div>
-                        </div>
-                        
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => deleteInstanceMutation.mutate(instance.id)}
-                          disabled={deleteInstanceMutation.isPending || instance.status === 'claimed'}
-                          data-testid={`button-delete-${instance.id}`}
+                    {rewardInstances.map((instance: RewardInstance) => {
+                      const rewardType = rewardTypes?.find(type => type.id === instance.rewardTypeId);
+                      
+                      return (
+                        <div 
+                          key={instance.id}
+                          className="flex items-center justify-between p-3 border rounded-lg"
+                          data-testid={`instance-${instance.id}`}
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    ))}
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="font-mono text-sm">{instance.qrCodeFull}</span>
+                              <Badge 
+                                variant={instance.status === 'unclaimed' ? 'outline' : 
+                                       instance.status === 'claimed' ? 'default' : 'secondary'}
+                              >
+                                {instance.status}
+                              </Badge>
+                              {instance.batchId && (
+                                <Badge variant="outline">
+                                  Batch: {instance.batchId}
+                                </Badge>
+                              )}
+                            </div>
+                            
+                            {rewardType && (
+                              <div className="flex items-center gap-2 mb-1">
+                                <Gift className="h-3 w-3 text-orange-500" />
+                                <span className="text-sm font-medium text-orange-700">
+                                  {rewardType.name}
+                                </span>
+                              </div>
+                            )}
+                            
+                            <div className="text-xs text-gray-500">
+                              Created: {new Date(instance.createdAt).toLocaleString()}
+                              {instance.claimedAt && (
+                                <span> • Claimed: {new Date(instance.claimedAt).toLocaleString()}</span>
+                              )}
+                            </div>
+                          </div>
+                        
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => deleteInstanceMutation.mutate(instance.id)}
+                            disabled={deleteInstanceMutation.isPending || instance.status === 'claimed'}
+                            data-testid={`button-delete-${instance.id}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </CardContent>
