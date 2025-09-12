@@ -21,16 +21,10 @@ interface ClaimedReward {
 export default function YourRewards() {
   const { user } = useAuth();
 
-  // Get current user data to get the user ID
-  const { data: currentUser } = useQuery({
-    queryKey: [`/api/users/by-firebase/${user?.uid}`],
-    enabled: !!user?.uid,
-  });
-
-  // Get user's claimed rewards
+  // Get user's claimed rewards using Firebase UID directly
   const { data: claimedRewards = [], isLoading } = useQuery<ClaimedReward[]>({
-    queryKey: [`/api/reward-instance/user-rewards/${currentUser?.id}`],
-    enabled: !!currentUser?.id,
+    queryKey: [`/api/reward-instance/user-rewards-by-firebase-uid/${user?.uid}`],
+    enabled: !!user?.uid,
   });
 
   const formatDate = (date: Date | null) => {
