@@ -278,7 +278,7 @@ function Router() {
           <ManageRewards />
         </ProtectedRoute>
       </Route>
-      <Route path="/admin/reward-qr-manager">
+      <Route path="/rewards-manager">
         <ProtectedRoute>
           <RewardQRManager />
         </ProtectedRoute>

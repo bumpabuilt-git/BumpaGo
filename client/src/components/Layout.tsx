@@ -110,10 +110,6 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                           <BarChart3 className="mr-2 h-4 w-4" />
                           Reports
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => setLocation('/admin/reward-qr-manager')}>
-                          <QrCode className="mr-2 h-4 w-4" />
-                          Reward QR Manager
-                        </DropdownMenuItem>
                       </>
                     )}
                     <DropdownMenuItem onClick={handleLogout}>
