@@ -366,6 +366,12 @@ export default function NewDashboard() {
   useEffect(() => {
     console.log("Profile check - user:", !!user, "profiles:", profiles, "profiles.length:", profiles?.length, "showManageHuntersModal:", showManageHuntersModal, "hasClosedManageHuntersModal:", hasClosedManageHuntersModal);
     
+    // Don't show ManageHunters modal if reward modal is already showing
+    if (showRewardModal) {
+      console.log("Reward modal is showing - skipping ManageHunters modal");
+      return;
+    }
+    
     if (user && profiles && Array.isArray(profiles) && profiles.length === 0 && !showManageHuntersModal && !hasClosedManageHuntersModal) {
       console.log("No profiles found - opening ManageHunters modal automatically");
       setShowManageHuntersModal(true);
@@ -374,7 +380,7 @@ export default function NewDashboard() {
     } else if (user && profiles && Array.isArray(profiles) && profiles.length > 0) {
       console.log("Profile check - found profiles:", profiles.length);
     }
-  }, [user, profiles, showManageHuntersModal, hasClosedManageHuntersModal]);
+  }, [user, profiles, showManageHuntersModal, hasClosedManageHuntersModal, showRewardModal]);
 
   // Reset hasClosedManageHuntersModal when user changes or when profiles are loaded
   useEffect(() => {
@@ -453,24 +459,19 @@ export default function NewDashboard() {
           // Find the location for this item
           const foundLocation = Array.isArray(locations) ? locations.find((location: any) => location.locationId === foundItem.locationId) : null;
           
-          if (!foundLocation) {
-            console.log("Location not found for item:", foundItem.locationId);
-            // Use a fallback location instead of showing error
-            const fallbackLocation = Array.isArray(locations) && locations.length > 0 ? locations[0] : null;
-            if (fallbackLocation) {
-              console.log("Using fallback location:", fallbackLocation.name);
-              setSelectedLocation(fallbackLocation);
-            } else {
-              toast({
-                title: "Location Not Found",
-                description: "We couldn't find the location for this item.",
-                variant: "destructive",
-              });
-              return;
-            }
-          } else {
-            setSelectedLocation(foundLocation);
+          // For reward QR codes, use fallback location without showing error
+          const locationToUse = foundLocation || (Array.isArray(locations) && locations.length > 0 ? locations[0] : null);
+          if (!locationToUse) {
+            console.log("No location available for reward item:", foundItem.locationId);
+            toast({
+              title: "Location Not Found",
+              description: "We couldn't find the location for this item.",
+              variant: "destructive",
+            });
+            return;
           }
+          
+          console.log("Using location for reward:", locationToUse.name || locationToUse.locationId);
           
           // Check if reward is already claimed
           const isClaimed = rewardInstance.status === 'claimed';
@@ -499,7 +500,7 @@ export default function NewDashboard() {
           // Store pending collection data for when user clicks "Let's Go"
           setPendingCollectionData({
             item: foundItem,
-            location: foundLocation,
+            location: locationToUse,
             rewardQRCode: qrCode // Store the reward QR code for claiming
           });
           
