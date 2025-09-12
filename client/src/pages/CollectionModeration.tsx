@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2, Search, Users, Plus, X } from "lucide-react";
 import Layout from "@/components/Layout";
-import AdminRoute from "@/components/AdminRoute";
+import ModeratorRoute from "@/components/ModeratorRoute";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -236,7 +236,7 @@ export default function CollectionModeration() {
   };
 
   return (
-    <AdminRoute>
+    <ModeratorRoute>
       <Layout>
         <div className="px-4 py-8">
           <div className="mb-8">
@@ -587,6 +587,6 @@ export default function CollectionModeration() {
         )}
         </div>
       </Layout>
-    </AdminRoute>
+    </ModeratorRoute>
   );
 }

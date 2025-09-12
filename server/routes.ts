@@ -4032,7 +4032,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get all user-profile combinations for collection moderation
-  app.get("/api/admin/user-profiles", requireAdmin, async (req, res) => {
+  app.get("/api/admin/user-profiles", requireAdminOrModerator, async (req, res) => {
     try {
       const users = await storage.getAllUsers();
       const profiles = await storage.getAllProfiles();
@@ -5175,7 +5175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Collection Moderation API Routes
-  app.get("/api/admin/collections/detailed", requireAdmin, async (req, res) => {
+  app.get("/api/admin/collections/detailed", requireAdminOrModerator, async (req, res) => {
     try {
       console.log("Fetching detailed collections for moderation...");
       
@@ -5189,7 +5189,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/collections/:id", requireAdmin, async (req, res) => {
+  app.delete("/api/admin/collections/:id", requireAdminOrModerator, async (req, res) => {
     try {
       const { id } = req.params;
       console.log(`Deleting collection ${id}...`);
@@ -5436,7 +5436,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get items and collection status for a profile in a specific hunt
-  app.get('/api/admin/profiles/:profileId/hunt/:huntId/items', requireAdmin, async (req: any, res: any) => {
+  app.get('/api/admin/profiles/:profileId/hunt/:huntId/items', requireAdminOrModerator, async (req: any, res: any) => {
     try {
       const { profileId, huntId } = req.params;
       const profileIdNum = parseInt(profileId);
@@ -5469,7 +5469,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Add collection for a profile
-  app.post('/api/admin/profiles/:profileId/collections', requireAdmin, async (req: any, res: any) => {
+  app.post('/api/admin/profiles/:profileId/collections', requireAdminOrModerator, async (req: any, res: any) => {
     try {
       const { profileId } = req.params;
       const { itemId, collectionDate } = req.body;
@@ -5549,7 +5549,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete collection
-  app.delete('/api/admin/collections/:collectionId', requireAdmin, async (req: any, res: any) => {
+  app.delete('/api/admin/collections/:collectionId', requireAdminOrModerator, async (req: any, res: any) => {
     try {
       const { collectionId } = req.params;
       
