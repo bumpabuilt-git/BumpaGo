@@ -199,6 +199,7 @@ export default function RewardQRManager() {
         description: "Reward type created successfully",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/reward-types"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reward-types/item", selectedItemId] });
       setShowAddDialog(false);
       resetForm();
     },
@@ -222,6 +223,7 @@ export default function RewardQRManager() {
         description: "Reward type updated successfully",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/reward-types"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reward-types/item", selectedItemId] });
       setShowEditDialog(false);
       setEditingReward(null);
       resetForm();
@@ -246,6 +248,7 @@ export default function RewardQRManager() {
         description: "Reward type deleted successfully",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/reward-types"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reward-types/item", selectedItemId] });
     },
     onError: (error: any) => {
       toast({
