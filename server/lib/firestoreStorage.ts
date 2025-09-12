@@ -3590,6 +3590,72 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
+  async updateRewardInstanceFirstScan(qrCode: string): Promise<RewardInstance | undefined> {
+    try {
+      console.log(`Firestore: Updating first scan timestamp for reward QR: ${qrCode}`);
+      
+      const querySnapshot = await collections.reward_instances
+        .where('qrCodeFull', '==', qrCode)
+        .limit(1)
+        .get();
+      
+      if (querySnapshot.empty) {
+        console.log(`Firestore: No reward instance found for QR code: ${qrCode}`);
+        return undefined;
+      }
+      
+      const doc = querySnapshot.docs[0];
+      const data = doc.data();
+      
+      // Only update if firstScannedAt is not already set
+      if (!data.firstScannedAt) {
+        await doc.ref.update({
+          firstScannedAt: FieldValue.serverTimestamp()
+        });
+        console.log(`Firestore: Updated first scan timestamp for reward instance: ${doc.id}`);
+        
+        // Return the updated instance
+        const updatedData = { ...data, firstScannedAt: new Date() };
+        return {
+          id: parseInt(doc.id),
+          itemId: updatedData.itemId,
+          rewardTypeId: updatedData.rewardTypeId,
+          codeSuffix: updatedData.codeSuffix,
+          qrCodeFull: updatedData.qrCodeFull,
+          status: updatedData.status,
+          userId: updatedData.userId || null,
+          profileId: updatedData.profileId || null,
+          batchId: updatedData.batchId || null,
+          expirationDate: updatedData.expirationDate?.toDate() || null,
+          createdAt: updatedData.createdAt?.toDate() || new Date(),
+          claimedAt: updatedData.claimedAt?.toDate() || null,
+          firstScannedAt: updatedData.firstScannedAt
+        };
+      } else {
+        console.log(`Firestore: First scan already recorded for reward instance: ${doc.id}`);
+        // Return the existing instance without updating
+        return {
+          id: parseInt(doc.id),
+          itemId: data.itemId,
+          rewardTypeId: data.rewardTypeId,
+          codeSuffix: data.codeSuffix,
+          qrCodeFull: data.qrCodeFull,
+          status: data.status,
+          userId: data.userId || null,
+          profileId: data.profileId || null,
+          batchId: data.batchId || null,
+          expirationDate: data.expirationDate?.toDate() || null,
+          createdAt: data.createdAt?.toDate() || new Date(),
+          claimedAt: data.claimedAt?.toDate() || null,
+          firstScannedAt: data.firstScannedAt?.toDate() || null
+        };
+      }
+    } catch (error) {
+      console.error(`Error updating first scan timestamp for reward QR ${qrCode}:`, error);
+      throw error;
+    }
+  }
+
   async getRewardInstanceStats(itemId: number): Promise<{
     totalInstances: number;
     unclaimedInstances: number;
