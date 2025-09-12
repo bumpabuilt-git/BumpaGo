@@ -297,6 +297,58 @@ export default function RewardQRManager() {
     }
   };
 
+  const handleExportCSV = () => {
+    if (!rewardInstances || !rewardTypes || !selectedItem) return;
+
+    // Create CSV header
+    const csvHeader = 'QR Code,Reward Type,Reward Description,Status,Created Date,Claimed Date\n';
+    
+    // Create CSV rows
+    const csvRows = rewardInstances.map((instance: RewardInstance) => {
+      const rewardType = rewardTypes.find((type: RewardType) => type.id === instance.rewardTypeId);
+      const rewardTypeName = rewardType?.name || 'Unknown';
+      const rewardTypeDescription = rewardType?.description || 'No description';
+      const createdDate = new Date(instance.createdAt).toLocaleDateString();
+      const claimedDate = instance.claimedAt ? new Date(instance.claimedAt).toLocaleDateString() : 'Not claimed';
+      
+      // Escape any commas or quotes in the data
+      const escapeCSV = (str: string) => {
+        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      };
+
+      return [
+        escapeCSV(instance.qrCodeFull),
+        escapeCSV(rewardTypeName),
+        escapeCSV(rewardTypeDescription),
+        escapeCSV(instance.status),
+        escapeCSV(createdDate),
+        escapeCSV(claimedDate)
+      ].join(',');
+    }).join('\n');
+
+    // Combine header and rows
+    const csvContent = csvHeader + csvRows;
+
+    // Create and download the file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${selectedItem.name}_reward_qr_codes_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    toast({
+      title: "Export Complete",
+      description: `CSV file with ${rewardInstances.length} QR codes has been downloaded`,
+    });
+  };
+
   const handleGenerateInstances = async () => {
     if (!selectedItemId || !rewardTypes?.length || instancesNeeded <= 0) return;
     
@@ -483,6 +535,7 @@ export default function RewardQRManager() {
               {rewardInstances && rewardInstances.length > 0 && (
                 <Button 
                   variant="outline"
+                  onClick={handleExportCSV}
                   className="flex items-center gap-2"
                   data-testid="button-export-csv"
                 >
