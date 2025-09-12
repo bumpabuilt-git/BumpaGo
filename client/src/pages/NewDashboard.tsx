@@ -421,9 +421,9 @@ export default function NewDashboard() {
               headers: {
                 'Content-Type': 'application/json',
               },
-              body: JSON.stringify({ qrCode: scannedQR }),
+              body: JSON.stringify({ qrCode: qrCode }),
             });
-            console.log(`First scan recorded for reward QR: ${scannedQR}`);
+            console.log(`First scan recorded for reward QR: ${qrCode}`);
           } catch (error) {
             console.error('Failed to record first scan:', error);
             // Don't block the reward modal flow if first scan recording fails
