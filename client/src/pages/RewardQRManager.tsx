@@ -449,7 +449,7 @@ export default function RewardQRManager() {
           </Card>
 
           {/* Reward Types Overview */}
-          {selectedItemId && rewardTypes && rewardTypes.length > 0 && (
+          {selectedItemId && (
             <Card className="mb-6">
               <CardHeader>
                 <div className="flex items-center justify-between">
@@ -465,8 +465,9 @@ export default function RewardQRManager() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {rewardTypes.map((rewardType: RewardType) => {
+                {rewardTypes && rewardTypes.length > 0 ? (
+                  <div className="space-y-4">
+                    {rewardTypes.map((rewardType: RewardType) => {
                     const instancesForType = rewardInstances.filter(instance => instance.rewardTypeId === rewardType.id);
                     const existingForType = instancesForType.length;
                     const claimedForType = instancesForType.filter(instance => instance.status === 'claimed').length;
@@ -524,7 +525,18 @@ export default function RewardQRManager() {
                       </div>
                     );
                   })}
-                </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Gift className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                      No reward types yet
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400 mb-4">
+                      Create your first reward type to start generating reward instances for this item.
+                    </p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}
