@@ -802,7 +802,7 @@ export default function NewDashboard() {
       // For reward flows, always run completion check after reveal closes
       if (selectedItem && !selectedItem.isExclusive && selectedProfileId) {
         console.log('Running delayed completion check after reward reveal closed for item:', selectedItem.name);
-        await checkCollectionCompletion(selectedProfileId, selectedItem.id);
+        await checkCollectionCompletion(selectedProfileId, selectedItem.id, true); // true = isDelayedCheck
       } else {
         console.log('Conditions not met for delayed completion check');
       }
@@ -820,7 +820,7 @@ export default function NewDashboard() {
   };
 
   // Check if a profile has completed all non-exclusive items in a specific hunt
-  const checkCollectionCompletion = async (profileId: number, collectedItemId?: number) => {
+  const checkCollectionCompletion = async (profileId: number, collectedItemId?: number, isDelayedCheck = false) => {
     try {
       console.log('Checking collection completion for profile:', profileId, 'item:', collectedItemId);
       
@@ -947,12 +947,14 @@ export default function NewDashboard() {
         if (huntItems.length > 0 && uniqueCollections.length >= huntItems.length) {
           console.log(`🎉 Hunt ${huntId} (${hunt.name}) completed! Triggering completion modal`);
           
-          // Always queue completion for reward flows - no stacking modals
-          if (showRewardRevealModal) {
+          // For delayed checks (after reward reveal closes), always show immediately
+          // For regular checks during reward flows, queue it
+          if (showRewardRevealModal && !isDelayedCheck) {
             console.log('Queueing completion for after reward reveal modal closes');
             setPendingCompletion({ profileId, huntId });
           } else {
-            // Show completion modal immediately for non-reward flows
+            // Show completion modal immediately
+            console.log('Showing completion modal immediately');
             setCompletionProfileId(profileId);
             setCompletionHuntId(huntId);
             setShowCompletionModal(true);
