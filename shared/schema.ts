@@ -108,6 +108,21 @@ export const rewardTypes = pgTable("reward_types", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const rewardInstances = pgTable("reward_instances", {
+  id: serial("id").primaryKey(),
+  itemId: integer("item_id").notNull().references(() => items.id),
+  rewardTypeId: integer("reward_type_id").notNull().references(() => rewardTypes.id),
+  codeSuffix: text("code_suffix").notNull(), // Random suffix for QR code
+  qrCodeFull: text("qr_code_full").notNull().unique(), // Full QR code: itemQR-R-suffix
+  status: text("status").notNull().default("unclaimed"), // unclaimed, claimed, void
+  userId: integer("user_id").references(() => users.id), // User who claimed it
+  profileId: integer("profile_id").references(() => profiles.id), // Profile that claimed it
+  batchId: text("batch_id"), // Track printing batches for CSV exports
+  expirationDate: timestamp("expiration_date"), // Inherited from reward type
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  claimedAt: timestamp("claimed_at"), // When it was claimed
+});
+
 export const collections = pgTable("collections", {
   id: serial("id").primaryKey(),
   profileId: integer("profile_id").notNull(),
@@ -478,3 +493,14 @@ export const rewardTypeFormSchema = z.object({
 });
 
 export type RewardTypeFormData = z.infer<typeof rewardTypeFormSchema>;
+
+// Reward Instances
+export type RewardInstance = typeof rewardInstances.$inferSelect;
+
+export const insertRewardInstanceSchema = createInsertSchema(rewardInstances).omit({
+  id: true,
+  createdAt: true,
+  claimedAt: true,
+});
+
+export type InsertRewardInstance = z.infer<typeof insertRewardInstanceSchema>;

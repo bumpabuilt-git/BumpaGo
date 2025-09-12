@@ -21,6 +21,7 @@ import ManageUsers from "@/pages/ManageUsers";
 import ManageItems from "@/pages/ManageItems";
 import ManageHunts from "@/pages/ManageHunts";
 import ManageRewards from "@/pages/ManageRewards";
+import RewardQRManager from "@/pages/RewardQRManager";
 import ContentEditor from "@/pages/ContentEditor";
 import EmailTest from "@/pages/EmailTest";
 import AdminReferrals from "@/pages/AdminReferrals";
@@ -275,6 +276,11 @@ function Router() {
       <Route path="/admin/rewards">
         <ProtectedRoute>
           <ManageRewards />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/reward-qr-manager">
+        <ProtectedRoute>
+          <RewardQRManager />
         </ProtectedRoute>
       </Route>
       <Route path="/admin/collections">

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Settings, LogOut, Menu, ExternalLink, Users, BarChart3 } from "lucide-react";
+import { Settings, LogOut, Menu, ExternalLink, Users, BarChart3, QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -109,6 +109,10 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                         <DropdownMenuItem onClick={() => setLocation('/admin/reports')}>
                           <BarChart3 className="mr-2 h-4 w-4" />
                           Reports
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setLocation('/admin/reward-qr-manager')}>
+                          <QrCode className="mr-2 h-4 w-4" />
+                          Reward QR Manager
                         </DropdownMenuItem>
                       </>
                     )}

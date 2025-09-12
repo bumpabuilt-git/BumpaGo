@@ -995,6 +995,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reward Instance routes
+  app.get("/api/admin/reward-instances/item/:itemId", requireAdmin, async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.itemId);
+      console.log("=== GET REWARD INSTANCES BY ITEM REQUEST ===");
+      console.log("Item ID:", itemId);
+      const instances = await storage.getRewardInstancesByItem(itemId);
+      console.log(`Retrieved ${instances.length} reward instances for item ${itemId}`);
+      res.json(instances);
+    } catch (error) {
+      console.error("Get reward instances by item error:", error);
+      res.status(500).json({ message: "Failed to fetch reward instances for item" });
+    }
+  });
+
+  app.get("/api/admin/reward-instances/stats/:itemId", requireAdmin, async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.itemId);
+      console.log("=== GET REWARD INSTANCE STATS REQUEST ===");
+      console.log("Item ID:", itemId);
+      const stats = await storage.getRewardInstanceStats(itemId);
+      console.log(`Retrieved reward instance stats for item ${itemId}:`, stats);
+      res.json(stats);
+    } catch (error) {
+      console.error("Get reward instance stats error:", error);
+      res.status(500).json({ message: "Failed to fetch reward instance stats" });
+    }
+  });
+
+  app.post("/api/admin/reward-instances/generate", requireAdmin, async (req, res) => {
+    try {
+      console.log("=== GENERATE REWARD INSTANCES REQUEST ===");
+      console.log("Request body:", JSON.stringify(req.body, null, 2));
+      
+      const { itemId, rewardTypeId, quantity, batchId } = req.body;
+      
+      if (!itemId || !rewardTypeId || !quantity) {
+        return res.status(400).json({ message: "Missing required fields: itemId, rewardTypeId, quantity" });
+      }
+      
+      if (quantity < 1 || quantity > 1000) {
+        return res.status(400).json({ message: "Quantity must be between 1 and 1000" });
+      }
+      
+      const instances = await storage.generateRewardInstances(
+        parseInt(itemId), 
+        parseInt(rewardTypeId), 
+        parseInt(quantity), 
+        batchId
+      );
+      
+      console.log(`Generated ${instances.length} reward instances`);
+      res.json({ 
+        success: true, 
+        instances: instances,
+        generated: instances.length 
+      });
+    } catch (error) {
+      console.error("Generate reward instances error:", error);
+      res.status(500).json({ message: "Failed to generate reward instances", error: error?.message });
+    }
+  });
+
+  app.delete("/api/admin/reward-instances/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      console.log("=== DELETE REWARD INSTANCE REQUEST ===");
+      console.log("Attempting to delete reward instance ID:", id);
+      await storage.deleteRewardInstance(id);
+      console.log("Reward instance deleted successfully:", id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Delete reward instance error:", error);
+      res.status(500).json({ message: "Failed to delete reward instance" });
+    }
+  });
+
   // User routes
   app.post("/api/users", async (req, res) => {
     try {

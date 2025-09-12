@@ -74,6 +74,7 @@ export const collections = {
   emailJobs: adminDb.collection('EmailJobs'),
   emailTemplates: adminDb.collection('EmailTemplates'),
   reward_types: adminDb.collection('reward_types'),
+  reward_instances: adminDb.collection('reward_instances'),
   partnershipInquiries: adminDb.collection('partnership_inquiries'),
   leaderboards: adminDb.collection('leaderboards'),
 };

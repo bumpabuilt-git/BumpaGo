@@ -5,7 +5,7 @@ import {
   type Collection, type InsertCollection, type HuntCompletion, type InsertHuntCompletion,
   type RaffleEntry, type InsertRaffleEntry, type RaffleResult, type InsertRaffleResult,
   type Referral, type InsertReferral, type PartnershipInquiry, type InsertPartnershipInquiry,
-  type RewardType, type InsertRewardType
+  type RewardType, type InsertRewardType, type RewardInstance, type InsertRewardInstance
 } from "@shared/schema";
 
 export interface IStorage {
@@ -111,6 +111,18 @@ export interface IStorage {
   createRewardType(rewardType: InsertRewardType): Promise<RewardType>;
   updateRewardType(id: number, updates: Partial<RewardType>): Promise<RewardType>;
   deleteRewardType(id: number): Promise<void>;
+
+  // Reward Instance methods
+  getRewardInstancesByItem(itemId: number): Promise<RewardInstance[]>;
+  getRewardInstancesByRewardType(rewardTypeId: number): Promise<RewardInstance[]>;
+  generateRewardInstances(itemId: number, rewardTypeId: number, quantity: number, batchId?: string): Promise<RewardInstance[]>;
+  deleteRewardInstance(id: number): Promise<void>;
+  getRewardInstanceStats(itemId: number): Promise<{
+    totalInstances: number;
+    unclaimedInstances: number;
+    claimedInstances: number;
+    voidInstances: number;
+  }>;
 
   // Platform statistics methods
   getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number; uniqueZipCodes: number }>;

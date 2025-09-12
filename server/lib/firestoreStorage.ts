@@ -7,7 +7,7 @@ import type {
   RaffleEntry, InsertRaffleEntry, RaffleResult, InsertRaffleResult,
   Referral, InsertReferral, GrandPrizeWinner, InsertGrandPrizeWinner,
   MenuLink, InsertMenuLink, PartnershipInquiry, InsertPartnershipInquiry,
-  RewardType, InsertRewardType
+  RewardType, InsertRewardType, RewardInstance, InsertRewardInstance
 } from "@shared/schema";
 
 export class FirestoreStorage implements IStorage {
@@ -3390,6 +3390,205 @@ export class FirestoreStorage implements IStorage {
       console.log(`Firestore: Deleted reward type ${id}`);
     } catch (error) {
       console.error(`Error deleting reward type ${id}:`, error);
+      throw error;
+    }
+  }
+
+  // Reward Instance methods
+  private generateRandomSuffix(): string {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let result = '';
+    for (let i = 0; i < 12; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  }
+
+  async getRewardInstancesByItem(itemId: number): Promise<RewardInstance[]> {
+    try {
+      const snapshot = await collections.reward_instances
+        .where('itemId', '==', itemId)
+        .orderBy('createdAt', 'desc')
+        .get();
+
+      const instances: RewardInstance[] = [];
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (data) {
+          instances.push({
+            id: parseInt(doc.id),
+            itemId: data.itemId,
+            rewardTypeId: data.rewardTypeId,
+            codeSuffix: data.codeSuffix,
+            qrCodeFull: data.qrCodeFull,
+            status: data.status,
+            userId: data.userId || null,
+            profileId: data.profileId || null,
+            batchId: data.batchId || null,
+            expirationDate: data.expirationDate?.toDate() || null,
+            createdAt: data.createdAt?.toDate() || new Date(),
+            claimedAt: data.claimedAt?.toDate() || null,
+          });
+        }
+      });
+
+      console.log(`Firestore: Found ${instances.length} reward instances for item ${itemId}`);
+      return instances;
+    } catch (error) {
+      console.error(`Error fetching reward instances for item ${itemId}:`, error);
+      throw error;
+    }
+  }
+
+  async getRewardInstancesByRewardType(rewardTypeId: number): Promise<RewardInstance[]> {
+    try {
+      const snapshot = await collections.reward_instances
+        .where('rewardTypeId', '==', rewardTypeId)
+        .orderBy('createdAt', 'desc')
+        .get();
+
+      const instances: RewardInstance[] = [];
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (data) {
+          instances.push({
+            id: parseInt(doc.id),
+            itemId: data.itemId,
+            rewardTypeId: data.rewardTypeId,
+            codeSuffix: data.codeSuffix,
+            qrCodeFull: data.qrCodeFull,
+            status: data.status,
+            userId: data.userId || null,
+            profileId: data.profileId || null,
+            batchId: data.batchId || null,
+            expirationDate: data.expirationDate?.toDate() || null,
+            createdAt: data.createdAt?.toDate() || new Date(),
+            claimedAt: data.claimedAt?.toDate() || null,
+          });
+        }
+      });
+
+      console.log(`Firestore: Found ${instances.length} reward instances for reward type ${rewardTypeId}`);
+      return instances;
+    } catch (error) {
+      console.error(`Error fetching reward instances for reward type ${rewardTypeId}:`, error);
+      throw error;
+    }
+  }
+
+  async generateRewardInstances(itemId: number, rewardTypeId: number, quantity: number, batchId?: string): Promise<RewardInstance[]> {
+    try {
+      // Get the item to get its QR code
+      const item = await this.getItem(itemId);
+      if (!item) throw new Error(`Item ${itemId} not found`);
+
+      // Get the reward type for expiration date
+      const rewardType = await this.getRewardType(rewardTypeId);
+      if (!rewardType) throw new Error(`Reward type ${rewardTypeId} not found`);
+
+      console.log(`Firestore: Generating ${quantity} reward instances for item ${itemId}, reward type ${rewardTypeId}`);
+
+      const instances: RewardInstance[] = [];
+      const batch = adminDb.batch();
+
+      for (let i = 0; i < quantity; i++) {
+        const id = Math.floor(Math.random() * 1000000000);
+        const codeSuffix = this.generateRandomSuffix();
+        const qrCodeFull = `${item.qrCode}-R-${codeSuffix}`;
+
+        const docData = {
+          itemId,
+          rewardTypeId,
+          codeSuffix,
+          qrCodeFull,
+          status: 'unclaimed',
+          userId: null,
+          profileId: null,
+          batchId: batchId || null,
+          expirationDate: rewardType.expirationDate ? Timestamp.fromDate(new Date(rewardType.expirationDate)) : null,
+          createdAt: FieldValue.serverTimestamp(),
+          claimedAt: null,
+        };
+
+        batch.set(collections.reward_instances.doc(id.toString()), docData);
+
+        instances.push({
+          id,
+          itemId,
+          rewardTypeId,
+          codeSuffix,
+          qrCodeFull,
+          status: 'unclaimed',
+          userId: null,
+          profileId: null,
+          batchId: batchId || null,
+          expirationDate: rewardType.expirationDate || null,
+          createdAt: new Date(),
+          claimedAt: null,
+        });
+      }
+
+      await batch.commit();
+      console.log(`Firestore: Successfully generated ${quantity} reward instances`);
+      return instances;
+    } catch (error) {
+      console.error(`Error generating reward instances:`, error);
+      throw error;
+    }
+  }
+
+  async deleteRewardInstance(id: number): Promise<void> {
+    try {
+      await collections.reward_instances.doc(id.toString()).delete();
+      console.log(`Firestore: Deleted reward instance ${id}`);
+    } catch (error) {
+      console.error(`Error deleting reward instance ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async getRewardInstanceStats(itemId: number): Promise<{
+    totalInstances: number;
+    unclaimedInstances: number;
+    claimedInstances: number;
+    voidInstances: number;
+  }> {
+    try {
+      const snapshot = await collections.reward_instances
+        .where('itemId', '==', itemId)
+        .get();
+
+      let totalInstances = 0;
+      let unclaimedInstances = 0;
+      let claimedInstances = 0;
+      let voidInstances = 0;
+
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (data) {
+          totalInstances++;
+          switch (data.status) {
+            case 'unclaimed':
+              unclaimedInstances++;
+              break;
+            case 'claimed':
+              claimedInstances++;
+              break;
+            case 'void':
+              voidInstances++;
+              break;
+          }
+        }
+      });
+
+      return {
+        totalInstances,
+        unclaimedInstances,
+        claimedInstances,
+        voidInstances,
+      };
+    } catch (error) {
+      console.error(`Error fetching reward instance stats for item ${itemId}:`, error);
       throw error;
     }
   }
