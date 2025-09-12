@@ -114,10 +114,7 @@ export default function RewardQRManager() {
   // Generate reward instances mutation
   const generateInstancesMutation = useMutation({
     mutationFn: async (data: { itemId: number; rewardTypeId: number; quantity: number; batchId?: string }) => {
-      return apiRequest("/api/admin/reward-instances/generate", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("POST", "/api/admin/reward-instances/generate", data);
     },
     onSuccess: () => {
       toast({
@@ -142,9 +139,7 @@ export default function RewardQRManager() {
   // Delete reward instance mutation
   const deleteInstanceMutation = useMutation({
     mutationFn: async (instanceId: number) => {
-      return apiRequest(`/api/admin/reward-instances/${instanceId}`, {
-        method: "DELETE",
-      });
+      return await apiRequest("DELETE", `/api/admin/reward-instances/${instanceId}`);
     },
     onSuccess: () => {
       toast({
