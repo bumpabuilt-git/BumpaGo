@@ -46,6 +46,9 @@ export default function NewDashboard() {
   // Reward reveal modal state
   const [showRewardRevealModal, setShowRewardRevealModal] = useState(false);
   const [rewardRevealData, setRewardRevealData] = useState<{rewardTypeName: string, rewardDescription?: string} | null>(null);
+  
+  // Pending completion data - queue completion until reward reveal closes
+  const [pendingCompletion, setPendingCompletion] = useState<{profileId: number, huntId: number} | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -776,9 +779,15 @@ export default function NewDashboard() {
     setShowRewardRevealModal(false);
     setRewardRevealData(null);
     
-    // Don't close the collection modal if a completion modal is pending
-    // The completion modal will handle closing when it's done
-    if (!showCompletionModal) {
+    // Check if we have pending completion to show
+    if (pendingCompletion) {
+      // Show the completion modal with queued data
+      setCompletionProfileId(pendingCompletion.profileId);
+      setCompletionHuntId(pendingCompletion.huntId);
+      setShowCompletionModal(true);
+      setPendingCompletion(null);
+    } else if (!showCompletionModal) {
+      // Close the collection modal if no completion is pending
       handleCloseModal();
     }
   };
@@ -910,9 +919,17 @@ export default function NewDashboard() {
         // Check if completion criteria is met
         if (huntItems.length > 0 && uniqueCollections.length >= huntItems.length) {
           console.log(`🎉 Hunt ${huntId} (${hunt.name}) completed! Triggering completion modal`);
-          setCompletionProfileId(profileId);
-          setCompletionHuntId(huntId);
-          setShowCompletionModal(true);
+          
+          // If reward reveal modal is showing, queue the completion for later
+          if (showRewardRevealModal) {
+            console.log('Queueing completion for after reward reveal modal closes');
+            setPendingCompletion({ profileId, huntId });
+          } else {
+            // Show completion modal immediately
+            setCompletionProfileId(profileId);
+            setCompletionHuntId(huntId);
+            setShowCompletionModal(true);
+          }
           
           // Only trigger for the first completed hunt found
           return;
