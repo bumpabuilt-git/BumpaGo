@@ -20,6 +20,7 @@ import ManageLocations from "@/pages/ManageLocations";
 import ManageUsers from "@/pages/ManageUsers";
 import ManageItems from "@/pages/ManageItems";
 import ManageHunts from "@/pages/ManageHunts";
+import ManageRewards from "@/pages/ManageRewards";
 import ContentEditor from "@/pages/ContentEditor";
 import EmailTest from "@/pages/EmailTest";
 import AdminReferrals from "@/pages/AdminReferrals";
@@ -269,6 +270,11 @@ function Router() {
       <Route path="/admin/items">
         <ProtectedRoute>
           <ManageItems />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/rewards">
+        <ProtectedRoute>
+          <ManageRewards />
         </ProtectedRoute>
       </Route>
       <Route path="/admin/collections">
