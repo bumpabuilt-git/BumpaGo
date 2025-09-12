@@ -323,23 +323,28 @@ export default function NewDashboard() {
       }, 300);
       
       // Check for collection completion only for non-exclusive items
-      setTimeout(async () => {
-        try {
-          // Get the item that was just collected
-          const collectedItem = items?.find((item: any) => item.id === variables.itemId);
-          
-          // Only check completion if the collected item is NOT exclusive
-          if (collectedItem && !collectedItem.isExclusive) {
-            console.log(`Checking completion for regular item: ${collectedItem.name}`);
-            await checkCollectionCompletion(variables.profileId, variables.itemId);
-          } else {
-            console.log(`Skipping completion check for exclusive item: ${collectedItem?.name || 'Unknown'}`);
+      // Skip completion check for reward flows - will be handled after reward reveal closes
+      if (!variables.rewardQRCode) {
+        setTimeout(async () => {
+          try {
+            // Get the item that was just collected
+            const collectedItem = items?.find((item: any) => item.id === variables.itemId);
+            
+            // Only check completion if the collected item is NOT exclusive
+            if (collectedItem && !collectedItem.isExclusive) {
+              console.log(`Checking completion for regular item: ${collectedItem.name}`);
+              await checkCollectionCompletion(variables.profileId, variables.itemId);
+            } else {
+              console.log(`Skipping completion check for exclusive item: ${collectedItem?.name || 'Unknown'}`);
+            }
+          } catch (completionError) {
+            console.error('Error in collection completion check:', completionError);
+            // Don't show error to user - this is background processing
           }
-        } catch (completionError) {
-          console.error('Error in collection completion check:', completionError);
-          // Don't show error to user - this is background processing
-        }
-      }, 500);
+        }, 500);
+      } else {
+        console.log('Skipping completion check for reward flow - will check after reward reveal closes');
+      }
     },
     onError: (error: any) => {
       console.error('onError called with:', error);
@@ -775,7 +780,7 @@ export default function NewDashboard() {
     window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
   };
 
-  const handleRewardRevealClose = () => {
+  const handleRewardRevealClose = async () => {
     setShowRewardRevealModal(false);
     setRewardRevealData(null);
     
@@ -786,9 +791,18 @@ export default function NewDashboard() {
       setCompletionHuntId(pendingCompletion.huntId);
       setShowCompletionModal(true);
       setPendingCompletion(null);
-    } else if (!showCompletionModal) {
-      // Close the collection modal if no completion is pending
-      handleCloseModal();
+    } else {
+      // No pending completion - check for completion now that reward reveal is closed
+      const selectedItem = items?.find((item: any) => item.qrCode === currentRewardQRCode?.split('-R-')[0]);
+      if (selectedItem && !selectedItem.isExclusive && selectedProfileId) {
+        console.log('Running delayed completion check after reward reveal closed');
+        await checkCollectionCompletion(selectedProfileId, selectedItem.id);
+      }
+      
+      // Close the collection modal if no completion modal was shown
+      if (!showCompletionModal) {
+        handleCloseModal();
+      }
     }
   };
 
@@ -920,12 +934,12 @@ export default function NewDashboard() {
         if (huntItems.length > 0 && uniqueCollections.length >= huntItems.length) {
           console.log(`🎉 Hunt ${huntId} (${hunt.name}) completed! Triggering completion modal`);
           
-          // If reward reveal modal is showing, queue the completion for later
+          // Always queue completion for reward flows - no stacking modals
           if (showRewardRevealModal) {
             console.log('Queueing completion for after reward reveal modal closes');
             setPendingCompletion({ profileId, huntId });
           } else {
-            // Show completion modal immediately
+            // Show completion modal immediately for non-reward flows
             setCompletionProfileId(profileId);
             setCompletionHuntId(huntId);
             setShowCompletionModal(true);
