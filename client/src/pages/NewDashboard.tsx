@@ -241,8 +241,10 @@ export default function NewDashboard() {
           profileName: profileName
         });
         
-        // Show the reward reveal modal first
-        setShowRewardRevealModal(true);
+        // Use setTimeout to ensure this shows after any other modal logic completes
+        setTimeout(() => {
+          setShowRewardRevealModal(true);
+        }, 500);
         
         // Claim the reward in the background
         try {
@@ -451,12 +453,21 @@ export default function NewDashboard() {
           
           if (!foundLocation) {
             console.log("Location not found for item:", foundItem.locationId);
-            toast({
-              title: "Location Not Found",
-              description: "We couldn't find the location for this item.",
-              variant: "destructive",
-            });
-            return;
+            // Use a fallback location instead of showing error
+            const fallbackLocation = locations[0];
+            if (fallbackLocation) {
+              console.log("Using fallback location:", fallbackLocation.name);
+              setSelectedLocation(fallbackLocation);
+            } else {
+              toast({
+                title: "Location Not Found",
+                description: "We couldn't find the location for this item.",
+                variant: "destructive",
+              });
+              return;
+            }
+          } else {
+            setSelectedLocation(foundLocation);
           }
           
           // Check if reward is already claimed
@@ -522,12 +533,23 @@ export default function NewDashboard() {
           setFromQRScan(true);
           setIsModalOpen(true);
         } else {
-          console.error("No location found for locationId:", foundItem.locationId);
-          toast({
-            title: "Error",
-            description: "Location data not found for this item.",
-            variant: "destructive",
-          });
+          console.log("Location not found for regular QR scan, using fallback");
+          // Use fallback location for regular QR scan too
+          const fallbackLocation = locations[0];
+          if (fallbackLocation) {
+            console.log("Using fallback location for regular scan:", fallbackLocation.name);
+            setSelectedItem(foundItem);
+            setSelectedLocation(fallbackLocation);
+            setFromQRScan(true);
+            setIsModalOpen(true);
+          } else {
+            console.error("No location found for locationId:", foundItem.locationId);
+            toast({
+              title: "Error",
+              description: "Location data not found for this item.",
+              variant: "destructive",
+            });
+          }
         }
       } catch (error) {
         console.error("Error processing QR code:", error);
