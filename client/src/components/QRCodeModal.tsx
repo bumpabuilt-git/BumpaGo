@@ -141,9 +141,15 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     }
 
     // Only process codes that look like valid QR codes (contain actual content)
-    const trimmedCode = code.trim();
+    let trimmedCode = code.trim();
     if (trimmedCode.length < 3) {
       return;
+    }
+
+    // Handle QR codes that start with "URL:" prefix
+    if (trimmedCode.startsWith('URL:')) {
+      trimmedCode = trimmedCode.substring(4);
+      console.log("Stripped URL prefix, actual code:", trimmedCode);
     }
 
     // Check if it's a valid QR code format (URL or direct code)
