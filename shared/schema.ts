@@ -93,6 +93,18 @@ export const items = pgTable("items", {
   quantityAvailable: integer("quantity_available"),
   scheduledReleaseDate: timestamp("scheduled_release_date"), // When to activate scheduled items
   mysteryMode: boolean("mystery_mode").notNull().default(false), // Hide details until collected
+  hasReward: boolean("has_reward").notNull().default(false), // Whether collecting this item triggers a reward
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const rewardTypes = pgTable("reward_types", {
+  id: serial("id").primaryKey(),
+  itemId: integer("item_id").notNull().references(() => items.id),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  quantityAvailable: integer("quantity_available").notNull(),
+  expirationDate: timestamp("expiration_date"), // Optional expiration date
+  isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -445,3 +457,24 @@ export const leaderboardEntrySchema = z.object({
 });
 
 export type LeaderboardEntry = z.infer<typeof leaderboardEntrySchema>;
+
+// Reward Types
+export type RewardType = typeof rewardTypes.$inferSelect;
+
+export const insertRewardTypeSchema = createInsertSchema(rewardTypes).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertRewardType = z.infer<typeof insertRewardTypeSchema>;
+
+export const rewardTypeFormSchema = z.object({
+  itemId: z.number().min(1, "Item is required"),
+  name: z.string().min(1, "Reward name is required"),
+  description: z.string().min(1, "Description is required"),
+  quantityAvailable: z.number().min(1, "Quantity must be at least 1"),
+  expirationDate: z.string().optional(),
+  isActive: z.boolean().default(true),
+});
+
+export type RewardTypeFormData = z.infer<typeof rewardTypeFormSchema>;
