@@ -170,7 +170,7 @@ export default function ManageRewards() {
       name: reward.name,
       description: reward.description,
       quantityAvailable: reward.quantityAvailable,
-      expirationDate: reward.expirationDate ? new Date(reward.expirationDate).toLocaleDateString('en-CA') : "",
+      expirationDate: reward.expirationDate ? reward.expirationDate.toString().split('T')[0] : "",
       isActive: reward.isActive,
     });
     setShowEditDialog(true);
