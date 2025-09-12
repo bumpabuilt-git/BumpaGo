@@ -8,7 +8,7 @@ import { useAdminAuth } from "@/hooks/useAdminAuth";
 
 export default function Admin() {
   const [, setLocation] = useLocation();
-  const { isAdmin } = useAdminAuth();
+  const { isAdmin, isAdminOrModerator } = useAdminAuth();
 
   return (
     <ModeratorRoute>
@@ -118,8 +118,8 @@ export default function Admin() {
             </CardHeader>
           </Card>
 
-          {/* Collection Moderation Card - Admin Only */}
-          {isAdmin && (
+          {/* Collection Moderation Card - Moderator/Admin */}
+          {isAdminOrModerator && (
             <Card 
               className="cursor-pointer hover:shadow-lg transition-shadow" 
               onClick={() => setLocation('/admin/collection-moderation')}
