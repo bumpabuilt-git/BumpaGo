@@ -121,6 +121,7 @@ export const rewardInstances = pgTable("reward_instances", {
   expirationDate: timestamp("expiration_date"), // Inherited from reward type
   createdAt: timestamp("created_at").defaultNow().notNull(),
   claimedAt: timestamp("claimed_at"), // When it was claimed
+  firstScannedAt: timestamp("first_scanned_at"), // When it was first scanned
 });
 
 export const collections = pgTable("collections", {
@@ -501,6 +502,7 @@ export const insertRewardInstanceSchema = createInsertSchema(rewardInstances).om
   id: true,
   createdAt: true,
   claimedAt: true,
+  firstScannedAt: true,
 });
 
 export type InsertRewardInstance = z.infer<typeof insertRewardInstanceSchema>;
