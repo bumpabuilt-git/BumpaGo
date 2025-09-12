@@ -1,10 +1,11 @@
 import { 
-  users, profiles, locations, hunts, items, collections, huntCompletions, raffleEntries, raffleResults, referrals,
+  users, profiles, locations, hunts, items, collections, huntCompletions, raffleEntries, raffleResults, referrals, rewardTypes,
   type User, type InsertUser, type Profile, type InsertProfile, type Location, type InsertLocation,
   type Hunt, type InsertHunt, type Item, type InsertItem,
   type Collection, type InsertCollection, type HuntCompletion, type InsertHuntCompletion,
   type RaffleEntry, type InsertRaffleEntry, type RaffleResult, type InsertRaffleResult,
-  type Referral, type InsertReferral, type PartnershipInquiry, type InsertPartnershipInquiry
+  type Referral, type InsertReferral, type PartnershipInquiry, type InsertPartnershipInquiry,
+  type RewardType, type InsertRewardType
 } from "@shared/schema";
 
 export interface IStorage {
@@ -102,6 +103,14 @@ export interface IStorage {
   getAllPartnershipInquiries(): Promise<PartnershipInquiry[]>;
   updatePartnershipInquiry(id: string, updates: Partial<PartnershipInquiry>): Promise<PartnershipInquiry>;
   addPartnershipInquiryNote(id: string, note: { content: string; createdBy: string }): Promise<PartnershipInquiry>;
+
+  // Reward Type methods
+  getAllRewardTypes(): Promise<RewardType[]>;
+  getRewardType(id: number): Promise<RewardType | undefined>;
+  getRewardTypesByItem(itemId: number): Promise<RewardType[]>;
+  createRewardType(rewardType: InsertRewardType): Promise<RewardType>;
+  updateRewardType(id: number, updates: Partial<RewardType>): Promise<RewardType>;
+  deleteRewardType(id: number): Promise<void>;
 
   // Platform statistics methods
   getPlatformStats(): Promise<{ totalProfiles: number; totalCollections: number; uniqueZipCodes: number }>;

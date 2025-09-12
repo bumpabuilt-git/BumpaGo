@@ -6,7 +6,8 @@ import type {
   Collection, InsertCollection, HuntCompletion, InsertHuntCompletion,
   RaffleEntry, InsertRaffleEntry, RaffleResult, InsertRaffleResult,
   Referral, InsertReferral, GrandPrizeWinner, InsertGrandPrizeWinner,
-  MenuLink, InsertMenuLink, PartnershipInquiry, InsertPartnershipInquiry
+  MenuLink, InsertMenuLink, PartnershipInquiry, InsertPartnershipInquiry,
+  RewardType, InsertRewardType
 } from "@shared/schema";
 
 export class FirestoreStorage implements IStorage {
@@ -3242,6 +3243,153 @@ export class FirestoreStorage implements IStorage {
       } as PartnershipInquiry;
     } catch (error) {
       console.error(`Error adding note to partnership inquiry ${id}:`, error);
+      throw error;
+    }
+  }
+
+  // Reward Type methods
+  async getAllRewardTypes(): Promise<RewardType[]> {
+    try {
+      const snapshot = await collections.reward_types.get();
+      const rewardTypes: RewardType[] = [];
+
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (data) {
+          rewardTypes.push({
+            id: parseInt(doc.id),
+            itemId: data.itemId,
+            name: data.name,
+            description: data.description,
+            quantityAvailable: data.quantityAvailable,
+            expirationDate: data.expirationDate?.toDate() || null,
+            isActive: data.isActive !== false,
+            createdAt: data.createdAt?.toDate() || new Date(),
+          } as RewardType);
+        }
+      });
+
+      console.log(`Firestore: Retrieved ${rewardTypes.length} reward types`);
+      return rewardTypes;
+    } catch (error) {
+      console.error("Error fetching reward types:", error);
+      throw error;
+    }
+  }
+
+  async getRewardType(id: number): Promise<RewardType | undefined> {
+    try {
+      const doc = await collections.reward_types.doc(id.toString()).get();
+      if (!doc.exists) return undefined;
+
+      const data = doc.data();
+      if (!data) return undefined;
+
+      return {
+        id,
+        itemId: data.itemId,
+        name: data.name,
+        description: data.description,
+        quantityAvailable: data.quantityAvailable,
+        expirationDate: data.expirationDate?.toDate() || null,
+        isActive: data.isActive !== false,
+        createdAt: data.createdAt?.toDate() || new Date(),
+      } as RewardType;
+    } catch (error) {
+      console.error(`Error fetching reward type ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async getRewardTypesByItem(itemId: number): Promise<RewardType[]> {
+    try {
+      const snapshot = await collections.reward_types
+        .where('itemId', '==', itemId)
+        .get();
+
+      const rewardTypes: RewardType[] = [];
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (data) {
+          rewardTypes.push({
+            id: parseInt(doc.id),
+            itemId: data.itemId,
+            name: data.name,
+            description: data.description,
+            quantityAvailable: data.quantityAvailable,
+            expirationDate: data.expirationDate?.toDate() || null,
+            isActive: data.isActive !== false,
+            createdAt: data.createdAt?.toDate() || new Date(),
+          } as RewardType);
+        }
+      });
+
+      console.log(`Firestore: Retrieved ${rewardTypes.length} reward types for item ${itemId}`);
+      return rewardTypes;
+    } catch (error) {
+      console.error(`Error fetching reward types for item ${itemId}:`, error);
+      throw error;
+    }
+  }
+
+  async createRewardType(rewardType: InsertRewardType): Promise<RewardType> {
+    try {
+      const id = Math.floor(Math.random() * 1000000000);
+      const docData = {
+        ...rewardType,
+        createdAt: FieldValue.serverTimestamp(),
+        expirationDate: rewardType.expirationDate ? Timestamp.fromDate(new Date(rewardType.expirationDate)) : null,
+      };
+
+      await collections.reward_types.doc(id.toString()).set(docData);
+
+      const result = {
+        id,
+        ...rewardType,
+        createdAt: new Date(),
+        expirationDate: rewardType.expirationDate ? new Date(rewardType.expirationDate) : null,
+      } as RewardType;
+
+      console.log("Firestore: Created reward type:", result);
+      return result;
+    } catch (error) {
+      console.error("Error creating reward type:", error);
+      throw error;
+    }
+  }
+
+  async updateRewardType(id: number, updates: Partial<RewardType>): Promise<RewardType> {
+    try {
+      const updateData: any = { ...updates };
+      
+      // Convert expirationDate to Timestamp if provided
+      if (updates.expirationDate) {
+        updateData.expirationDate = Timestamp.fromDate(new Date(updates.expirationDate));
+      }
+
+      // Remove fields that shouldn't be updated
+      delete updateData.id;
+      delete updateData.createdAt;
+
+      await collections.reward_types.doc(id.toString()).update(updateData);
+
+      const updated = await this.getRewardType(id);
+      if (!updated) throw new Error(`Reward type ${id} not found after update`);
+
+      console.log("Firestore: Updated reward type:", updated);
+      return updated;
+    } catch (error) {
+      console.error(`Error updating reward type ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async deleteRewardType(id: number): Promise<void> {
+    try {
+      await collections.reward_types.doc(id.toString()).delete();
+      console.log(`Firestore: Deleted reward type ${id}`);
+    } catch (error) {
+      console.error(`Error deleting reward type ${id}:`, error);
       throw error;
     }
   }
