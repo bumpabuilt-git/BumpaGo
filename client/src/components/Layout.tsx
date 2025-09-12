@@ -42,9 +42,10 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
   });
 
   // Get user's claimed rewards to conditionally show "Your Rewards" menu
+  // Note: Use Firebase UID instead of database user ID since rewards are stored with Firebase UID
   const { data: claimedRewards = [] } = useQuery({
-    queryKey: [`/api/reward-instance/user-rewards/${currentUser?.id}`],
-    enabled: !!currentUser?.id,
+    queryKey: [`/api/reward-instance/user-rewards-by-firebase-uid/${user?.uid}`],
+    enabled: !!user?.uid,
   });
 
   const handleLogout = async () => {

@@ -1180,6 +1180,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public endpoint to get user's claimed rewards by Firebase UID
+  app.get("/api/reward-instance/user-rewards-by-firebase-uid/:firebaseUid", async (req, res) => {
+    try {
+      const firebaseUid = req.params.firebaseUid;
+      
+      if (!firebaseUid) {
+        return res.status(400).json({ error: "Firebase UID is required" });
+      }
+
+      console.log(`API: Getting claimed rewards for Firebase UID: ${firebaseUid}`);
+      
+      // Get the user's claimed rewards by Firebase UID
+      const claimedRewards = await storage.getUserClaimedRewardsByFirebaseUid(firebaseUid);
+      
+      console.log(`API: Retrieved ${claimedRewards.length} claimed rewards for Firebase UID ${firebaseUid}`);
+      res.json(claimedRewards);
+    } catch (error: any) {
+      console.error("Error fetching user claimed rewards by Firebase UID:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch user claimed rewards" });
+    }
+  });
+
   // User routes
   app.post("/api/users", async (req, res) => {
     try {

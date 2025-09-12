@@ -3742,6 +3742,7 @@ export class FirestoreStorage implements IStorage {
         .where('status', '==', 'claimed')
         .get();
 
+
       const claimedRewards = [];
 
       for (const instanceDoc of rewardInstancesSnapshot.docs) {
@@ -3786,6 +3787,75 @@ export class FirestoreStorage implements IStorage {
       return claimedRewards;
     } catch (error) {
       console.error(`Error fetching claimed rewards for user ${userId}:`, error);
+      throw error;
+    }
+  }
+
+  async getUserClaimedRewardsByFirebaseUid(firebaseUid: string): Promise<Array<{
+    id: number;
+    qrCodeFull: string;
+    status: string;
+    claimedAt: Date | null;
+    expirationDate: Date | null;
+    rewardName: string;
+    rewardDescription: string;
+    itemName: string;
+    profileName: string;
+  }>> {
+    try {
+      console.log(`Firestore: Getting claimed rewards for Firebase UID ${firebaseUid}`);
+      
+      // Get all claimed reward instances for this Firebase UID
+      const rewardInstancesSnapshot = await collections.reward_instances
+        .where('userId', '==', firebaseUid)
+        .where('status', '==', 'claimed')
+        .get();
+
+
+      const claimedRewards = [];
+
+      for (const instanceDoc of rewardInstancesSnapshot.docs) {
+        const instanceData = instanceDoc.data();
+        
+        // Get reward type information
+        const rewardTypeDoc = await collections.reward_types.doc(instanceData.rewardTypeId.toString()).get();
+        const rewardTypeData = rewardTypeDoc.data();
+        
+        // Get item information
+        const itemDoc = await collections.items.doc(instanceData.itemId.toString()).get();
+        const itemData = itemDoc.data();
+        
+        // Get profile information
+        const profileDoc = await collections.profiles.doc(instanceData.profileId.toString()).get();
+        const profileData = profileDoc.data();
+
+        if (rewardTypeData && itemData && profileData) {
+          claimedRewards.push({
+            id: parseInt(instanceDoc.id),
+            qrCodeFull: instanceData.qrCodeFull,
+            status: instanceData.status,
+            claimedAt: instanceData.claimedAt?.toDate() || null,
+            expirationDate: rewardTypeData.expirationDate?.toDate() || null,
+            rewardName: rewardTypeData.name,
+            rewardDescription: rewardTypeData.description,
+            itemName: itemData.name,
+            profileName: `${profileData.firstName} ${profileData.lastName}`,
+          });
+        }
+      }
+
+      // Sort by claimed date in memory (most recent first)
+      claimedRewards.sort((a, b) => {
+        if (!a.claimedAt && !b.claimedAt) return 0;
+        if (!a.claimedAt) return 1;
+        if (!b.claimedAt) return -1;
+        return b.claimedAt.getTime() - a.claimedAt.getTime();
+      });
+
+      console.log(`Firestore: Retrieved ${claimedRewards.length} claimed rewards for Firebase UID ${firebaseUid}`);
+      return claimedRewards;
+    } catch (error) {
+      console.error(`Firestore: Error getting claimed rewards for Firebase UID ${firebaseUid}:`, error);
       throw error;
     }
   }
