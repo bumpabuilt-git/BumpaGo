@@ -3740,7 +3740,6 @@ export class FirestoreStorage implements IStorage {
       const rewardInstancesSnapshot = await collections.reward_instances
         .where('userId', '==', userId)
         .where('status', '==', 'claimed')
-        .orderBy('claimedAt', 'desc')
         .get();
 
       const claimedRewards = [];
@@ -3774,6 +3773,14 @@ export class FirestoreStorage implements IStorage {
           });
         }
       }
+
+      // Sort by claimed date in memory (most recent first)
+      claimedRewards.sort((a, b) => {
+        if (!a.claimedAt && !b.claimedAt) return 0;
+        if (!a.claimedAt) return 1;
+        if (!b.claimedAt) return -1;
+        return b.claimedAt.getTime() - a.claimedAt.getTime();
+      });
 
       console.log(`Firestore: Retrieved ${claimedRewards.length} claimed rewards for user ${userId}`);
       return claimedRewards;
