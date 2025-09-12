@@ -3876,14 +3876,14 @@ export class FirestoreStorage implements IStorage {
     profileId: number;
   }>> {
     try {
-      console.log(`Firestore: Getting claimed reward instances with user info for admin`);
+      console.log(`Firestore: Getting claimed and redeemed reward instances with user info for admin`);
       
-      // Get only claimed reward instances for admin redeem page
+      // Get claimed and redeemed reward instances for admin redeem page
       const rewardInstancesSnapshot = await collections.reward_instances
-        .where('status', '==', 'claimed')
+        .where('status', 'in', ['claimed', 'redeemed'])
         .get();
       
-      console.log(`Firestore: Found ${rewardInstancesSnapshot.size} claimed reward instance documents`);
+      console.log(`Firestore: Found ${rewardInstancesSnapshot.size} claimed/redeemed reward instance documents`);
       
       if (rewardInstancesSnapshot.empty) {
         console.log(`Firestore: No reward instances found`);
