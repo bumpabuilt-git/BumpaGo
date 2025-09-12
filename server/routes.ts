@@ -1072,6 +1072,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public endpoint to record first scan timestamp for reward instance
+  app.post("/api/reward-instance/first-scan", async (req, res) => {
+    try {
+      const { qrCode } = req.body;
+      
+      if (!qrCode) {
+        return res.status(400).json({ error: "QR code is required" });
+      }
+
+      console.log(`API: Recording first scan for reward QR: ${qrCode}`);
+      
+      // Update the first scan timestamp
+      const updatedInstance = await storage.updateRewardInstanceFirstScan(qrCode);
+      
+      if (!updatedInstance) {
+        return res.status(404).json({ error: "Reward instance not found" });
+      }
+
+      console.log(`API: First scan recorded successfully for reward instance: ${updatedInstance.id}`);
+      res.json({ success: true, instance: updatedInstance });
+    } catch (error) {
+      console.error("Error recording first scan:", error);
+      res.status(500).json({ error: "Failed to record first scan" });
+    }
+  });
+
   // Public endpoint to get reward instance by full QR code for collection flow
   app.get("/api/reward-instance/by-qr/:qrCode", async (req, res) => {
     try {
