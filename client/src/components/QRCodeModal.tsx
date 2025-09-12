@@ -181,61 +181,146 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       }
       
       console.log("Processing QR code:", qrCode);
-      const response = await fetch(`/api/items/by-qr/${encodeURIComponent(qrCode)}`);
       
-      if (!response.ok) {
-        if (response.status === 404) {
-          toast({
-            title: "Item Not Found",
-            description: "This QR code doesn't match any items in any collection.",
-            variant: "destructive",
-            duration: 5000,
-          });
-          return;
+      // Check if this is a reward QR code format: [item_qr_code]-R-[suffix]
+      const rewardQRMatch = qrCode.match(/^(.+)-R-(.+)$/);
+      
+      if (rewardQRMatch) {
+        console.log("QR Scanner: Detected reward QR code:", qrCode);
+        const [, baseItemQR, suffix] = rewardQRMatch;
+        console.log("QR Scanner: Base item QR:", baseItemQR, "Suffix:", suffix);
+        
+        // First, get the reward instance details
+        const rewardResponse = await fetch(`/api/reward-instance/by-qr/${encodeURIComponent(qrCode)}`);
+        
+        if (!rewardResponse.ok) {
+          if (rewardResponse.status === 404) {
+            console.log("No reward instance found for QR code:", qrCode);
+            toast({
+              title: "Reward Not Found",
+              description: "This reward QR code is not valid or has been removed.",
+              variant: "destructive",
+              duration: 5000,
+            });
+            return;
+          }
+          throw new Error(`Reward API error: ${rewardResponse.status}`);
         }
-        throw new Error(`Server error: ${response.status}`);
-      }
-
-      const item = await response.json();
-      console.log("Item found - full response:", item);
-      console.log("Item found - has id:", !!item.id);
-      console.log("Item found - has locationId:", !!item.locationId);
-      console.log("Item found - data structure:", Object.keys(item));
-      
-      if (item.id && item.locationId) {
-        console.log("Successfully found item, now fetching location data");
         
-        // Fetch locations to find the matching location
-        const locationsResponse = await fetch("/api/locations");
-        const locations = await locationsResponse.json();
+        const rewardInstance = await rewardResponse.json();
+        console.log("QR Scanner: Reward instance found:", rewardInstance);
         
-        const location = locations.find((loc: any) => loc.locationId === item.locationId);
+        // Now get the item details using the base item QR code
+        const itemResponse = await fetch(`/api/items/by-qr/${encodeURIComponent(baseItemQR)}`);
         
-        if (location) {
-          console.log("Found matching location:", location.name);
-          onItemFound(item, location, true, qrCode);
-          onClose();
+        if (!itemResponse.ok) {
+          if (itemResponse.status === 404) {
+            toast({
+              title: "Item Not Found",
+              description: "The item associated with this reward QR code could not be found.",
+              variant: "destructive",
+              duration: 5000,
+            });
+            return;
+          }
+          throw new Error(`Item API error: ${itemResponse.status}`);
+        }
+        
+        const item = await itemResponse.json();
+        console.log("QR Scanner: Item found for reward:", item);
+        
+        if (item.id && item.locationId) {
+          // Fetch locations to find the matching location
+          const locationsResponse = await fetch("/api/locations");
+          const locations = await locationsResponse.json();
+          
+          const location = locations.find((loc: any) => loc.locationId === item.locationId);
+          
+          if (location) {
+            console.log("QR Scanner: Found matching location for reward:", location.name);
+            // Pass the full reward QR code as the scannedQRCode parameter so the reward flow is triggered
+            onItemFound(item, location, true, qrCode);
+            onClose();
+          } else {
+            console.error("No location found for locationId:", item.locationId);
+            toast({
+              title: "Error",
+              description: "Location data not found for this reward item.",
+              variant: "destructive",
+              duration: 5000,
+            });
+          }
         } else {
-          console.error("No location found for locationId:", item.locationId);
+          console.error("Invalid item data for reward:", { 
+            hasId: !!item.id, 
+            hasLocationId: !!item.locationId,
+            itemKeys: Object.keys(item)
+          });
           toast({
             title: "Error",
-            description: "Location data not found for this item.",
+            description: "Invalid item data received for reward. Please try again.",
             variant: "destructive",
             duration: 5000,
           });
         }
       } else {
-        console.error("Invalid item data:", { 
-          hasId: !!item.id, 
-          hasLocationId: !!item.locationId,
-          itemKeys: Object.keys(item)
-        });
-        toast({
-          title: "Error",
-          description: "Invalid item data received. Please try again.",
-          variant: "destructive",
-          duration: 5000,
-        });
+        // Regular item QR code processing
+        const response = await fetch(`/api/items/by-qr/${encodeURIComponent(qrCode)}`);
+        
+        if (!response.ok) {
+          if (response.status === 404) {
+            toast({
+              title: "Item Not Found",
+              description: "This QR code doesn't match any items in any collection.",
+              variant: "destructive",
+              duration: 5000,
+            });
+            return;
+          }
+          throw new Error(`Server error: ${response.status}`);
+        }
+
+        const item = await response.json();
+        console.log("Item found - full response:", item);
+        console.log("Item found - has id:", !!item.id);
+        console.log("Item found - has locationId:", !!item.locationId);
+        console.log("Item found - data structure:", Object.keys(item));
+        
+        if (item.id && item.locationId) {
+          console.log("Successfully found item, now fetching location data");
+          
+          // Fetch locations to find the matching location
+          const locationsResponse = await fetch("/api/locations");
+          const locations = await locationsResponse.json();
+          
+          const location = locations.find((loc: any) => loc.locationId === item.locationId);
+          
+          if (location) {
+            console.log("Found matching location:", location.name);
+            onItemFound(item, location, true, qrCode);
+            onClose();
+          } else {
+            console.error("No location found for locationId:", item.locationId);
+            toast({
+              title: "Error",
+              description: "Location data not found for this item.",
+              variant: "destructive",
+              duration: 5000,
+            });
+          }
+        } else {
+          console.error("Invalid item data:", { 
+            hasId: !!item.id, 
+            hasLocationId: !!item.locationId,
+            itemKeys: Object.keys(item)
+          });
+          toast({
+            title: "Error",
+            description: "Invalid item data received. Please try again.",
+            variant: "destructive",
+            duration: 5000,
+          });
+        }
       }
     } catch (error: any) {
       console.error("Error processing QR code:", error);
