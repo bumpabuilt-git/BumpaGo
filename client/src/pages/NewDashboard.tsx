@@ -65,7 +65,7 @@ export default function NewDashboard() {
     queryKey: ["/api/locations"],
   });
 
-  const { data: profiles } = useQuery({
+  const { data: profiles = [] } = useQuery({
     queryKey: ["/api/profiles/by-firebase", user?.uid],
     queryFn: async () => {
       const response = await fetch(`/api/profiles/by-firebase/${user?.uid}`);
@@ -231,8 +231,10 @@ export default function NewDashboard() {
       
       // Show reward reveal modal if this collection was triggered by a reward QR code
       if (variables.rewardQRCode && user && rewardData && !rewardData.isClaimed) {
+        console.log("Setting up reward reveal modal for QR:", variables.rewardQRCode);
+        
         // Get the profile name for the reveal modal
-        const profile = profiles?.find((p: any) => p.id === variables.profileId);
+        const profile = Array.isArray(profiles) ? profiles.find((p: any) => p.id === variables.profileId) : null;
         const profileName = profile ? `${profile.firstName} ${profile.lastName}` : "You";
         
         // Set up reward reveal data
@@ -241,12 +243,7 @@ export default function NewDashboard() {
           profileName: profileName
         });
         
-        // Use setTimeout to ensure this shows after any other modal logic completes
-        setTimeout(() => {
-          setShowRewardRevealModal(true);
-        }, 500);
-        
-        // Claim the reward in the background
+        // Claim the reward in the background first
         try {
           console.log(`Claiming reward instance for QR: ${variables.rewardQRCode}`);
           const claimResponse = await fetch('/api/reward-instance/claim', {
@@ -259,14 +256,19 @@ export default function NewDashboard() {
             })
           });
           
-          if (!claimResponse.ok) {
+          if (claimResponse.ok) {
+            console.log("Reward claimed successfully, showing reveal modal");
+            // Show reward reveal modal after a longer delay to ensure completion modal is processed
+            setTimeout(() => {
+              console.log("Triggering reward reveal modal");
+              setShowRewardRevealModal(true);
+            }, 2000);
+          } else {
             const errorText = await claimResponse.text();
             console.error("Failed to claim reward instance:", errorText);
-            // Don't show error toast here since user already sees success
           }
         } catch (error) {
           console.error("Error claiming reward instance:", error);
-          // Don't show error toast here since user already sees success
         }
       } else {
         toast({
@@ -449,12 +451,12 @@ export default function NewDashboard() {
           const foundItem = await itemResponse.json();
           
           // Find the location for this item
-          const foundLocation = locations.find((location: any) => location.locationId === foundItem.locationId);
+          const foundLocation = Array.isArray(locations) ? locations.find((location: any) => location.locationId === foundItem.locationId) : null;
           
           if (!foundLocation) {
             console.log("Location not found for item:", foundItem.locationId);
             // Use a fallback location instead of showing error
-            const fallbackLocation = locations[0];
+            const fallbackLocation = Array.isArray(locations) && locations.length > 0 ? locations[0] : null;
             if (fallbackLocation) {
               console.log("Using fallback location:", fallbackLocation.name);
               setSelectedLocation(fallbackLocation);
@@ -525,7 +527,7 @@ export default function NewDashboard() {
         const foundItem = await response.json();
         
         // Find the location for this item
-        const foundLocation = locations.find((location: any) => location.locationId === foundItem.locationId);
+        const foundLocation = Array.isArray(locations) ? locations.find((location: any) => location.locationId === foundItem.locationId) : null;
         
         if (foundLocation) {
           setSelectedItem(foundItem);
@@ -535,7 +537,7 @@ export default function NewDashboard() {
         } else {
           console.log("Location not found for regular QR scan, using fallback");
           // Use fallback location for regular QR scan too
-          const fallbackLocation = locations[0];
+          const fallbackLocation = Array.isArray(locations) && locations.length > 0 ? locations[0] : null;
           if (fallbackLocation) {
             console.log("Using fallback location for regular scan:", fallbackLocation.name);
             setSelectedItem(foundItem);
