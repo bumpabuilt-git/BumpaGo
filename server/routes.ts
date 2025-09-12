@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema, insertPartnershipInquirySchema, addPartnershipNoteSchema, updatePartnershipStatusSchema, type BlogPost } from "@shared/schema";
+import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema, insertPartnershipInquirySchema, addPartnershipNoteSchema, updatePartnershipStatusSchema, insertRewardTypeSchema, rewardTypeFormSchema, type BlogPost, type RewardType } from "@shared/schema";
 import xml2js from 'xml2js';
 import { 
   sendRewardEmail, 
@@ -886,6 +886,114 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reward Type routes
+  app.get("/api/admin/reward-types", requireAdmin, async (req, res) => {
+    try {
+      console.log("=== GET ALL REWARD TYPES REQUEST ===");
+      const rewardTypes = await storage.getAllRewardTypes();
+      console.log(`Retrieved ${rewardTypes.length} reward types`);
+      res.json(rewardTypes);
+    } catch (error) {
+      console.error("Get reward types error:", error);
+      res.status(500).json({ message: "Failed to fetch reward types" });
+    }
+  });
+
+  app.get("/api/admin/reward-types/item/:itemId", requireAdmin, async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.itemId);
+      console.log("=== GET REWARD TYPES BY ITEM REQUEST ===");
+      console.log("Item ID:", itemId);
+      const rewardTypes = await storage.getRewardTypesByItem(itemId);
+      console.log(`Retrieved ${rewardTypes.length} reward types for item ${itemId}`);
+      res.json(rewardTypes);
+    } catch (error) {
+      console.error("Get reward types by item error:", error);
+      res.status(500).json({ message: "Failed to fetch reward types for item" });
+    }
+  });
+
+  app.get("/api/admin/items-with-rewards", requireAdmin, async (req, res) => {
+    try {
+      console.log("=== GET ITEMS WITH REWARDS REQUEST ===");
+      const allItems = await storage.getAllItems();
+      const itemsWithRewards = allItems.filter(item => item.hasReward && item.status === 'active');
+      console.log(`Found ${itemsWithRewards.length} items with rewards enabled`);
+      res.json(itemsWithRewards);
+    } catch (error) {
+      console.error("Get items with rewards error:", error);
+      res.status(500).json({ message: "Failed to fetch items with rewards" });
+    }
+  });
+
+  app.post("/api/admin/reward-types", requireAdmin, async (req, res) => {
+    try {
+      console.log("=== CREATE REWARD TYPE REQUEST ===");
+      console.log("Request body:", JSON.stringify(req.body, null, 2));
+      
+      const parsedData = rewardTypeFormSchema.parse(req.body);
+      console.log("Parsed reward type data:", JSON.stringify(parsedData, null, 2));
+      
+      // Convert form data to insert format
+      const insertData = {
+        itemId: parsedData.itemId,
+        name: parsedData.name,
+        description: parsedData.description,
+        quantityAvailable: parsedData.quantityAvailable,
+        expirationDate: parsedData.expirationDate ? new Date(parsedData.expirationDate) : null,
+        isActive: parsedData.isActive
+      };
+      
+      const rewardType = await storage.createRewardType(insertData);
+      console.log("Created reward type:", JSON.stringify(rewardType, null, 2));
+      res.json(rewardType);
+    } catch (error) {
+      console.error("Create reward type error:", error);
+      res.status(500).json({ message: "Failed to create reward type", error: error?.message });
+    }
+  });
+
+  app.put("/api/admin/reward-types/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      console.log("=== UPDATE REWARD TYPE REQUEST ===");
+      console.log("Reward type ID:", id);
+      console.log("Update data:", JSON.stringify(req.body, null, 2));
+      
+      const parsedData = rewardTypeFormSchema.parse(req.body);
+      
+      // Convert form data to update format
+      const updateData = {
+        itemId: parsedData.itemId,
+        name: parsedData.name,
+        description: parsedData.description,
+        quantityAvailable: parsedData.quantityAvailable,
+        expirationDate: parsedData.expirationDate ? new Date(parsedData.expirationDate) : null,
+        isActive: parsedData.isActive
+      };
+      
+      const rewardType = await storage.updateRewardType(id, updateData);
+      console.log("Updated reward type:", JSON.stringify(rewardType, null, 2));
+      res.json(rewardType);
+    } catch (error) {
+      console.error("Update reward type error:", error);
+      res.status(500).json({ message: "Failed to update reward type", error: error?.message });
+    }
+  });
+
+  app.delete("/api/admin/reward-types/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      console.log("=== DELETE REWARD TYPE REQUEST ===");
+      console.log("Attempting to delete reward type ID:", id);
+      await storage.deleteRewardType(id);
+      console.log("Reward type deleted successfully:", id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Delete reward type error:", error);
+      res.status(500).json({ message: "Failed to delete reward type" });
+    }
+  });
 
   // User routes
   app.post("/api/users", async (req, res) => {

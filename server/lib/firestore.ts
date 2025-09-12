@@ -73,6 +73,7 @@ export const collections = {
   menuLinks: adminDb.collection('menu_links'),
   emailJobs: adminDb.collection('EmailJobs'),
   emailTemplates: adminDb.collection('EmailTemplates'),
+  reward_types: adminDb.collection('reward_types'),
   partnershipInquiries: adminDb.collection('partnership_inquiries'),
   leaderboards: adminDb.collection('leaderboards'),
 };
