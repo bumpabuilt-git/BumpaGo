@@ -182,10 +182,14 @@ export default function ManageRewards() {
   };
 
   // Filter reward types based on search term
-  const filteredRewards = rewardTypes?.filter((reward: RewardType) =>
-    reward.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    reward.description.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const filteredRewards = rewardTypes?.filter((reward: RewardType) => {
+    const itemName = getItemName(reward.itemId).toLowerCase();
+    const searchLower = searchTerm.toLowerCase();
+    
+    return reward.name.toLowerCase().includes(searchLower) ||
+           reward.description.toLowerCase().includes(searchLower) ||
+           itemName.includes(searchLower);
+  }) || [];
 
   // Get item name for display
   const getItemName = (itemId: number) => {
