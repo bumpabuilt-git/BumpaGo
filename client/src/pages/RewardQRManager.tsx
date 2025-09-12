@@ -280,12 +280,22 @@ export default function RewardQRManager() {
 
   const openEditDialog = (reward: RewardType) => {
     setEditingReward(reward);
+    
+    // Format expiration date for HTML date input (YYYY-MM-DD)
+    let formattedExpirationDate = "";
+    if ((reward as any).expirationDate) {
+      const date = new Date((reward as any).expirationDate);
+      if (!isNaN(date.getTime())) {
+        formattedExpirationDate = date.toISOString().split('T')[0];
+      }
+    }
+    
     form.reset({
       itemId: reward.itemId,
       name: reward.name,
       description: reward.description,
       quantityAvailable: reward.quantityAvailable,
-      expirationDate: "",
+      expirationDate: formattedExpirationDate,
       isActive: reward.isActive,
     });
     setShowEditDialog(true);
