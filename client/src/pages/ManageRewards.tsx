@@ -181,6 +181,12 @@ export default function ManageRewards() {
     }
   };
 
+  // Get item name for display
+  const getItemName = (itemId: number) => {
+    const item = itemsWithRewards?.find((item: Item) => item.id === itemId);
+    return item?.name || `Item ${itemId}`;
+  };
+
   // Filter reward types based on search term
   const filteredRewards = rewardTypes?.filter((reward: RewardType) => {
     const itemName = getItemName(reward.itemId).toLowerCase();
@@ -190,12 +196,6 @@ export default function ManageRewards() {
            reward.description.toLowerCase().includes(searchLower) ||
            itemName.includes(searchLower);
   }) || [];
-
-  // Get item name for display
-  const getItemName = (itemId: number) => {
-    const item = itemsWithRewards?.find((item: Item) => item.id === itemId);
-    return item?.name || `Item ${itemId}`;
-  };
 
   return (
     <ModeratorRoute>
