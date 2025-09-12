@@ -4,6 +4,7 @@ import NewDashboardBanner from "@/components/NewDashboardBanner";
 import Leaderboard from "@/components/Leaderboard";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
 import RewardCelebrationModal from "@/components/RewardCelebrationModal";
+import RewardRevealModal from "@/components/RewardRevealModal";
 import QRCodeModal from "@/components/QRCodeModal";
 import ManageHunters from "@/components/ManageHunters";
 import CompletionModal from "@/components/CompletionModal";
@@ -38,6 +39,10 @@ export default function NewDashboard() {
   const [rewardData, setRewardData] = useState<{rewardTypeName: string, isClaimed: boolean} | null>(null);
   const [pendingCollectionData, setPendingCollectionData] = useState<{item: any, location: any, rewardQRCode?: string} | null>(null);
   const [currentRewardQRCode, setCurrentRewardQRCode] = useState<string | null>(null);
+  
+  // Reward reveal modal state (shows after collection)
+  const [showRewardRevealModal, setShowRewardRevealModal] = useState(false);
+  const [revealRewardData, setRevealRewardData] = useState<{rewardTypeName: string, profileName: string} | null>(null);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [completionProfileId, setCompletionProfileId] = useState<number | null>(null);
   const [completionHuntId, setCompletionHuntId] = useState<number | null>(null);
@@ -45,7 +50,7 @@ export default function NewDashboard() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
-  const { data: hunts } = useQuery({
+  const { data: hunts = [] } = useQuery({
     queryKey: ["/api/admin/hunts"],
   });
 
@@ -56,7 +61,7 @@ export default function NewDashboard() {
   });
 
   // Fetch locations to count participating businesses
-  const { data: locations, isLoading: locationsLoading } = useQuery({
+  const { data: locations = [], isLoading: locationsLoading } = useQuery({
     queryKey: ["/api/locations"],
   });
 
@@ -82,13 +87,13 @@ export default function NewDashboard() {
     enabled: !!user?.uid,
   });
 
-  const { data: items } = useQuery({
+  const { data: items = [] } = useQuery({
     queryKey: ["/api/admin/items"],
     enabled: true,
   });
 
 
-  const { data: collections } = useQuery({
+  const { data: collections = [] } = useQuery({
     queryKey: ["/api/admin/collections"],
     enabled: true,
   });
@@ -224,8 +229,22 @@ export default function NewDashboard() {
       await queryClient.refetchQueries({ queryKey: ['/api/admin/collections'] });
       console.log('Collections data refetched after collection mutation');
       
-      // Claim reward instance if this collection was triggered by a reward QR code
-      if (variables.rewardQRCode && user) {
+      // Show reward reveal modal if this collection was triggered by a reward QR code
+      if (variables.rewardQRCode && user && rewardData && !rewardData.isClaimed) {
+        // Get the profile name for the reveal modal
+        const profile = profiles?.find((p: any) => p.id === variables.profileId);
+        const profileName = profile ? `${profile.firstName} ${profile.lastName}` : "You";
+        
+        // Set up reward reveal data
+        setRevealRewardData({
+          rewardTypeName: rewardData.rewardTypeName,
+          profileName: profileName
+        });
+        
+        // Show the reward reveal modal first
+        setShowRewardRevealModal(true);
+        
+        // Claim the reward in the background
         try {
           console.log(`Claiming reward instance for QR: ${variables.rewardQRCode}`);
           const claimResponse = await fetch('/api/reward-instance/claim', {
@@ -238,20 +257,14 @@ export default function NewDashboard() {
             })
           });
           
-          if (claimResponse.ok) {
-            const claimResult = await claimResponse.json();
-            console.log('Reward instance claimed successfully:', claimResult);
-            toast({
-              title: "Reward Claimed!",
-              description: "Your reward has been successfully claimed along with the item!",
-            });
-          } else {
-            console.error('Failed to claim reward instance:', await claimResponse.text());
-            // Don't fail the whole collection for reward claiming errors
+          if (!claimResponse.ok) {
+            const errorText = await claimResponse.text();
+            console.error("Failed to claim reward instance:", errorText);
+            // Don't show error toast here since user already sees success
           }
         } catch (error) {
-          console.error('Error claiming reward instance:', error);
-          // Don't fail the whole collection for reward claiming errors
+          console.error("Error claiming reward instance:", error);
+          // Don't show error toast here since user already sees success
         }
       } else {
         toast({
@@ -688,6 +701,12 @@ export default function NewDashboard() {
     setRewardData(null);
     setPendingCollectionData(null);
     setCurrentRewardQRCode(null);
+  };
+
+  // Reward reveal modal handlers
+  const handleRewardRevealClose = () => {
+    setShowRewardRevealModal(false);
+    setRevealRewardData(null);
   };
 
   const handleRewardLetsGo = () => {
@@ -1455,6 +1474,14 @@ export default function NewDashboard() {
         onLetsGo={handleRewardLetsGo}
         rewardTypeName={rewardData?.rewardTypeName || ""}
         isClaimed={rewardData?.isClaimed || false}
+      />
+
+      {/* Reward Reveal Modal */}
+      <RewardRevealModal
+        isOpen={showRewardRevealModal}
+        onClose={handleRewardRevealClose}
+        rewardTypeName={revealRewardData?.rewardTypeName || ""}
+        profileName={revealRewardData?.profileName || ""}
       />
 
       {/* Collection Confirmation Modal */}
