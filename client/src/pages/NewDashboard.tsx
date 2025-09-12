@@ -45,7 +45,7 @@ export default function NewDashboard() {
   
   // Reward reveal modal state
   const [showRewardRevealModal, setShowRewardRevealModal] = useState(false);
-  const [rewardRevealData, setRewardRevealData] = useState<{rewardTypeName: string, rewardDescription?: string} | null>(null);
+  const [rewardRevealData, setRewardRevealData] = useState<{rewardTypeName: string, rewardDescription?: string, expirationDate?: Date | null} | null>(null);
   
   // Pending completion data - queue completion until reward reveal closes
   const [pendingCompletion, setPendingCompletion] = useState<{profileId: number, huntId: number} | null>(null);
@@ -260,7 +260,8 @@ export default function NewDashboard() {
                 // Set up reward reveal modal data
                 setRewardRevealData({
                   rewardTypeName: rewardType.name,
-                  rewardDescription: rewardType.description
+                  rewardDescription: rewardType.description,
+                  expirationDate: rewardType.expirationDate ? new Date(rewardType.expirationDate) : null
                 });
                 
                 // Show reward reveal modal
@@ -1616,6 +1617,7 @@ export default function NewDashboard() {
         onClose={handleRewardRevealClose}
         rewardTypeName={rewardRevealData?.rewardTypeName || ""}
         rewardDescription={rewardRevealData?.rewardDescription}
+        expirationDate={rewardRevealData?.expirationDate}
       />
     </Layout>
   );

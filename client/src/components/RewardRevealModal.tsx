@@ -1,20 +1,23 @@
 import { Dialog, DialogContent, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { X, Gift, Sparkles } from "lucide-react";
+import { X, Gift, Sparkles, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatDateET } from "@/lib/dateUtils";
 
 interface RewardRevealModalProps {
   isOpen: boolean;
   onClose: () => void;
   rewardTypeName: string;
   rewardDescription?: string;
+  expirationDate?: Date | null;
 }
 
 export default function RewardRevealModal({
   isOpen,
   onClose,
   rewardTypeName,
-  rewardDescription
+  rewardDescription,
+  expirationDate
 }: RewardRevealModalProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -59,6 +62,18 @@ export default function RewardRevealModal({
                   <p className="text-sm text-amber-600 mt-2" data-testid="reward-reveal-description">
                     {rewardDescription}
                   </p>
+                )}
+                {expirationDate && (
+                  <div className="flex items-center justify-center gap-1 mt-3 text-amber-700">
+                    <Clock className="w-4 h-4" />
+                    <span className="text-sm font-medium" data-testid="reward-reveal-expiration">
+                      Expires: {formatDateET(expirationDate, {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                      })}
+                    </span>
+                  </div>
                 )}
               </div>
 

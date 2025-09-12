@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import Layout from "@/components/Layout";
 import AdminRoute from "@/components/AdminRoute";
-import { format } from "date-fns";
+import { formatDateET } from "@/lib/dateUtils";
 
 interface RewardInstance {
   id: number;
@@ -66,7 +66,13 @@ export default function RedeemRewards() {
 
   const formatDate = (date: string | null) => {
     if (!date) return "No date";
-    return format(new Date(date), "MMM d, yyyy 'at' h:mm a");
+    return formatDateET(date, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
+    });
   };
 
   const isExpired = (expirationDate: string | null) => {
