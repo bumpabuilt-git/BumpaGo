@@ -418,9 +418,17 @@ export default function NewDashboard() {
     console.log("Locations loaded:", !!locations, "count:", locations?.length || 0);
     console.log("Modal currently open:", isModalOpen);
     
-    // Only proceed if we have a QR code, data is loaded, and modal is not already open
-    if (!qrCode || !items || !locations || isModalOpen) {
-      console.log("QR check skipped - conditions not met");
+    // Only proceed if we have a QR code, data is loaded, and no collection-related modal is open
+    if (!qrCode || !items || !locations || isModalOpen || showRewardModal || showQRCodeModal || showCompletionModal) {
+      console.log("QR check skipped - conditions not met", {
+        hasQRCode: !!qrCode,
+        hasItems: !!items,
+        hasLocations: !!locations,
+        isModalOpen,
+        showRewardModal,
+        showQRCodeModal,
+        showCompletionModal
+      });
       return;
     }
     
@@ -567,7 +575,7 @@ export default function NewDashboard() {
     };
     
     processQRCodeFromURL();
-  }, [items, locations, isModalOpen, toast, location]);
+  }, [items, locations, isModalOpen, showRewardModal, showQRCodeModal, showCompletionModal, toast, location]);
 
   // Find the default hunt (prioritize isDefault, then earliest start date that hasn't passed end date)
   const getDefaultHunt = () => {
