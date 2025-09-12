@@ -3765,7 +3765,7 @@ export class FirestoreStorage implements IStorage {
             qrCodeFull: instanceData.qrCodeFull,
             status: instanceData.status,
             claimedAt: instanceData.claimedAt?.toDate() || null,
-            expirationDate: instanceData.expirationDate?.toDate() || null,
+            expirationDate: rewardTypeData.expirationDate?.toDate() || null,
             rewardName: rewardTypeData.name,
             rewardDescription: rewardTypeData.description,
             itemName: itemData.name,
