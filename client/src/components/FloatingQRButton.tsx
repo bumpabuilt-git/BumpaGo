@@ -25,12 +25,6 @@ export default function FloatingQRButton() {
     enabled: !!user?.uid,
   });
 
-  // Get user data to access the database user ID
-  const { data: userData } = useQuery({
-    queryKey: ["/api/users", user?.uid],
-    queryFn: () => fetch(`/api/users/${user?.uid}`).then(res => res.json()),
-    enabled: !!user?.uid,
-  });
 
   // Collection mutation
   const collectMutation = useMutation({
@@ -92,8 +86,8 @@ export default function FloatingQRButton() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               qrCode: variables.rewardQRCode,
-              userId: userData?.id,
-              profileId: variables.profileId
+              userId: user.uid, // Firebase document name for user
+              profileId: variables.profileId // Profile document name
             })
           });
           
