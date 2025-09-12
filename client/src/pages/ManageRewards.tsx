@@ -23,6 +23,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { rewardTypeFormSchema, type RewardTypeFormData } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { formatDateET } from "@/lib/dateUtils";
 import Layout from "@/components/Layout";
 import ModeratorRoute from "@/components/ModeratorRoute";
 
@@ -169,7 +170,7 @@ export default function ManageRewards() {
       name: reward.name,
       description: reward.description,
       quantityAvailable: reward.quantityAvailable,
-      expirationDate: reward.expirationDate ? new Date(reward.expirationDate).toISOString().split('T')[0] : "",
+      expirationDate: reward.expirationDate ? new Date(reward.expirationDate).toLocaleDateString('en-CA') : "",
       isActive: reward.isActive,
     });
     setShowEditDialog(true);
@@ -459,7 +460,7 @@ export default function ManageRewards() {
                       {reward.expirationDate && (
                         <div className="flex items-center gap-1">
                           <Calendar className="h-4 w-4" />
-                          <span>Expires: {new Date(reward.expirationDate).toLocaleDateString()}</span>
+                          <span>Expires: {formatDateET(reward.expirationDate, { year: 'numeric', month: 'short', day: 'numeric' })}</span>
                         </div>
                       )}
                       <div>
