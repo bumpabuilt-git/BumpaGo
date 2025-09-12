@@ -3508,7 +3508,6 @@ export class FirestoreStorage implements IStorage {
         userId: data.userId || null,
         profileId: data.profileId || null,
         batchId: data.batchId || null,
-        expirationDate: data.expirationDate ? data.expirationDate.toDate() : null,
         createdAt: data.createdAt ? data.createdAt.toDate() : new Date(),
         claimedAt: data.claimedAt ? data.claimedAt.toDate() : null,
         firstScannedAt: data.firstScannedAt ? data.firstScannedAt.toDate() : null,
@@ -3551,7 +3550,6 @@ export class FirestoreStorage implements IStorage {
           userId: null,
           profileId: null,
           batchId: batchId || null,
-          expirationDate: rewardType.expirationDate ? Timestamp.fromDate(new Date(rewardType.expirationDate)) : null,
           createdAt: FieldValue.serverTimestamp(),
           claimedAt: null,
         };
@@ -3568,7 +3566,6 @@ export class FirestoreStorage implements IStorage {
           userId: null,
           profileId: null,
           batchId: batchId || null,
-          expirationDate: rewardType.expirationDate || null,
           createdAt: new Date(),
           claimedAt: null,
         });

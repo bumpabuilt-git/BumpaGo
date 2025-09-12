@@ -118,7 +118,6 @@ export const rewardInstances = pgTable("reward_instances", {
   userId: integer("user_id").references(() => users.id), // User who claimed it
   profileId: integer("profile_id").references(() => profiles.id), // Profile that claimed it
   batchId: text("batch_id"), // Track printing batches for CSV exports
-  expirationDate: timestamp("expiration_date"), // Inherited from reward type
   createdAt: timestamp("created_at").defaultNow().notNull(),
   claimedAt: timestamp("claimed_at"), // When it was claimed
   firstScannedAt: timestamp("first_scanned_at"), // When it was first scanned
