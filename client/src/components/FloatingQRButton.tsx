@@ -14,6 +14,7 @@ export default function FloatingQRButton() {
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [selectedLocation, setSelectedLocation] = useState<any>(null);
   const [selectedProfileId, setSelectedProfileId] = useState<number>(0);
+  const [scannedRewardQRCode, setScannedRewardQRCode] = useState<string | null>(null);
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -26,7 +27,7 @@ export default function FloatingQRButton() {
 
   // Collection mutation
   const collectMutation = useMutation({
-    mutationFn: async ({ profileId, itemId, withPhoto }: { profileId: number; itemId: number; withPhoto: boolean }) => {
+    mutationFn: async ({ profileId, itemId, withPhoto, rewardQRCode }: { profileId: number; itemId: number; withPhoto: boolean; rewardQRCode?: string }) => {
       const response = await fetch('/api/collections', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -47,7 +48,7 @@ export default function FloatingQRButton() {
       }
       return response.json();
     },
-    onSuccess: (data, variables) => {
+    onSuccess: async (data, variables) => {
       // Invalidate queries to refresh data
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
@@ -75,10 +76,47 @@ export default function FloatingQRButton() {
       queryClient.invalidateQueries({ queryKey: ['/api/leaderboard'] });
       queryClient.invalidateQueries({ queryKey: ['/api/item-leaderboard'] });
       
-      toast({
-        title: "Success!",
-        description: "Item collected successfully!",
-      });
+      // Claim reward instance if this collection was triggered by a reward QR code
+      if (variables.rewardQRCode && user) {
+        try {
+          console.log(`Claiming reward instance for QR: ${variables.rewardQRCode}`);
+          const claimResponse = await fetch('/api/reward-instance/claim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              qrCode: variables.rewardQRCode,
+              userId: user.id,
+              profileId: variables.profileId
+            })
+          });
+          
+          if (claimResponse.ok) {
+            const claimResult = await claimResponse.json();
+            console.log('Reward instance claimed successfully:', claimResult);
+            toast({
+              title: "Reward Claimed!",
+              description: "Your reward has been successfully claimed along with the item!",
+            });
+          } else {
+            console.error('Failed to claim reward instance:', await claimResponse.text());
+            toast({
+              title: "Success!",
+              description: "Item collected successfully! (Reward claiming encountered an issue)",
+            });
+          }
+        } catch (error) {
+          console.error('Error claiming reward instance:', error);
+          toast({
+            title: "Success!",
+            description: "Item collected successfully! (Reward claiming encountered an issue)",
+          });
+        }
+      } else {
+        toast({
+          title: "Success!",
+          description: "Item collected successfully!",
+        });
+      }
       
       handleCloseCollectionModal();
     },
@@ -99,11 +137,20 @@ export default function FloatingQRButton() {
   // Use the first profile as default (could be enhanced to use selected profile)
   const currentProfile = profiles[0];
 
-  const handleItemFound = (item: any, location: any, fromQRScan = true) => {
-    console.log("FloatingQRButton: Item found via QR scan:", item, "Location:", location);
+  const handleItemFound = (item: any, location: any, fromQRScan = true, scannedQRCode?: string) => {
+    console.log("FloatingQRButton: Item found via QR scan:", item, "Location:", location, "QR Code:", scannedQRCode);
+    
+    // Check if the scanned QR code is a reward QR code (format: [item_qr_code]-R-[unique_suffix])
+    let rewardQRCode = null;
+    if (scannedQRCode && scannedQRCode.includes('-R-') && scannedQRCode.startsWith(item.qrCode)) {
+      rewardQRCode = scannedQRCode;
+      console.log("FloatingQRButton: Detected reward QR code:", rewardQRCode);
+    }
+    
     setSelectedItem(item);
     setSelectedLocation(location);
     setSelectedProfileId(currentProfile?.id || 0);
+    setScannedRewardQRCode(rewardQRCode);
     setIsQRModalOpen(false);
     setIsCollectionModalOpen(true);
   };
@@ -114,7 +161,8 @@ export default function FloatingQRButton() {
     collectMutation.mutate({
       profileId,
       itemId: selectedItem.id,
-      withPhoto
+      withPhoto,
+      rewardQRCode: scannedRewardQRCode || undefined
     });
   };
 
@@ -123,6 +171,7 @@ export default function FloatingQRButton() {
     setSelectedItem(null);
     setSelectedLocation(null);
     setSelectedProfileId(0);
+    setScannedRewardQRCode(null);
   };
 
   const handleCameraCapture = () => {

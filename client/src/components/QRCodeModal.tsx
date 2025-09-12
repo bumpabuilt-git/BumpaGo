@@ -9,7 +9,7 @@ interface QRCodeModalProps {
   isOpen: boolean;
   onClose: () => void;
   profileId: number;
-  onItemFound: (item: any, location: any, fromQRScan?: boolean) => void;
+  onItemFound: (item: any, location: any, fromQRScan?: boolean, scannedQRCode?: string) => void;
 }
 
 interface Camera {
@@ -213,7 +213,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
         
         if (location) {
           console.log("Found matching location:", location.name);
-          onItemFound(item, location, true);
+          onItemFound(item, location, true, qrCode);
           onClose();
         } else {
           console.error("No location found for locationId:", item.locationId);
