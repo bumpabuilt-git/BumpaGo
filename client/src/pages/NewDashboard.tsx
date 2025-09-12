@@ -414,6 +414,21 @@ export default function NewDashboard() {
           // Check if reward is already claimed
           const isClaimed = rewardInstance.status === 'claimed';
           
+          // Record first scan timestamp (will only update if not already set)
+          try {
+            await fetch('/api/reward-instance/first-scan', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ qrCode: scannedQR }),
+            });
+            console.log(`First scan recorded for reward QR: ${scannedQR}`);
+          } catch (error) {
+            console.error('Failed to record first scan:', error);
+            // Don't block the reward modal flow if first scan recording fails
+          }
+          
           // Set reward modal data
           setRewardData({
             rewardTypeName: rewardType.name,
