@@ -4,7 +4,7 @@ import Layout from "@/components/Layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Gift, User, Calendar, Clock } from "lucide-react";
-import { format } from "date-fns";
+import { formatDateET } from "@/lib/dateUtils";
 
 interface ClaimedReward {
   id: number;
@@ -29,7 +29,13 @@ export default function YourRewards() {
 
   const formatDate = (date: Date | null) => {
     if (!date) return "No date";
-    return format(new Date(date), "MMM d, yyyy 'at' h:mm a");
+    return formatDateET(date, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
+    });
   };
 
   const isExpired = (expirationDate: Date | null) => {

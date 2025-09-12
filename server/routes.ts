@@ -940,7 +940,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: parsedData.name,
         description: parsedData.description,
         quantityAvailable: parsedData.quantityAvailable,
-        expirationDate: parsedData.expirationDate ? new Date(parsedData.expirationDate) : null,
+        expirationDate: parsedData.expirationDate ? getEndOfDayET(parsedData.expirationDate) : null,
         isActive: parsedData.isActive
       };
       
@@ -968,7 +968,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: parsedData.name,
         description: parsedData.description,
         quantityAvailable: parsedData.quantityAvailable,
-        expirationDate: parsedData.expirationDate ? new Date(parsedData.expirationDate) : null,
+        expirationDate: parsedData.expirationDate ? getEndOfDayET(parsedData.expirationDate) : null,
         isActive: parsedData.isActive
       };
       
