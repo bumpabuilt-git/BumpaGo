@@ -1232,6 +1232,7 @@ export class FirestoreStorage implements IStorage {
           scheduledReleaseDate: data.scheduledReleaseDate || null,
           showLocationForScheduled: data.showLocationForScheduled || false,
           mysteryMode: data.mysteryMode || false,
+          hasReward: data.hasReward || false,
         };
         
         console.log("Firestore: Final mapped item:", JSON.stringify(itemWithAllFields, null, 2));
@@ -1270,6 +1271,9 @@ export class FirestoreStorage implements IStorage {
         quantityAvailable: data.quantityAvailable || null,
         status: data.status || (data.isActive !== false ? "active" : "inactive"),
         scheduledReleaseDate: data.scheduledReleaseDate || null,
+        showLocationForScheduled: data.showLocationForScheduled || false,
+        mysteryMode: data.mysteryMode || false,
+        hasReward: data.hasReward || false,
       };
     }) as Item[];
   }
@@ -1316,6 +1320,11 @@ export class FirestoreStorage implements IStorage {
       isExclusive: data.isExclusive || false,
       quantityAvailable: data.quantityAvailable || null,
       createdAt: data.createdAt || new Date(),
+      status: data.status || (data.isActive !== false ? "active" : "inactive"),
+      scheduledReleaseDate: data.scheduledReleaseDate || null,
+      showLocationForScheduled: data.showLocationForScheduled || false,
+      mysteryMode: data.mysteryMode || false,
+      hasReward: data.hasReward || false,
     } as Item;
     
     console.log("Firestore: Returning item:", item);
@@ -1344,6 +1353,11 @@ export class FirestoreStorage implements IStorage {
         imagePath: data.imagePath || null,
         isExclusive: data.isExclusive || false,
         quantityAvailable: data.quantityAvailable || null,
+        status: data.status || (data.isActive !== false ? "active" : "inactive"),
+        scheduledReleaseDate: data.scheduledReleaseDate || null,
+        showLocationForScheduled: data.showLocationForScheduled || false,
+        mysteryMode: data.mysteryMode || false,
+        hasReward: data.hasReward || false,
       } as Item;
       
       console.log("Firestore: Found item:", JSON.stringify(item, null, 2));
