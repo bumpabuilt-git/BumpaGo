@@ -67,7 +67,7 @@ export default function RewardCelebrationModal({
                 "text-lg font-medium",
                 isClaimed ? "text-orange-700" : "text-green-700"
               )} data-testid="reward-type-name">
-                {isClaimed ? rewardTypeName : "Mystery Prize"}
+                {rewardTypeName}
               </p>
 
               <p className={cn(
@@ -76,7 +76,7 @@ export default function RewardCelebrationModal({
               )} data-testid="reward-modal-description">
                 {isClaimed 
                   ? "This reward has already been claimed. You can still collect this item for your collection!"
-                  : "Collect this item to discover what you won!"
+                  : "Complete collecting this item to claim your prize!"
                 }
               </p>
             </div>

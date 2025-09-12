@@ -94,22 +94,30 @@ export default function FloatingQRButton() {
           if (claimResponse.ok) {
             const claimResult = await claimResponse.json();
             console.log('Reward instance claimed successfully:', claimResult);
-            // No toast here - reward celebration will be handled by the main dashboard flow
+            toast({
+              title: "Reward Claimed!",
+              description: "Your reward has been successfully claimed along with the item!",
+            });
           } else {
             console.error('Failed to claim reward instance:', await claimResponse.text());
-            // Don't show error - just log it
+            toast({
+              title: "Success!",
+              description: "Item collected successfully! (Reward claiming encountered an issue)",
+            });
           }
         } catch (error) {
           console.error('Error claiming reward instance:', error);
-          // Don't show error - just log it
+          toast({
+            title: "Success!",
+            description: "Item collected successfully! (Reward claiming encountered an issue)",
+          });
         }
+      } else {
+        toast({
+          title: "Success!",
+          description: "Item collected successfully!",
+        });
       }
-      
-      // Always show collection success
-      toast({
-        title: "Success!",
-        description: "Item collected successfully!",
-      });
       
       handleCloseCollectionModal();
     },
