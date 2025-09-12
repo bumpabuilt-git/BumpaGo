@@ -781,28 +781,41 @@ export default function NewDashboard() {
   };
 
   const handleRewardRevealClose = async () => {
+    console.log('handleRewardRevealClose called');
     setShowRewardRevealModal(false);
     setRewardRevealData(null);
     
     // Check if we have pending completion to show
     if (pendingCompletion) {
+      console.log('Found pending completion:', pendingCompletion);
       // Show the completion modal with queued data
       setCompletionProfileId(pendingCompletion.profileId);
       setCompletionHuntId(pendingCompletion.huntId);
       setShowCompletionModal(true);
       setPendingCompletion(null);
     } else {
-      // No pending completion - check for completion now that reward reveal is closed
-      const selectedItem = items?.find((item: any) => item.qrCode === currentRewardQRCode?.split('-R-')[0]);
+      console.log('No pending completion - checking for delayed completion');
+      console.log('currentRewardQRCode:', currentRewardQRCode);
+      console.log('selectedItem from QR:', selectedItem);
+      console.log('selectedProfileId:', selectedProfileId);
+      
+      // For reward flows, always run completion check after reveal closes
       if (selectedItem && !selectedItem.isExclusive && selectedProfileId) {
-        console.log('Running delayed completion check after reward reveal closed');
+        console.log('Running delayed completion check after reward reveal closed for item:', selectedItem.name);
         await checkCollectionCompletion(selectedProfileId, selectedItem.id);
+      } else {
+        console.log('Conditions not met for delayed completion check');
       }
       
       // Close the collection modal if no completion modal was shown
-      if (!showCompletionModal) {
-        handleCloseModal();
-      }
+      setTimeout(() => {
+        if (!showCompletionModal) {
+          console.log('Closing collection modal after reward reveal');
+          handleCloseModal();
+        } else {
+          console.log('Completion modal is showing, not closing collection modal');
+        }
+      }, 100);
     }
   };
 
