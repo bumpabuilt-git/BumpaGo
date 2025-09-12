@@ -363,7 +363,7 @@ export default function NewDashboard() {
           console.log("Base item QR:", baseItemQR, "Suffix:", suffix);
           
           // First, get the reward instance details
-          const rewardResponse = await fetch(`/api/reward-instances/by-qr/${encodeURIComponent(qrCode)}`);
+          const rewardResponse = await fetch(`/api/reward-instance/by-qr/${encodeURIComponent(qrCode)}`);
           
           if (!rewardResponse.ok) {
             if (rewardResponse.status === 404) {
@@ -378,8 +378,10 @@ export default function NewDashboard() {
             throw new Error(`Server error: ${rewardResponse.status}`);
           }
           
-          const rewardInstance = await rewardResponse.json();
-          console.log("Found reward instance:", rewardInstance);
+          const rewardData = await rewardResponse.json();
+          console.log("Found reward data:", rewardData);
+          
+          const { instance: rewardInstance, rewardType } = rewardData;
           
           // Now fetch the base item using the parsed QR code
           const itemResponse = await fetch(`/api/items/by-qr/${encodeURIComponent(baseItemQR)}`);
@@ -408,10 +410,6 @@ export default function NewDashboard() {
             });
             return;
           }
-          
-          // Get reward type information
-          const rewardTypeResponse = await fetch(`/api/reward-types/${rewardInstance.rewardTypeId}`);
-          const rewardType = await rewardTypeResponse.json();
           
           // Check if reward is already claimed
           const isClaimed = rewardInstance.status === 'claimed';
