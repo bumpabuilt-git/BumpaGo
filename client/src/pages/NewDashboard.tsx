@@ -4,6 +4,7 @@ import NewDashboardBanner from "@/components/NewDashboardBanner";
 import Leaderboard from "@/components/Leaderboard";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
 import RewardCelebrationModal from "@/components/RewardCelebrationModal";
+import RewardRevealModal from "@/components/RewardRevealModal";
 import QRCodeModal from "@/components/QRCodeModal";
 import ManageHunters from "@/components/ManageHunters";
 import CompletionModal from "@/components/CompletionModal";
@@ -41,6 +42,10 @@ export default function NewDashboard() {
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [completionProfileId, setCompletionProfileId] = useState<number | null>(null);
   const [completionHuntId, setCompletionHuntId] = useState<number | null>(null);
+  
+  // Reward reveal modal state
+  const [showRewardRevealModal, setShowRewardRevealModal] = useState(false);
+  const [rewardRevealData, setRewardRevealData] = useState<{rewardTypeName: string, rewardDescription?: string} | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -241,10 +246,31 @@ export default function NewDashboard() {
           if (claimResponse.ok) {
             const claimResult = await claimResponse.json();
             console.log('Reward instance claimed successfully:', claimResult);
-            toast({
-              title: "Reward Claimed!",
-              description: "Your reward has been successfully claimed along with the item!",
-            });
+            
+            // Fetch reward type details to show in reveal modal
+            try {
+              const rewardResponse = await fetch(`/api/reward-instance/by-qr/${encodeURIComponent(variables.rewardQRCode)}`);
+              if (rewardResponse.ok) {
+                const rewardData = await rewardResponse.json();
+                const { rewardType } = rewardData;
+                
+                // Set up reward reveal modal data
+                setRewardRevealData({
+                  rewardTypeName: rewardType.name,
+                  rewardDescription: rewardType.description
+                });
+                
+                // Show reward reveal modal
+                setShowRewardRevealModal(true);
+              }
+            } catch (rewardError) {
+              console.error('Error fetching reward details for reveal:', rewardError);
+              // Fallback to regular toast if we can't get reward details
+              toast({
+                title: "Reward Claimed!",
+                description: "Your reward has been successfully claimed along with the item!",
+              });
+            }
           } else {
             console.error('Failed to claim reward instance:', await claimResponse.text());
             // Don't fail the whole collection for reward claiming errors
@@ -265,6 +291,12 @@ export default function NewDashboard() {
       
       // Wait a brief moment for the database to update before checking
       setTimeout(async () => {
+        // Don't auto-close if we have a reward reveal modal showing
+        if (variables.rewardQRCode && user) {
+          // For reward items, let the reward reveal modal handle closing
+          return;
+        }
+        
         // Check if there are other profiles that haven't collected this item yet
         const shouldKeepModalOpen = await checkIfOtherProfilesNeedItem(variables.itemId);
         
@@ -738,6 +770,14 @@ export default function NewDashboard() {
     const newUrl = new URL(window.location.href);
     newUrl.searchParams.delete('qr');
     window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
+  };
+
+  const handleRewardRevealClose = () => {
+    setShowRewardRevealModal(false);
+    setRewardRevealData(null);
+    
+    // Close the collection modal after reward reveal is dismissed
+    handleCloseModal();
   };
 
   // Check if a profile has completed all non-exclusive items in a specific hunt
@@ -1508,6 +1548,14 @@ export default function NewDashboard() {
         }}
         profileId={completionProfileId || 0}
         huntId={completionHuntId}
+      />
+
+      {/* Reward Reveal Modal */}
+      <RewardRevealModal
+        isOpen={showRewardRevealModal}
+        onClose={handleRewardRevealClose}
+        rewardTypeName={rewardRevealData?.rewardTypeName || ""}
+        rewardDescription={rewardRevealData?.rewardDescription}
       />
     </Layout>
   );
