@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { 
-  ArrowLeft, Plus, Trash2, Package, Gift, AlertCircle, Download
+  ArrowLeft, Plus, Trash2, Package, Gift, AlertCircle, Download, Edit2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -14,6 +14,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -23,6 +24,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { rewardTypeFormSchema, type RewardTypeFormData } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import ModeratorRoute from "@/components/ModeratorRoute";
@@ -68,6 +75,33 @@ export default function RewardQRManager() {
   const { toast } = useToast();
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
   const [showGenerateDialog, setShowGenerateDialog] = useState(false);
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editingReward, setEditingReward] = useState<RewardType | null>(null);
+
+  // Form setup
+  const form = useForm<RewardTypeFormData>({
+    resolver: zodResolver(rewardTypeFormSchema),
+    defaultValues: {
+      itemId: 0,
+      name: "",
+      description: "",
+      quantityAvailable: 1,
+      expirationDate: "",
+      isActive: true,
+    },
+  });
+
+  const resetForm = () => {
+    form.reset({
+      itemId: selectedItemId || 0,
+      name: "",
+      description: "",
+      quantityAvailable: 1,
+      expirationDate: "",
+      isActive: true,
+    });
+  };
 
   // Fetch all items with rewards enabled
   const { data: items } = useQuery({
@@ -154,6 +188,74 @@ export default function RewardQRManager() {
     },
   });
 
+  // Add reward type mutation
+  const addRewardMutation = useMutation({
+    mutationFn: async (rewardData: RewardTypeFormData) => {
+      return await apiRequest("POST", "/api/admin/reward-types", rewardData);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Reward type created successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reward-types"] });
+      setShowAddDialog(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create reward type",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Edit reward type mutation
+  const editRewardMutation = useMutation({
+    mutationFn: async (rewardData: RewardTypeFormData) => {
+      return await apiRequest("PUT", `/api/admin/reward-types/${editingReward?.id}`, rewardData);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Reward type updated successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reward-types"] });
+      setShowEditDialog(false);
+      setEditingReward(null);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update reward type",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete reward type mutation
+  const deleteRewardMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest("DELETE", `/api/admin/reward-types/${id}`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Reward type deleted successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reward-types"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete reward type",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Calculate total required instances vs existing
   const totalRequiredInstances = rewardTypes?.reduce((total: number, type: RewardType) => 
     total + (type.isActive ? type.quantityAvailable : 0), 0
@@ -163,6 +265,34 @@ export default function RewardQRManager() {
   const instancesNeeded = Math.max(0, totalRequiredInstances - totalExistingInstances);
 
   const selectedItem = items?.find(item => item.id === selectedItemId);
+
+  // Reward type handler functions
+  const handleAddReward = (data: RewardTypeFormData) => {
+    addRewardMutation.mutate({ ...data, itemId: selectedItemId || data.itemId });
+  };
+
+  const handleEditReward = (data: RewardTypeFormData) => {
+    editRewardMutation.mutate(data);
+  };
+
+  const openEditDialog = (reward: RewardType) => {
+    setEditingReward(reward);
+    form.reset({
+      itemId: reward.itemId,
+      name: reward.name,
+      description: reward.description,
+      quantityAvailable: reward.quantityAvailable,
+      expirationDate: "",
+      isActive: reward.isActive,
+    });
+    setShowEditDialog(true);
+  };
+
+  const handleDeleteReward = (id: number) => {
+    if (confirm("Are you sure you want to delete this reward type?")) {
+      deleteRewardMutation.mutate(id);
+    }
+  };
 
   const handleGenerateInstances = async () => {
     if (!selectedItemId || !rewardTypes?.length || instancesNeeded <= 0) return;
@@ -256,7 +386,17 @@ export default function RewardQRManager() {
           {selectedItemId && rewardTypes && rewardTypes.length > 0 && (
             <Card className="mb-6">
               <CardHeader>
-                <CardTitle>Reward Types for {selectedItem?.name}</CardTitle>
+                <div className="flex items-center justify-between">
+                  <CardTitle>Reward Types for {selectedItem?.name}</CardTitle>
+                  <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+                    <DialogTrigger asChild>
+                      <Button className="bg-navy hover:bg-navy/90" size="sm" data-testid="button-add-reward">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Reward
+                      </Button>
+                    </DialogTrigger>
+                  </Dialog>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -274,9 +414,19 @@ export default function RewardQRManager() {
                             <h3 className="font-medium">{rewardType.name}</h3>
                             <p className="text-sm text-gray-600">{rewardType.description}</p>
                           </div>
-                          <Badge variant={rewardType.isActive ? "default" : "secondary"}>
-                            {rewardType.isActive ? "Active" : "Inactive"}
-                          </Badge>
+                          <div className="flex items-center gap-2">
+                            <Badge variant={rewardType.isActive ? "default" : "secondary"}>
+                              {rewardType.isActive ? "Active" : "Inactive"}
+                            </Badge>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openEditDialog(rewardType)}
+                              data-testid={`button-edit-reward-${rewardType.id}`}
+                            >
+                              <Edit2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </div>
                         
                         <div className="grid grid-cols-4 gap-3 mt-3">
@@ -360,7 +510,7 @@ export default function RewardQRManager() {
                 ) : (
                   <div className="space-y-2">
                     {rewardInstances.map((instance: RewardInstance) => {
-                      const rewardType = rewardTypes?.find(type => type.id === instance.rewardTypeId);
+                      const rewardType = rewardTypes?.find((type: RewardType) => type.id === instance.rewardTypeId);
                       
                       return (
                         <div 
@@ -458,6 +608,262 @@ export default function RewardQRManager() {
                   </Button>
                 </div>
               </div>
+            </DialogContent>
+          </Dialog>
+
+          {/* Add Reward Dialog */}
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Add New Reward Type</DialogTitle>
+                <DialogDescription>
+                  Create a new reward type for {selectedItem?.name || "the selected item"}
+                </DialogDescription>
+              </DialogHeader>
+              
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(handleAddReward)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Reward Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter reward name" {...field} data-testid="input-reward-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Describe the reward" 
+                            {...field} 
+                            rows={3}
+                            data-testid="textarea-reward-description"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="quantityAvailable"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Quantity Available</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            min="1"
+                            placeholder="Enter quantity" 
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || 1)}
+                            data-testid="input-reward-quantity"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="expirationDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Expiration Date (Optional)</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="date" 
+                            {...field} 
+                            data-testid="input-reward-expiration"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="isActive"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <div className="space-y-0.5">
+                          <FormLabel>Active</FormLabel>
+                          <div className="text-sm text-gray-600">
+                            Enable this reward type
+                          </div>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            data-testid="switch-reward-active"
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="flex justify-end space-x-2 pt-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setShowAddDialog(false)}
+                      data-testid="button-cancel-add"
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      type="submit" 
+                      disabled={addRewardMutation.isPending}
+                      data-testid="button-submit-add"
+                    >
+                      {addRewardMutation.isPending ? "Creating..." : "Create Reward"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+
+          {/* Edit Reward Dialog */}
+          <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Edit Reward Type</DialogTitle>
+                <DialogDescription>
+                  Update the reward type details
+                </DialogDescription>
+              </DialogHeader>
+              
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(handleEditReward)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Reward Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter reward name" {...field} data-testid="input-edit-reward-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Describe the reward" 
+                            {...field} 
+                            rows={3}
+                            data-testid="textarea-edit-reward-description"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="quantityAvailable"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Quantity Available</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            min="1"
+                            placeholder="Enter quantity" 
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || 1)}
+                            data-testid="input-edit-reward-quantity"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="expirationDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Expiration Date (Optional)</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="date" 
+                            {...field} 
+                            data-testid="input-edit-reward-expiration"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="isActive"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <div className="space-y-0.5">
+                          <FormLabel>Active</FormLabel>
+                          <div className="text-sm text-gray-600">
+                            Enable this reward type
+                          </div>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            data-testid="switch-edit-reward-active"
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="flex justify-end space-x-2 pt-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setShowEditDialog(false)}
+                      data-testid="button-cancel-edit"
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      type="submit" 
+                      disabled={editRewardMutation.isPending}
+                      data-testid="button-submit-edit"
+                    >
+                      {editRewardMutation.isPending ? "Updating..." : "Update Reward"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
             </DialogContent>
           </Dialog>
         </div>
