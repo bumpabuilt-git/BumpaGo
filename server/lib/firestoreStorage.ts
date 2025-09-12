@@ -3902,16 +3902,24 @@ export class FirestoreStorage implements IStorage {
       const usersMap = new Map();
       usersSnapshot.docs.forEach(doc => {
         const userData = doc.data();
-        if (userData.id) {
-          usersMap.set(userData.id, userData);
+        const userId = parseInt(doc.id);
+        if (userId) {
+          usersMap.set(userId, {
+            id: userId,
+            ...userData
+          });
         }
       });
 
       const profilesMap = new Map();
       profilesSnapshot.docs.forEach(doc => {
         const profileData = doc.data();
-        if (profileData.id) {
-          profilesMap.set(profileData.id, profileData);
+        const profileId = parseInt(doc.id);
+        if (profileId) {
+          profilesMap.set(profileId, {
+            id: profileId,
+            ...profileData
+          });
         }
       });
 
@@ -3943,7 +3951,10 @@ export class FirestoreStorage implements IStorage {
         console.log(`Firestore: Processing reward instance doc ${doc.id}:`, {
           itemId: rewardInstanceData.itemId,
           rewardTypeId: rewardInstanceData.rewardTypeId,
-          status: rewardInstanceData.status
+          status: rewardInstanceData.status,
+          userId: rewardInstanceData.userId,
+          profileId: rewardInstanceData.profileId,
+          allFields: Object.keys(rewardInstanceData)
         });
         
         // Get reward type and item information
@@ -3970,6 +3981,28 @@ export class FirestoreStorage implements IStorage {
               profileName = `${profile.firstName} ${profile.lastName}`;
               userEmail = user.email;
               userId = user.id;
+              profileId = profile.id;
+            }
+          }
+        } else if (rewardInstanceData.userId && rewardInstanceData.status !== 'unclaimed') {
+          // Alternative lookup using Firebase UID stored in reward instance
+          const firebaseUid = rewardInstanceData.userId;
+          let foundUser = null;
+          
+          // Find user by Firebase UID
+          for (const [, userData] of usersMap) {
+            if (userData.firebaseUid === firebaseUid) {
+              foundUser = userData;
+              break;
+            }
+          }
+          
+          if (foundUser && rewardInstanceData.profileId) {
+            const profile = profilesMap.get(rewardInstanceData.profileId);
+            if (profile) {
+              profileName = `${profile.firstName} ${profile.lastName}`;
+              userEmail = foundUser.email;
+              userId = foundUser.id;
               profileId = profile.id;
             }
           }
