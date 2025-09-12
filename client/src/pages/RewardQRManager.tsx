@@ -85,9 +85,22 @@ export default function RewardQRManager() {
   });
 
   // Fetch reward instances for selected item
-  const { data: rewardInstances } = useQuery({
+  const { data: rewardInstances = [], error: instancesError } = useQuery({
     queryKey: ["/api/admin/reward-instances/item", selectedItemId],
-    queryFn: () => selectedItemId ? fetch(`/api/admin/reward-instances/item/${selectedItemId}`).then(res => res.json()) : [],
+    queryFn: async () => {
+      if (!selectedItemId) return [];
+      try {
+        const res = await fetch(`/api/admin/reward-instances/item/${selectedItemId}`);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+        }
+        const data = await res.json();
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        console.error('Failed to fetch reward instances:', error);
+        return [];
+      }
+    },
     enabled: !!selectedItemId,
   });
 

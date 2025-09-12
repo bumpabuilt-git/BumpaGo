@@ -3406,9 +3406,9 @@ export class FirestoreStorage implements IStorage {
 
   async getRewardInstancesByItem(itemId: number): Promise<RewardInstance[]> {
     try {
+      // Remove orderBy to avoid requiring a composite index
       const snapshot = await collections.reward_instances
         .where('itemId', '==', itemId)
-        .orderBy('createdAt', 'desc')
         .get();
 
       const instances: RewardInstance[] = [];
@@ -3431,6 +3431,9 @@ export class FirestoreStorage implements IStorage {
           });
         }
       });
+
+      // Sort in memory by createdAt descending
+      instances.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
       console.log(`Firestore: Found ${instances.length} reward instances for item ${itemId}`);
       return instances;
