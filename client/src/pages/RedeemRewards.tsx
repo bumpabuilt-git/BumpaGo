@@ -9,7 +9,7 @@ import { ArrowLeft, Search, CheckCircle, Gift, User, Mail, Calendar } from "luci
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import Layout from "@/components/Layout";
-import AdminRoute from "@/components/AdminRoute";
+import ModeratorRoute from "@/components/ModeratorRoute";
 import { formatDateET } from "@/lib/dateUtils";
 
 interface RewardInstance {
@@ -115,7 +115,7 @@ export default function RedeemRewards() {
 
   if (isLoading) {
     return (
-      <AdminRoute>
+      <ModeratorRoute>
         <Layout>
           <div className="container mx-auto px-4 py-8">
             <div className="text-center">
@@ -124,13 +124,13 @@ export default function RedeemRewards() {
             </div>
           </div>
         </Layout>
-      </AdminRoute>
+      </ModeratorRoute>
     );
   }
 
   if (error) {
     return (
-      <AdminRoute>
+      <ModeratorRoute>
         <Layout>
           <div className="container mx-auto px-4 py-8">
             <div className="mb-6">
@@ -161,12 +161,12 @@ export default function RedeemRewards() {
             </Card>
           </div>
         </Layout>
-      </AdminRoute>
+      </ModeratorRoute>
     );
   }
 
   return (
-    <AdminRoute>
+    <ModeratorRoute>
       <Layout>
         <div className="container mx-auto px-4 py-8">
           {/* Header */}
@@ -336,6 +336,6 @@ export default function RedeemRewards() {
           )}
         </div>
       </Layout>
-    </AdminRoute>
+    </ModeratorRoute>
   );
 }

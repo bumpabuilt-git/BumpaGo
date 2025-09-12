@@ -16,7 +16,7 @@ import { getShopifyService } from "./lib/shopifyService";
 import { generateRewardCode } from "../client/src/lib/utils";
 import { collections, adminDb } from "./lib/firestore";
 import * as admin from "firebase-admin";
-import { requireAdmin } from "./adminAuth";
+import { requireAdmin, requireAdminOrModerator } from "./adminAuth";
 
 // Rate limiting for user creation (in-memory cache)
 const userCreationAttempts = new Map<string, number>();
@@ -1202,8 +1202,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin endpoint to get all reward instances with user info for redeem functionality
-  app.get("/api/admin/reward-instances/all", requireAdmin, async (req, res) => {
+  // Admin/Moderator endpoint to get all reward instances with user info for redeem functionality
+  app.get("/api/admin/reward-instances/all", requireAdminOrModerator, async (req, res) => {
     try {
       console.log("=== GET ALL REWARD INSTANCES FOR ADMIN REQUEST ===");
       
@@ -1217,8 +1217,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin endpoint to redeem a specific reward instance
-  app.put("/api/admin/reward-instances/:id/redeem", requireAdmin, async (req, res) => {
+  // Admin/Moderator endpoint to redeem a specific reward instance
+  app.put("/api/admin/reward-instances/:id/redeem", requireAdminOrModerator, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const adminUserId = (req as any).user.userId; // Get admin user ID from auth middleware
