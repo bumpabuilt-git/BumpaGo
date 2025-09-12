@@ -776,8 +776,11 @@ export default function NewDashboard() {
     setShowRewardRevealModal(false);
     setRewardRevealData(null);
     
-    // Close the collection modal after reward reveal is dismissed
-    handleCloseModal();
+    // Don't close the collection modal if a completion modal is pending
+    // The completion modal will handle closing when it's done
+    if (!showCompletionModal) {
+      handleCloseModal();
+    }
   };
 
   // Check if a profile has completed all non-exclusive items in a specific hunt
@@ -1545,6 +1548,9 @@ export default function NewDashboard() {
           setShowCompletionModal(false);
           setCompletionProfileId(null);
           setCompletionHuntId(null);
+          
+          // Close the collection modal after completion modal is dismissed
+          handleCloseModal();
         }}
         profileId={completionProfileId || 0}
         huntId={completionHuntId}
