@@ -1158,6 +1158,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public endpoint to get user's claimed rewards
+  app.get("/api/reward-instance/user-rewards/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (!userId) {
+        return res.status(400).json({ error: "User ID is required" });
+      }
+
+      console.log(`API: Getting claimed rewards for user: ${userId}`);
+      
+      // Get the user's claimed rewards
+      const claimedRewards = await storage.getUserClaimedRewards(userId);
+      
+      console.log(`API: Retrieved ${claimedRewards.length} claimed rewards for user ${userId}`);
+      res.json(claimedRewards);
+    } catch (error: any) {
+      console.error("Error fetching user claimed rewards:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch user claimed rewards" });
+    }
+  });
+
   // User routes
   app.post("/api/users", async (req, res) => {
     try {

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Settings, LogOut, Menu, ExternalLink, Users, BarChart3, QrCode } from "lucide-react";
+import { Settings, LogOut, Menu, ExternalLink, Users, BarChart3, QrCode, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -39,6 +39,12 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
   const { data: menuLinks = [] } = useQuery<MenuLink[]>({
     queryKey: ["/api/menu-links"],
     enabled: !!user, // Only fetch if user is logged in
+  });
+
+  // Get user's claimed rewards to conditionally show "Your Rewards" menu
+  const { data: claimedRewards = [] } = useQuery({
+    queryKey: [`/api/reward-instance/user-rewards/${currentUser?.id}`],
+    enabled: !!currentUser?.id,
   });
 
   const handleLogout = async () => {
@@ -100,6 +106,12 @@ export default function Layout({ children, beforeContent }: LayoutProps) {
                       <Users className="mr-2 h-4 w-4" />
                       Manage Collectors
                     </DropdownMenuItem>
+                    {claimedRewards.length > 0 && (
+                      <DropdownMenuItem onClick={() => setLocation('/your-rewards')}>
+                        <Gift className="mr-2 h-4 w-4" />
+                        Your Rewards
+                      </DropdownMenuItem>
+                    )}
                     {((currentUser as any)?.roles?.includes('admin') || (currentUser as any)?.roles?.includes('moderator') || user?.uid === 'dOQtde91Z7SStyMGZSfnb8ndWyI3') && (
                       <>
                         <DropdownMenuItem onClick={() => setLocation('/admin')}>

@@ -41,6 +41,7 @@ import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import { Preferences } from "@/pages/Preferences";
 import BusinessPartnership from "@/pages/BusinessPartnership";
+import YourRewards from "@/pages/YourRewards";
 import NotFound from "@/pages/not-found";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQRCode } from "@/contexts/QRCodeContext";
@@ -230,6 +231,11 @@ function Router() {
       <Route path="/auth-action" component={AuthAction} />
       <Route path="/preferences" component={Preferences} />
       <Route path="/partners" component={BusinessPartnership} />
+      <Route path="/your-rewards">
+        <ProtectedRoute>
+          <YourRewards />
+        </ProtectedRoute>
+      </Route>
       <Route path="/" component={NewDashboard} />
       <Route path="/dashboard" component={NewDashboard} />
       <Route path="/collect/:qrCode" component={Collection} />

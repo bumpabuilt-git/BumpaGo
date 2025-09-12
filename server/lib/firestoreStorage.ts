@@ -3722,6 +3722,67 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
+  async getUserClaimedRewards(userId: number): Promise<Array<{
+    id: number;
+    qrCodeFull: string;
+    status: string;
+    claimedAt: Date | null;
+    expirationDate: Date | null;
+    rewardName: string;
+    rewardDescription: string;
+    itemName: string;
+    profileName: string;
+  }>> {
+    try {
+      console.log(`Firestore: Getting claimed rewards for user ${userId}`);
+      
+      // Get all claimed reward instances for this user
+      const rewardInstancesSnapshot = await collections.reward_instances
+        .where('userId', '==', userId)
+        .where('status', '==', 'claimed')
+        .orderBy('claimedAt', 'desc')
+        .get();
+
+      const claimedRewards = [];
+
+      for (const instanceDoc of rewardInstancesSnapshot.docs) {
+        const instanceData = instanceDoc.data();
+        
+        // Get reward type information
+        const rewardTypeDoc = await collections.reward_types.doc(instanceData.rewardTypeId.toString()).get();
+        const rewardTypeData = rewardTypeDoc.data();
+        
+        // Get item information
+        const itemDoc = await collections.items.doc(instanceData.itemId.toString()).get();
+        const itemData = itemDoc.data();
+        
+        // Get profile information
+        const profileDoc = await collections.profiles.doc(instanceData.profileId.toString()).get();
+        const profileData = profileDoc.data();
+
+        if (rewardTypeData && itemData && profileData) {
+          claimedRewards.push({
+            id: parseInt(instanceDoc.id),
+            qrCodeFull: instanceData.qrCodeFull,
+            status: instanceData.status,
+            claimedAt: instanceData.claimedAt?.toDate() || null,
+            expirationDate: instanceData.expirationDate?.toDate() || null,
+            rewardName: rewardTypeData.name,
+            rewardDescription: rewardTypeData.description,
+            itemName: itemData.name,
+            profileName: `${profileData.firstName} ${profileData.lastName}`,
+          });
+        }
+      }
+
+      console.log(`Firestore: Retrieved ${claimedRewards.length} claimed rewards for user ${userId}`);
+      return claimedRewards;
+    } catch (error) {
+      console.error(`Error fetching claimed rewards for user ${userId}:`, error);
+      throw error;
+    }
+  }
+
   async getRewardInstanceStats(itemId: number): Promise<{
     totalInstances: number;
     unclaimedInstances: number;
