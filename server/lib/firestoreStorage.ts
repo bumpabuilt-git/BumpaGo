@@ -3262,7 +3262,7 @@ export class FirestoreStorage implements IStorage {
             name: data.name,
             description: data.description,
             quantityAvailable: data.quantityAvailable,
-            expirationDate: data.expirationDate?.toDate() || null,
+            expirationDate: data.expirationDate ? data.expirationDate.toDate().toLocaleDateString('en-CA') : null,
             isActive: data.isActive !== false,
             createdAt: data.createdAt?.toDate() || new Date(),
           } as RewardType);
@@ -3291,7 +3291,7 @@ export class FirestoreStorage implements IStorage {
         name: data.name,
         description: data.description,
         quantityAvailable: data.quantityAvailable,
-        expirationDate: data.expirationDate?.toDate() || null,
+        expirationDate: data.expirationDate ? data.expirationDate.toDate().toLocaleDateString('en-CA') : null,
         isActive: data.isActive !== false,
         createdAt: data.createdAt?.toDate() || new Date(),
       } as RewardType;
@@ -3317,7 +3317,7 @@ export class FirestoreStorage implements IStorage {
             name: data.name,
             description: data.description,
             quantityAvailable: data.quantityAvailable,
-            expirationDate: data.expirationDate?.toDate() || null,
+            expirationDate: data.expirationDate ? data.expirationDate.toDate().toLocaleDateString('en-CA') : null,
             isActive: data.isActive !== false,
             createdAt: data.createdAt?.toDate() || new Date(),
           } as RewardType);
