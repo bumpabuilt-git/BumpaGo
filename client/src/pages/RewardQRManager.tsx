@@ -261,7 +261,10 @@ export default function RewardQRManager() {
               <CardContent>
                 <div className="space-y-4">
                   {rewardTypes.map((rewardType: RewardType) => {
-                    const existingForType = rewardInstances.filter(instance => instance.rewardTypeId === rewardType.id).length;
+                    const instancesForType = rewardInstances.filter(instance => instance.rewardTypeId === rewardType.id);
+                    const existingForType = instancesForType.length;
+                    const claimedForType = instancesForType.filter(instance => instance.status === 'claimed').length;
+                    const unclaimedForType = instancesForType.filter(instance => instance.status === 'unclaimed').length;
                     const neededForType = Math.max(0, rewardType.quantityAvailable - existingForType);
                     
                     return (
@@ -276,7 +279,7 @@ export default function RewardQRManager() {
                           </Badge>
                         </div>
                         
-                        <div className="grid grid-cols-3 gap-4 mt-3">
+                        <div className="grid grid-cols-4 gap-3 mt-3">
                           <div className="text-center">
                             <div className="text-lg font-bold">{rewardType.quantityAvailable}</div>
                             <div className="text-xs text-gray-600">Required</div>
@@ -284,6 +287,10 @@ export default function RewardQRManager() {
                           <div className="text-center">
                             <div className="text-lg font-bold">{existingForType}</div>
                             <div className="text-xs text-gray-600">Generated</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-lg font-bold text-green-600">{claimedForType}</div>
+                            <div className="text-xs text-gray-600">Claimed</div>
                           </div>
                           <div className="text-center">
                             <div className="text-lg font-bold text-orange-600">
@@ -306,45 +313,6 @@ export default function RewardQRManager() {
             </Card>
           )}
 
-          {/* Overall Statistics */}
-          {selectedItemId && instanceStats && (
-            <Card className="mb-6">
-              <CardHeader>
-                <CardTitle>Overall Instance Statistics</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="text-center">
-                    <div className="text-2xl font-bold">{totalRequiredInstances}</div>
-                    <div className="text-sm text-gray-600">Total Required</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold">{totalExistingInstances}</div>
-                    <div className="text-sm text-gray-600">Generated</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold">{instanceStats.unclaimedInstances}</div>
-                    <div className="text-sm text-gray-600">Unclaimed</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold">{instanceStats.claimedInstances}</div>
-                    <div className="text-sm text-gray-600">Claimed</div>
-                  </div>
-                </div>
-                
-                {instancesNeeded > 0 && (
-                  <div className="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg">
-                    <div className="flex items-center gap-2 text-orange-700">
-                      <AlertCircle className="h-4 w-4" />
-                      <span className="font-medium">
-                        {instancesNeeded} additional instance{instancesNeeded !== 1 ? 's' : ''} needed across all reward types
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
 
           {/* Action Buttons */}
           {selectedItemId && (
