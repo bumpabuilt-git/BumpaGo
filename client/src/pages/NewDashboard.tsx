@@ -36,7 +36,8 @@ export default function NewDashboard() {
   // Reward modal state
   const [showRewardModal, setShowRewardModal] = useState(false);
   const [rewardData, setRewardData] = useState<{rewardTypeName: string, isClaimed: boolean} | null>(null);
-  const [pendingCollectionData, setPendingCollectionData] = useState<{item: any, location: any} | null>(null);
+  const [pendingCollectionData, setPendingCollectionData] = useState<{item: any, location: any, rewardQRCode?: string} | null>(null);
+  const [currentRewardQRCode, setCurrentRewardQRCode] = useState<string | null>(null);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [completionProfileId, setCompletionProfileId] = useState<number | null>(null);
   const [completionHuntId, setCompletionHuntId] = useState<number | null>(null);
@@ -160,7 +161,7 @@ export default function NewDashboard() {
 
   // Collection mutation
   const collectMutation = useMutation({
-    mutationFn: async ({ profileId, itemId, withPhoto }: { profileId: number; itemId: number; withPhoto: boolean }) => {
+    mutationFn: async ({ profileId, itemId, withPhoto, rewardQRCode }: { profileId: number; itemId: number; withPhoto: boolean; rewardQRCode?: string | null }) => {
       try {
         const response = await fetch('/api/collections', {
           method: 'POST',
@@ -223,10 +224,44 @@ export default function NewDashboard() {
       await queryClient.refetchQueries({ queryKey: ['/api/admin/collections'] });
       console.log('Collections data refetched after collection mutation');
       
-      toast({
-        title: "Success!",
-        description: "Item collected successfully!",
-      });
+      // Claim reward instance if this collection was triggered by a reward QR code
+      if (variables.rewardQRCode && user) {
+        try {
+          console.log(`Claiming reward instance for QR: ${variables.rewardQRCode}`);
+          const claimResponse = await fetch('/api/reward-instance/claim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              qrCode: variables.rewardQRCode,
+              userId: user.id,
+              profileId: variables.profileId
+            })
+          });
+          
+          if (claimResponse.ok) {
+            const claimResult = await claimResponse.json();
+            console.log('Reward instance claimed successfully:', claimResult);
+            toast({
+              title: "Reward Claimed!",
+              description: "Your reward has been successfully claimed along with the item!",
+            });
+          } else {
+            console.error('Failed to claim reward instance:', await claimResponse.text());
+            // Don't fail the whole collection for reward claiming errors
+          }
+        } catch (error) {
+          console.error('Error claiming reward instance:', error);
+          // Don't fail the whole collection for reward claiming errors
+        }
+      } else {
+        toast({
+          title: "Success!",
+          description: "Item collected successfully!",
+        });
+      }
+      
+      // Clear reward QR code after collection
+      setCurrentRewardQRCode(null);
       
       // Wait a brief moment for the database to update before checking
       setTimeout(async () => {
@@ -438,7 +473,8 @@ export default function NewDashboard() {
           // Store pending collection data for when user clicks "Let's Go"
           setPendingCollectionData({
             item: foundItem,
-            location: foundLocation
+            location: foundLocation,
+            rewardQRCode: qrCode // Store the reward QR code for claiming
           });
           
           // Show reward modal first
@@ -651,6 +687,7 @@ export default function NewDashboard() {
     setShowRewardModal(false);
     setRewardData(null);
     setPendingCollectionData(null);
+    setCurrentRewardQRCode(null);
   };
 
   const handleRewardLetsGo = () => {
@@ -662,6 +699,9 @@ export default function NewDashboard() {
       setSelectedLocation(pendingCollectionData.location);
       setFromQRScan(true);
       setIsModalOpen(true);
+      
+      // Store the reward QR code for claiming during collection
+      setCurrentRewardQRCode(pendingCollectionData.rewardQRCode || null);
       
       // Clear pending data
       setPendingCollectionData(null);
@@ -675,7 +715,8 @@ export default function NewDashboard() {
     collectMutation.mutate({
       profileId,
       itemId: selectedItem.id,
-      withPhoto
+      withPhoto,
+      rewardQRCode: currentRewardQRCode // Include reward QR code for claiming
     });
   };
 
@@ -691,6 +732,7 @@ export default function NewDashboard() {
     setIsModalOpen(false);
     setSelectedItem(null);
     setSelectedLocation(null);
+    setCurrentRewardQRCode(null); // Clear reward QR code
     
     // Remove QR parameter from URL when closing modal
     const newUrl = new URL(window.location.href);

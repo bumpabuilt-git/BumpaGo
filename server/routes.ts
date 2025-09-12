@@ -1132,6 +1132,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public endpoint to claim reward instance
+  app.post("/api/reward-instance/claim", async (req, res) => {
+    try {
+      const { qrCode, userId, profileId } = req.body;
+      
+      if (!qrCode || !userId || !profileId) {
+        return res.status(400).json({ error: "QR code, user ID, and profile ID are required" });
+      }
+
+      console.log(`API: Claiming reward instance for QR: ${qrCode}, userId: ${userId}, profileId: ${profileId}`);
+      
+      // Claim the reward instance
+      const claimedInstance = await storage.claimRewardInstance(qrCode, userId, profileId);
+      
+      if (!claimedInstance) {
+        return res.status(404).json({ error: "Reward instance not found or already claimed" });
+      }
+
+      console.log(`API: Successfully claimed reward instance: ${claimedInstance.id}`);
+      res.json({ success: true, instance: claimedInstance });
+    } catch (error: any) {
+      console.error("Error claiming reward instance:", error);
+      res.status(500).json({ error: error.message || "Failed to claim reward instance" });
+    }
+  });
+
   // User routes
   app.post("/api/users", async (req, res) => {
     try {

@@ -119,6 +119,7 @@ export interface IStorage {
   generateRewardInstances(itemId: number, rewardTypeId: number, quantity: number, batchId?: string): Promise<RewardInstance[]>;
   deleteRewardInstance(id: number): Promise<void>;
   updateRewardInstanceFirstScan(qrCode: string): Promise<RewardInstance | undefined>;
+  claimRewardInstance(qrCode: string, userId: number, profileId: number): Promise<RewardInstance | undefined>;
   getRewardInstanceStats(itemId: number): Promise<{
     totalInstances: number;
     unclaimedInstances: number;

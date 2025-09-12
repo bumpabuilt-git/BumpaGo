@@ -3659,6 +3659,71 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
+  async claimRewardInstance(qrCode: string, userId: number, profileId: number): Promise<RewardInstance | undefined> {
+    try {
+      console.log(`Firestore: Claiming reward instance for QR code: ${qrCode}, userId: ${userId}, profileId: ${profileId}`);
+      
+      const querySnapshot = await collections.reward_instances
+        .where('qrCodeFull', '==', qrCode)
+        .limit(1)
+        .get();
+      
+      if (querySnapshot.empty) {
+        console.log(`Firestore: No reward instance found for QR code: ${qrCode}`);
+        return undefined;
+      }
+      
+      const doc = querySnapshot.docs[0];
+      const currentData = doc.data();
+      
+      // Check if already claimed
+      if (currentData.status === 'claimed') {
+        console.log(`Firestore: Reward instance already claimed for QR code: ${qrCode}`);
+        return undefined;
+      }
+      
+      const now = admin.firestore.Timestamp.now();
+      
+      // Update the reward instance with claiming information
+      await doc.ref.update({
+        status: 'claimed',
+        userId: userId,
+        profileId: profileId,
+        claimedAt: now
+      });
+      
+      // Get the updated document and return the mapped instance
+      const updatedDoc = await doc.ref.get();
+      const updatedData = updatedDoc.data();
+      
+      if (!updatedData) {
+        throw new Error('Failed to retrieve updated reward instance');
+      }
+      
+      const mappedInstance = {
+        id: parseInt(updatedDoc.id),
+        itemId: updatedData.itemId,
+        rewardTypeId: updatedData.rewardTypeId,
+        codeSuffix: updatedData.codeSuffix,
+        qrCodeFull: updatedData.qrCodeFull,
+        status: updatedData.status,
+        userId: updatedData.userId || null,
+        profileId: updatedData.profileId || null,
+        batchId: updatedData.batchId || null,
+        expirationDate: updatedData.expirationDate ? updatedData.expirationDate.toDate() : null,
+        createdAt: updatedData.createdAt ? updatedData.createdAt.toDate() : new Date(),
+        claimedAt: updatedData.claimedAt ? updatedData.claimedAt.toDate() : null,
+        firstScannedAt: updatedData.firstScannedAt ? updatedData.firstScannedAt.toDate() : null,
+      };
+      
+      console.log(`Firestore: Successfully claimed reward instance:`, mappedInstance);
+      return mappedInstance as RewardInstance;
+    } catch (error) {
+      console.error('Firestore: Error claiming reward instance:', error);
+      throw error;
+    }
+  }
+
   async getRewardInstanceStats(itemId: number): Promise<{
     totalInstances: number;
     unclaimedInstances: number;
