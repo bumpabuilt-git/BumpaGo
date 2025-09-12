@@ -3860,6 +3860,196 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
+  // Get all reward instances with user information for admin redeem functionality
+  async getAllRewardInstancesWithUserInfo(): Promise<Array<{
+    id: number;
+    qrCodeFull: string;
+    status: string;
+    claimedAt: Date | null;
+    expirationDate: Date | null;
+    rewardName: string;
+    rewardDescription: string;
+    itemName: string;
+    profileName: string;
+    userEmail: string;
+    userId: number;
+    profileId: number;
+  }>> {
+    try {
+      console.log(`Firestore: Getting all reward instances with user info for admin`);
+      
+      // Get all reward instances regardless of status
+      const rewardInstancesSnapshot = await collections.reward_instances.get();
+      
+      if (rewardInstancesSnapshot.empty) {
+        console.log(`Firestore: No reward instances found`);
+        return [];
+      }
+
+      // Get all users, profiles, reward types, and items for efficient lookup
+      const [usersSnapshot, profilesSnapshot, rewardTypesSnapshot, itemsSnapshot] = await Promise.all([
+        collections.users.get(),
+        collections.profiles.get(),
+        collections.reward_types.get(),
+        collections.items.get()
+      ]);
+
+      // Create lookup maps
+      const usersMap = new Map();
+      usersSnapshot.docs.forEach(doc => {
+        const userData = doc.data();
+        if (userData.id) {
+          usersMap.set(userData.id, userData);
+        }
+      });
+
+      const profilesMap = new Map();
+      profilesSnapshot.docs.forEach(doc => {
+        const profileData = doc.data();
+        if (profileData.id) {
+          profilesMap.set(profileData.id, profileData);
+        }
+      });
+
+      const rewardTypesMap = new Map();
+      rewardTypesSnapshot.docs.forEach(doc => {
+        const rewardTypeData = doc.data();
+        if (rewardTypeData.id) {
+          rewardTypesMap.set(rewardTypeData.id, rewardTypeData);
+        }
+      });
+
+      const itemsMap = new Map();
+      itemsSnapshot.docs.forEach(doc => {
+        const itemData = doc.data();
+        if (itemData.id) {
+          itemsMap.set(itemData.id, itemData);
+        }
+      });
+
+      const results = [];
+      
+      for (const doc of rewardInstancesSnapshot.docs) {
+        const rewardInstanceData = doc.data();
+        
+        // Get reward type and item information
+        const rewardType = rewardTypesMap.get(rewardInstanceData.rewardTypeId);
+        const item = itemsMap.get(rewardInstanceData.itemId);
+        
+        if (!rewardType || !item) continue;
+
+        // For unclaimed rewards, we don't have user/profile info yet
+        let profileName = "Not claimed";
+        let userEmail = "Not claimed";
+        let userId = null;
+        let profileId = null;
+
+        // If reward is claimed or redeemed, get user/profile info
+        if (rewardInstanceData.profileId && rewardInstanceData.status !== 'unclaimed') {
+          const profile = profilesMap.get(rewardInstanceData.profileId);
+          if (profile) {
+            const user = usersMap.get(profile.userId);
+            if (user) {
+              profileName = `${profile.firstName} ${profile.lastName}`;
+              userEmail = user.email;
+              userId = user.id;
+              profileId = profile.id;
+            }
+          }
+        }
+
+        results.push({
+          id: rewardInstanceData.id,
+          qrCodeFull: rewardInstanceData.qrCodeFull,
+          status: rewardInstanceData.status,
+          claimedAt: rewardInstanceData.claimedAt ? rewardInstanceData.claimedAt.toDate() : null,
+          expirationDate: rewardType.expirationDate ? rewardType.expirationDate.toDate() : null,
+          rewardName: rewardType.name,
+          rewardDescription: rewardType.description,
+          itemName: item.name,
+          profileName: profileName,
+          userEmail: userEmail,
+          userId: userId,
+          profileId: profileId,
+        });
+      }
+
+      console.log(`Firestore: Retrieved ${results.length} reward instances with user info`);
+      return results;
+    } catch (error: any) {
+      console.error(`Firestore: Error getting all reward instances with user info:`, error);
+      throw error;
+    }
+  }
+
+  // Redeem a reward instance (admin action)
+  async redeemRewardInstance(id: number, adminUserId: number): Promise<RewardInstance | undefined> {
+    try {
+      console.log(`Firestore: Redeeming reward instance ${id} by admin ${adminUserId}`);
+      
+      const querySnapshot = await collections.reward_instances
+        .where('id', '==', id)
+        .limit(1)
+        .get();
+      
+      if (querySnapshot.empty) {
+        console.log(`Firestore: No reward instance found with ID: ${id}`);
+        return undefined;
+      }
+      
+      const doc = querySnapshot.docs[0];
+      const currentData = doc.data();
+      
+      // Check if it's already redeemed
+      if (currentData.status === 'redeemed') {
+        console.log(`Firestore: Reward instance ${id} is already redeemed`);
+        return undefined;
+      }
+      
+      // Check if it's claimed
+      if (currentData.status !== 'claimed') {
+        console.log(`Firestore: Reward instance ${id} is not claimed (status: ${currentData.status})`);
+        return undefined;
+      }
+      
+      // Update the reward instance status to redeemed
+      const updateData = {
+        status: 'redeemed',
+        redeemedAt: new Date(),
+        redeemedBy: adminUserId
+      };
+      
+      await doc.ref.update(updateData);
+      
+      // Get the updated document
+      const updatedDoc = await doc.ref.get();
+      const updatedData = updatedDoc.data();
+      
+      console.log(`Firestore: Successfully redeemed reward instance ${id}`);
+      
+      return {
+        id: updatedData.id,
+        itemId: updatedData.itemId,
+        rewardTypeId: updatedData.rewardTypeId,
+        codeSuffix: updatedData.codeSuffix,
+        qrCodeFull: updatedData.qrCodeFull,
+        status: updatedData.status,
+        userId: updatedData.userId,
+        profileId: updatedData.profileId,
+        batchId: updatedData.batchId,
+        expirationDate: updatedData.expirationDate ? updatedData.expirationDate.toDate() : null,
+        createdAt: updatedData.createdAt ? updatedData.createdAt.toDate() : new Date(),
+        claimedAt: updatedData.claimedAt ? updatedData.claimedAt.toDate() : null,
+        firstScannedAt: updatedData.firstScannedAt ? updatedData.firstScannedAt.toDate() : null,
+        redeemedAt: updatedData.redeemedAt ? updatedData.redeemedAt.toDate() : null,
+        redeemedBy: updatedData.redeemedBy || null,
+      } as RewardInstance;
+    } catch (error: any) {
+      console.error(`Firestore: Error redeeming reward instance ${id}:`, error);
+      throw error;
+    }
+  }
+
   async getRewardInstanceStats(itemId: number): Promise<{
     totalInstances: number;
     unclaimedInstances: number;

@@ -114,7 +114,7 @@ export const rewardInstances = pgTable("reward_instances", {
   rewardTypeId: integer("reward_type_id").notNull().references(() => rewardTypes.id),
   codeSuffix: text("code_suffix").notNull(), // Random suffix for QR code
   qrCodeFull: text("qr_code_full").notNull().unique(), // Full QR code: itemQR-R-suffix
-  status: text("status").notNull().default("unclaimed"), // unclaimed, claimed, void
+  status: text("status").notNull().default("unclaimed"), // unclaimed, claimed, redeemed, void
   userId: integer("user_id").references(() => users.id), // User who claimed it
   profileId: integer("profile_id").references(() => profiles.id), // Profile that claimed it
   batchId: text("batch_id"), // Track printing batches for CSV exports
@@ -122,6 +122,8 @@ export const rewardInstances = pgTable("reward_instances", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   claimedAt: timestamp("claimed_at"), // When it was claimed
   firstScannedAt: timestamp("first_scanned_at"), // When it was first scanned
+  redeemedAt: timestamp("redeemed_at"), // When it was redeemed by admin
+  redeemedBy: integer("redeemed_by").references(() => users.id), // Admin who redeemed it
 });
 
 export const collections = pgTable("collections", {
@@ -219,6 +221,14 @@ export const insertHuntSchema = createInsertSchema(hunts).omit({
 export const insertItemSchema = createInsertSchema(items).omit({
   id: true,
   createdAt: true,
+});
+
+export const insertRewardInstanceSchema = createInsertSchema(rewardInstances).omit({
+  id: true,
+  createdAt: true,
+  claimedAt: true,
+  firstScannedAt: true,
+  redeemedAt: true,
 });
 
 export const insertCollectionSchema = createInsertSchema(collections).omit({
@@ -497,12 +507,4 @@ export type RewardTypeFormData = z.infer<typeof rewardTypeFormSchema>;
 
 // Reward Instances
 export type RewardInstance = typeof rewardInstances.$inferSelect;
-
-export const insertRewardInstanceSchema = createInsertSchema(rewardInstances).omit({
-  id: true,
-  createdAt: true,
-  claimedAt: true,
-  firstScannedAt: true,
-});
-
 export type InsertRewardInstance = z.infer<typeof insertRewardInstanceSchema>;

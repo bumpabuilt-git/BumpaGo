@@ -131,6 +131,32 @@ export interface IStorage {
     itemName: string;
     profileName: string;
   }>>;
+  getUserClaimedRewardsByFirebaseUid(firebaseUid: string): Promise<Array<{
+    id: number;
+    qrCodeFull: string;
+    status: string;
+    claimedAt: Date | null;
+    expirationDate: Date | null;
+    rewardName: string;
+    rewardDescription: string;
+    itemName: string;
+    profileName: string;
+  }>>;
+  getAllRewardInstancesWithUserInfo(): Promise<Array<{
+    id: number;
+    qrCodeFull: string;
+    status: string;
+    claimedAt: Date | null;
+    expirationDate: Date | null;
+    rewardName: string;
+    rewardDescription: string;
+    itemName: string;
+    profileName: string;
+    userEmail: string;
+    userId: number | null;
+    profileId: number | null;
+  }>>;
+  redeemRewardInstance(id: number, adminUserId: number): Promise<RewardInstance | undefined>;
   getRewardInstanceStats(itemId: number): Promise<{
     totalInstances: number;
     unclaimedInstances: number;

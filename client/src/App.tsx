@@ -37,6 +37,7 @@ import Partners from "@/pages/admin/Partners";
 import KlaviyoTest from "@/pages/KlaviyoTest";
 import CollectorMap from "@/pages/CollectorMap";
 import LeaderboardManagement from "@/pages/LeaderboardManagement";
+import RedeemRewards from "@/pages/RedeemRewards";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import { Preferences } from "@/pages/Preferences";
@@ -372,6 +373,11 @@ function Router() {
       <Route path="/admin/leaderboard">
         <ProtectedRoute>
           <LeaderboardManagement />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/redeem-rewards">
+        <ProtectedRoute>
+          <RedeemRewards />
         </ProtectedRoute>
       </Route>
       <Route path="/terms-of-service" component={TermsOfService} />

@@ -74,6 +74,17 @@ export default function Admin() {
             </CardHeader>
           </Card>
 
+          {/* Redeem Rewards Card */}
+          <Card 
+            className="cursor-pointer hover:shadow-lg transition-shadow" 
+            onClick={() => setLocation('/admin/redeem-rewards')}
+          >
+            <CardHeader className="flex flex-row items-center space-y-0 py-3 px-4">
+              <CheckCircle className="h-6 w-6 text-green-600 mr-3" />
+              <CardTitle className="text-lg">Redeem Rewards</CardTitle>
+            </CardHeader>
+          </Card>
+
           {/* Collections Card */}
           <Card 
             className="cursor-pointer hover:shadow-lg transition-shadow" 

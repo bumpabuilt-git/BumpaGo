@@ -1202,6 +1202,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin endpoint to get all reward instances with user info for redeem functionality
+  app.get("/api/admin/reward-instances/all", requireAdmin, async (req, res) => {
+    try {
+      console.log("=== GET ALL REWARD INSTANCES FOR ADMIN REQUEST ===");
+      
+      const allRewards = await storage.getAllRewardInstancesWithUserInfo();
+      
+      console.log(`API: Retrieved ${allRewards.length} reward instances for admin redeem`);
+      res.json(allRewards);
+    } catch (error: any) {
+      console.error("Error fetching all reward instances for admin:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch reward instances" });
+    }
+  });
+
+  // Admin endpoint to redeem a specific reward instance
+  app.put("/api/admin/reward-instances/:id/redeem", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const adminUserId = (req as any).user.userId; // Get admin user ID from auth middleware
+      
+      if (!id || isNaN(id)) {
+        return res.status(400).json({ error: "Invalid reward instance ID" });
+      }
+      
+      if (!adminUserId) {
+        return res.status(401).json({ error: "Admin user ID not found in request" });
+      }
+      
+      console.log(`=== REDEEM REWARD INSTANCE REQUEST ===`);
+      console.log("Reward instance ID:", id);
+      console.log("Admin user ID:", adminUserId);
+      
+      const redeemedInstance = await storage.redeemRewardInstance(id, adminUserId);
+      
+      if (!redeemedInstance) {
+        // More specific error handling - could be not found, already redeemed, or wrong status
+        const existingInstance = await storage.getRewardInstanceByQR(`temp-${id}`);
+        if (!existingInstance) {
+          return res.status(404).json({ error: "Reward instance not found" });
+        }
+        if (existingInstance.status === 'redeemed') {
+          return res.status(409).json({ error: "Reward instance has already been redeemed" });
+        }
+        if (existingInstance.status !== 'claimed') {
+          return res.status(409).json({ error: `Cannot redeem reward with status: ${existingInstance.status}. Only claimed rewards can be redeemed.` });
+        }
+        return res.status(400).json({ error: "Reward instance not eligible for redemption" });
+      }
+      
+      console.log(`API: Successfully redeemed reward instance ${id}`);
+      res.json({ success: true, instance: redeemedInstance });
+    } catch (error: any) {
+      console.error("Error redeeming reward instance:", error);
+      res.status(500).json({ error: error.message || "Failed to redeem reward instance" });
+    }
+  });
+
   // User routes
   app.post("/api/users", async (req, res) => {
     try {
