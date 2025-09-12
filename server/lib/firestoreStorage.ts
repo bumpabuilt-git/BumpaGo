@@ -3881,6 +3881,8 @@ export class FirestoreStorage implements IStorage {
       // Get all reward instances regardless of status
       const rewardInstancesSnapshot = await collections.reward_instances.get();
       
+      console.log(`Firestore: Found ${rewardInstancesSnapshot.size} reward instance documents`);
+      
       if (rewardInstancesSnapshot.empty) {
         console.log(`Firestore: No reward instances found`);
         return [];
@@ -3914,9 +3916,11 @@ export class FirestoreStorage implements IStorage {
       const rewardTypesMap = new Map();
       rewardTypesSnapshot.docs.forEach(doc => {
         const rewardTypeData = doc.data();
-        if (rewardTypeData.id) {
-          rewardTypesMap.set(rewardTypeData.id, rewardTypeData);
-        }
+        const rewardTypeId = parseInt(doc.id);
+        rewardTypesMap.set(rewardTypeId, {
+          id: rewardTypeId,
+          ...rewardTypeData
+        });
       });
 
       const itemsMap = new Map();
@@ -3927,16 +3931,27 @@ export class FirestoreStorage implements IStorage {
         }
       });
 
+      console.log(`Firestore: Created itemsMap with ${itemsMap.size} items, rewardTypesMap with ${rewardTypesMap.size} reward types`);
+      console.log(`Firestore: Looking for itemId 1757638232899 in itemsMap:`, itemsMap.has(1757638232899));
+
       const results = [];
       
       for (const doc of rewardInstancesSnapshot.docs) {
         const rewardInstanceData = doc.data();
+        console.log(`Firestore: Processing reward instance doc ${doc.id}:`, {
+          itemId: rewardInstanceData.itemId,
+          rewardTypeId: rewardInstanceData.rewardTypeId,
+          status: rewardInstanceData.status
+        });
         
         // Get reward type and item information
         const rewardType = rewardTypesMap.get(rewardInstanceData.rewardTypeId);
         const item = itemsMap.get(rewardInstanceData.itemId);
         
-        if (!rewardType || !item) continue;
+        if (!rewardType || !item) {
+          console.log(`Firestore: Skipping reward instance - missing rewardType: ${!!rewardType}, item: ${!!item}`);
+          continue;
+        }
 
         // For unclaimed rewards, we don't have user/profile info yet
         let profileName = "Not claimed";
