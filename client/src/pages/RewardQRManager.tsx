@@ -60,6 +60,7 @@ interface RewardInstance {
   status: string;
   batchId?: string;
   createdAt: Date;
+  firstScannedAt?: Date;
   claimedAt?: Date;
 }
 
@@ -609,10 +610,13 @@ export default function RewardQRManager() {
                               </div>
                             )}
                             
-                            <div className="text-xs text-gray-500">
-                              Created: {new Date(instance.createdAt).toLocaleString()}
+                            <div className="text-xs text-gray-500 space-y-1">
+                              <div>Created: {new Date(instance.createdAt).toLocaleString()}</div>
+                              {instance.firstScannedAt && (
+                                <div>Scanned: {new Date(instance.firstScannedAt).toLocaleString()}</div>
+                              )}
                               {instance.claimedAt && (
-                                <span> • Claimed: {new Date(instance.claimedAt).toLocaleString()}</span>
+                                <div>Claimed: {new Date(instance.claimedAt).toLocaleString()}</div>
                               )}
                             </div>
                           </div>
