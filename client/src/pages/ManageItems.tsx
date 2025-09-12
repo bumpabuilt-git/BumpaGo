@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { 
   ArrowLeft, Plus, Search, Edit, Trash2, Package, 
-  MapPin, QrCode, Calendar, Eye, EyeOff, Play
+  MapPin, QrCode, Calendar, Eye, EyeOff, Play, Gift
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -159,6 +159,11 @@ export default function ManageItems() {
     enabled: !!user?.uid,
   });
 
+  // Fetch all reward types to calculate quantities for items with rewards
+  const { data: rewardTypes } = useQuery({
+    queryKey: ["/api/admin/reward-types"],
+  });
+
   // Helper functions to get hunt and location names
   const getHuntName = (huntId: number) => {
     const hunt = hunts?.find((h: Hunt) => h.id === huntId);
@@ -168,6 +173,14 @@ export default function ManageItems() {
   const getLocationName = (locationId: string) => {
     const location = locations?.find((l: Location) => l.locationId === locationId);
     return location ? location.name : `Location ${locationId}`;
+  };
+
+  // Calculate total reward quantity for an item
+  const getRewardQuantity = (itemId: number) => {
+    if (!rewardTypes) return 0;
+    return rewardTypes
+      .filter((reward: any) => reward.itemId === itemId && reward.isActive)
+      .reduce((total: number, reward: any) => total + reward.quantityAvailable, 0);
   };
 
   // Preview modal functions
@@ -506,24 +519,32 @@ export default function ManageItems() {
                     <CardTitle className="text-lg">
                       {item.name}
                     </CardTitle>
-                    <Badge variant={item.status === "active" ? "default" : item.status === "scheduled" ? "outline" : "secondary"} className="mt-2">
-                      {item.status === "active" ? (
-                        <>
-                          <Eye className="h-3 w-3 mr-1" />
-                          Active
-                        </>
-                      ) : item.status === "scheduled" ? (
-                        <>
-                          <Calendar className="h-3 w-3 mr-1" />
-                          Scheduled
-                        </>
-                      ) : (
-                        <>
-                          <EyeOff className="h-3 w-3 mr-1" />
-                          Inactive
-                        </>
+                    <div className="flex gap-2 mt-2">
+                      <Badge variant={item.status === "active" ? "default" : item.status === "scheduled" ? "outline" : "secondary"}>
+                        {item.status === "active" ? (
+                          <>
+                            <Eye className="h-3 w-3 mr-1" />
+                            Active
+                          </>
+                        ) : item.status === "scheduled" ? (
+                          <>
+                            <Calendar className="h-3 w-3 mr-1" />
+                            Scheduled
+                          </>
+                        ) : (
+                          <>
+                            <EyeOff className="h-3 w-3 mr-1" />
+                            Inactive
+                          </>
+                        )}
+                      </Badge>
+                      {item.hasReward && (
+                        <Badge variant="outline" className="border-orange-200 text-orange-700 bg-orange-50">
+                          <Gift className="h-3 w-3 mr-1" />
+                          {getRewardQuantity(item.id)} Rewards
+                        </Badge>
                       )}
-                    </Badge>
+                    </div>
                   </div>
                   <div className="flex gap-2">
                     <Button
