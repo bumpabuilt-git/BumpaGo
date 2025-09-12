@@ -3976,7 +3976,7 @@ export class FirestoreStorage implements IStorage {
         }
 
         results.push({
-          id: rewardInstanceData.id,
+          id: parseInt(doc.id),
           qrCodeFull: rewardInstanceData.qrCodeFull,
           status: rewardInstanceData.status,
           claimedAt: rewardInstanceData.claimedAt ? rewardInstanceData.claimedAt.toDate() : null,
@@ -4004,17 +4004,15 @@ export class FirestoreStorage implements IStorage {
     try {
       console.log(`Firestore: Redeeming reward instance ${id} by admin ${adminUserId}`);
       
-      const querySnapshot = await collections.reward_instances
-        .where('id', '==', id)
-        .limit(1)
-        .get();
+      // Get the document by its document ID (not by a field called 'id')
+      const docRef = collections.reward_instances.doc(id.toString());
+      const doc = await docRef.get();
       
-      if (querySnapshot.empty) {
+      if (!doc.exists) {
         console.log(`Firestore: No reward instance found with ID: ${id}`);
         return undefined;
       }
       
-      const doc = querySnapshot.docs[0];
       const currentData = doc.data();
       
       // Check if it's already redeemed
