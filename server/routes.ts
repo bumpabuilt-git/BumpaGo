@@ -1072,6 +1072,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public endpoint to get reward instance by full QR code for collection flow
+  app.get("/api/reward-instance/by-qr/:qrCode", async (req, res) => {
+    try {
+      const qrCode = req.params.qrCode;
+      
+      if (!qrCode) {
+        return res.status(400).json({ error: "QR code is required" });
+      }
+
+      // Find reward instance by full QR code
+      const rewardInstance = await storage.getRewardInstanceByQR(qrCode);
+      
+      if (!rewardInstance) {
+        return res.status(404).json({ error: "Reward instance not found" });
+      }
+
+      // Get the associated reward type for display information
+      const rewardType = await storage.getRewardType(rewardInstance.rewardTypeId);
+      
+      if (!rewardType) {
+        return res.status(404).json({ error: "Reward type not found" });
+      }
+
+      // Return both the instance and type information
+      res.json({
+        instance: rewardInstance,
+        rewardType: rewardType
+      });
+    } catch (error: any) {
+      console.error("Error fetching reward instance by QR:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch reward instance" });
+    }
+  });
+
   // User routes
   app.post("/api/users", async (req, res) => {
     try {

@@ -3,6 +3,7 @@ import NewItemGrid from "@/components/NewItemGrid";
 import NewDashboardBanner from "@/components/NewDashboardBanner";
 import Leaderboard from "@/components/Leaderboard";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
+import RewardCelebrationModal from "@/components/RewardCelebrationModal";
 import QRCodeModal from "@/components/QRCodeModal";
 import ManageHunters from "@/components/ManageHunters";
 import CompletionModal from "@/components/CompletionModal";
@@ -31,6 +32,11 @@ export default function NewDashboard() {
   const [fromQRScan, setFromQRScan] = useState(false);
   const [showManageHuntersModal, setShowManageHuntersModal] = useState(false);
   const [hasClosedManageHuntersModal, setHasClosedManageHuntersModal] = useState(false);
+  
+  // Reward modal state
+  const [showRewardModal, setShowRewardModal] = useState(false);
+  const [rewardData, setRewardData] = useState<{rewardTypeName: string, isClaimed: boolean} | null>(null);
+  const [pendingCollectionData, setPendingCollectionData] = useState<{item: any, location: any} | null>(null);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [completionProfileId, setCompletionProfileId] = useState<number | null>(null);
   const [completionHuntId, setCompletionHuntId] = useState<number | null>(null);

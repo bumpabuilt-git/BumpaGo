@@ -3479,6 +3479,46 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
+  async getRewardInstanceByQR(qrCode: string): Promise<RewardInstance | undefined> {
+    try {
+      console.log(`Firestore: Getting reward instance by QR code: ${qrCode}`);
+      
+      const querySnapshot = await collections.reward_instances
+        .where('qrCodeFull', '==', qrCode)
+        .limit(1)
+        .get();
+      
+      if (querySnapshot.empty) {
+        console.log(`Firestore: No reward instance found for QR code: ${qrCode}`);
+        return undefined;
+      }
+      
+      const doc = querySnapshot.docs[0];
+      const data = doc.data();
+      
+      const mappedInstance = {
+        id: parseInt(doc.id),
+        itemId: data.itemId,
+        rewardTypeId: data.rewardTypeId,
+        codeSuffix: data.codeSuffix,
+        qrCodeFull: data.qrCodeFull,
+        status: data.status,
+        userId: data.userId || null,
+        profileId: data.profileId || null,
+        batchId: data.batchId || null,
+        expirationDate: data.expirationDate ? data.expirationDate.toDate() : null,
+        createdAt: data.createdAt ? data.createdAt.toDate() : new Date(),
+        claimedAt: data.claimedAt ? data.claimedAt.toDate() : null,
+      };
+      
+      console.log(`Firestore: Found reward instance:`, mappedInstance);
+      return mappedInstance as RewardInstance;
+    } catch (error) {
+      console.error('Firestore: Error getting reward instance by QR:', error);
+      throw error;
+    }
+  }
+
   async generateRewardInstances(itemId: number, rewardTypeId: number, quantity: number, batchId?: string): Promise<RewardInstance[]> {
     try {
       // Get the item to get its QR code

@@ -108,6 +108,7 @@ export interface IStorage {
   getAllRewardTypes(): Promise<RewardType[]>;
   getRewardType(id: number): Promise<RewardType | undefined>;
   getRewardTypesByItem(itemId: number): Promise<RewardType[]>;
+  getRewardInstanceByQR(qrCode: string): Promise<RewardInstance | undefined>;
   createRewardType(rewardType: InsertRewardType): Promise<RewardType>;
   updateRewardType(id: number, updates: Partial<RewardType>): Promise<RewardType>;
   deleteRewardType(id: number): Promise<void>;
