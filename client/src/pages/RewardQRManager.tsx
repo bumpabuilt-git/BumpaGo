@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { 
@@ -84,7 +84,7 @@ export default function RewardQRManager() {
   const form = useForm<RewardTypeFormData>({
     resolver: zodResolver(rewardTypeFormSchema),
     defaultValues: {
-      itemId: 0,
+      itemId: selectedItemId || 1,
       name: "",
       description: "",
       quantityAvailable: 1,
@@ -95,7 +95,7 @@ export default function RewardQRManager() {
 
   const resetForm = () => {
     form.reset({
-      itemId: selectedItemId || 0,
+      itemId: selectedItemId || 1,
       name: "",
       description: "",
       quantityAvailable: 1,
@@ -103,6 +103,13 @@ export default function RewardQRManager() {
       isActive: true,
     });
   };
+
+  // Update form when selectedItemId changes
+  useEffect(() => {
+    if (selectedItemId) {
+      form.setValue('itemId', selectedItemId);
+    }
+  }, [selectedItemId, form]);
 
   // Fetch all items with rewards enabled
   const { data: items } = useQuery({
