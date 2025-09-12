@@ -65,6 +65,8 @@ interface Item {
   quantityAvailable: number | null;
   scheduledReleaseDate?: Date | null;
   showLocationForScheduled?: boolean; // Toggle for showing location on scheduled items
+  mysteryMode?: boolean; // Hide details until collected
+  hasReward?: boolean; // Whether collecting this item triggers a reward
   createdAt: Date;
   huntName?: string;
   locationName?: string;
@@ -85,6 +87,7 @@ interface ItemFormData {
   releaseType: "now" | "schedule"; // Form control
   showLocationForScheduled?: boolean; // Toggle for showing location on scheduled items
   mysteryMode?: boolean; // Hide details until collected
+  hasReward?: boolean; // Whether collecting this item triggers a reward
 }
 
 export default function ManageItems() {
@@ -114,6 +117,7 @@ export default function ManageItems() {
     releaseType: "now", // Default to "Release Now"
     showLocationForScheduled: false, // Default to not showing location for scheduled items
     mysteryMode: false, // Default to showing item details
+    hasReward: false, // Default to no reward
   });
 
   // Fetch all items
@@ -412,6 +416,7 @@ export default function ManageItems() {
       releaseType: item.status === "scheduled" ? "schedule" : "now",
       showLocationForScheduled: (item as any).showLocationForScheduled || false,
       mysteryMode: (item as any).mysteryMode || false,
+      hasReward: (item as any).hasReward || false,
     });
     setShowEditDialog(true);
   };
@@ -775,6 +780,22 @@ export default function ManageItems() {
                 </Select>
               </div>
 
+              <div>
+                <Label htmlFor="add-has-reward">Item Reward</Label>
+                <Select
+                  value={formData.hasReward ? "true" : "false"}
+                  onValueChange={(value) => setFormData({ ...formData, hasReward: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="false">No Reward</SelectItem>
+                    <SelectItem value="true">Has Reward 🎁</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
               {(formData.mysteryMode || formData.status === "scheduled") && (
                 <div>
                   <Label htmlFor="add-show-location">Location Display for Hidden Items</Label>
@@ -989,6 +1010,22 @@ export default function ManageItems() {
                   <SelectContent>
                     <SelectItem value="false">Show Item Details</SelectItem>
                     <SelectItem value="true">Hide Details Until Collected 🔍</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="edit-has-reward">Item Reward</Label>
+                <Select
+                  value={formData.hasReward ? "true" : "false"}
+                  onValueChange={(value) => setFormData({ ...formData, hasReward: value === "true" })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="false">No Reward</SelectItem>
+                    <SelectItem value="true">Has Reward 🎁</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
