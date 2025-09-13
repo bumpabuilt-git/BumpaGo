@@ -240,24 +240,21 @@ export default function CollectionConfirmationModal({
         description: "Your account has been set up successfully.",
       });
 
-      // Wait for authentication to propagate, then redirect to dashboard with QR code
+      // Wait for authentication to propagate, then proceed to collection without page refresh
       console.log("User account created and activated successfully");
       
-      // Get the current QR code from the URL or context
-      const urlParams = new URLSearchParams(window.location.search);
-      const qrCode = urlParams.get('qr');
-      
-      if (qrCode) {
-        // Redirect to dashboard with QR code to reopen the collection modal
-        setTimeout(() => {
-          window.location.href = `/?qr=${qrCode}`;
-        }, 1500);
-      } else {
-        // Fallback - redirect to home page
-        setTimeout(() => {
-          window.location.href = "/";
-        }, 1000);
-      }
+      // Close authentication dialog and proceed to collection
+      setTimeout(() => {
+        setShowAccountCreation(false);
+        setShowPasswordLogin(false);
+        setShowAgeVerification(false);
+        setGuestEmail("");
+        setPassword("");
+        setZipCode("");
+        
+        // The parent component will handle opening the collection modal
+        // once the user is authenticated - no page refresh needed
+      }, 1500);
 
     } catch (error: any) {
       console.error("Error creating account:", error);
@@ -289,24 +286,21 @@ export default function CollectionConfirmationModal({
         description: "Welcome back! You're now logged in.",
       });
 
-      // Wait for authentication to propagate, then redirect to dashboard with QR code
+      // Wait for authentication to propagate, then proceed to collection without page refresh
       console.log("User logged in successfully");
       
-      // Get the current QR code from the URL or context
-      const urlParams = new URLSearchParams(window.location.search);
-      const qrCode = urlParams.get('qr');
-      
-      if (qrCode) {
-        // Redirect to dashboard with QR code to reopen the collection modal
-        setTimeout(() => {
-          window.location.href = `/?qr=${qrCode}`;
-        }, 1500);
-      } else {
-        // Fallback - redirect to home page
-        setTimeout(() => {
-          window.location.href = "/";
-        }, 1000);
-      }
+      // Close authentication dialog and proceed to collection
+      setTimeout(() => {
+        setShowAccountCreation(false);
+        setShowPasswordLogin(false);
+        setShowAgeVerification(false);
+        setGuestEmail("");
+        setPassword("");
+        setZipCode("");
+        
+        // The parent component will handle opening the collection modal
+        // once the user is authenticated - no page refresh needed
+      }, 1500);
 
     } catch (error: any) {
       console.error("Error logging in:", error);

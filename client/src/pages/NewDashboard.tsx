@@ -527,7 +527,19 @@ export default function NewDashboard() {
             // Don't block the reward modal flow if first scan recording fails
           }
           
-          // Set reward modal data
+          // Check if user is authenticated - if so, skip reward modal and go directly to collection
+          if (user) {
+            console.log("User is authenticated, skipping reward modal and proceeding directly to collection");
+            // Directly open collection modal
+            setSelectedItem(foundItem);
+            setSelectedLocation(foundLocation);
+            setFromQRScan(true);
+            setIsModalOpen(true);
+            setCurrentRewardQRCode(qrCode);
+            return;
+          }
+          
+          // User not authenticated - show reward modal first
           setRewardData({
             rewardTypeName: rewardType.name,
             isClaimed
