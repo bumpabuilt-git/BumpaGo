@@ -162,9 +162,17 @@ function Router() {
         window.history.replaceState({}, '', newUrl.toString());
         // Navigate to the intended page
         window.location.href = `/${pendingRedirect}`;
-      } else if (pendingItem?.qrCode && window.location.pathname !== '/') {
-        console.log("App: User logged in with pending QR code, redirecting to home:", pendingItem.qrCode);
-        window.location.href = `/?qr=${pendingItem.qrCode}`;
+      } else if (window.location.pathname !== '/') {
+        // Use the original pending QR code (with reward suffix if applicable) instead of the item's base QR code
+        const originalQrCode = localStorage.getItem('pendingQrCode');
+        const fallbackQrCode = pendingItem?.qrCode;
+        const qrCodeToUse = originalQrCode || fallbackQrCode;
+        
+        if (qrCodeToUse) {
+          console.log("App: User logged in with pending QR code, redirecting to home:", qrCodeToUse);
+          console.log("App: Using original QR code from localStorage:", originalQrCode, "fallback:", fallbackQrCode);
+          window.location.href = `/?qr=${qrCodeToUse}`;
+        }
       }
     }
   }, [user, pendingItem]);

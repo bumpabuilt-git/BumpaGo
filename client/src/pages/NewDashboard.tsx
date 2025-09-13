@@ -411,10 +411,24 @@ export default function NewDashboard() {
   // Check for QR code parameter in URL and auto-open collection modal
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    const qrCode = urlParams.get('qr');
+    let qrCode = urlParams.get('qr');
+    
+    // If no QR code in URL but we have one in localStorage (post-auth scenario), use that
+    if (!qrCode && user) {
+      const pendingQrCode = localStorage.getItem('pendingQrCode');
+      if (pendingQrCode) {
+        console.log("QR code not in URL but found in localStorage (post-auth):", pendingQrCode);
+        qrCode = pendingQrCode;
+        // Update URL to include the QR code for consistency
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('qr', qrCode);
+        window.history.replaceState({}, '', newUrl.toString());
+      }
+    }
     
     console.log("QR parameter processing triggered - URL:", window.location.href);
-    console.log("QR parameter from URL:", qrCode);
+    console.log("QR parameter from URL:", urlParams.get('qr'));
+    console.log("QR code to process:", qrCode);
     console.log("Items loaded:", !!items, "count:", items?.length || 0);
     console.log("Locations loaded:", !!locations, "count:", locations?.length || 0);
     console.log("Modal currently open:", isModalOpen);
@@ -575,8 +589,14 @@ export default function NewDashboard() {
       }
     };
     
-    processQRCodeFromURL();
-  }, [items, locations, isModalOpen, showRewardModal, showQRCodeModal, showCompletionModal, toast, location]);
+    processQRCodeFromURL().finally(() => {
+      // Clear the localStorage QR code after processing to prevent reprocessing
+      if (user && localStorage.getItem('pendingQrCode')) {
+        console.log("Clearing processed QR code from localStorage");
+        localStorage.removeItem('pendingQrCode');
+      }
+    });
+  }, [items, locations, isModalOpen, showRewardModal, showQRCodeModal, showCompletionModal, toast, location, user]);
 
   // Find the default hunt (prioritize isDefault, then earliest start date that hasn't passed end date)
   const getDefaultHunt = () => {
