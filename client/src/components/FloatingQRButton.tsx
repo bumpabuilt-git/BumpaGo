@@ -130,8 +130,8 @@ export default function FloatingQRButton() {
     },
   });
 
-  // Don't show the button if user is not logged in or has no profiles
-  if (!user || !profiles || profiles.length === 0) {
+  // Don't show the button if authenticated user has no profiles
+  if (user && (!profiles || profiles.length === 0)) {
     return null;
   }
 
