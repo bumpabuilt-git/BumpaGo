@@ -136,7 +136,7 @@ export default function FloatingQRButton() {
   }
 
   // Use the first profile as default (could be enhanced to use selected profile)
-  const currentProfile = profiles[0];
+  const currentProfile = profiles?.[0] || null;
 
   const handleItemFound = (item: any, location: any, fromQRScan = true, scannedQRCode?: string) => {
     console.log("FloatingQRButton: Item found via QR scan:", item, "Location:", location, "QR Code:", scannedQRCode);
