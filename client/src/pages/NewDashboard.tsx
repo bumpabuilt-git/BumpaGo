@@ -769,6 +769,11 @@ export default function NewDashboard() {
     setRewardData(null);
     setPendingCollectionData(null);
     setCurrentRewardQRCode(null);
+    
+    // Remove QR parameter from URL when closing reward modal to prevent reprocessing
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.delete('qr');
+    window.history.replaceState({}, document.title, newUrl.pathname + newUrl.search);
   };
 
   const handleRewardLetsGo = () => {
