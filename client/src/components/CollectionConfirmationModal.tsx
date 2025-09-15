@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X, Search, User, Plus, Clock, HelpCircle, MapPin, Mail, ArrowLeft } from "lucide-react";
+import { X, Search, User, Plus, Clock, HelpCircle, MapPin, Mail, ArrowLeft, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -891,6 +891,31 @@ export default function CollectionConfirmationModal({
                   </div>
                 </div>
               </div>
+
+              {/* User Collection Count - Only show if user has collected this item with any profile */}
+              {(() => {
+                if (!user || !Array.isArray(profiles) || !Array.isArray(collections) || !item) return null;
+                
+                // Count how many of the user's profiles have collected this item
+                const userProfileIds = profiles.map(profile => profile.id);
+                const userCollectionCount = collections.filter(collection => 
+                  collection.itemId === item.id && userProfileIds.includes(collection.profileId)
+                ).length;
+                
+                // Only show if count > 0
+                if (userCollectionCount === 0) return null;
+                
+                return (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
+                    <div className="flex items-center justify-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-blue-600" />
+                      <span className="text-blue-800 font-medium text-sm">
+                        You've collected {userCollectionCount}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Profile Selector and Action Buttons */}
               <div className="flex flex-col gap-3 relative">
