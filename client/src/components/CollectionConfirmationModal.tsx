@@ -894,11 +894,11 @@ export default function CollectionConfirmationModal({
 
               {/* User Collection Count - Only show if user has collected this item with any profile */}
               {(() => {
-                if (!user || !Array.isArray(profiles) || !Array.isArray(collections) || !item) return null;
+                if (!user || !Array.isArray(profiles) || !Array.isArray(allCollections) || !item) return null;
                 
                 // Count how many of the user's profiles have collected this item
                 const userProfileIds = profiles.map(profile => profile.id);
-                const userCollectionCount = collections.filter(collection => 
+                const userCollectionCount = allCollections.filter(collection => 
                   collection.itemId === item.id && userProfileIds.includes(collection.profileId)
                 ).length;
                 
