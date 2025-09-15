@@ -139,22 +139,31 @@ export default function CollectionModeration() {
   // Delete collection mutation
   const deleteCollectionMutation = useMutation({
     mutationFn: async (collectionId: number) => {
+      console.log("🗑️ deleteCollectionMutation called with collectionId:", collectionId);
       const response = await fetch(`/api/admin/collections/${collectionId}`, {
         method: "DELETE",
       });
+      console.log("🗑️ DELETE response status:", response.status);
+      console.log("🗑️ DELETE response ok:", response.ok);
       if (!response.ok) {
+        const errorText = await response.text();
+        console.log("🗑️ DELETE error response:", errorText);
         throw new Error("Failed to delete collection");
       }
-      return response.json();
+      const result = await response.json();
+      console.log("🗑️ DELETE success result:", result);
+      return result;
     },
     onSuccess: () => {
+      console.log("🗑️ DELETE mutation onSuccess called");
       toast({
         title: "Collection Deleted",
         description: "The collection has been successfully removed.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/collections/detailed"] });
     },
-    onError: () => {
+    onError: (error) => {
+      console.log("🗑️ DELETE mutation onError called:", error);
       toast({
         title: "Error",
         description: "Failed to delete the collection. Please try again.",
@@ -232,6 +241,7 @@ export default function CollectionModeration() {
   }, [userProfiles, profileSearchTerm]);
 
   const handleDeleteCollection = (collectionId: number) => {
+    console.log("🗑️ handleDeleteCollection called with collectionId:", collectionId);
     deleteCollectionMutation.mutate(collectionId);
   };
 
