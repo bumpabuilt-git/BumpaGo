@@ -898,9 +898,22 @@ export default function CollectionConfirmationModal({
                 
                 // Count how many of the user's profiles have collected this item
                 const userProfileIds = profiles.map(profile => profile.id);
+                
+                // Debug logging
+                console.log("Collection Count Debug:", {
+                  itemId: item.id,
+                  itemName: item.name,
+                  userProfileIds,
+                  totalCollections: allCollections.length,
+                  collectionsForThisItem: allCollections.filter(c => c.itemId === item.id),
+                  collectionsForThisUser: allCollections.filter(c => userProfileIds.includes(c.profileId))
+                });
+                
                 const userCollectionCount = allCollections.filter(collection => 
                   collection.itemId === item.id && userProfileIds.includes(collection.profileId)
                 ).length;
+                
+                console.log("Final collection count for this item:", userCollectionCount);
                 
                 // Only show if count > 0
                 if (userCollectionCount === 0) return null;
