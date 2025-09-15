@@ -5548,20 +5548,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Delete collection
-  app.delete('/api/admin/collections/:collectionId', requireAdminOrModerator, async (req: any, res: any) => {
-    try {
-      const { collectionId } = req.params;
-      
-      // Delete the collection
-      await storage.deleteCollection(collectionId);
-      res.json({ success: true });
-      
-    } catch (error: any) {
-      console.error("Error deleting collection:", error);
-      res.status(500).json({ message: "Failed to delete collection" });
-    }
-  });
 
   const httpServer = createServer(app);
   
