@@ -81,14 +81,20 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
   };
 
   // Get accessible hunts sorted chronologically (oldest to newest)
+  // Hunts without start dates (evergreen/ongoing) appear at the end
   const accessibleHunts = Array.isArray(hunts) ? hunts
     .filter((hunt: any) => {
       if (!hunt.isActive) return false;
       return hasParticipatedInSecretHunt(hunt);
     })
     .sort((a: any, b: any) => {
-      const dateA = a.startDate ? new Date(a.startDate).getTime() : 0;
-      const dateB = b.startDate ? new Date(b.startDate).getTime() : 0;
+      // Put hunts without start dates at the end
+      if (!a.startDate && !b.startDate) return 0;
+      if (!a.startDate) return 1;
+      if (!b.startDate) return -1;
+      
+      const dateA = new Date(a.startDate).getTime();
+      const dateB = new Date(b.startDate).getTime();
       return dateA - dateB;
     }) : [];
 
