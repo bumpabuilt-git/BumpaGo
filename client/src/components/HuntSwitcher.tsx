@@ -338,10 +338,28 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                     {currentHunt?.name || "Select Collection"}
                   </span>
                   {currentHunt && (() => {
-                    const progress = getHuntProgress(currentHunt.id);
-                    return progress.total > 0 ? (
+                    const now = new Date();
+                    const startDate = currentHunt.startDate ? new Date(currentHunt.startDate) : null;
+                    const endDate = currentHunt.endDate ? new Date(currentHunt.endDate) : null;
+                    
+                    // Determine if hunt is upcoming, active, or past
+                    const isUpcoming = startDate && startDate > now;
+                    
+                    // Format date as "Mon DD" (e.g., "Jan 15")
+                    const formatDate = (date: Date) => {
+                      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    };
+                    
+                    let dateLabel = null;
+                    if (isUpcoming && startDate) {
+                      dateLabel = `Starts ${formatDate(startDate)}`;
+                    } else if (endDate) {
+                      dateLabel = `Ends ${formatDate(endDate)}`;
+                    }
+                    
+                    return dateLabel ? (
                       <span className="text-xs bg-black/10 px-2 py-0.5 rounded-full font-medium flex-shrink-0">
-                        {progress.collected}/{progress.total}
+                        {dateLabel}
                       </span>
                     ) : null;
                   })()}
