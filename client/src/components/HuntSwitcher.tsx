@@ -248,17 +248,42 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
       >
         {isActive && <Check className="h-4 w-4 flex-shrink-0" />}
         <span className="font-medium">{hunt.name}</span>
-        {progress.total > 0 && (
-          <Badge 
-            variant="secondary" 
-            className={cn(
-              "text-xs",
-              isActive ? "bg-white/20 text-white hover:bg-white/30" : "bg-gray-100"
-            )}
-          >
-            {progress.collected}/{progress.total}
-          </Badge>
-        )}
+        {(() => {
+          const now = new Date();
+          const startDate = hunt.startDate ? new Date(hunt.startDate) : null;
+          const endDate = hunt.endDate ? getEndOfDayET(hunt.endDate) : null;
+          
+          // Determine if hunt is upcoming, active, or past
+          const isUpcoming = startDate && startDate > now;
+          const isPast = endDate && endDate < now;
+          const isOngoing = !endDate;
+          
+          // Format date as "Mon DD" (e.g., "Jan 15")
+          const formatDate = (date: Date) => {
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          };
+          
+          let dateLabel = null;
+          if (isUpcoming && startDate) {
+            dateLabel = `Starts ${formatDate(startDate)}`;
+          } else if (isOngoing) {
+            dateLabel = 'Ongoing';
+          } else if (endDate) {
+            dateLabel = `${isPast ? 'Ended' : 'Ends'} ${formatDate(endDate)}`;
+          }
+          
+          return dateLabel ? (
+            <Badge 
+              variant="secondary" 
+              className={cn(
+                "text-xs",
+                isActive ? "bg-white/20 text-white hover:bg-white/30" : "bg-gray-100"
+              )}
+            >
+              {dateLabel}
+            </Badge>
+          ) : null;
+        })()}
         {status && !isActive && (
           <Badge 
             variant="secondary"
