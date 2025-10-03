@@ -69,7 +69,7 @@ export default function NewDashboard() {
     queryKey: ["/api/locations"],
   });
 
-  const { data: profiles } = useQuery({
+  const { data: profiles, isLoading: profilesLoading } = useQuery({
     queryKey: ["/api/profiles/by-firebase", user?.uid],
     queryFn: async () => {
       const response = await fetch(`/api/profiles/by-firebase/${user?.uid}`);

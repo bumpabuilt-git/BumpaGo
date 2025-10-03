@@ -627,6 +627,18 @@ export default function CollectionConfirmationModal({
     }
   }, [isOpen, profileId, profiles]);
 
+  // Initialize selectedProfileId when profiles load
+  useEffect(() => {
+    if (isOpen && Array.isArray(profiles) && profiles.length > 0) {
+      // If profiles just loaded and selectedProfileId isn't in the list, select the first one
+      const profileExists = profiles.some(p => p.id === selectedProfileId);
+      if (!profileExists) {
+        setSelectedProfileId(profiles[0].id);
+        onProfileChange(profiles[0].id);
+      }
+    }
+  }, [isOpen, profiles, selectedProfileId, onProfileChange]);
+
   useEffect(() => {
     if (!isOpen) {
       setShowCamera(false);
