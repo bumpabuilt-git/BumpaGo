@@ -80,11 +80,17 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
     );
   };
 
-  // Get accessible hunts
-  const accessibleHunts = Array.isArray(hunts) ? hunts.filter((hunt: any) => {
-    if (!hunt.isActive) return false;
-    return hasParticipatedInSecretHunt(hunt);
-  }) : [];
+  // Get accessible hunts sorted chronologically (oldest to newest)
+  const accessibleHunts = Array.isArray(hunts) ? hunts
+    .filter((hunt: any) => {
+      if (!hunt.isActive) return false;
+      return hasParticipatedInSecretHunt(hunt);
+    })
+    .sort((a: any, b: any) => {
+      const dateA = a.startDate ? new Date(a.startDate).getTime() : 0;
+      const dateB = b.startDate ? new Date(b.startDate).getTime() : 0;
+      return dateA - dateB;
+    }) : [];
 
   // Calculate collection progress for a hunt
   const getHuntProgress = (huntId: number) => {
@@ -199,6 +205,21 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
     }
   }, [accessibleHunts]);
 
+  // Auto-scroll to current hunt on mount
+  useEffect(() => {
+    if (!currentHuntId || !scrollContainerRef.current) return;
+    
+    // Find the button for the current hunt
+    const currentButton = scrollContainerRef.current.querySelector(
+      `[data-testid="hunt-pill-${currentHuntId}"]`
+    ) as HTMLElement;
+    
+    if (currentButton) {
+      // Scroll the button into view centered
+      currentButton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }, [currentHuntId, accessibleHunts]);
+
   // Hunt pill component
   const HuntPill = ({ hunt, isActive }: { hunt: any; isActive: boolean }) => {
     const progress = getHuntProgress(hunt.id);
@@ -255,13 +276,11 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
       <div className="hidden sm:block border-b border-gray-200 bg-white sticky top-[76px] z-30">
         <div className="max-w-[800px] mx-auto px-4 py-3 relative">
           <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-500 font-medium whitespace-nowrap">Collections:</span>
-            
             {/* Left scroll arrow */}
             {showLeftArrow && (
               <button
                 onClick={() => scroll('left')}
-                className="absolute left-16 z-10 bg-white/95 hover:bg-gray-100 rounded-full p-1 shadow-md border border-gray-200 transition-all"
+                className="absolute left-4 z-10 bg-white/95 hover:bg-gray-100 rounded-full p-1 shadow-md border border-gray-200 transition-all"
                 aria-label="Scroll left"
                 data-testid="scroll-left-arrow"
               >
