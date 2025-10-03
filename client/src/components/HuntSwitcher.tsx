@@ -346,6 +346,7 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                     // Determine if hunt is upcoming, active, or past
                     const isUpcoming = startDate && startDate > now;
                     const isPast = endDate && endDate < now;
+                    const isOngoing = !endDate;
                     
                     // Format date as "Mon DD" (e.g., "Jan 15")
                     const formatDate = (date: Date) => {
@@ -355,6 +356,8 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                     let dateLabel = null;
                     if (isUpcoming && startDate) {
                       dateLabel = `Starts ${formatDate(startDate)}`;
+                    } else if (isOngoing) {
+                      dateLabel = 'Ongoing';
                     } else if (endDate) {
                       dateLabel = `${isPast ? 'Ended' : 'Ends'} ${formatDate(endDate)}`;
                     }
@@ -420,6 +423,7 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                             // Determine if hunt is upcoming, active, or past
                             const isUpcoming = startDate && startDate > now;
                             const isPast = endDate && endDate < now;
+                            const isOngoing = !endDate;
                             
                             // Format date as "Mon DD" (e.g., "Jan 15")
                             const formatDate = (date: Date) => {
@@ -429,6 +433,8 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                             let dateLabel = null;
                             if (isUpcoming && startDate) {
                               dateLabel = `Starts ${formatDate(startDate)}`;
+                            } else if (isOngoing) {
+                              dateLabel = 'Ongoing';
                             } else if (endDate) {
                               dateLabel = `${isPast ? 'Ended' : 'Ends'} ${formatDate(endDate)}`;
                             }
