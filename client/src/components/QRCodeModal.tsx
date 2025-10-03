@@ -134,7 +134,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     }
   };
 
-  // Process QR code by redirecting to the appropriate URL
+  // Process QR code by fetching item data and calling onItemFound
   const processQRCode = async (code: string) => {
     if (!code || !code.trim()) {
       return;
@@ -166,34 +166,67 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
     setIsSearching(true);
     
     try {
-      let targetUrl: string;
+      // Extract the raw QR code from various formats
+      let rawQRCode = trimmedCode;
       
-      // If it's already a full URL, use it directly
       if (trimmedCode.startsWith('http://') || trimmedCode.startsWith('https://')) {
-        targetUrl = trimmedCode;
+        const url = new URL(trimmedCode);
+        // Extract from /collect/CODE path
+        if (url.pathname.includes('/collect/')) {
+          const parts = url.pathname.split('/collect/');
+          if (parts.length === 2 && parts[1]) {
+            rawQRCode = parts[1];
+          }
+        }
+        // Extract from ?qr= parameter
+        else {
+          const qrParam = url.searchParams.get('qr');
+          if (qrParam) {
+            rawQRCode = qrParam;
+          }
+        }
       }
-      // If it's a /collect/ path, make it a full URL
+      // Extract from /collect/ path
       else if (trimmedCode.startsWith('/collect/')) {
-        targetUrl = `${window.location.origin}${trimmedCode}`;
-      }
-      // For raw QR codes, create a URL with the qr parameter
-      else {
-        targetUrl = `${window.location.origin}/?qr=${encodeURIComponent(trimmedCode)}`;
+        const parts = trimmedCode.split('/collect/');
+        if (parts.length === 2 && parts[1]) {
+          rawQRCode = parts[1];
+        }
       }
       
-      console.log("Redirecting to:", targetUrl);
+      console.log("Extracted raw QR code:", rawQRCode);
       
-      // Close the modal first
+      // Fetch item data using the QR code
+      const response = await fetch(`/api/items/by-qr/${encodeURIComponent(rawQRCode)}`);
+      
+      if (!response.ok) {
+        throw new Error('Item not found for this QR code');
+      }
+      
+      const item = await response.json();
+      console.log("Found item:", item);
+      
+      // Fetch location data
+      const locationsResponse = await fetch("/api/locations");
+      const locations = await locationsResponse.json();
+      let location = locations.find((loc: any) => loc.locationId === item.locationId);
+      
+      if (!location) {
+        location = locations[0];
+        console.warn(`Location ID ${item.locationId} not found, using fallback:`, location?.name);
+      }
+      
+      // Call onItemFound with the fetched data
+      onItemFound(item, location, true, rawQRCode);
+      
+      // Close the modal
       onClose();
-      
-      // Navigate to the URL
-      window.location.href = targetUrl;
       
     } catch (error: any) {
       console.error("Error processing QR code:", error);
       toast({
-        title: "Connection Error",
-        description: "Unable to process QR code. Please try again.",
+        title: "Item Not Found",
+        description: error.message || "Unable to find item for this QR code. Please try again.",
         variant: "destructive",
         duration: 5000,
       });

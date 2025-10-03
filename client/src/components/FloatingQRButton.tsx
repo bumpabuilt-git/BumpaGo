@@ -176,8 +176,9 @@ export default function FloatingQRButton() {
   };
 
   const handleCameraCapture = () => {
-    // Handle camera capture if needed
-    console.log("Camera capture requested");
+    // Open QR scanner modal
+    console.log("Camera capture requested - opening QR scanner");
+    setIsQRModalOpen(true);
   };
 
   const handleProfileChange = (profileId: number) => {
