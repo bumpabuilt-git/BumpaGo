@@ -2469,7 +2469,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail the collection creation if referral completion fails
       }
       
-      res.json(collection);
+      // Handle reward QR code claiming
+      let rewardData = null;
+      try {
+        const { rewardQRCode } = req.body;
+        
+        if (rewardQRCode) {
+          console.log("=== REWARD QR CODE DETECTED ===");
+          console.log("Reward QR Code:", rewardQRCode);
+          
+          // Get the profile to find the userId
+          const profile = await storage.getProfile(profileId);
+          if (!profile) {
+            console.error("Profile not found for reward claiming:", profileId);
+          } else {
+            console.log("Claiming reward for userId:", profile.userId, "profileId:", profileId);
+            
+            // Claim the reward instance
+            const claimedReward = await storage.claimRewardInstance(rewardQRCode, profile.userId, profileId);
+            
+            if (claimedReward) {
+              console.log("Reward claimed successfully:", claimedReward.id);
+              
+              // Get the reward type details
+              const rewardType = await storage.getRewardType(claimedReward.rewardTypeId);
+              
+              if (rewardType) {
+                console.log("Reward type details:", rewardType.name);
+                rewardData = {
+                  rewardTypeName: rewardType.name,
+                  rewardDescription: rewardType.description,
+                  expirationDate: claimedReward.expirationDate
+                };
+              }
+            } else {
+              console.log("Reward instance not found or already claimed");
+            }
+          }
+        }
+      } catch (rewardError) {
+        console.error("Error claiming reward:", rewardError);
+        console.error("Reward error stack:", (rewardError as any)?.stack);
+        // Don't fail the collection creation if reward claiming fails
+      }
+      
+      res.json({ ...collection, reward: rewardData });
 
       // Background leaderboard recalculation - don't block the response
       if (collectedItem?.huntId) {

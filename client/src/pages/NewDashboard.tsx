@@ -169,7 +169,8 @@ export default function NewDashboard() {
             profileId,
             itemId,
             photoUrl: null,
-            photoStatus: withPhoto ? 'pending' : 'approved'
+            photoStatus: withPhoto ? 'pending' : 'approved',
+            rewardQRCode: rewardQRCode || undefined
           })
         });
         
@@ -223,57 +224,19 @@ export default function NewDashboard() {
       await queryClient.refetchQueries({ queryKey: ['/api/admin/collections'] });
       console.log('Collections data refetched after collection mutation');
       
-      // Claim reward instance if this collection was triggered by a reward QR code
-      if (variables.rewardQRCode && user) {
-        try {
-          console.log(`Claiming reward instance for QR: ${variables.rewardQRCode}`);
-          const claimResponse = await fetch('/api/reward-instance/claim', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              qrCode: variables.rewardQRCode,
-              userId: user.uid, // Firebase document name for user
-              profileId: variables.profileId // Profile document name
-            })
-          });
-          
-          if (claimResponse.ok) {
-            const claimResult = await claimResponse.json();
-            console.log('Reward instance claimed successfully:', claimResult);
-            
-            // Fetch reward type details to show in reveal modal
-            try {
-              const rewardResponse = await fetch(`/api/reward-instance/by-qr/${encodeURIComponent(variables.rewardQRCode)}`);
-              if (rewardResponse.ok) {
-                const rewardData = await rewardResponse.json();
-                const { rewardType } = rewardData;
-                
-                // Set up reward reveal modal data
-                setRewardRevealData({
-                  rewardTypeName: rewardType.name,
-                  rewardDescription: rewardType.description,
-                  expirationDate: rewardType.expirationDate ? new Date(rewardType.expirationDate) : null
-                });
-                
-                // Show reward reveal modal
-                setShowRewardRevealModal(true);
-              }
-            } catch (rewardError) {
-              console.error('Error fetching reward details for reveal:', rewardError);
-              // Fallback to regular toast if we can't get reward details
-              toast({
-                title: "Reward Claimed!",
-                description: "Your reward has been successfully claimed along with the item!",
-              });
-            }
-          } else {
-            console.error('Failed to claim reward instance:', await claimResponse.text());
-            // Don't fail the whole collection for reward claiming errors
-          }
-        } catch (error) {
-          console.error('Error claiming reward instance:', error);
-          // Don't fail the whole collection for reward claiming errors
-        }
+      // Check if reward was claimed (backend handles claiming)
+      if (data.reward) {
+        console.log('Reward data received from backend:', data.reward);
+        
+        // Set up reward reveal modal data
+        setRewardRevealData({
+          rewardTypeName: data.reward.rewardTypeName,
+          rewardDescription: data.reward.rewardDescription,
+          expirationDate: data.reward.expirationDate ? new Date(data.reward.expirationDate) : null
+        });
+        
+        // Show reward reveal modal
+        setShowRewardRevealModal(true);
       } else {
         toast({
           title: "Success!",
@@ -287,7 +250,7 @@ export default function NewDashboard() {
       // Wait a brief moment for the database to update before checking
       setTimeout(async () => {
         // Don't auto-close if we have a reward reveal modal showing
-        if (variables.rewardQRCode && user) {
+        if (data.reward) {
           // For reward items, let the reward reveal modal handle closing
           return;
         }
@@ -316,7 +279,7 @@ export default function NewDashboard() {
       
       // Check for collection completion only for non-exclusive items
       // Skip completion check for reward flows - will be handled after reward reveal closes
-      if (!variables.rewardQRCode) {
+      if (!data.reward) {
         setTimeout(async () => {
           try {
             // Get the item that was just collected
