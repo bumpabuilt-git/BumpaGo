@@ -68,17 +68,32 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
   // Check if user has participated in a secret hunt
   const hasParticipatedInSecretHunt = (hunt: any) => {
     if (!hunt.isSecret) return true;
-    if (!Array.isArray(collections) || !Array.isArray(profiles) || !Array.isArray(items)) return false;
-    if (collections.length === 0 || profiles.length === 0) return false;
+    if (!Array.isArray(collections) || !Array.isArray(profiles) || !Array.isArray(items)) {
+      console.log(`Secret hunt check for "${hunt.name}": Missing data arrays`);
+      return false;
+    }
+    if (collections.length === 0 || profiles.length === 0) {
+      console.log(`Secret hunt check for "${hunt.name}": No collections or profiles yet`);
+      return false;
+    }
     
     const huntItems = items.filter((item: any) => item.huntId === hunt.id);
     const huntItemIds = huntItems.map((item: any) => item.id);
     const profileIds = profiles.map((profile: any) => profile.id);
     
-    return collections.some(
+    const hasParticipated = collections.some(
       (collection: any) =>
         profileIds.includes(collection.profileId) && huntItemIds.includes(collection.itemId)
     );
+    
+    console.log(`Secret hunt check for "${hunt.name}":`, {
+      huntId: hunt.id,
+      huntItemsCount: huntItems.length,
+      profileIds,
+      hasParticipated
+    });
+    
+    return hasParticipated;
   };
 
   // Get accessible hunts sorted chronologically (oldest to newest)
