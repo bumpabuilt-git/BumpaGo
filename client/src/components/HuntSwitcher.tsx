@@ -330,17 +330,17 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
             <SheetTrigger asChild>
               <button 
-                className="flex items-center gap-3 px-5 py-2.5 rounded-full bg-gradient-to-r from-navy to-navy/90 text-white shadow-md hover:shadow-lg active:scale-95 transition-all duration-200 max-w-full"
+                className="flex items-center justify-between gap-3 px-5 py-2.5 rounded-full bg-yellow-500 text-black shadow-md hover:shadow-lg active:scale-95 transition-all duration-200 w-full"
                 data-testid="mobile-hunt-switcher-trigger"
               >
                 <span className="flex items-center gap-2 min-w-0 flex-1">
-                  <span className="text-sm font-semibold truncate">
+                  <span className="text-sm font-bold truncate">
                     {currentHunt?.name || "Select Collection"}
                   </span>
                   {currentHunt && (() => {
                     const progress = getHuntProgress(currentHunt.id);
                     return progress.total > 0 ? (
-                      <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full font-medium flex-shrink-0">
+                      <span className="text-xs bg-black/10 px-2 py-0.5 rounded-full font-medium flex-shrink-0">
                         {progress.collected}/{progress.total}
                       </span>
                     ) : null;
