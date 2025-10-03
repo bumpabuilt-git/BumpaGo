@@ -325,36 +325,38 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
       </div>
 
       {/* Mobile: Bottom sheet trigger */}
-      <div className="block sm:hidden border-b border-gray-200 bg-white sticky top-[76px] z-30">
-        <div className="px-4 py-3">
+      <div className="block sm:hidden backdrop-blur-lg bg-white/90 sticky top-[76px] z-30 shadow-sm">
+        <div className="px-4 py-3 flex justify-center">
           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
             <SheetTrigger asChild>
-              <Button 
-                variant="outline" 
-                className="w-full justify-between"
+              <button 
+                className="flex items-center gap-3 px-5 py-2.5 rounded-full bg-gradient-to-r from-navy to-navy/90 text-white shadow-md hover:shadow-lg active:scale-95 transition-all duration-200 max-w-full"
                 data-testid="mobile-hunt-switcher-trigger"
               >
-                <span className="flex items-center gap-2">
-                  <span className="text-sm font-medium">
+                <span className="flex items-center gap-2 min-w-0 flex-1">
+                  <span className="text-sm font-semibold truncate">
                     {currentHunt?.name || "Select Collection"}
                   </span>
                   {currentHunt && (() => {
                     const progress = getHuntProgress(currentHunt.id);
                     return progress.total > 0 ? (
-                      <Badge variant="secondary" className="text-xs">
+                      <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full font-medium flex-shrink-0">
                         {progress.collected}/{progress.total}
-                      </Badge>
+                      </span>
                     ) : null;
                   })()}
                 </span>
-                <ChevronDown className="h-4 w-4" />
-              </Button>
+                <ChevronDown className={cn(
+                  "h-4 w-4 flex-shrink-0 transition-transform duration-200",
+                  isSheetOpen && "rotate-180"
+                )} />
+              </button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="h-[60vh] flex flex-col">
-              <SheetHeader>
-                <SheetTitle>Select Collection</SheetTitle>
+            <SheetContent side="bottom" className="h-[60vh] flex flex-col rounded-t-3xl">
+              <SheetHeader className="pb-2">
+                <SheetTitle className="text-center">Select Collection</SheetTitle>
               </SheetHeader>
-              <div className="mt-6 space-y-2 overflow-y-auto flex-1">
+              <div className="mt-4 space-y-3 overflow-y-auto flex-1 px-1">
                 {accessibleHunts.map((hunt: any) => {
                   const progress = getHuntProgress(hunt.id);
                   const status = getHuntStatus(hunt);
@@ -365,48 +367,52 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                       key={hunt.id}
                       onClick={() => handleHuntSelect(hunt.id)}
                       className={cn(
-                        "w-full p-4 rounded-lg border-2 transition-all text-left",
-                        "hover:border-navy/60 hover:bg-navy/5",
+                        "w-full p-4 rounded-2xl transition-all text-left shadow-sm active:scale-[0.98]",
                         isActive
-                          ? "border-navy bg-navy/5"
-                          : "border-gray-200"
+                          ? "bg-gradient-to-br from-navy to-navy/90 text-white shadow-md"
+                          : "bg-white hover:bg-gray-50 hover:shadow-md border border-gray-100"
                       )}
                       data-testid={`mobile-hunt-option-${hunt.id}`}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            {isActive && <Check className="h-4 w-4 text-navy flex-shrink-0" />}
-                            <h3 className={cn(
-                              "font-semibold",
-                              isActive ? "text-navy" : "text-gray-900"
-                            )}>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            {isActive && <Check className="h-4 w-4 flex-shrink-0" />}
+                            <h3 className="font-semibold text-base truncate">
                               {hunt.name}
                             </h3>
                           </div>
                           {hunt.description && (
-                            <p className="text-sm text-gray-600 mt-1">{hunt.description}</p>
+                            <p className={cn(
+                              "text-sm mt-1 line-clamp-2",
+                              isActive ? "text-white/80" : "text-gray-600"
+                            )}>
+                              {hunt.description}
+                            </p>
                           )}
                         </div>
-                        <div className="flex flex-col items-end gap-2">
+                        <div className="flex flex-col items-end gap-2 flex-shrink-0">
                           {progress.total > 0 && (
-                            <Badge variant="secondary" className="text-xs">
+                            <span className={cn(
+                              "text-xs px-2.5 py-1 rounded-full font-medium",
+                              isActive 
+                                ? "bg-white/20 text-white" 
+                                : "bg-gray-100 text-gray-700"
+                            )}>
                               {progress.collected}/{progress.total}
-                            </Badge>
+                            </span>
                           )}
                           {status && (
-                            <Badge 
-                              variant="secondary"
-                              className={cn(
-                                "text-xs gap-1",
-                                status.variant === "warning" && "bg-orange-100 text-orange-700",
-                                status.variant === "new" && "bg-green-100 text-green-700",
-                                status.variant === "secret" && "bg-purple-100 text-purple-700"
-                              )}
-                            >
+                            <span className={cn(
+                              "text-xs px-2.5 py-1 rounded-full font-medium flex items-center gap-1",
+                              isActive && "bg-white/20 text-white",
+                              !isActive && status.variant === "warning" && "bg-orange-100 text-orange-700",
+                              !isActive && status.variant === "new" && "bg-green-100 text-green-700",
+                              !isActive && status.variant === "secret" && "bg-purple-100 text-purple-700"
+                            )}>
                               <status.icon className="h-3 w-3" />
                               {status.label}
-                            </Badge>
+                            </span>
                           )}
                         </div>
                       </div>
