@@ -70,34 +70,10 @@ export default function NewDashboard() {
   });
 
   const { data: profiles, isLoading: profilesLoading } = useQuery({
-    queryKey: ["/api/profiles/by-firebase", user?.uid],
-    queryFn: async () => {
-      console.log("NewDashboard - Fetching profiles for user:", user?.uid);
-      const response = await fetch(`/api/profiles/by-firebase/${user?.uid}`);
-      if (!response.ok) {
-        if (response.status === 404) {
-          // User not found, return empty array so we know there are no profiles
-          console.log("NewDashboard - User not found (404), returning empty array");
-          return [];
-        }
-        throw new Error(`Failed to fetch profiles: ${response.status}`);
-      }
-      const data = await response.json();
-      console.log("NewDashboard - Profiles fetched:", data);
-      return data;
-    },
+    queryKey: [`/api/profiles/by-firebase/${user?.uid || 'none'}`],
     enabled: !!user?.uid,
-    staleTime: 0, // Always refetch to get fresh data
-    refetchOnMount: true, // Refetch when component mounts
-    refetchOnWindowFocus: false,
+    staleTime: 0,
   });
-
-  // Debug: Log user and profiles data
-  console.log("NewDashboard - user object:", user);
-  console.log("NewDashboard - user?.uid:", user?.uid);
-  console.log("NewDashboard - profiles query enabled:", !!user?.uid);
-  console.log("NewDashboard - profiles data:", profiles);
-  console.log("NewDashboard - profilesLoading:", profilesLoading);
 
   const { data: userData } = useQuery({
     queryKey: ["/api/users", user?.uid],
