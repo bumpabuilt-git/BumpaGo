@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { ChevronDown, Check, Lock, Sparkles, Clock, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { getEndOfDayET } from "@/lib/dateUtils";
 
 interface HuntSwitcherProps {
   currentHuntId: number | null;
@@ -340,10 +341,11 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                   {currentHunt && (() => {
                     const now = new Date();
                     const startDate = currentHunt.startDate ? new Date(currentHunt.startDate) : null;
-                    const endDate = currentHunt.endDate ? new Date(currentHunt.endDate) : null;
+                    const endDate = currentHunt.endDate ? getEndOfDayET(currentHunt.endDate) : null;
                     
                     // Determine if hunt is upcoming, active, or past
                     const isUpcoming = startDate && startDate > now;
+                    const isPast = endDate && endDate < now;
                     
                     // Format date as "Mon DD" (e.g., "Jan 15")
                     const formatDate = (date: Date) => {
@@ -354,7 +356,7 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                     if (isUpcoming && startDate) {
                       dateLabel = `Starts ${formatDate(startDate)}`;
                     } else if (endDate) {
-                      dateLabel = `Ends ${formatDate(endDate)}`;
+                      dateLabel = `${isPast ? 'Ended' : 'Ends'} ${formatDate(endDate)}`;
                     }
                     
                     return dateLabel ? (
@@ -413,10 +415,11 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                           {(() => {
                             const now = new Date();
                             const startDate = hunt.startDate ? new Date(hunt.startDate) : null;
-                            const endDate = hunt.endDate ? new Date(hunt.endDate) : null;
+                            const endDate = hunt.endDate ? getEndOfDayET(hunt.endDate) : null;
                             
                             // Determine if hunt is upcoming, active, or past
                             const isUpcoming = startDate && startDate > now;
+                            const isPast = endDate && endDate < now;
                             
                             // Format date as "Mon DD" (e.g., "Jan 15")
                             const formatDate = (date: Date) => {
@@ -427,7 +430,7 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                             if (isUpcoming && startDate) {
                               dateLabel = `Starts ${formatDate(startDate)}`;
                             } else if (endDate) {
-                              dateLabel = `Ends ${formatDate(endDate)}`;
+                              dateLabel = `${isPast ? 'Ended' : 'Ends'} ${formatDate(endDate)}`;
                             }
                             
                             return dateLabel ? (
