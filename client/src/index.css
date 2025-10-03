@@ -4,6 +4,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Scrollbar utilities */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
 /* Line clamp utilities */
 .line-clamp-2 {
   display: -webkit-box;

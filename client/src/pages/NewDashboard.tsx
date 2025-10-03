@@ -10,6 +10,7 @@ import ManageHunters from "@/components/ManageHunters";
 import CompletionModal from "@/components/CompletionModal";
 import ReferralCornerTab from "@/components/ReferralCornerTab";
 import BlogPosts from "@/components/BlogPosts";
+import HuntSwitcher from "@/components/HuntSwitcher";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -1039,7 +1040,14 @@ export default function NewDashboard() {
   const currentHunt = getCurrentHunt();
 
   return (
-    <Layout>
+    <Layout
+      beforeContent={
+        <HuntSwitcher 
+          currentHuntId={currentHuntId} 
+          onHuntChange={(huntId) => changeCurrentCollection(huntId)}
+        />
+      }
+    >
       <NewDashboardBanner huntId={currentHuntId} />
       
       {/* Collection Countdown Banner */}

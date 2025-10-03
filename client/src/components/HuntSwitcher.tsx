@@ -1,0 +1,323 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { ChevronDown, Check, Lock, Sparkles, Clock } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+
+interface HuntSwitcherProps {
+  currentHuntId: number | null;
+  onHuntChange?: (huntId: number) => void;
+}
+
+export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitcherProps) {
+  const { user } = useAuth();
+  const [location, setLocation] = useLocation();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: hunts = [] } = useQuery({
+    queryKey: ["/api/admin/hunts"],
+  });
+
+  const { data: profiles = [] } = useQuery({
+    queryKey: ["/api/profiles/by-firebase", user?.uid],
+    enabled: !!user?.uid,
+  });
+
+  const { data: collections = [] } = useQuery({
+    queryKey: ["/api/admin/collections"],
+  });
+
+  const { data: items = [] } = useQuery({
+    queryKey: ["/api/admin/items"],
+  });
+
+  const { data: userData } = useQuery({
+    queryKey: ["/api/users", user?.uid],
+    enabled: !!user?.uid,
+  });
+
+  // Mutation to update user's current hunt
+  const updateCurrentHuntMutation = useMutation({
+    mutationFn: async (huntId: number) => {
+      if (!user?.uid) return;
+      const response = await fetch(`/api/users/${user.uid}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentHunt: huntId }),
+      });
+      if (!response.ok) throw new Error('Failed to update current hunt');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.uid] });
+    },
+  });
+
+  // Check if user has participated in a secret hunt
+  const hasParticipatedInSecretHunt = (hunt: any) => {
+    if (!hunt.isSecret) return true;
+    if (!Array.isArray(collections) || !Array.isArray(profiles) || !Array.isArray(items)) return false;
+    if (collections.length === 0 || profiles.length === 0) return false;
+    
+    const huntItems = items.filter((item: any) => item.huntId === hunt.id);
+    const huntItemIds = huntItems.map((item: any) => item.id);
+    const profileIds = profiles.map((profile: any) => profile.id);
+    
+    return collections.some(
+      (collection: any) =>
+        profileIds.includes(collection.profileId) && huntItemIds.includes(collection.itemId)
+    );
+  };
+
+  // Get accessible hunts
+  const accessibleHunts = Array.isArray(hunts) ? hunts.filter((hunt: any) => {
+    if (!hunt.isActive) return false;
+    return hasParticipatedInSecretHunt(hunt);
+  }) : [];
+
+  // Calculate collection progress for a hunt
+  const getHuntProgress = (huntId: number) => {
+    if (!Array.isArray(profiles) || !Array.isArray(collections) || !Array.isArray(items)) {
+      return { collected: 0, total: 0 };
+    }
+    
+    const huntItems = items.filter((item: any) => 
+      item.huntId === huntId && item.isActive && !item.mysteryMode
+    );
+    const profileIds = profiles.map((p: any) => p.id);
+    
+    const huntItemIds = huntItems.map((item: any) => item.id);
+    const collected = new Set(
+      collections
+        .filter((c: any) => profileIds.includes(c.profileId) && huntItemIds.includes(c.itemId))
+        .map((c: any) => c.itemId)
+    ).size;
+    
+    return { collected, total: huntItems.length };
+  };
+
+  // Get hunt status
+  const getHuntStatus = (hunt: any) => {
+    const now = new Date();
+    
+    if (hunt.endDate) {
+      const endDate = new Date(hunt.endDate);
+      const daysUntilEnd = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (daysUntilEnd <= 7 && daysUntilEnd > 0) {
+        return { label: `${daysUntilEnd}d left`, icon: Clock, variant: "warning" as const };
+      }
+    }
+    
+    if (hunt.startDate) {
+      const startDate = new Date(hunt.startDate);
+      const daysOld = Math.ceil((now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (daysOld <= 7) {
+        return { label: "New", icon: Sparkles, variant: "new" as const };
+      }
+    }
+    
+    if (hunt.isSecret) {
+      return { label: "Secret", icon: Lock, variant: "secret" as const };
+    }
+    
+    return null;
+  };
+
+  // Handle hunt selection
+  const handleHuntSelect = (huntId: number) => {
+    // Update URL
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.set('hunt', huntId.toString());
+    window.history.pushState({}, '', newUrl.toString());
+    
+    // Update user's current hunt in database
+    if (user) {
+      updateCurrentHuntMutation.mutate(huntId);
+    }
+    
+    // Notify parent component
+    if (onHuntChange) {
+      onHuntChange(huntId);
+    }
+    
+    // Close sheet on mobile
+    setIsSheetOpen(false);
+    
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const currentHunt = accessibleHunts.find((h: any) => h.id === currentHuntId);
+
+  // Hunt pill component
+  const HuntPill = ({ hunt, isActive }: { hunt: any; isActive: boolean }) => {
+    const progress = getHuntProgress(hunt.id);
+    const status = getHuntStatus(hunt);
+    
+    return (
+      <button
+        onClick={() => handleHuntSelect(hunt.id)}
+        className={cn(
+          "flex items-center gap-2 px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap",
+          "hover:border-navy/60 hover:bg-navy/5",
+          isActive
+            ? "border-navy bg-navy text-white hover:bg-navy/90"
+            : "border-gray-200 bg-white text-gray-700"
+        )}
+        data-testid={`hunt-pill-${hunt.id}`}
+      >
+        {isActive && <Check className="h-4 w-4 flex-shrink-0" />}
+        <span className="font-medium">{hunt.name}</span>
+        {progress.total > 0 && (
+          <Badge 
+            variant="secondary" 
+            className={cn(
+              "text-xs",
+              isActive ? "bg-white/20 text-white hover:bg-white/30" : "bg-gray-100"
+            )}
+          >
+            {progress.collected}/{progress.total}
+          </Badge>
+        )}
+        {status && !isActive && (
+          <Badge 
+            variant="secondary"
+            className={cn(
+              "text-xs gap-1",
+              status.variant === "warning" && "bg-orange-100 text-orange-700",
+              status.variant === "new" && "bg-green-100 text-green-700",
+              status.variant === "secret" && "bg-purple-100 text-purple-700"
+            )}
+          >
+            <status.icon className="h-3 w-3" />
+            {status.label}
+          </Badge>
+        )}
+      </button>
+    );
+  };
+
+  if (accessibleHunts.length <= 1) return null;
+
+  return (
+    <>
+      {/* Desktop: Horizontal scrollable pills */}
+      <div className="hidden sm:block border-b border-gray-200 bg-white sticky top-[76px] z-30">
+        <div className="max-w-[800px] mx-auto px-4 py-3">
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
+            <span className="text-sm text-gray-500 font-medium whitespace-nowrap mr-2">Collections:</span>
+            {accessibleHunts.map((hunt: any) => (
+              <HuntPill 
+                key={hunt.id} 
+                hunt={hunt} 
+                isActive={hunt.id === currentHuntId} 
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile: Bottom sheet trigger */}
+      <div className="block sm:hidden border-b border-gray-200 bg-white sticky top-[76px] z-30">
+        <div className="px-4 py-3">
+          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+            <SheetTrigger asChild>
+              <Button 
+                variant="outline" 
+                className="w-full justify-between"
+                data-testid="mobile-hunt-switcher-trigger"
+              >
+                <span className="flex items-center gap-2">
+                  <span className="text-sm font-medium">
+                    {currentHunt?.name || "Select Collection"}
+                  </span>
+                  {currentHunt && (() => {
+                    const progress = getHuntProgress(currentHunt.id);
+                    return progress.total > 0 ? (
+                      <Badge variant="secondary" className="text-xs">
+                        {progress.collected}/{progress.total}
+                      </Badge>
+                    ) : null;
+                  })()}
+                </span>
+                <ChevronDown className="h-4 w-4" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="bottom" className="h-[60vh]">
+              <SheetHeader>
+                <SheetTitle>Select Collection</SheetTitle>
+              </SheetHeader>
+              <div className="mt-6 space-y-2">
+                {accessibleHunts.map((hunt: any) => {
+                  const progress = getHuntProgress(hunt.id);
+                  const status = getHuntStatus(hunt);
+                  const isActive = hunt.id === currentHuntId;
+                  
+                  return (
+                    <button
+                      key={hunt.id}
+                      onClick={() => handleHuntSelect(hunt.id)}
+                      className={cn(
+                        "w-full p-4 rounded-lg border-2 transition-all text-left",
+                        "hover:border-navy/60 hover:bg-navy/5",
+                        isActive
+                          ? "border-navy bg-navy/5"
+                          : "border-gray-200"
+                      )}
+                      data-testid={`mobile-hunt-option-${hunt.id}`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            {isActive && <Check className="h-4 w-4 text-navy flex-shrink-0" />}
+                            <h3 className={cn(
+                              "font-semibold",
+                              isActive ? "text-navy" : "text-gray-900"
+                            )}>
+                              {hunt.name}
+                            </h3>
+                          </div>
+                          {hunt.description && (
+                            <p className="text-sm text-gray-600 mt-1">{hunt.description}</p>
+                          )}
+                        </div>
+                        <div className="flex flex-col items-end gap-2">
+                          {progress.total > 0 && (
+                            <Badge variant="secondary" className="text-xs">
+                              {progress.collected}/{progress.total}
+                            </Badge>
+                          )}
+                          {status && (
+                            <Badge 
+                              variant="secondary"
+                              className={cn(
+                                "text-xs gap-1",
+                                status.variant === "warning" && "bg-orange-100 text-orange-700",
+                                status.variant === "new" && "bg-green-100 text-green-700",
+                                status.variant === "secret" && "bg-purple-100 text-purple-700"
+                              )}
+                            >
+                              <status.icon className="h-3 w-3" />
+                              {status.label}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </>
+  );
+}
