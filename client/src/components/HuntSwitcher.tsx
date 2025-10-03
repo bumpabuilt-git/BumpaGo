@@ -325,7 +325,7 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
       </div>
 
       {/* Mobile: Bottom sheet trigger */}
-      <div className="block sm:hidden backdrop-blur-lg bg-white/90 sticky top-[76px] z-30 shadow-sm">
+      <div className="block sm:hidden backdrop-blur-lg bg-white/90 shadow-sm">
         <div className="px-4 py-3 flex justify-center">
           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
             <SheetTrigger asChild>
