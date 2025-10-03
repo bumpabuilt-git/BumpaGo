@@ -1,10 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocation } from "wouter";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ChevronDown, Check, Lock, Sparkles, Clock } from "lucide-react";
+import { ChevronDown, Check, Lock, Sparkles, Clock, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
@@ -18,6 +18,11 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
   const [location, setLocation] = useLocation();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const queryClient = useQueryClient();
+  
+  // Scroll navigation state
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [showLeftArrow, setShowLeftArrow] = useState(false);
+  const [showRightArrow, setShowRightArrow] = useState(false);
 
   const { data: hunts = [] } = useQuery({
     queryKey: ["/api/admin/hunts"],
@@ -44,8 +49,9 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
   // Mutation to update user's current hunt
   const updateCurrentHuntMutation = useMutation({
     mutationFn: async (huntId: number) => {
-      if (!user?.uid) return;
-      const response = await fetch(`/api/users/${user.uid}`, {
+      if (!user?.uid || !userData || !(userData as any).id) return;
+      // Use the numeric user ID for the update, not the Firebase UID
+      const response = await fetch(`/api/users/${(userData as any).id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ currentHunt: huntId }),
@@ -156,6 +162,43 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
 
   const currentHunt = accessibleHunts.find((h: any) => h.id === currentHuntId);
 
+  // Check scroll position to show/hide arrows
+  const checkScrollPosition = () => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    
+    const { scrollLeft, scrollWidth, clientWidth } = container;
+    setShowLeftArrow(scrollLeft > 0);
+    setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 1);
+  };
+
+  // Handle scroll navigation
+  const scroll = (direction: 'left' | 'right') => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    
+    const scrollAmount = 300; // pixels to scroll
+    const newScrollLeft = direction === 'left' 
+      ? container.scrollLeft - scrollAmount
+      : container.scrollLeft + scrollAmount;
+    
+    container.scrollTo({ left: newScrollLeft, behavior: 'smooth' });
+  };
+
+  // Check scroll position on mount and when hunts change
+  useEffect(() => {
+    checkScrollPosition();
+    const container = scrollContainerRef.current;
+    if (container) {
+      container.addEventListener('scroll', checkScrollPosition);
+      window.addEventListener('resize', checkScrollPosition);
+      return () => {
+        container.removeEventListener('scroll', checkScrollPosition);
+        window.removeEventListener('resize', checkScrollPosition);
+      };
+    }
+  }, [accessibleHunts]);
+
   // Hunt pill component
   const HuntPill = ({ hunt, isActive }: { hunt: any; isActive: boolean }) => {
     const progress = getHuntProgress(hunt.id);
@@ -208,18 +251,48 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
 
   return (
     <>
-      {/* Desktop: Horizontal scrollable pills */}
+      {/* Desktop: Horizontal scrollable pills with navigation arrows */}
       <div className="hidden sm:block border-b border-gray-200 bg-white sticky top-[76px] z-30">
-        <div className="max-w-[800px] mx-auto px-4 py-3">
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
-            <span className="text-sm text-gray-500 font-medium whitespace-nowrap mr-2">Collections:</span>
-            {accessibleHunts.map((hunt: any) => (
-              <HuntPill 
-                key={hunt.id} 
-                hunt={hunt} 
-                isActive={hunt.id === currentHuntId} 
-              />
-            ))}
+        <div className="max-w-[800px] mx-auto px-4 py-3 relative">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-500 font-medium whitespace-nowrap">Collections:</span>
+            
+            {/* Left scroll arrow */}
+            {showLeftArrow && (
+              <button
+                onClick={() => scroll('left')}
+                className="absolute left-16 z-10 bg-white/95 hover:bg-gray-100 rounded-full p-1 shadow-md border border-gray-200 transition-all"
+                aria-label="Scroll left"
+                data-testid="scroll-left-arrow"
+              >
+                <ChevronLeft className="h-4 w-4 text-gray-700" />
+              </button>
+            )}
+            
+            <div 
+              ref={scrollContainerRef}
+              className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1 flex-1"
+            >
+              {accessibleHunts.map((hunt: any) => (
+                <HuntPill 
+                  key={hunt.id} 
+                  hunt={hunt} 
+                  isActive={hunt.id === currentHuntId} 
+                />
+              ))}
+            </div>
+            
+            {/* Right scroll arrow */}
+            {showRightArrow && (
+              <button
+                onClick={() => scroll('right')}
+                className="absolute right-4 z-10 bg-white/95 hover:bg-gray-100 rounded-full p-1 shadow-md border border-gray-200 transition-all"
+                aria-label="Scroll right"
+                data-testid="scroll-right-arrow"
+              >
+                <ChevronRight className="h-4 w-4 text-gray-700" />
+              </button>
+            )}
           </div>
         </div>
       </div>
