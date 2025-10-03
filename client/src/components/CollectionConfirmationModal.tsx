@@ -155,6 +155,10 @@ export default function CollectionConfirmationModal({
   const { user } = useAuth();
   const { clearPendingData } = useQRCode();
 
+  // Debug: Log the profiles prop
+  console.log("CollectionConfirmationModal - profiles prop:", profiles);
+  console.log("CollectionConfirmationModal - profiles length:", profiles?.length);
+
   // Email validation function
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
