@@ -196,8 +196,21 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       
       console.log("Extracted raw QR code:", rawQRCode);
       
-      // Fetch item data using the QR code
-      const response = await fetch(`/api/items/by-qr/${encodeURIComponent(rawQRCode)}`);
+      // Check if this is a reward QR code format: [item_qr_code]-R-[suffix]
+      const rewardQRMatch = rawQRCode.match(/^(.+)-R-(.+)$/);
+      let actualQRCode = rawQRCode;
+      let isRewardQR = false;
+      
+      if (rewardQRMatch) {
+        // Extract the base item QR code (before -R-)
+        const [, baseItemQR] = rewardQRMatch;
+        console.log("Detected reward QR code. Base item QR:", baseItemQR);
+        actualQRCode = baseItemQR;
+        isRewardQR = true;
+      }
+      
+      // Fetch item data using the base QR code (or regular QR code if not a reward)
+      const response = await fetch(`/api/items/by-qr/${encodeURIComponent(actualQRCode)}`);
       
       if (!response.ok) {
         throw new Error('Item not found for this QR code');
@@ -217,6 +230,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       }
       
       // Call onItemFound with the fetched data
+      // Pass the original rawQRCode (which includes -R- suffix if it's a reward QR)
       onItemFound(item, location, true, rawQRCode);
       
       // Close the modal
