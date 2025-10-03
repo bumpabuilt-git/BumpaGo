@@ -580,6 +580,17 @@ export default function NewDashboard() {
         const foundLocation = locations.find((location: any) => location.locationId === foundItem.locationId);
         
         if (foundLocation) {
+          // For authenticated users, wait for profiles to load before opening modal
+          if (user && profilesLoading) {
+            console.log("Waiting for profiles to load before opening modal");
+            // Store the data and wait for profiles to load
+            setSelectedItem(foundItem);
+            setSelectedLocation(foundLocation);
+            setFromQRScan(true);
+            // Don't open modal yet - it will open when profiles load
+            return;
+          }
+          
           setSelectedItem(foundItem);
           setSelectedLocation(foundLocation);
           setFromQRScan(true);
@@ -744,6 +755,14 @@ export default function NewDashboard() {
       setCurrentHuntId(defaultHunt.id);
     }
   }, [hunts, userData, collections, profiles]);
+
+  // Open modal when profiles finish loading (for QR code scans that waited for profiles)
+  useEffect(() => {
+    if (user && !profilesLoading && profiles && selectedItem && selectedLocation && fromQRScan && !isModalOpen) {
+      console.log("Profiles loaded, opening modal now");
+      setIsModalOpen(true);
+    }
+  }, [user, profilesLoading, profiles, selectedItem, selectedLocation, fromQRScan, isModalOpen]);
 
   // Function to change current collection
   const changeCurrentCollection = (huntId: number) => {
