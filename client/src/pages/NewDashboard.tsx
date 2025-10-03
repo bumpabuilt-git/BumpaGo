@@ -10,6 +10,7 @@ import ManageHunters from "@/components/ManageHunters";
 import CompletionModal from "@/components/CompletionModal";
 import ReferralCornerTab from "@/components/ReferralCornerTab";
 import BlogPosts from "@/components/BlogPosts";
+import FloatingQRButton from "@/components/FloatingQRButton";
 import HuntSwitcher from "@/components/HuntSwitcher";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -1576,6 +1577,9 @@ export default function NewDashboard() {
         rewardDescription={rewardRevealData?.rewardDescription}
         expirationDate={rewardRevealData?.expirationDate}
       />
+
+      {/* Floating QR Scan Button */}
+      <FloatingQRButton />
     </Layout>
   );
 }
