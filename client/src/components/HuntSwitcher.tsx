@@ -241,7 +241,7 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
           "flex items-center gap-2 px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap",
           "hover:border-yellow-600 hover:bg-yellow-50",
           isActive
-            ? "border-yellow-500 bg-yellow-500 text-white hover:bg-yellow-600"
+            ? "border-yellow-500 bg-yellow-500 text-black hover:bg-yellow-600"
             : "border-gray-200 bg-white text-gray-700"
         )}
         data-testid={`hunt-pill-${hunt.id}`}
@@ -277,7 +277,7 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
               variant="secondary" 
               className={cn(
                 "text-xs",
-                isActive ? "bg-white/20 text-white hover:bg-white/30" : "bg-gray-100"
+                isActive ? "bg-black/10 text-black hover:bg-black/20" : "bg-gray-100"
               )}
             >
               {dateLabel}
