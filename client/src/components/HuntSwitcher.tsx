@@ -23,6 +23,7 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(false);
+  const hasAutoScrolled = useRef(false);
 
   const { data: hunts = [] } = useQuery({
     queryKey: ["/api/admin/hunts"],
@@ -211,9 +212,9 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
     }
   }, [accessibleHunts]);
 
-  // Auto-scroll to current hunt on mount
+  // Auto-scroll to current hunt on initial mount only
   useEffect(() => {
-    if (!currentHuntId || !scrollContainerRef.current) return;
+    if (!currentHuntId || !scrollContainerRef.current || hasAutoScrolled.current) return;
     
     // Find the button for the current hunt
     const currentButton = scrollContainerRef.current.querySelector(
@@ -223,8 +224,9 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
     if (currentButton) {
       // Scroll the button into view centered
       currentButton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      hasAutoScrolled.current = true;
     }
-  }, [currentHuntId, accessibleHunts]);
+  }, [currentHuntId, accessibleHunts.length]);
 
   // Hunt pill component
   const HuntPill = ({ hunt, isActive }: { hunt: any; isActive: boolean }) => {
