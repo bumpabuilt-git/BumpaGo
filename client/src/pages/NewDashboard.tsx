@@ -87,9 +87,15 @@ export default function NewDashboard() {
       return data;
     },
     enabled: !!user?.uid,
+    staleTime: 0, // Always refetch to get fresh data
+    refetchOnMount: true, // Refetch when component mounts
+    refetchOnWindowFocus: false,
   });
 
-  // Debug: Log profiles data after query
+  // Debug: Log user and profiles data
+  console.log("NewDashboard - user object:", user);
+  console.log("NewDashboard - user?.uid:", user?.uid);
+  console.log("NewDashboard - profiles query enabled:", !!user?.uid);
   console.log("NewDashboard - profiles data:", profiles);
   console.log("NewDashboard - profilesLoading:", profilesLoading);
 
