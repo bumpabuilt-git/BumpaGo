@@ -1577,9 +1577,6 @@ export default function NewDashboard() {
         rewardDescription={rewardRevealData?.rewardDescription}
         expirationDate={rewardRevealData?.expirationDate}
       />
-
-      {/* Floating QR Scan Button */}
-      <FloatingQRButton />
     </Layout>
   );
 }

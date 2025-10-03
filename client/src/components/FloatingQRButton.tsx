@@ -19,9 +19,8 @@ export default function FloatingQRButton() {
   const { toast } = useToast();
 
   // Get user profiles to determine the current profile
-  const { data: profiles } = useQuery({
+  const { data: profiles, isLoading: profilesLoading } = useQuery({
     queryKey: ["/api/profiles/by-firebase", user?.uid],
-    queryFn: () => fetch(`/api/profiles/by-firebase/${user?.uid}`).then(res => res.json()),
     enabled: !!user?.uid,
   });
 
@@ -130,8 +129,8 @@ export default function FloatingQRButton() {
     },
   });
 
-  // Don't show the button if authenticated user has no profiles
-  if (user && (!profiles || profiles.length === 0)) {
+  // Don't show the button if authenticated user has no profiles (after loading)
+  if (user && !profilesLoading && (!profiles || profiles.length === 0)) {
     return null;
   }
 
