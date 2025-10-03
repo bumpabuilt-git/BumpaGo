@@ -410,16 +410,37 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                           )}
                         </div>
                         <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                          {progress.total > 0 && (
-                            <span className={cn(
-                              "text-xs px-2.5 py-1 rounded-full font-medium",
-                              isActive 
-                                ? "bg-white/20 text-white" 
-                                : "bg-gray-100 text-gray-700"
-                            )}>
-                              {progress.collected}/{progress.total}
-                            </span>
-                          )}
+                          {(() => {
+                            const now = new Date();
+                            const startDate = hunt.startDate ? new Date(hunt.startDate) : null;
+                            const endDate = hunt.endDate ? new Date(hunt.endDate) : null;
+                            
+                            // Determine if hunt is upcoming, active, or past
+                            const isUpcoming = startDate && startDate > now;
+                            
+                            // Format date as "Mon DD" (e.g., "Jan 15")
+                            const formatDate = (date: Date) => {
+                              return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                            };
+                            
+                            let dateLabel = null;
+                            if (isUpcoming && startDate) {
+                              dateLabel = `Starts ${formatDate(startDate)}`;
+                            } else if (endDate) {
+                              dateLabel = `Ends ${formatDate(endDate)}`;
+                            }
+                            
+                            return dateLabel ? (
+                              <span className={cn(
+                                "text-xs px-2.5 py-1 rounded-full font-medium",
+                                isActive 
+                                  ? "bg-white/20 text-white" 
+                                  : "bg-gray-100 text-gray-700"
+                              )}>
+                                {dateLabel}
+                              </span>
+                            ) : null;
+                          })()}
                           {status && (
                             <span className={cn(
                               "text-xs px-2.5 py-1 rounded-full font-medium flex items-center gap-1",
