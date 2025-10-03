@@ -68,32 +68,17 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
   // Check if user has participated in a secret hunt
   const hasParticipatedInSecretHunt = (hunt: any) => {
     if (!hunt.isSecret) return true;
-    if (!Array.isArray(collections) || !Array.isArray(profiles) || !Array.isArray(items)) {
-      console.log(`Secret hunt check for "${hunt.name}": Missing data arrays`);
-      return false;
-    }
-    if (collections.length === 0 || profiles.length === 0) {
-      console.log(`Secret hunt check for "${hunt.name}": No collections or profiles yet`);
-      return false;
-    }
+    if (!Array.isArray(collections) || !Array.isArray(profiles) || !Array.isArray(items)) return false;
+    if (collections.length === 0 || profiles.length === 0) return false;
     
     const huntItems = items.filter((item: any) => item.huntId === hunt.id);
     const huntItemIds = huntItems.map((item: any) => item.id);
     const profileIds = profiles.map((profile: any) => profile.id);
     
-    const hasParticipated = collections.some(
+    return collections.some(
       (collection: any) =>
         profileIds.includes(collection.profileId) && huntItemIds.includes(collection.itemId)
     );
-    
-    console.log(`Secret hunt check for "${hunt.name}":`, {
-      huntId: hunt.id,
-      huntItemsCount: huntItems.length,
-      profileIds,
-      hasParticipated
-    });
-    
-    return hasParticipated;
   };
 
   // Get accessible hunts sorted chronologically (oldest to newest)
@@ -365,11 +350,11 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
                 <ChevronDown className="h-4 w-4" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="h-[60vh]">
+            <SheetContent side="bottom" className="h-[60vh] flex flex-col">
               <SheetHeader>
                 <SheetTitle>Select Collection</SheetTitle>
               </SheetHeader>
-              <div className="mt-6 space-y-2">
+              <div className="mt-6 space-y-2 overflow-y-auto flex-1">
                 {accessibleHunts.map((hunt: any) => {
                   const progress = getHuntProgress(hunt.id);
                   const status = getHuntStatus(hunt);
