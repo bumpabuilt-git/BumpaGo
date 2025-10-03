@@ -19,8 +19,8 @@ export default function FloatingQRButton() {
   const { toast } = useToast();
 
   // Get user profiles to determine the current profile
-  const { data: profiles, isLoading: profilesLoading } = useQuery({
-    queryKey: ["/api/profiles/by-firebase", user?.uid],
+  const { data: profiles, isLoading: profilesLoading } = useQuery<any[]>({
+    queryKey: [`/api/profiles/by-firebase/${user?.uid}`],
     enabled: !!user?.uid,
   });
 

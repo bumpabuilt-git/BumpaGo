@@ -77,8 +77,7 @@ export default function NewDashboard() {
   });
 
   const { data: userData } = useQuery({
-    queryKey: ["/api/users", user?.uid],
-    queryFn: () => fetch(`/api/users/${user?.uid}`).then(res => res.json()),
+    queryKey: [`/api/users/${user?.uid}`],
     enabled: !!user?.uid,
   });
 
