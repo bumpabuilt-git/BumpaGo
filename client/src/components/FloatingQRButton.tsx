@@ -3,6 +3,7 @@ import { QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import QRCodeModal from "@/components/QRCodeModal";
 import CollectionConfirmationModal from "@/components/CollectionConfirmationModal";
+import RewardCelebrationModal from "@/components/RewardCelebrationModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -15,6 +16,9 @@ export default function FloatingQRButton() {
   const [selectedLocation, setSelectedLocation] = useState<any>(null);
   const [selectedProfileId, setSelectedProfileId] = useState<number>(0);
   const [scannedRewardQRCode, setScannedRewardQRCode] = useState<string | null>(null);
+  const [showRewardModal, setShowRewardModal] = useState(false);
+  const [rewardData, setRewardData] = useState<{rewardTypeName: string, isClaimed: boolean} | null>(null);
+  const [pendingCollectionData, setPendingCollectionData] = useState<{item: any, location: any, rewardQRCode: string} | null>(null);
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -137,20 +141,90 @@ export default function FloatingQRButton() {
   // Use the first profile as default (could be enhanced to use selected profile)
   const currentProfile = profiles?.[0] || null;
 
-  const handleItemFound = (item: any, location: any, fromQRScan = true, scannedQRCode?: string) => {
+  const handleItemFound = async (item: any, location: any, fromQRScan = true, scannedQRCode?: string) => {
     console.log("FloatingQRButton: Item found via QR scan:", item, "Location:", location, "QR Code:", scannedQRCode);
     
     // Check if the scanned QR code is a reward QR code (format: [item_qr_code]-R-[unique_suffix])
-    let rewardQRCode = null;
-    if (scannedQRCode && scannedQRCode.includes('-R-') && scannedQRCode.startsWith(item.qrCode)) {
-      rewardQRCode = scannedQRCode;
-      console.log("FloatingQRButton: Detected reward QR code:", rewardQRCode);
+    if (scannedQRCode) {
+      const rewardQRMatch = scannedQRCode.match(/^(.+)-R-(.+)$/);
+      
+      if (rewardQRMatch) {
+        console.log("FloatingQRButton: Detected reward QR code from camera scan:", scannedQRCode);
+        const [, baseItemQR, suffix] = rewardQRMatch;
+        
+        try {
+          // Get the reward instance details
+          const rewardResponse = await fetch(`/api/reward-instance/by-qr/${encodeURIComponent(scannedQRCode)}`);
+          
+          if (!rewardResponse.ok) {
+            if (rewardResponse.status === 404) {
+              console.log("No reward instance found for QR code:", scannedQRCode);
+              toast({
+                title: "Reward Not Found",
+                description: "This reward QR code is not valid or has been removed.",
+                variant: "destructive",
+              });
+              setIsQRModalOpen(false);
+              return;
+            }
+            throw new Error(`Server error: ${rewardResponse.status}`);
+          }
+          
+          const rewardDataResponse = await rewardResponse.json();
+          console.log("Found reward data:", rewardDataResponse);
+          
+          const { instance: rewardInstance, rewardType } = rewardDataResponse;
+          const isClaimed = rewardInstance.status === 'claimed';
+          
+          // Record first scan timestamp
+          try {
+            await fetch('/api/reward-instance/first-scan', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ qrCode: scannedQRCode }),
+            });
+            console.log(`First scan recorded for reward QR: ${scannedQRCode}`);
+          } catch (error) {
+            console.error('Failed to record first scan:', error);
+          }
+          
+          // Show reward celebration modal first
+          setRewardData({
+            rewardTypeName: rewardType.name,
+            isClaimed
+          });
+          
+          // Store pending collection data
+          setPendingCollectionData({
+            item: item,
+            location: location,
+            rewardQRCode: scannedQRCode
+          });
+          
+          // Close QR scanner and show reward modal
+          setIsQRModalOpen(false);
+          setShowRewardModal(true);
+          return;
+        } catch (error) {
+          console.error("Error processing reward QR code:", error);
+          toast({
+            title: "Error",
+            description: "Failed to process reward QR code. Please try again.",
+            variant: "destructive",
+          });
+          setIsQRModalOpen(false);
+          return;
+        }
+      }
     }
     
+    // Regular (non-reward) QR code processing
     setSelectedItem(item);
     setSelectedLocation(location);
     setSelectedProfileId(currentProfile?.id || 0);
-    setScannedRewardQRCode(rewardQRCode);
+    setScannedRewardQRCode(null);
     setIsQRModalOpen(false);
     setIsCollectionModalOpen(true);
   };
@@ -184,6 +258,26 @@ export default function FloatingQRButton() {
     setSelectedProfileId(profileId);
   };
 
+  // Reward modal handlers
+  const handleRewardModalClose = () => {
+    setShowRewardModal(false);
+    setRewardData(null);
+    setPendingCollectionData(null);
+  };
+
+  const handleRewardLetsGo = () => {
+    setShowRewardModal(false);
+    
+    if (pendingCollectionData) {
+      // Show collection confirmation modal with the stored data
+      setSelectedItem(pendingCollectionData.item);
+      setSelectedLocation(pendingCollectionData.location);
+      setSelectedProfileId(currentProfile?.id || 0);
+      setScannedRewardQRCode(pendingCollectionData.rewardQRCode);
+      setIsCollectionModalOpen(true);
+    }
+  };
+
   return (
     <>
       {/* Floating QR Button */}
@@ -202,6 +296,15 @@ export default function FloatingQRButton() {
         onClose={() => setIsQRModalOpen(false)}
         profileId={currentProfile?.id || 0}
         onItemFound={handleItemFound}
+      />
+
+      {/* Reward Celebration Modal */}
+      <RewardCelebrationModal
+        isOpen={showRewardModal}
+        onClose={handleRewardModalClose}
+        onLetsGo={handleRewardLetsGo}
+        rewardTypeName={rewardData?.rewardTypeName || ''}
+        isClaimed={rewardData?.isClaimed || false}
       />
 
       {/* Collection Confirmation Modal */}
