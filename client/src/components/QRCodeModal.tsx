@@ -196,42 +196,9 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       
       console.log("Extracted raw QR code:", rawQRCode);
       
-      // Check if this is a reward QR code format: [item_qr_code]-R-[suffix]
-      const rewardQRMatch = rawQRCode.match(/^(.+)-R-(.+)$/);
-      let actualQRCode = rawQRCode;
-      let isRewardQR = false;
-      
-      if (rewardQRMatch) {
-        // Extract the base item QR code (before -R-)
-        const [, baseItemQR] = rewardQRMatch;
-        console.log("Detected reward QR code. Base item QR:", baseItemQR);
-        actualQRCode = baseItemQR;
-        isRewardQR = true;
-      }
-      
-      // Fetch item data using the base QR code (or regular QR code if not a reward)
-      const response = await fetch(`/api/items/by-qr/${encodeURIComponent(actualQRCode)}`);
-      
-      if (!response.ok) {
-        throw new Error('Item not found for this QR code');
-      }
-      
-      const item = await response.json();
-      console.log("Found item:", item);
-      
-      // Fetch location data
-      const locationsResponse = await fetch("/api/locations");
-      const locations = await locationsResponse.json();
-      let location = locations.find((loc: any) => loc.locationId === item.locationId);
-      
-      if (!location) {
-        location = locations[0];
-        console.warn(`Location ID ${item.locationId} not found, using fallback:`, location?.name);
-      }
-      
-      // Call onItemFound with the fetched data
-      // Pass the original rawQRCode (which includes -R- suffix if it's a reward QR)
-      onItemFound(item, location, true, rawQRCode);
+      // Simply pass the raw QR code to the handler
+      // The handler will process reward vs regular QR codes using the shared processor
+      onItemFound(null as any, null as any, true, rawQRCode);
       
       // Close the modal
       onClose();

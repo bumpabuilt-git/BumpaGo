@@ -190,7 +190,16 @@ export default function FloatingQRButton() {
           return;
         }
 
-        // Regular QR code - fall through to regular processing below
+        // Regular QR code from shared processor
+        if (result.type === 'regular') {
+          setSelectedItem(result.item);
+          setSelectedLocation(result.location);
+          setSelectedProfileId(currentProfile?.id || 0);
+          setScannedRewardQRCode(null);
+          setIsQRModalOpen(false);
+          setIsCollectionModalOpen(true);
+          return;
+        }
       } catch (error) {
         console.error("Error processing QR code:", error);
         toast({
@@ -203,13 +212,15 @@ export default function FloatingQRButton() {
       }
     }
     
-    // Regular (non-reward) QR code processing
-    setSelectedItem(item);
-    setSelectedLocation(location);
-    setSelectedProfileId(currentProfile?.id || 0);
-    setScannedRewardQRCode(null);
-    setIsQRModalOpen(false);
-    setIsCollectionModalOpen(true);
+    // Fallback for old code paths (shouldn't normally reach here)
+    if (item && location) {
+      setSelectedItem(item);
+      setSelectedLocation(location);
+      setSelectedProfileId(currentProfile?.id || 0);
+      setScannedRewardQRCode(null);
+      setIsQRModalOpen(false);
+      setIsCollectionModalOpen(true);
+    }
   };
 
   const handleCollect = (profileId: number, withPhoto: boolean) => {
