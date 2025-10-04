@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import QRCodeModal from "@/components/QRCodeModal";
@@ -28,6 +28,29 @@ export default function FloatingQRButton() {
     enabled: !!user?.uid,
   });
 
+  // Reopen collection modal after authentication if it was open before
+  useEffect(() => {
+    const pendingModalItem = localStorage.getItem('pendingCollectionModalItem');
+    const pendingModalLocation = localStorage.getItem('pendingCollectionModalLocation');
+    
+    if (user && profiles && profiles.length > 0 && pendingModalItem && pendingModalLocation) {
+      console.log("FloatingQRButton: Reopening collection modal after authentication");
+      try {
+        setSelectedItem(JSON.parse(pendingModalItem));
+        setSelectedLocation(JSON.parse(pendingModalLocation));
+        setSelectedProfileId(profiles[0].id);
+        setIsCollectionModalOpen(true);
+        
+        // Clear the pending flags
+        localStorage.removeItem('pendingCollectionModalItem');
+        localStorage.removeItem('pendingCollectionModalLocation');
+      } catch (error) {
+        console.error("Error reopening collection modal:", error);
+        localStorage.removeItem('pendingCollectionModalItem');
+        localStorage.removeItem('pendingCollectionModalLocation');
+      }
+    }
+  }, [user, profiles]);
 
   // Collection mutation
   const collectMutation = useMutation({
@@ -227,6 +250,13 @@ export default function FloatingQRButton() {
     setScannedRewardQRCode(null);
     setIsQRModalOpen(false);
     setIsCollectionModalOpen(true);
+    
+    // Store modal state in localStorage if user is not authenticated
+    if (!user) {
+      console.log("FloatingQRButton: Storing collection modal state in localStorage for unauthenticated user");
+      localStorage.setItem('pendingCollectionModalItem', JSON.stringify(item));
+      localStorage.setItem('pendingCollectionModalLocation', JSON.stringify(location));
+    }
   };
 
   const handleCollect = (profileId: number, withPhoto: boolean) => {
@@ -246,6 +276,10 @@ export default function FloatingQRButton() {
     setSelectedLocation(null);
     setSelectedProfileId(0);
     setScannedRewardQRCode(null);
+    
+    // Clear pending modal state from localStorage
+    localStorage.removeItem('pendingCollectionModalItem');
+    localStorage.removeItem('pendingCollectionModalLocation');
   };
 
   const handleCameraCapture = () => {
