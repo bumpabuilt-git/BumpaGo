@@ -722,188 +722,7 @@ export default function CollectionConfirmationModal({
           {/* Scrollable content area */}
           <div className="flex-1 overflow-y-auto p-2 pt-0" style={{ maxHeight: 'calc(90vh - 60px)' }}>
             <div className="space-y-2">
-              {/* Trading Card - Navy border with light blue interior */}
-              <div className="bg-[#173075] p-2 rounded-xl trading-card">
-                <div className="bg-[#B2DCF6] rounded-lg p-3 flex flex-col min-h-0">
-                  
-                  {/* Header with logo and item name */}
-                  <div className="flex items-center justify-between mb-0.5">
-                    <div className="flex items-center gap-2">
-                      <img 
-                        src={bumpaBuiltLogo} 
-                        alt="Bumpa Built" 
-                        className="object-contain logo-small"
-                      />
-                      <div>
-                        <h2 className="text-black font-bold leading-tight">
-                          {(isScheduled || isMysteryMode) ? "????" : item.name}
-                        </h2>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="text-black font-bold collection-count">{globalCollectionCount}</span>
-                      <Search className="text-[#173075] icon-small" />
-                    </div>
-                  </div>
-
-                  {/* Item Image with exclusive badge overlay */}
-                  <div className="relative mb-1">
-                    {(isScheduled || isMysteryMode) ? (
-                      <div className="w-full aspect-[4/3] bg-gray-100 rounded-md flex flex-col items-center justify-center relative">
-                        <HelpCircle className="w-16 h-16 text-gray-400 mb-2" />
-                        {isScheduled && <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} />}
-                      </div>
-                    ) : item.imageUrl ? (
-                      <div className="w-full aspect-[4/3] overflow-hidden rounded-md">
-                        <img 
-                          src={item.imageUrl} 
-                          alt={item.name} 
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="w-full aspect-[4/3] bg-gray-200 rounded-md flex items-center justify-center">
-                        <span className="text-gray-500 text-sm">No Image</span>
-                      </div>
-                    )}
-                    
-                    {/* Exclusive badge */}
-                    {item.isExclusive && (() => {
-                      const totalCollected = allCollections?.filter(c => c.itemId === item.id && c.photoStatus === 'approved').length || 0;
-                      const remaining = Math.max(0, (item.quantityAvailable || 1) - totalCollected);
-                      
-                      return (
-                        <div className="absolute top-1 right-1 bg-yellow-400 text-black text-sm font-bold px-2 py-1 rounded-md shadow-sm">
-                          Exclusive: {remaining} Remaining
-                        </div>
-                      );
-                    })()}
-
-
-                  </div>
-
-                  {/* Item Description - expandable */}
-                  <div className="mt-1 relative">
-                    <p className={`text-black leading-[0.8] item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : ''}`}>
-                      {isScheduled 
-                        ? "This mystery item will be revealed when it releases! Check back at the scheduled time to discover what awaits you."
-                        : isMysteryMode
-                          ? "This mystery item will be revealed when you collect it! Visit the location to discover what awaits you."
-                          : isDescriptionExpanded 
-                            ? item.description || ''
-                            : item.description && item.description.length > 180 
-                              ? `${item.description.substring(0, 180)}...`
-                              : item.description || ''
-                      }
-                      {!isScheduled && !isMysteryMode && item.description && item.description.length > 180 && (
-                        <span
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            console.log("Description expand clicked, current state:", isDescriptionExpanded);
-                            setIsDescriptionExpanded(!isDescriptionExpanded);
-                          }}
-                          className="text-[#173075] text-sm font-medium hover:underline cursor-pointer focus:outline-none"
-                        >
-                          {isDescriptionExpanded ? ' less' : ' more'}
-                        </span>
-                      )}
-                    </p>
-                    
-                    {/* Email tooltip overlay on item description for non-authenticated users */}
-                    {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && showEmailTooltip && (
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-auto z-10">
-                        <div className="bg-white text-black px-4 py-3 rounded-lg shadow-lg text-center max-w-[280px] relative border-4 border-green-500">
-                          <button
-                            onClick={() => setShowEmailTooltip(false)}
-                            className="absolute -top-2 -right-2 bg-gray-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-gray-600"
-                          >
-                            ×
-                          </button>
-                          <p className="text-lg font-medium">Enter your email below to start your collection</p>
-                          {/* Arrow pointing down */}
-                          <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2">
-                            <div className="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[12px] border-t-green-500"></div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Location Card */}
-                  {(isScheduled || isMysteryMode) && !item?.showLocationForScheduled ? (
-                    <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200">
-                      <div className="flex items-center gap-3">
-                        <div className="flex-shrink-0">
-                          <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
-                            <HelpCircle className="w-6 h-6 text-gray-400" />
-                          </div>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-bold text-black text-base leading-tight mb-1">TBD</h3>
-                          <p className="text-gray-600 text-xs leading-tight">
-                            {isScheduled 
-                              ? "Location will be revealed when item releases"
-                              : "Location will be revealed when you collect this item"
-                            }
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ) : location && (
-                    <div className="relative">
-                      <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200">
-                        <div className="flex items-center gap-3">
-                          <div className="flex-shrink-0">
-                            {location.logoUrl ? (
-                              <img 
-                                src={location.logoUrl} 
-                                alt={location.name} 
-                                className="w-12 h-12 object-cover rounded-md"
-                              />
-                            ) : (
-                              <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
-                                <MapPin className="w-6 h-6 text-gray-400" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <a 
-                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.name} ${location.street} ${location.city} ${location.state}`)}`}
-                              target="_blank" 
-                              rel="noopener noreferrer"
-                              className="block no-underline hover:text-[#173075]"
-                            >
-                              <h3 className="font-bold text-black text-base leading-tight mb-1">{location.name}</h3>
-                              <p className="text-gray-600 text-xs leading-tight">{location.street}, {location.city}, {location.state}</p>
-                            </a>
-                            {location.phoneNumber && (
-                              <p className="text-gray-600 text-xs leading-tight">{location.phoneNumber}</p>
-                            )}
-                            {location.website && (
-                              <a 
-                                href={location.website.startsWith('http') ? location.website : `https://${location.website}`}
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                className="text-[#173075] text-xs leading-tight hover:underline block"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                {location.website.replace(/^https?:\/\//, '')}
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Hunt Banner */}
-                  <div className="bg-[#e7a74f] text-[#173075] text-center py-2 px-4 border border-[#173075] mt-2 font-bold text-lg">
-                    The {huntName} Collection
-                  </div>
-                </div>
-              </div>
-
+              
               {/* User Collection Count - Only show if user has collected this item with any profile */}
               {(() => {
                 if (!user || !Array.isArray(profiles) || !Array.isArray(allCollections) || !item) return null;
@@ -1385,6 +1204,188 @@ export default function CollectionConfirmationModal({
                 )}
 
 
+              </div>
+
+              {/* Trading Card - Navy border with light blue interior */}
+              <div className="bg-[#173075] p-2 rounded-xl trading-card">
+                <div className="bg-[#B2DCF6] rounded-lg p-3 flex flex-col min-h-0">
+                  
+                  {/* Header with logo and item name */}
+                  <div className="flex items-center justify-between mb-0.5">
+                    <div className="flex items-center gap-2">
+                      <img 
+                        src={bumpaBuiltLogo} 
+                        alt="Bumpa Built" 
+                        className="object-contain logo-small"
+                      />
+                      <div>
+                        <h2 className="text-black font-bold leading-tight">
+                          {(isScheduled || isMysteryMode) ? "????" : item.name}
+                        </h2>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span className="text-black font-bold collection-count">{globalCollectionCount}</span>
+                      <Search className="text-[#173075] icon-small" />
+                    </div>
+                  </div>
+
+                  {/* Item Image with exclusive badge overlay */}
+                  <div className="relative mb-1">
+                    {(isScheduled || isMysteryMode) ? (
+                      <div className="w-full aspect-[4/3] bg-gray-100 rounded-md flex flex-col items-center justify-center relative">
+                        <HelpCircle className="w-16 h-16 text-gray-400 mb-2" />
+                        {isScheduled && <CountdownTimer scheduledReleaseDate={item.scheduledReleaseDate} />}
+                      </div>
+                    ) : item.imageUrl ? (
+                      <div className="w-full aspect-[4/3] overflow-hidden rounded-md">
+                        <img 
+                          src={item.imageUrl} 
+                          alt={item.name} 
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-full aspect-[4/3] bg-gray-200 rounded-md flex items-center justify-center">
+                        <span className="text-gray-500 text-sm">No Image</span>
+                      </div>
+                    )}
+                    
+                    {/* Exclusive badge */}
+                    {item.isExclusive && (() => {
+                      const totalCollected = allCollections?.filter(c => c.itemId === item.id && c.photoStatus === 'approved').length || 0;
+                      const remaining = Math.max(0, (item.quantityAvailable || 1) - totalCollected);
+                      
+                      return (
+                        <div className="absolute top-1 right-1 bg-yellow-400 text-black text-sm font-bold px-2 py-1 rounded-md shadow-sm">
+                          Exclusive: {remaining} Remaining
+                        </div>
+                      );
+                    })()}
+
+
+                  </div>
+
+                  {/* Item Description - expandable */}
+                  <div className="mt-1 relative">
+                    <p className={`text-black leading-[0.8] item-description ${isDescriptionExpanded ? 'whitespace-pre-wrap' : ''}`}>
+                      {isScheduled 
+                        ? "This mystery item will be revealed when it releases! Check back at the scheduled time to discover what awaits you."
+                        : isMysteryMode
+                          ? "This mystery item will be revealed when you collect it! Visit the location to discover what awaits you."
+                          : isDescriptionExpanded 
+                            ? item.description || ''
+                            : item.description && item.description.length > 180 
+                              ? `${item.description.substring(0, 180)}...`
+                              : item.description || ''
+                      }
+                      {!isScheduled && !isMysteryMode && item.description && item.description.length > 180 && (
+                        <span
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            console.log("Description expand clicked, current state:", isDescriptionExpanded);
+                            setIsDescriptionExpanded(!isDescriptionExpanded);
+                          }}
+                          className="text-[#173075] text-sm font-medium hover:underline cursor-pointer focus:outline-none"
+                        >
+                          {isDescriptionExpanded ? ' less' : ' more'}
+                        </span>
+                      )}
+                    </p>
+                    
+                    {/* Email tooltip overlay on item description for non-authenticated users */}
+                    {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && showEmailTooltip && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-auto z-10">
+                        <div className="bg-white text-black px-4 py-3 rounded-lg shadow-lg text-center max-w-[280px] relative border-4 border-green-500">
+                          <button
+                            onClick={() => setShowEmailTooltip(false)}
+                            className="absolute -top-2 -right-2 bg-gray-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold hover:bg-gray-600"
+                          >
+                            ×
+                          </button>
+                          <p className="text-lg font-medium">Enter your email below to start your collection</p>
+                          {/* Arrow pointing down */}
+                          <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2">
+                            <div className="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[12px] border-t-green-500"></div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Location Card */}
+                  {(isScheduled || isMysteryMode) && !item?.showLocationForScheduled ? (
+                    <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200">
+                      <div className="flex items-center gap-3">
+                        <div className="flex-shrink-0">
+                          <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
+                            <HelpCircle className="w-6 h-6 text-gray-400" />
+                          </div>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-bold text-black text-base leading-tight mb-1">TBD</h3>
+                          <p className="text-gray-600 text-xs leading-tight">
+                            {isScheduled 
+                              ? "Location will be revealed when item releases"
+                              : "Location will be revealed when you collect this item"
+                            }
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ) : location && (
+                    <div className="relative">
+                      <div className="bg-white rounded-lg p-3 mt-2 border border-gray-200">
+                        <div className="flex items-center gap-3">
+                          <div className="flex-shrink-0">
+                            {location.logoUrl ? (
+                              <img 
+                                src={location.logoUrl} 
+                                alt={location.name} 
+                                className="w-12 h-12 object-cover rounded-md"
+                              />
+                            ) : (
+                              <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center">
+                                <MapPin className="w-6 h-6 text-gray-400" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <a 
+                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.name} ${location.street} ${location.city} ${location.state}`)}`}
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="block no-underline hover:text-[#173075]"
+                            >
+                              <h3 className="font-bold text-black text-base leading-tight mb-1">{location.name}</h3>
+                              <p className="text-gray-600 text-xs leading-tight">{location.street}, {location.city}, {location.state}</p>
+                            </a>
+                            {location.phoneNumber && (
+                              <p className="text-gray-600 text-xs leading-tight">{location.phoneNumber}</p>
+                            )}
+                            {location.website && (
+                              <a 
+                                href={location.website.startsWith('http') ? location.website : `https://${location.website}`}
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-[#173075] text-xs leading-tight hover:underline block"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {location.website.replace(/^https?:\/\//, '')}
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Hunt Banner */}
+                  <div className="bg-[#e7a74f] text-[#173075] text-center py-2 px-4 border border-[#173075] mt-2 font-bold text-lg">
+                    The {huntName} Collection
+                  </div>
+                </div>
               </div>
             </div>
           </div>
