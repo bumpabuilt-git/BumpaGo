@@ -154,7 +154,7 @@ export default function CollectionConfirmationModal({
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const { pendingQRCode, clearPendingData } = useQRCode();
+  const { clearPendingData } = useQRCode();
 
   // Email validation function
   const validateEmail = (email: string) => {
@@ -218,9 +218,11 @@ export default function CollectionConfirmationModal({
 
     try {
       // Store QR code in localStorage before authentication
-      if (pendingQRCode) {
-        localStorage.setItem('pendingQRCode', pendingQRCode);
-        console.log("CollectionConfirmationModal: Stored QR code in localStorage before creating account:", pendingQRCode);
+      const urlParams = new URLSearchParams(window.location.search);
+      const qrFromUrl = urlParams.get('qr');
+      if (qrFromUrl) {
+        localStorage.setItem('pendingQRCode', qrFromUrl);
+        console.log("CollectionConfirmationModal: Stored QR code from URL in localStorage before creating account:", qrFromUrl);
       }
 
       // Create Firebase authentication account
@@ -279,9 +281,11 @@ export default function CollectionConfirmationModal({
       const { auth } = await import("../lib/firebase");
 
       // Store QR code in localStorage before authentication
-      if (pendingQRCode) {
-        localStorage.setItem('pendingQRCode', pendingQRCode);
-        console.log("CollectionConfirmationModal: Stored QR code in localStorage before login:", pendingQRCode);
+      const urlParams = new URLSearchParams(window.location.search);
+      const qrFromUrl = urlParams.get('qr');
+      if (qrFromUrl) {
+        localStorage.setItem('pendingQRCode', qrFromUrl);
+        console.log("CollectionConfirmationModal: Stored QR code from URL in localStorage before login:", qrFromUrl);
       }
 
       // Sign in the user with Firebase
