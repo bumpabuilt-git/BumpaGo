@@ -285,6 +285,11 @@ export default function FloatingQRButton() {
   const handleCameraCapture = () => {
     // Open QR scanner modal
     console.log("Camera capture requested - opening QR scanner");
+    
+    // Clear any pending modal state to allow scanning a new QR code
+    localStorage.removeItem('pendingCollectionModalItem');
+    localStorage.removeItem('pendingCollectionModalLocation');
+    
     setIsQRModalOpen(true);
   };
 
@@ -316,7 +321,12 @@ export default function FloatingQRButton() {
     <>
       {/* Floating QR Button */}
       <Button
-        onClick={() => setIsQRModalOpen(true)}
+        onClick={() => {
+          // Clear any pending modal state to allow scanning a new QR code
+          localStorage.removeItem('pendingCollectionModalItem');
+          localStorage.removeItem('pendingCollectionModalLocation');
+          setIsQRModalOpen(true);
+        }}
         className="fixed bottom-6 right-6 z-50 h-12 px-4 py-2 rounded-full shadow-lg bg-navy hover:bg-navy/90 text-white flex items-center gap-2"
         aria-label="Scan QR Code"
       >
