@@ -66,12 +66,21 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   useEffect(() => {
     if (user && isOpen && authStep !== 'profile') {
       onClose();
-      const qrParam = new URLSearchParams(window.location.search).get('qr');
-      if (qrParam) {
-        setLocation(`/?qr=${qrParam}`);
-      } else {
-        setLocation("/");
+      
+      // Only navigate if we're not already on the home page
+      const currentPath = window.location.pathname;
+      
+      if (currentPath !== '/') {
+        // We're on a different page, navigate to home
+        const qrParam = new URLSearchParams(window.location.search).get('qr');
+        if (qrParam) {
+          setLocation(`/?qr=${qrParam}`);
+        } else {
+          setLocation("/");
+        }
       }
+      
+      console.log("LoginModal closed after auth - modal will reopen automatically if QR code is present");
     }
   }, [user, isOpen, onClose, setLocation, authStep]);
 
