@@ -19,6 +19,7 @@ export default function FloatingQRButton() {
   const [showRewardModal, setShowRewardModal] = useState(false);
   const [rewardData, setRewardData] = useState<{rewardTypeName: string, isClaimed: boolean} | null>(null);
   const [pendingCollectionData, setPendingCollectionData] = useState<{item: any, location: any, rewardQRCode: string} | null>(null);
+  const [hasReopenedModal, setHasReopenedModal] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -33,13 +34,14 @@ export default function FloatingQRButton() {
     const pendingModalItem = localStorage.getItem('pendingCollectionModalItem');
     const pendingModalLocation = localStorage.getItem('pendingCollectionModalLocation');
     
-    if (user && profiles && profiles.length > 0 && pendingModalItem && pendingModalLocation) {
+    if (user && profiles && profiles.length > 0 && pendingModalItem && pendingModalLocation && !hasReopenedModal) {
       console.log("FloatingQRButton: Reopening collection modal after authentication");
       try {
         setSelectedItem(JSON.parse(pendingModalItem));
         setSelectedLocation(JSON.parse(pendingModalLocation));
         setSelectedProfileId(profiles[0].id);
         setIsCollectionModalOpen(true);
+        setHasReopenedModal(true);
         
         // Clear the pending flags
         localStorage.removeItem('pendingCollectionModalItem');
@@ -50,7 +52,7 @@ export default function FloatingQRButton() {
         localStorage.removeItem('pendingCollectionModalLocation');
       }
     }
-  }, [user, profiles]);
+  }, [user, profiles, hasReopenedModal]);
 
   // Collection mutation
   const collectMutation = useMutation({
@@ -276,6 +278,7 @@ export default function FloatingQRButton() {
     setSelectedLocation(null);
     setSelectedProfileId(0);
     setScannedRewardQRCode(null);
+    setHasReopenedModal(false); // Reset for next time
     
     // Clear pending modal state from localStorage
     localStorage.removeItem('pendingCollectionModalItem');
