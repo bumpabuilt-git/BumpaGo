@@ -178,6 +178,12 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setLoading(true);
     setLoginError(""); // Clear any previous error
     try {
+      // Store QR code in localStorage before authenticating to preserve it through any redirects
+      if (pendingQRCode) {
+        localStorage.setItem('pendingQrCode', pendingQRCode);
+        console.log("LoginModal: Stored QR code in localStorage before auth:", pendingQRCode);
+      }
+      
       await signIn(email, password);
       // Modal will close automatically via useEffect when user is set
     } catch (error: any) {
@@ -210,6 +216,12 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
     setLoading(true);
     try {
+      // Store QR code in localStorage before authenticating to preserve it through any redirects
+      if (pendingQRCode) {
+        localStorage.setItem('pendingQrCode', pendingQRCode);
+        console.log("LoginModal: Stored QR code in localStorage before account completion:", pendingQRCode);
+      }
+      
       // Create Firebase account for the returning guest user
       await signUp(email, password, dateOfBirth, undefined, zipCode);
       // Modal will close automatically via useEffect when user is set
@@ -256,6 +268,12 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
     setLoading(true);
     try {
+      // Store QR code in localStorage before authenticating to preserve it through any redirects
+      if (pendingQRCode) {
+        localStorage.setItem('pendingQrCode', pendingQRCode);
+        console.log("LoginModal: Stored QR code in localStorage before signup:", pendingQRCode);
+      }
+      
       await signUp(email, password, dateOfBirth, undefined, zipCode);
       
       toast({
