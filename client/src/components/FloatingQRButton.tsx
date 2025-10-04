@@ -153,9 +153,22 @@ export default function FloatingQRButton() {
 
   const handleItemFound = async (item: any, location: any, fromQRScan = true, scannedQRCode?: string) => {
     console.log("FloatingQRButton: Item found via QR scan:", item, "Location:", location, "QR Code:", scannedQRCode);
+    console.log("FloatingQRButton: items loaded?", !!items, "locations loaded?", !!locations);
     
     // If a scanned QR code is provided, use the shared processor
-    if (scannedQRCode && items && locations) {
+    if (scannedQRCode) {
+      // Check if items and locations are loaded
+      if (!items || !locations) {
+        console.error("Items or locations not loaded yet");
+        toast({
+          title: "Loading...",
+          description: "Please wait for data to load and try again.",
+          variant: "destructive",
+        });
+        setIsQRModalOpen(false);
+        return;
+      }
+
       try {
         const result = await processQRCodeScan({
           qrCode: scannedQRCode,
