@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
+import { processQRCodeScan } from "@/lib/qrProcessing";
 
 export default function FloatingQRButton() {
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
@@ -26,6 +27,15 @@ export default function FloatingQRButton() {
   const { data: profiles, isLoading: profilesLoading } = useQuery<any[]>({
     queryKey: [`/api/profiles/by-firebase/${user?.uid}`],
     enabled: !!user?.uid,
+  });
+
+  // Get items and locations for QR code processing
+  const { data: items } = useQuery<any[]>({
+    queryKey: ['/api/items'],
+  });
+
+  const { data: locations } = useQuery<any[]>({
+    queryKey: ['/api/locations'],
   });
 
 
@@ -144,79 +154,52 @@ export default function FloatingQRButton() {
   const handleItemFound = async (item: any, location: any, fromQRScan = true, scannedQRCode?: string) => {
     console.log("FloatingQRButton: Item found via QR scan:", item, "Location:", location, "QR Code:", scannedQRCode);
     
-    // Check if the scanned QR code is a reward QR code (format: [item_qr_code]-R-[unique_suffix])
-    if (scannedQRCode) {
-      const rewardQRMatch = scannedQRCode.match(/^(.+)-R-(.+)$/);
-      
-      if (rewardQRMatch) {
-        console.log("FloatingQRButton: Detected reward QR code from camera scan:", scannedQRCode);
-        const [, baseItemQR, suffix] = rewardQRMatch;
-        
-        try {
-          // Get the reward instance details
-          const rewardResponse = await fetch(`/api/reward-instance/by-qr/${encodeURIComponent(scannedQRCode)}`);
-          
-          if (!rewardResponse.ok) {
-            if (rewardResponse.status === 404) {
-              console.log("No reward instance found for QR code:", scannedQRCode);
-              toast({
-                title: "Reward Not Found",
-                description: "This reward QR code is not valid or has been removed.",
-                variant: "destructive",
-              });
-              setIsQRModalOpen(false);
-              return;
-            }
-            throw new Error(`Server error: ${rewardResponse.status}`);
-          }
-          
-          const rewardDataResponse = await rewardResponse.json();
-          console.log("Found reward data:", rewardDataResponse);
-          
-          const { instance: rewardInstance, rewardType } = rewardDataResponse;
-          const isClaimed = rewardInstance.status === 'claimed';
-          
-          // Record first scan timestamp
-          try {
-            await fetch('/api/reward-instance/first-scan', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({ qrCode: scannedQRCode }),
-            });
-            console.log(`First scan recorded for reward QR: ${scannedQRCode}`);
-          } catch (error) {
-            console.error('Failed to record first scan:', error);
-          }
-          
-          // Show reward celebration modal first
-          setRewardData({
-            rewardTypeName: rewardType.name,
-            isClaimed
+    // If a scanned QR code is provided, use the shared processor
+    if (scannedQRCode && items && locations) {
+      try {
+        const result = await processQRCodeScan({
+          qrCode: scannedQRCode,
+          items,
+          locations
+        });
+
+        if (result.type === 'error') {
+          toast({
+            title: result.errorTitle || 'Error',
+            description: result.error,
+            variant: "destructive",
           });
+          setIsQRModalOpen(false);
+          return;
+        }
+
+        if (result.type === 'reward') {
+          // Show reward celebration modal first
+          setRewardData(result.rewardData);
           
           // Store pending collection data
           setPendingCollectionData({
-            item: item,
-            location: location,
-            rewardQRCode: scannedQRCode
+            item: result.item,
+            location: result.location,
+            rewardQRCode: result.rewardQRCode
           });
           
           // Close QR scanner and show reward modal
           setIsQRModalOpen(false);
           setShowRewardModal(true);
           return;
-        } catch (error) {
-          console.error("Error processing reward QR code:", error);
-          toast({
-            title: "Error",
-            description: "Failed to process reward QR code. Please try again.",
-            variant: "destructive",
-          });
-          setIsQRModalOpen(false);
-          return;
         }
+
+        // Regular QR code - fall through to regular processing below
+      } catch (error) {
+        console.error("Error processing QR code:", error);
+        toast({
+          title: "Error",
+          description: "Failed to process QR code. Please try again.",
+          variant: "destructive",
+        });
+        setIsQRModalOpen(false);
+        return;
       }
     }
     
