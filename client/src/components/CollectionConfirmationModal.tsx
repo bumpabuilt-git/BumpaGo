@@ -217,6 +217,12 @@ export default function CollectionConfirmationModal({
     setPasswordError("");
 
     try {
+      // Store QR code in localStorage before authentication
+      if (pendingQRCode) {
+        localStorage.setItem('pendingQRCode', pendingQRCode);
+        console.log("CollectionConfirmationModal: Stored QR code in localStorage before creating account:", pendingQRCode);
+      }
+
       // Create Firebase authentication account
       const userCredential = await createUserWithEmailAndPassword(auth, guestEmail, password);
       const firebaseUser = userCredential.user;
@@ -271,6 +277,12 @@ export default function CollectionConfirmationModal({
     try {
       const { signInWithEmailAndPassword } = await import("firebase/auth");
       const { auth } = await import("../lib/firebase");
+
+      // Store QR code in localStorage before authentication
+      if (pendingQRCode) {
+        localStorage.setItem('pendingQRCode', pendingQRCode);
+        console.log("CollectionConfirmationModal: Stored QR code in localStorage before login:", pendingQRCode);
+      }
 
       // Sign in the user with Firebase
       await signInWithEmailAndPassword(auth, guestEmail, password);
