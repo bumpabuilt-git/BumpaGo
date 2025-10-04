@@ -834,7 +834,7 @@ export default function CollectionConfirmationModal({
                 )}
 
                 {/* Email field for non-authenticated users when QR code is present */}
-                {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && (
+                {!user && fromQRScan && !showAgeVerification && !showCollectorInfo && !showPasswordCreation && !showPasswordLogin && (
                   <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-700 mb-2 block">
                       Email address:
@@ -844,14 +844,22 @@ export default function CollectionConfirmationModal({
                       value={guestEmail}
                       onChange={handleEmailChange}
                       placeholder="Enter your email to collect this item"
-                      className={`w-full p-2 border rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075] ${
+                      className={`w-full p-2 border rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075] mb-3 ${
                         emailError ? 'border-red-500' : 'border-gray-300'
                       }`}
                       disabled={isCollecting || isCheckingEmail}
                     />
                     {emailError && (
-                      <p className="text-red-500 text-sm mt-1">{emailError}</p>
+                      <p className="text-red-500 text-sm mt-1 mb-3">{emailError}</p>
                     )}
+                    
+                    <Button
+                      onClick={handleEmailSubmit}
+                      disabled={isCollecting || isCheckingEmail || !(huntDateStatus.isValid && (guestEmail && validateEmail(guestEmail) && !emailError))}
+                      className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
+                    >
+                      {isCheckingEmail ? "Checking..." : "Add to my Collection"}
+                    </Button>
                   </div>
                 )}
 
@@ -864,7 +872,7 @@ export default function CollectionConfirmationModal({
                     <label className="text-sm font-medium text-gray-700 mb-2 block">
                       Date of Birth:
                     </label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-2 mb-3">
                       <div>
                         <label className="text-xs text-gray-600 mb-1 block">Month</label>
                         <select
@@ -918,8 +926,16 @@ export default function CollectionConfirmationModal({
                       </div>
                     </div>
                     {ageError && (
-                      <p className="text-red-500 text-sm mt-2">{ageError}</p>
+                      <p className="text-red-500 text-sm mt-1 mb-3">{ageError}</p>
                     )}
+                    
+                    <Button
+                      onClick={handleAgeVerification}
+                      disabled={isCollecting || !(birthMonth && birthDay && birthYear && validateAge(birthMonth, birthDay, birthYear))}
+                      className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
+                    >
+                      Continue
+                    </Button>
                   </div>
                 )}
 
@@ -972,8 +988,16 @@ export default function CollectionConfirmationModal({
                       </div>
                     </div>
                     {passwordError && (
-                      <p className="text-red-500 text-sm mt-2">{passwordError}</p>
+                      <p className="text-red-500 text-sm mt-2 mb-3">{passwordError}</p>
                     )}
+                    
+                    <Button
+                      onClick={handlePasswordCreation}
+                      disabled={isCreatingAccount || (!password || !passwordConfirmation || password !== passwordConfirmation)}
+                      className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
+                    >
+                      {isCreatingAccount ? "Creating Account..." : "Create Account"}
+                    </Button>
                   </div>
                 )}
 
@@ -1015,8 +1039,16 @@ export default function CollectionConfirmationModal({
                       </div>
                     </div>
                     {passwordError && (
-                      <p className="text-red-500 text-sm mt-2">{passwordError}</p>
+                      <p className="text-red-500 text-sm mt-2 mb-3">{passwordError}</p>
                     )}
+                    
+                    <Button
+                      onClick={handlePasswordLogin}
+                      disabled={isLoggingIn || !password}
+                      className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
+                    >
+                      {isLoggingIn ? "Logging In..." : "Log In"}
+                    </Button>
                   </div>
                 )}
 
@@ -1147,69 +1179,33 @@ export default function CollectionConfirmationModal({
                       </div>
                     </div>
                     {collectorError && (
-                      <p className="text-red-500 text-sm mt-2">{collectorError}</p>
+                      <p className="text-red-500 text-sm mt-2 mb-3">{collectorError}</p>
                     )}
+                    
+                    <Button
+                      onClick={handleCollectorInfo}
+                      disabled={isSubmittingGuestCollection || !(collectorFirstName.trim() && collectorLastInitial.trim())}
+                      className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
+                    >
+                      {isSubmittingGuestCollection ? "Adding to Collection..." : "Add to Collection"}
+                    </Button>
                   </div>
                 )}
 
-                {/* Collection Button for guest users and non-QR scan mode */}
-                {!user && fromQRScan ? (
-                  // QR scan mode - multi-step flow for guests only
-                  <Button
-                    onClick={() => {
-                      if (showPasswordCreation) {
-                        // Password creation step for returning guests
-                        handlePasswordCreation();
-                      } else if (showPasswordLogin) {
-                        // Password login step for returning active users
-                        handlePasswordLogin();
-                      } else if (showCollectorInfo) {
-                        // Collector info step
-                        handleCollectorInfo();
-                      } else if (showAgeVerification) {
-                        // Age verification step
-                        handleAgeVerification();
-                      } else {
-                        // Email validation step
-                        handleEmailSubmit();
-                      }
-                    }}
-                    disabled={
-                      isCollecting || 
-                      isCheckingEmail || 
-                      isCreatingAccount ||
-                      isLoggingIn ||
-                      isSubmittingGuestCollection ||
-                      (!showPasswordCreation && !showPasswordLogin && !showAgeVerification && !showCollectorInfo && !(huntDateStatus.isValid && (guestEmail && validateEmail(guestEmail) && !emailError))) ||
-                      (showPasswordCreation && (!password || !passwordConfirmation || password !== passwordConfirmation)) ||
-                      (showPasswordLogin && !password) ||
-                      (showAgeVerification && !showCollectorInfo && !(birthMonth && birthDay && birthYear && validateAge(birthMonth, birthDay, birthYear))) ||
-                      (showCollectorInfo && !(collectorFirstName.trim() && collectorLastInitial.trim()))
-                    }
-                    className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
-                  >
-                    {isCollecting ? "Collecting..." : 
-                     isCheckingEmail ? "Checking..." :
-                     isCreatingAccount ? "Creating Account..." :
-                     isLoggingIn ? "Logging In..." :
-                     isSubmittingGuestCollection ? "Adding to Collection..." :
-                     showPasswordCreation ? "Create Account" :
-                     showPasswordLogin ? "Log In" :
-                     showCollectorInfo ? "Add to Collection" :
-                     showAgeVerification ? "Continue" : "Add to my Collection"}
-                  </Button>
-                ) : !fromQRScan ? (
-                  // Regular mode - always show scan QR code option
-                  <Button
-                    onClick={() => {
-                      onClose();
-                      onCameraCapture();
-                    }}
-                    className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold"
-                  >
-                    Scan QR Code
-                  </Button>
-                ) : null}
+                {/* Non-QR scan mode - Scan QR Code button */}
+                {!fromQRScan && (
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
+                    <Button
+                      onClick={() => {
+                        onClose();
+                        onCameraCapture();
+                      }}
+                      className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold"
+                    >
+                      Scan QR Code
+                    </Button>
+                  </div>
+                )}
 
 
               </div>
