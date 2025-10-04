@@ -25,6 +25,7 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
   const [availableCameras, setAvailableCameras] = useState<Camera[]>([]);
   const [selectedCameraId, setSelectedCameraId] = useState<string>("");
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const isProcessingRef = useRef(false); // Prevent multiple rapid scans
   const scannerElementId = "qr-scanner";
 
   // Get available cameras and select the best default
@@ -83,6 +84,12 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
           aspectRatio: 1.0
         },
         (decodedText: string) => {
+          // Prevent processing the same QR code multiple times
+          if (isProcessingRef.current) {
+            return;
+          }
+          isProcessingRef.current = true;
+          
           console.log("QR Code scanned:", decodedText);
           stopScanning();
           processQRCode(decodedText);
@@ -225,6 +232,9 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
   // Initialize when modal opens
   useEffect(() => {
     if (isOpen) {
+      // Reset processing flag when modal opens
+      isProcessingRef.current = false;
+      
       const initialize = async () => {
         const defaultCameraId = await initializeCameras();
         if (defaultCameraId) {
@@ -237,10 +247,13 @@ export default function QRCodeModal({ isOpen, onClose, profileId, onItemFound }:
       initialize();
     } else {
       stopScanning();
+      // Reset processing flag when modal closes
+      isProcessingRef.current = false;
     }
     
     return () => {
       stopScanning();
+      isProcessingRef.current = false;
     };
   }, [isOpen]);
 
