@@ -659,6 +659,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Optimized endpoint: Get items for a specific hunt only
+  app.get("/api/items/hunt/:huntId", async (req, res) => {
+    try {
+      const huntId = parseInt(req.params.huntId);
+      if (isNaN(huntId)) {
+        return res.status(400).json({ error: "Invalid hunt ID" });
+      }
+      
+      console.log(`Fetching items for hunt ${huntId} only`);
+      const items = await storage.getItemsByHunt(huntId);
+      console.log(`Retrieved ${items.length} items for hunt ${huntId}`);
+      
+      // Apply same field transformations as admin endpoint
+      const itemsWithFields = items.map(item => ({
+        ...item,
+        isExclusive: item.isExclusive === true ? true : false,
+        quantityAvailable: item.quantityAvailable || null,
+        status: item.status || ((item as any).isActive !== false ? "active" : "inactive")
+      }));
+      
+      res.json(itemsWithFields);
+    } catch (error) {
+      console.error("Error fetching items by hunt:", error);
+      res.status(500).json({ error: "Failed to fetch items" });
+    }
+  });
+
   // Geocode zip code to coordinates
   app.get("/api/admin/geocode/:zipcode", requireAdmin, async (req, res) => {
     try {

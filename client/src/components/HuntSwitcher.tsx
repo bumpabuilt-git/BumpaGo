@@ -39,6 +39,8 @@ export default function HuntSwitcher({ currentHuntId, onHuntChange }: HuntSwitch
     queryKey: ["/api/admin/collections"],
   });
 
+  // Note: HuntSwitcher needs items for ALL hunts to calculate participation
+  // This is acceptable as it's needed for secret hunt logic across multiple hunts
   const { data: items = [] } = useQuery({
     queryKey: ["/api/admin/items"],
   });

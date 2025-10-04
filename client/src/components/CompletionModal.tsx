@@ -23,8 +23,10 @@ export default function CompletionModal({ isOpen, onClose, profileId, huntId }: 
     queryKey: ["/api/admin/hunts"],
   });
 
+  // Optimized: Only fetch items for the current hunt
   const { data: items } = useQuery({
-    queryKey: ["/api/admin/items"],
+    queryKey: ["/api/items/hunt", huntId],
+    enabled: !!huntId,
   });
 
   // Get the specific hunt or fall back to active hunt

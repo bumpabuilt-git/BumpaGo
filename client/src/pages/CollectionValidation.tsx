@@ -61,9 +61,9 @@ export default function CollectionValidation() {
     enabled: !!selectedHuntId,
   });
 
-  // Fetch all items to determine completion requirements
+  // Optimized: Only fetch items for the selected hunt
   const { data: allItems, isLoading: itemsLoading } = useQuery({
-    queryKey: ['/api/admin/items'],
+    queryKey: ['/api/items/hunt', selectedHuntId],
     enabled: !!selectedHuntId,
   });
 

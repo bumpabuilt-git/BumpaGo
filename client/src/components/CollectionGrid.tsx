@@ -75,8 +75,10 @@ export default function CollectionGrid({ profileId, huntId, onItemClick }: Colle
     queryKey: ["/api/locations"],
   });
 
+  // Optimized: Only fetch items for the current hunt
   const { data: items } = useQuery({
-    queryKey: ["/api/admin/items"],
+    queryKey: ["/api/items/hunt", huntId],
+    enabled: !!huntId,
   });
 
   const { data: collections } = useQuery({

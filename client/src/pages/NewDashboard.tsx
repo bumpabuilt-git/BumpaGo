@@ -82,9 +82,10 @@ export default function NewDashboard() {
     enabled: !!user?.uid,
   });
 
+  // Optimized: Only fetch items for the current hunt instead of ALL items
   const { data: items } = useQuery({
-    queryKey: ["/api/admin/items"],
-    enabled: true,
+    queryKey: ["/api/items/hunt", currentHuntId],
+    enabled: !!currentHuntId,
   });
 
 
@@ -835,9 +836,10 @@ export default function NewDashboard() {
       console.log('Checking collection completion for profile:', profileId, 'item:', collectedItemId);
       
       // Get fresh data from server
+      // Optimized: Only fetch items for the current hunt
       const [collectionsResponse, itemsResponse, huntsResponse] = await Promise.all([
         fetch(`/api/collections/${profileId}`),
-        fetch('/api/admin/items'),
+        currentHuntId ? fetch(`/api/items/hunt/${currentHuntId}`) : fetch('/api/admin/items'),
         fetch('/api/admin/hunts')
       ]);
       

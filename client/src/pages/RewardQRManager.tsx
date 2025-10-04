@@ -111,10 +111,9 @@ export default function RewardQRManager() {
     }
   }, [selectedItemId, form]);
 
-  // Fetch all items with rewards enabled
+  // Optimized: Use dedicated endpoint for items with rewards instead of fetching all items
   const { data: items } = useQuery({
-    queryKey: ["/api/admin/items"],
-    select: (data: Item[]) => data.filter(item => item.hasReward),
+    queryKey: ["/api/admin/items-with-rewards"],
   });
 
   // Fetch reward types for selected item
