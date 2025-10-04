@@ -62,7 +62,8 @@ export default function NewDashboard() {
   // Fetch platform statistics for business metrics section
   const { data: platformStats, isLoading: platformStatsLoading } = useQuery<{totalProfiles: number; totalCollections: number; uniqueZipCodes: number}>({
     queryKey: ["/api/platform-stats"],
-    refetchInterval: 60000, // Refetch every minute
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    // Removed aggressive 60s polling - stats don't need real-time updates
   });
 
   // Fetch locations to count participating businesses

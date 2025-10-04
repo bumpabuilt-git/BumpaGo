@@ -47,11 +47,11 @@ export default function CollectorMap() {
   const [selectedMarker, setSelectedMarker] = useState<MarkerData | null>(null);
   const [showGoogleMap, setShowGoogleMap] = useState(false);
 
-  // Fetch collector map data with real-time updates (every 30 seconds)
+  // Fetch collector map data
   const { data: mapData, isLoading, refetch, isRefetching } = useQuery<CollectorMapData>({
     queryKey: ["/api/admin/collector-map"],
-    refetchInterval: 30000, // Refetch every 30 seconds for real-time updates
-    refetchIntervalInBackground: true,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes - map data doesn't change that frequently
+    // Removed 30s polling - users can manually refresh if needed
   });
 
 

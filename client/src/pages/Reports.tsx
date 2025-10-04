@@ -81,27 +81,27 @@ export default function Reports() {
   
   const { data: userStats, isLoading } = useQuery<UserStats>({
     queryKey: ['/api/admin/user-stats'],
-    refetchInterval: 30000, // Refresh every 30 seconds
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes - admin reports don't need real-time updates
   });
 
   const { data: profileStats, isLoading: profileStatsLoading } = useQuery<ProfileStats>({
     queryKey: ['/api/admin/profile-stats'],
-    refetchInterval: 30000, // Refresh every 30 seconds
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 
   const { data: collectionStats, isLoading: collectionStatsLoading } = useQuery<CollectionStats>({
     queryKey: ['/api/admin/collection-stats'],
-    refetchInterval: 30000, // Refresh every 30 seconds
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 
   const { data: dailyCollections } = useQuery<DailyCollection[]>({
     queryKey: ['/api/admin/daily-collections?days=30'],
-    refetchInterval: 30000, // Refresh every 30 seconds
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 
   const { data: activeUsersData, isLoading: activeUsersLoading, refetch: refetchActiveUsers } = useQuery<ActiveUsersResponse>({
     queryKey: ['/api/admin/active-users', timeWindow],
-    refetchInterval: 30000, // Refresh every 30 seconds
+    staleTime: 2 * 60 * 1000, // Cache for 2 minutes - slightly fresher for active users
   });
 
   // Fetch all hunts for the dropdown
