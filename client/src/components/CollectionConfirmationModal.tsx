@@ -154,7 +154,7 @@ export default function CollectionConfirmationModal({
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const { clearPendingData } = useQRCode();
+  const { pendingQRCode, clearPendingData } = useQRCode();
 
   // Email validation function
   const validateEmail = (email: string) => {
