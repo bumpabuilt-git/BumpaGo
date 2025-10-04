@@ -483,10 +483,10 @@ export default function CollectionConfirmationModal({
       guestCollections.push(newGuestCollection);
       localStorage.setItem('guestCollections', JSON.stringify(guestCollections));
       
-      // Invalidate all relevant queries to refresh the dashboard in real-time
-      queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/profiles/all'] });
+      // Optimized: Only invalidate this user's collections, not all collections globally
+      if (user?.uid) {
+        queryClient.invalidateQueries({ queryKey: [`/api/collections/user/${user.uid}`] });
+      }
       
       // Show success message
       toast({

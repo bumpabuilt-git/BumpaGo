@@ -78,12 +78,9 @@ export default function FloatingQRButton() {
       return response.json();
     },
     onSuccess: async (data, variables) => {
-      // Invalidate queries to refresh data
-      queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/profiles/all'] });
-      
-      if (user) {
+      // Optimized: Only invalidate this user's collections, not all collections globally
+      if (user?.uid) {
+        queryClient.invalidateQueries({ queryKey: [`/api/collections/user/${user.uid}`] });
         queryClient.invalidateQueries({ queryKey: ['/api/users', user.uid] });
         queryClient.invalidateQueries({ queryKey: ['/api/profiles/by-firebase', user.uid] });
       }
@@ -95,15 +92,11 @@ export default function FloatingQRButton() {
       // Light cache invalidation - backend will recalculate in background
       console.log('Invalidating leaderboard cache after collection...');
       
+      // Invalidate specific hunt leaderboards (not all leaderboards)
       if (selectedItem?.huntId) {
-        // Invalidate specific hunt leaderboard cache
         queryClient.invalidateQueries({ queryKey: [`/api/leaderboard/${selectedItem.huntId}`] });
         queryClient.invalidateQueries({ queryKey: [`/api/item-leaderboard/${selectedItem.huntId}`] });
       }
-      
-      // Also invalidate general leaderboard queries
-      queryClient.invalidateQueries({ queryKey: ['/api/leaderboard'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/item-leaderboard'] });
       
       // Claim reward instance if this collection was triggered by a reward QR code
       if (variables.rewardQRCode && user) {

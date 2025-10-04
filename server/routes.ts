@@ -2551,6 +2551,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get collections for a specific user's profiles (optimized - scoped to user)
+  app.get("/api/collections/user/:firebaseUid", async (req, res) => {
+    try {
+      const { firebaseUid } = req.params;
+      console.log("API Request: GET /collections/user/:firebaseUid for UID:", firebaseUid);
+      
+      const userCollections = await storage.getCollectionsByFirebaseUid(firebaseUid);
+      console.log(`API Response: Found ${userCollections.length} collections for user ${firebaseUid}`);
+      
+      res.json(userCollections);
+    } catch (error) {
+      console.error("Error fetching user collections:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.get("/api/admin/collections", async (req, res) => {
     try {
       const allCollections = await storage.getAllCollections();

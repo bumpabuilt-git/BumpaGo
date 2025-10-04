@@ -61,6 +61,7 @@ export interface IStorage {
   // Collection methods
   createCollection(collection: InsertCollection): Promise<Collection>;
   getCollectionsByProfile(profileId: number): Promise<Collection[]>;
+  getCollectionsByFirebaseUid(firebaseUid: string): Promise<Collection[]>;
   getAllCollections(): Promise<Collection[]>;
   getPendingCollections(): Promise<any[]>;
   moderateCollection(id: number, action: "approve" | "reject"): Promise<Collection>;

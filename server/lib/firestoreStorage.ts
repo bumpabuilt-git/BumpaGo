@@ -844,6 +844,73 @@ export class FirestoreStorage implements IStorage {
     })) as Collection[];
   }
 
+  async getCollectionsByFirebaseUid(firebaseUid: string): Promise<Collection[]> {
+    console.log("Firestore: Getting collections for Firebase UID:", firebaseUid);
+    
+    // First get the user to retrieve their user ID
+    const user = await this.getUserByFirebaseUid(firebaseUid);
+    if (!user) {
+      console.log("Firestore: No user found for Firebase UID:", firebaseUid);
+      return [];
+    }
+    
+    // Get all profiles for this user
+    const profilesSnapshot = await collections.profiles
+      .where('userId', '==', user.id)
+      .get();
+    
+    const profileIds = profilesSnapshot.docs.map(doc => {
+      const data = doc.data();
+      return data.id || parseInt(doc.id);
+    });
+    
+    console.log(`Firestore: Found ${profileIds.length} profiles for user ${user.id}:`, profileIds);
+    
+    if (profileIds.length === 0) {
+      console.log("Firestore: No profiles found for user");
+      return [];
+    }
+    
+    // Firestore 'in' query supports up to 10 values (most users have 1-3 profiles)
+    if (profileIds.length > 10) {
+      console.warn(`User has ${profileIds.length} profiles, which exceeds Firestore 'in' query limit of 10. Fetching in batches.`);
+      
+      // Split into batches of 10
+      const batches: Promise<Collection[]>[] = [];
+      for (let i = 0; i < profileIds.length; i += 10) {
+        const batchIds = profileIds.slice(i, i + 10);
+        const batchPromise = collections.collections
+          .where('profileId', 'in', batchIds)
+          .get()
+          .then(snapshot => 
+            snapshot.docs.map(doc => ({ 
+              id: parseInt(doc.id), 
+              ...doc.data() 
+            })) as Collection[]
+          );
+        batches.push(batchPromise);
+      }
+      
+      const results = await Promise.all(batches);
+      const allCollections = results.flat();
+      console.log(`Firestore: Retrieved ${allCollections.length} collections across ${batches.length} batches`);
+      return allCollections;
+    }
+    
+    // Single query for users with <= 10 profiles
+    const snapshot = await collections.collections
+      .where('profileId', 'in', profileIds)
+      .get();
+    
+    const userCollections = snapshot.docs.map(doc => ({ 
+      id: parseInt(doc.id), 
+      ...doc.data() 
+    })) as Collection[];
+    
+    console.log(`Firestore: Retrieved ${userCollections.length} collections for ${profileIds.length} profiles`);
+    return userCollections;
+  }
+
   async getAllCollections(): Promise<Collection[]> {
     const snapshot = await collections.collections.get();
     return snapshot.docs.map(doc => ({ 

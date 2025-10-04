@@ -87,9 +87,10 @@ export default function NewDashboard() {
   });
 
 
+  // Optimized: Only fetch collections for this user's profiles instead of all collections
   const { data: collections } = useQuery({
-    queryKey: ["/api/admin/collections"],
-    enabled: true,
+    queryKey: [`/api/collections/user/${user?.uid}`],
+    enabled: !!user?.uid,
   });
 
   // Get current hunt for grand prize winner query
@@ -108,26 +109,22 @@ export default function NewDashboard() {
       return false; // Only one profile or no profiles, so close modal
     }
 
-    try {
-      // Get all collections to check which profiles have already collected this item
-      const collectionsResponse = await fetch('/api/admin/collections');
-      const allCollections = await collectionsResponse.json();
-      
-      // Find which profiles have already collected this item
-      const profilesWithItem = allCollections
-        .filter((collection: any) => collection.itemId === itemId)
-        .map((collection: any) => collection.profileId);
-      
-      // Check if there are any profiles that haven't collected this item
-      const uncollectedProfiles = profiles.filter((profile: any) => 
-        !profilesWithItem.includes(profile.id)
-      );
-      
-      return uncollectedProfiles.length > 0;
-    } catch (error) {
-      console.error('Error checking if other profiles need item:', error);
-      return false; // If there's an error, close the modal
+    // Use already-loaded collections instead of fetching again
+    if (!collections || !Array.isArray(collections)) {
+      return false;
     }
+    
+    // Find which profiles have already collected this item
+    const profilesWithItem = collections
+      .filter((collection: any) => collection.itemId === itemId)
+      .map((collection: any) => collection.profileId);
+    
+    // Check if there are any profiles that haven't collected this item
+    const uncollectedProfiles = profiles.filter((profile: any) => 
+      !profilesWithItem.includes(profile.id)
+    );
+    
+    return uncollectedProfiles.length > 0;
   };
 
   // Get the next profile that hasn't collected this item
@@ -136,10 +133,13 @@ export default function NewDashboard() {
       return null;
     }
 
+    // Use already-loaded collections instead of fetching again
+    if (!collections || !Array.isArray(collections)) {
+      return null;
+    }
+
     try {
-      // Get all collections to check which profiles have already collected this item
-      const collectionsResponse = await fetch('/api/admin/collections');
-      const allCollections = await collectionsResponse.json();
+      const allCollections = collections;
       
       // Find which profiles have already collected this item
       const profilesWithItem = allCollections
@@ -204,10 +204,10 @@ export default function NewDashboard() {
       // Store the collecting profile ID for dashboard selection
       localStorage.setItem('lastCollectingProfile', variables.profileId.toString());
       
-      // Invalidate all relevant queries to refresh the dashboard in real-time
-      queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/profiles/all'] });
+      // Optimized: Only invalidate this user's collections, not all collections globally
+      if (user?.uid) {
+        queryClient.invalidateQueries({ queryKey: [`/api/collections/user/${user.uid}`] });
+      }
       
       // Invalidate user data to refresh currentHunt field after collection
       if (user) {
@@ -219,10 +219,6 @@ export default function NewDashboard() {
       if (selectedProfileId) {
         queryClient.invalidateQueries({ queryKey: ['/api/collections', selectedProfileId] });
       }
-      
-      // Force refetch of collections data to ensure secret collection visibility is updated
-      await queryClient.refetchQueries({ queryKey: ['/api/admin/collections'] });
-      console.log('Collections data refetched after collection mutation');
       
       // Check if reward was claimed (backend handles claiming)
       if (data.reward) {
