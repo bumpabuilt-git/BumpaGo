@@ -221,6 +221,12 @@ export default function NewDashboard() {
         queryClient.invalidateQueries({ queryKey: ['/api/collections', selectedProfileId] });
       }
       
+      // Invalidate leaderboards for the specific hunt only (not all leaderboards)
+      if (selectedItem?.huntId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/leaderboard/${selectedItem.huntId}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/item-leaderboard/${selectedItem.huntId}`] });
+      }
+      
       // Check if reward was claimed (backend handles claiming)
       if (data.reward) {
         console.log('Reward data received from backend:', data.reward);
