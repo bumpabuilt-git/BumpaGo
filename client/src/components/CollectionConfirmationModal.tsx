@@ -240,21 +240,13 @@ export default function CollectionConfirmationModal({
         description: "Your account has been set up successfully.",
       });
 
-      // Wait for authentication to propagate, then proceed to collection without page refresh
-      console.log("User account created and activated successfully");
-      
-      // Close authentication dialog and proceed to collection
-      setTimeout(() => {
-        setShowAccountCreation(false);
-        setShowPasswordLogin(false);
-        setShowAgeVerification(false);
-        setGuestEmail("");
-        setPassword("");
-        setZipCode("");
-        
-        // The parent component will handle opening the collection modal
-        // once the user is authenticated - no page refresh needed
-      }, 1500);
+      // Hide the password creation form and let the modal transition to authenticated state
+      // The user state will update automatically and show the profile selector
+      console.log("User account created successfully - keeping modal open");
+      setShowPasswordCreation(false);
+      setPassword("");
+      setPasswordConfirmation("");
+      setPasswordError("");
 
     } catch (error: any) {
       console.error("Error creating account:", error);
@@ -286,21 +278,12 @@ export default function CollectionConfirmationModal({
         description: "Welcome back! You're now logged in.",
       });
 
-      // Wait for authentication to propagate, then proceed to collection without page refresh
-      console.log("User logged in successfully");
-      
-      // Close authentication dialog and proceed to collection
-      setTimeout(() => {
-        setShowAccountCreation(false);
-        setShowPasswordLogin(false);
-        setShowAgeVerification(false);
-        setGuestEmail("");
-        setPassword("");
-        setZipCode("");
-        
-        // The parent component will handle opening the collection modal
-        // once the user is authenticated - no page refresh needed
-      }, 1500);
+      // Hide the login form and let the modal transition to authenticated state
+      // The user state will update automatically and show the profile selector
+      console.log("User logged in successfully - keeping modal open");
+      setShowPasswordLogin(false);
+      setPassword("");
+      setPasswordError("");
 
     } catch (error: any) {
       console.error("Error logging in:", error);
