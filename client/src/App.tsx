@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { lazy } from "react";
 import { queryClient } from "./lib/queryClient";
@@ -54,7 +54,6 @@ import { useEmailVerification } from "@/hooks/useEmailVerification";
 import { useProfileCheck } from "@/hooks/useProfileCheck";
 import { useHeartbeat } from "@/hooks/useHeartbeat";
 import { useEffect } from "react";
-import { useLocation } from "wouter";
 
 // Protected Route wrapper component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -86,6 +85,7 @@ function Router() {
   const { showEmailVerification, handleEmailVerificationComplete } = useEmailVerification();
   const { needsOnboarding, checkingProfiles } = useProfileCheck();
   const { setPendingQRCode, setPendingItem, pendingItem } = useQRCode();
+  const [location, setLocation] = useLocation();
   
   // Initialize heartbeat system for logged-in users
   useHeartbeat();
@@ -154,28 +154,31 @@ function Router() {
       const pendingRedirect = localStorage.getItem('pendingRedirect');
       
       if (pendingRedirect) {
-        console.log("App: User logged in with pending redirect, redirecting to:", pendingRedirect);
+        console.log("App: User logged in with pending redirect, navigating to:", pendingRedirect);
         localStorage.removeItem('pendingRedirect');
         // Clear redirect parameter from URL
         const newUrl = new URL(window.location.href);
         newUrl.searchParams.delete('redirect');
         window.history.replaceState({}, '', newUrl.toString());
-        // Navigate to the intended page
-        window.location.href = `/${pendingRedirect}`;
-      } else if (window.location.pathname !== '/') {
+        // Navigate to the intended page using SPA navigation
+        setLocation(`/${pendingRedirect}`);
+      } else if (location !== '/') {
         // Use the original pending QR code (with reward suffix if applicable) instead of the item's base QR code
         const originalQrCode = localStorage.getItem('pendingQrCode');
         const fallbackQrCode = pendingItem?.qrCode;
         const qrCodeToUse = originalQrCode || fallbackQrCode;
         
         if (qrCodeToUse) {
-          console.log("App: User logged in with pending QR code, redirecting to home:", qrCodeToUse);
+          console.log("App: User logged in with pending QR code, navigating to home:", qrCodeToUse);
           console.log("App: Using original QR code from localStorage:", originalQrCode, "fallback:", fallbackQrCode);
-          window.location.href = `/?qr=${qrCodeToUse}`;
+          // Navigate using SPA navigation instead of hard reload
+          setLocation(`/?qr=${qrCodeToUse}`);
         }
+      } else {
+        console.log("App: User logged in but already on home page, no navigation needed");
       }
     }
-  }, [user, pendingItem]);
+  }, [user, pendingItem, location, setLocation]);
 
   // Clear QR context when user logs out
   useEffect(() => {
