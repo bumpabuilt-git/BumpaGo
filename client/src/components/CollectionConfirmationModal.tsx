@@ -772,7 +772,7 @@ export default function CollectionConfirmationModal({
                           onProfileChange(newProfileId);
                         }
                       }}
-                      className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075]"
+                      className="w-full p-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-[#173075] focus:border-[#173075] mb-3"
                       disabled={isCollecting}
                     >
                       {Array.isArray(profiles) && profiles.map((profile: Profile) => (
@@ -784,6 +784,52 @@ export default function CollectionConfirmationModal({
                         + Add Collector
                       </option>
                     </select>
+
+                    {/* Collection Button for authenticated users */}
+                    {!huntDateStatus.isValid ? (
+                      <div className="space-y-2">
+                        <Button
+                          disabled
+                          className="w-full bg-gray-400 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
+                        >
+                          {huntDateStatus.message}
+                        </Button>
+                        {huntDateStatus.description && (
+                          <p className="text-sm text-gray-600 text-center">
+                            {huntDateStatus.description}
+                          </p>
+                        )}
+                      </div>
+                    ) : isScheduled ? (
+                      <Button
+                        disabled
+                        className="w-full bg-gray-400 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
+                      >
+                        Coming Soon - Check Back When Released!
+                      </Button>
+                    ) : hasCollectedItem ? (
+                      <Button
+                        disabled
+                        className="w-full bg-green-600 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
+                      >
+                        {selectedProfile ? `Already collected by ${selectedProfile.firstName}` : "Item Collected!"}
+                      </Button>
+                    ) : (
+                      <Button
+                        onClick={() => {
+                          if (!profiles || profiles.length === 0) {
+                            console.log("Login required to collect");
+                            return;
+                          }
+                          console.log("Collecting item from QR scan for profile:", selectedProfileId);
+                          onCollect(selectedProfileId, false);
+                        }}
+                        disabled={isCollecting || (!profiles || profiles.length === 0)}
+                        className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
+                      >
+                        {isCollecting ? "Collecting..." : selectedProfile ? `Add to ${selectedProfile.firstName}'s Collection` : "Add to my Collection"}
+                      </Button>
+                    )}
                   </div>
                 )}
 
@@ -1106,48 +1152,12 @@ export default function CollectionConfirmationModal({
                   </div>
                 )}
 
-                {/* Collection Button */}
-                {!huntDateStatus.isValid ? (
-                  <div className="space-y-2">
-                    <Button
-                      disabled
-                      className="w-full bg-gray-400 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
-                    >
-                      {huntDateStatus.message}
-                    </Button>
-                    {huntDateStatus.description && (
-                      <p className="text-sm text-gray-600 text-center">
-                        {huntDateStatus.description}
-                      </p>
-                    )}
-                  </div>
-                ) : isScheduled ? (
-                  <Button
-                    disabled
-                    className="w-full bg-gray-400 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
-                  >
-                    Coming Soon - Check Back When Released!
-                  </Button>
-                ) : hasCollectedItem && fromQRScan ? (
-                  <Button
-                    disabled
-                    className="w-full bg-green-600 text-white border-0 py-3 text-lg font-semibold cursor-not-allowed"
-                  >
-                    {selectedProfile ? `Already collected by ${selectedProfile.firstName}` : "Item Collected!"}
-                  </Button>
-                ) : fromQRScan ? (
-                  // QR scan mode - multi-step flow for guests
+                {/* Collection Button for guest users and non-QR scan mode */}
+                {!user && fromQRScan ? (
+                  // QR scan mode - multi-step flow for guests only
                   <Button
                     onClick={() => {
-                      if (user) {
-                        // Authenticated user - proceed with collection
-                        if (!profiles || profiles.length === 0) {
-                          console.log("Login required to collect");
-                          return;
-                        }
-                        console.log("Collecting item from QR scan for profile:", selectedProfileId);
-                        onCollect(selectedProfileId, false);
-                      } else if (showPasswordCreation) {
+                      if (showPasswordCreation) {
                         // Password creation step for returning guests
                         handlePasswordCreation();
                       } else if (showPasswordLogin) {
@@ -1170,12 +1180,11 @@ export default function CollectionConfirmationModal({
                       isCreatingAccount ||
                       isLoggingIn ||
                       isSubmittingGuestCollection ||
-                      (user && (!profiles || profiles.length === 0)) ||
-                      (!user && !showPasswordCreation && !showPasswordLogin && !showAgeVerification && !showCollectorInfo && !(huntDateStatus.isValid && (user || (guestEmail && validateEmail(guestEmail) && !emailError)))) ||
-                      (!user && showPasswordCreation && (!password || !passwordConfirmation || password !== passwordConfirmation)) ||
-                      (!user && showPasswordLogin && !password) ||
-                      (!user && showAgeVerification && !showCollectorInfo && !(birthMonth && birthDay && birthYear && validateAge(birthMonth, birthDay, birthYear))) ||
-                      (!user && showCollectorInfo && !(collectorFirstName.trim() && collectorLastInitial.trim()))
+                      (!showPasswordCreation && !showPasswordLogin && !showAgeVerification && !showCollectorInfo && !(huntDateStatus.isValid && (guestEmail && validateEmail(guestEmail) && !emailError))) ||
+                      (showPasswordCreation && (!password || !passwordConfirmation || password !== passwordConfirmation)) ||
+                      (showPasswordLogin && !password) ||
+                      (showAgeVerification && !showCollectorInfo && !(birthMonth && birthDay && birthYear && validateAge(birthMonth, birthDay, birthYear))) ||
+                      (showCollectorInfo && !(collectorFirstName.trim() && collectorLastInitial.trim()))
                     }
                     className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold disabled:opacity-50"
                   >
@@ -1187,10 +1196,9 @@ export default function CollectionConfirmationModal({
                      showPasswordCreation ? "Create Account" :
                      showPasswordLogin ? "Log In" :
                      showCollectorInfo ? "Add to Collection" :
-                     showAgeVerification ? "Continue" : 
-                     user && selectedProfile ? `Add to ${selectedProfile.firstName}'s Collection` : "Add to my Collection"}
+                     showAgeVerification ? "Continue" : "Add to my Collection"}
                   </Button>
-                ) : (
+                ) : !fromQRScan ? (
                   // Regular mode - always show scan QR code option
                   <Button
                     onClick={() => {
@@ -1201,7 +1209,7 @@ export default function CollectionConfirmationModal({
                   >
                     Scan QR Code
                   </Button>
-                )}
+                ) : null}
 
 
               </div>
