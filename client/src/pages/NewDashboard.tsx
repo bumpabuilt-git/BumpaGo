@@ -207,8 +207,9 @@ export default function NewDashboard() {
       localStorage.setItem('lastCollectingProfile', variables.profileId.toString());
       
       // Optimized: Only invalidate this user's collections, not all collections globally
+      // Use refetchQueries instead of invalidateQueries to immediately fetch fresh data
       if (user?.uid) {
-        queryClient.invalidateQueries({ queryKey: [`/api/collections/user/${user.uid}`] });
+        await queryClient.refetchQueries({ queryKey: [`/api/collections/user/${user.uid}`] });
       }
       
       // Invalidate user data to refresh currentHunt field after collection
