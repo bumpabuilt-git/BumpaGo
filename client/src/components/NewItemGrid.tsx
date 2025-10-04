@@ -147,7 +147,7 @@ export default function NewItemGrid({ onItemClick, huntId, profileId }: NewItemG
 
   // Optimized: Only fetch items for the current hunt
   const { data: items } = useQuery({
-    queryKey: ["/api/items/hunt", huntId],
+    queryKey: [`/api/items/hunt/${huntId}`],
     enabled: !!huntId,
   });
 

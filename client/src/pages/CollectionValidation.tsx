@@ -63,7 +63,7 @@ export default function CollectionValidation() {
 
   // Optimized: Only fetch items for the selected hunt
   const { data: allItems, isLoading: itemsLoading } = useQuery({
-    queryKey: ['/api/items/hunt', selectedHuntId],
+    queryKey: [`/api/items/hunt/${selectedHuntId}`],
     enabled: !!selectedHuntId,
   });
 

@@ -84,7 +84,7 @@ export default function NewDashboard() {
 
   // Optimized: Only fetch items for the current hunt instead of ALL items
   const { data: items } = useQuery({
-    queryKey: ["/api/items/hunt", currentHuntId],
+    queryKey: [`/api/items/hunt/${currentHuntId}`],
     enabled: !!currentHuntId,
   });
 
