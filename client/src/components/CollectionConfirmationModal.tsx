@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -150,6 +150,7 @@ export default function CollectionConfirmationModal({
   const [isSendingReset, setIsSendingReset] = useState(false);
   const [zipCode, setZipCode] = useState("");
   const [isSubmittingGuestCollection, setIsSubmittingGuestCollection] = useState(false);
+  const justAuthenticatedRef = useRef(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -243,6 +244,7 @@ export default function CollectionConfirmationModal({
       // Hide the password creation form and let the modal transition to authenticated state
       // The user state will update automatically and show the profile selector
       console.log("User account created successfully - keeping modal open");
+      justAuthenticatedRef.current = true;
       setShowPasswordCreation(false);
       setPassword("");
       setPasswordConfirmation("");
@@ -281,6 +283,7 @@ export default function CollectionConfirmationModal({
       // Hide the login form and let the modal transition to authenticated state
       // The user state will update automatically and show the profile selector
       console.log("User logged in successfully - keeping modal open");
+      justAuthenticatedRef.current = true;
       setShowPasswordLogin(false);
       setPassword("");
       setPasswordError("");
@@ -627,8 +630,19 @@ export default function CollectionConfirmationModal({
       setShowCamera(false);
       setIsDescriptionExpanded(false);
       setShowEmailTooltip(false);
+      justAuthenticatedRef.current = false; // Reset flag when modal closes
     }
   }, [isOpen]);
+  
+  // Clear the authentication flag once user and profiles are both loaded
+  useEffect(() => {
+    if (justAuthenticatedRef.current && user && profiles && profiles.length > 0) {
+      console.log("Authentication complete - profiles loaded, clearing auth flag");
+      setTimeout(() => {
+        justAuthenticatedRef.current = false;
+      }, 1000); // Give it a second to stabilize
+    }
+  }, [user, profiles]);
 
   // Show email tooltip after 3 seconds for non-authenticated users
   useEffect(() => {
@@ -646,6 +660,15 @@ export default function CollectionConfirmationModal({
   const handleCollectWithoutPhoto = () => {
     console.log("Collecting without photo for profile:", profileId);
     onCollect(profileId, false);
+  };
+  
+  // Wrapper for onClose that prevents closing during authentication
+  const handleClose = () => {
+    if (justAuthenticatedRef.current) {
+      console.log("Preventing modal close - authentication in progress");
+      return;
+    }
+    onClose();
   };
 
   const handleCollectWithPhoto = () => {
@@ -684,6 +707,12 @@ export default function CollectionConfirmationModal({
             <DialogPrimitive.Close
               className="opacity-70 hover:opacity-100 transition-opacity focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
               onClick={() => {
+                // Prevent closing if authentication just completed
+                if (justAuthenticatedRef.current) {
+                  console.log("Preventing manual close - authentication in progress");
+                  return;
+                }
+                
                 // Clear QR code data from context and URL
                 clearPendingData();
                 
@@ -1180,7 +1209,7 @@ export default function CollectionConfirmationModal({
                   <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <Button
                       onClick={() => {
-                        onClose();
+                        handleClose();
                         onCameraCapture();
                       }}
                       className="w-full bg-[#173075] hover:bg-[#122456] text-white border-0 py-3 text-lg font-semibold"
