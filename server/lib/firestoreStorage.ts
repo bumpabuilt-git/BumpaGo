@@ -807,6 +807,28 @@ export class FirestoreStorage implements IStorage {
     console.log("Firestore: Creating collection with data:", collectionData);
     
     try {
+      // Check for existing collection with same profileId + itemId (prevents duplicates)
+      console.log("Firestore: Checking for duplicate collections...");
+      
+      const duplicateCheck = await collections.collections
+        .where('profileId', '==', collectionData.profileId)
+        .where('itemId', '==', collectionData.itemId)
+        .limit(1)
+        .get();
+      
+      if (!duplicateCheck.empty) {
+        // Duplicate found - return the existing collection instead of creating a new one
+        const existingDoc = duplicateCheck.docs[0];
+        const existingCollection = { 
+          id: parseInt(existingDoc.id), 
+          ...existingDoc.data() 
+        } as Collection;
+        console.log("Firestore: Duplicate collection detected, returning existing collection:", existingCollection.id);
+        return existingCollection;
+      }
+      
+      console.log("Firestore: No duplicate found, proceeding with creation");
+      
       // Generate a numeric ID like other entities
       const id = Math.floor(Math.random() * 2147483647);
       
@@ -822,12 +844,7 @@ export class FirestoreStorage implements IStorage {
       await docRef.set(dataToWrite);
       console.log("Firestore: Document created with ID:", id);
       
-      const doc = await docRef.get();
-      if (!doc.exists) {
-        throw new Error("Failed to retrieve created collection document");
-      }
-      
-      const result = { id, ...doc.data() } as Collection;
+      const result = { id, ...dataToWrite } as Collection;
       console.log("Firestore: Collection created successfully:", result);
       return result;
     } catch (error) {
