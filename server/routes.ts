@@ -5264,12 +5264,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Collection Moderation API Routes
   app.get("/api/admin/collections/detailed", requireAdminOrModerator, async (req, res) => {
     try {
-      console.log("Fetching detailed collections for moderation...");
+      const { huntId, itemId } = req.query;
+      console.log("Fetching detailed collections for moderation...", { huntId, itemId });
       
       // Get all collections with user and location details
       const collectionsWithDetails = await storage.getCollectionsWithDetails();
       
-      res.json(collectionsWithDetails);
+      // Filter by huntId if provided
+      let filteredCollections = collectionsWithDetails;
+      if (huntId) {
+        const huntIdNum = parseInt(huntId as string);
+        filteredCollections = filteredCollections.filter((collection: any) => {
+          // The collection already has huntId from the join
+          return collection.huntId === huntIdNum;
+        });
+      }
+      
+      // Filter by itemId if provided
+      if (itemId) {
+        const itemIdNum = parseInt(itemId as string);
+        filteredCollections = filteredCollections.filter((collection: any) => 
+          collection.itemId === itemIdNum
+        );
+      }
+      
+      res.json(filteredCollections);
     } catch (error: any) {
       console.error("Error fetching detailed collections:", error);
       res.status(500).json({ message: "Failed to fetch collections" });

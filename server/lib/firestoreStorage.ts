@@ -2410,6 +2410,7 @@ export class FirestoreStorage implements IStorage {
             id: collectionData.id,
             profileId: collectionData.profileId,
             itemId: collectionData.itemId,
+            huntId: itemData.huntId, // Include huntId for filtering
             photoUrl: collectionData.photoUrl || null,
             photoStatus: collectionData.photoStatus || 'pending',
             submittedAt: collectionData.submittedAt?.toDate()?.toISOString() || new Date().toISOString(),

@@ -79,6 +79,11 @@ export default function CollectionModeration() {
   const [selectedCollectionHuntId, setSelectedCollectionHuntId] = useState<string>("");
   const [showProfileDropdown, setShowProfileDropdown] = useState<boolean>(false);
   
+  // Bottom section filtering state
+  const [filterHuntId, setFilterHuntId] = useState<string>("");
+  const [filterItemId, setFilterItemId] = useState<string>("");
+  const [shouldLoadCollections, setShouldLoadCollections] = useState<boolean>(false);
+  
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Close dropdown when clicking outside
@@ -109,9 +114,16 @@ export default function CollectionModeration() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch all collections with detailed information
+  // Fetch filtered collections only when triggered
   const { data: collections, isLoading } = useQuery<CollectionWithDetails[]>({
-    queryKey: ["/api/admin/collections/detailed"],
+    queryKey: ['/api/admin/collections/detailed', filterHuntId, filterItemId || null],
+    queryFn: async () => {
+      const url = `/api/admin/collections/detailed?huntId=${filterHuntId}${filterItemId ? `&itemId=${filterItemId}` : ''}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Failed to fetch collections');
+      return response.json();
+    },
+    enabled: shouldLoadCollections && !!filterHuntId,
   });
 
   // Enhanced Collection Management Queries
@@ -134,6 +146,12 @@ export default function CollectionModeration() {
     enabled: !!selectedProfileId && !!selectedCollectionHuntId,
     staleTime: 0,
     gcTime: 0,
+  });
+
+  // Fetch items for the selected hunt in the filter dropdown
+  const { data: filterHuntItems } = useQuery({
+    queryKey: [`/api/items/hunt/${filterHuntId}`],
+    enabled: !!filterHuntId,
   });
 
   // Delete collection mutation
@@ -160,7 +178,7 @@ export default function CollectionModeration() {
         title: "Collection Deleted",
         description: "The collection has been successfully removed.",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/collections/detailed"] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections/detailed', filterHuntId, filterItemId || null] });
     },
     onError: (error) => {
       console.log("🗑️ DELETE mutation onError called:", error);
@@ -188,7 +206,7 @@ export default function CollectionModeration() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/admin/profiles/${selectedProfileId}/hunt/${selectedCollectionHuntId}/items`] });
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/collections/detailed"] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections/detailed', filterHuntId, filterItemId || null] });
       toast({ title: "Success", description: "Item added to profile's collection" });
       setAddItemData(null);
     },
@@ -211,7 +229,7 @@ export default function CollectionModeration() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/admin/profiles/${selectedProfileId}/hunt/${selectedCollectionHuntId}/items`] });
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/collections/detailed"] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections/detailed', filterHuntId, filterItemId || null] });
       toast({ title: "Success", description: "Item removed from profile's collection" });
       setDeleteCollectionData(null);
     },
@@ -426,38 +444,111 @@ export default function CollectionModeration() {
             </CardContent>
           </Card>
 
-        {/* Search Bar */}
-        <div className="mb-6">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <Input
-              placeholder="Search by email, profile name, item name, or location..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-        </div>
-
-        {/* Collections List */}
-        <Card>
+        {/* Collection Filters */}
+        <Card className="mb-6">
           <CardHeader>
-            <CardTitle>
-              Collections ({filteredCollections.length})
-            </CardTitle>
+            <CardTitle>Filter Collections</CardTitle>
+            <CardDescription>
+              Select a collection and optionally an item to load specific collections
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-              <div className="text-center py-8">
-                <p className="text-gray-500">Loading collections...</p>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="filter-hunt">Collection *</Label>
+                  <Select
+                    value={filterHuntId}
+                    onValueChange={(value) => {
+                      setFilterHuntId(value);
+                      setFilterItemId("");
+                      setShouldLoadCollections(false);
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a collection" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {hunts && Array.isArray(hunts) && hunts.map((hunt: any) => (
+                        <SelectItem key={hunt.id} value={hunt.id.toString()}>
+                          {hunt.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="filter-item">Item (Optional)</Label>
+                  <Select
+                    value={filterItemId}
+                    onValueChange={(value) => {
+                      setFilterItemId(value);
+                      setShouldLoadCollections(false);
+                    }}
+                    disabled={!filterHuntId}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={filterHuntId ? "Select an item (or leave empty for all)" : "Select a collection first"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">All items</SelectItem>
+                      {filterHuntItems && Array.isArray(filterHuntItems) && filterHuntItems.map((item: any) => (
+                        <SelectItem key={item.id} value={item.id.toString()}>
+                          {item.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-            ) : filteredCollections.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-gray-500">
-                  {searchTerm ? "No collections found matching your search." : "No collections found."}
-                </p>
-              </div>
-            ) : (
+
+              <Button
+                onClick={() => setShouldLoadCollections(true)}
+                disabled={!filterHuntId}
+                className="w-full md:w-auto"
+              >
+                Load Collections
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Search Bar (for loaded collections) */}
+        {shouldLoadCollections && collections && (
+          <div className="mb-6">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input
+                placeholder="Search by email, profile name, item name, or location..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Collections List */}
+        {shouldLoadCollections && (
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                Collections ({filteredCollections.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {isLoading ? (
+                <div className="text-center py-8">
+                  <p className="text-gray-500">Loading collections...</p>
+                </div>
+              ) : filteredCollections.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-gray-500">
+                    {searchTerm ? "No collections found matching your search." : "No collections found."}
+                  </p>
+                </div>
+              ) : (
               <div className="space-y-4">
                 {filteredCollections.map((collection) => (
                   <div
@@ -520,9 +611,10 @@ export default function CollectionModeration() {
             )}
           </CardContent>
         </Card>
+        )}
 
         {/* Summary Information */}
-        {!isLoading && collections && (
+        {shouldLoadCollections && !isLoading && collections && (
           <div className="mt-6 text-sm text-gray-600">
             Showing {filteredCollections.length} of {collections.length} total collections
           </div>
