@@ -2326,17 +2326,59 @@ export class FirestoreStorage implements IStorage {
     }
   }
 
-  async getCollectionsWithDetails(): Promise<any[]> {
+  async getCollectionsWithDetails(huntId?: number, itemId?: number): Promise<any[]> {
     try {
-      console.log('Firestore: Fetching collections with detailed information...');
+      console.log('Firestore: Fetching collections with detailed information...', { huntId, itemId });
       
-      // Get all collections
-      const collectionsSnapshot = await adminDb.collection('collections').get();
-      console.log(`Found ${collectionsSnapshot.size} collections`);
+      // Build query with filters
+      let collectionsQuery: any = adminDb.collection('collections');
+      
+      let collectionDocs: any[] = [];
+      
+      // If itemId is provided, filter directly on collections
+      if (itemId) {
+        console.log(`Filtering collections by itemId: ${itemId}`);
+        const snapshot = await collectionsQuery.where('itemId', '==', itemId).get();
+        collectionDocs = snapshot.docs;
+      } 
+      // If only huntId is provided, we need to get items for that hunt first
+      else if (huntId) {
+        console.log(`Finding items for huntId: ${huntId}`);
+        const itemsSnapshot = await adminDb.collection('items').where('huntId', '==', huntId).get();
+        const itemIds = itemsSnapshot.docs.map(doc => doc.data().id);
+        console.log(`Found ${itemIds.length} items for hunt ${huntId}`);
+        
+        if (itemIds.length === 0) {
+          console.log('No items found for this hunt, returning empty array');
+          return [];
+        }
+        
+        // Firestore has a limit of 10 items for 'in' queries, batch if necessary
+        if (itemIds.length <= 10) {
+          const snapshot = await collectionsQuery.where('itemId', 'in', itemIds).get();
+          collectionDocs = snapshot.docs;
+        } else {
+          console.log(`More than 10 items (${itemIds.length}), batching queries...`);
+          const allDocs: any[] = [];
+          for (let i = 0; i < itemIds.length; i += 10) {
+            const batchItemIds = itemIds.slice(i, i + 10);
+            const batchSnapshot = await adminDb.collection('collections').where('itemId', 'in', batchItemIds).get();
+            allDocs.push(...batchSnapshot.docs);
+          }
+          collectionDocs = allDocs;
+          console.log(`Batched queries complete: ${collectionDocs.length} total collections`);
+        }
+      } else {
+        // No filters - get all collections (only if both huntId and itemId are undefined)
+        const snapshot = await collectionsQuery.get();
+        collectionDocs = snapshot.docs;
+      }
+      
+      console.log(`Found ${collectionDocs.length} collections after filtering`);
       
       const detailedCollections = [];
       
-      for (const collectionDoc of collectionsSnapshot.docs) {
+      for (const collectionDoc of collectionDocs) {
         const collectionData = collectionDoc.data();
         
         try {

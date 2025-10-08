@@ -5267,28 +5267,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { huntId, itemId } = req.query;
       console.log("Fetching detailed collections for moderation...", { huntId, itemId });
       
-      // Get all collections with user and location details
-      const collectionsWithDetails = await storage.getCollectionsWithDetails();
+      // Convert query params to numbers
+      const huntIdNum = huntId ? parseInt(huntId as string) : undefined;
+      const itemIdNum = itemId ? parseInt(itemId as string) : undefined;
       
-      // Filter by huntId if provided
-      let filteredCollections = collectionsWithDetails;
-      if (huntId) {
-        const huntIdNum = parseInt(huntId as string);
-        filteredCollections = filteredCollections.filter((collection: any) => {
-          // The collection already has huntId from the join
-          return collection.huntId === huntIdNum;
-        });
-      }
+      // Get collections with database-level filtering
+      const collectionsWithDetails = await storage.getCollectionsWithDetails(huntIdNum, itemIdNum);
       
-      // Filter by itemId if provided
-      if (itemId) {
-        const itemIdNum = parseInt(itemId as string);
-        filteredCollections = filteredCollections.filter((collection: any) => 
-          collection.itemId === itemIdNum
-        );
-      }
-      
-      res.json(filteredCollections);
+      res.json(collectionsWithDetails);
     } catch (error: any) {
       console.error("Error fetching detailed collections:", error);
       res.status(500).json({ message: "Failed to fetch collections" });
