@@ -492,7 +492,6 @@ export default function CollectionModeration() {
                       <SelectValue placeholder={filterHuntId ? "Select an item (or leave empty for all)" : "Select a collection first"} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All items</SelectItem>
                       {filterHuntItems && Array.isArray(filterHuntItems) && filterHuntItems.map((item: any) => (
                         <SelectItem key={item.id} value={item.id.toString()}>
                           {item.name}
