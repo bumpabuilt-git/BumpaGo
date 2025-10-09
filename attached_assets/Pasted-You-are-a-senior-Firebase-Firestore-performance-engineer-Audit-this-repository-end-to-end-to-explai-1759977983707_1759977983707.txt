@@ -1,0 +1,85 @@
+You are a senior Firebase/Firestore performance engineer. Audit this repository end-to-end to explain why Firestore usage is exploding (last 30 days ≈ 714M reads / 1.2M writes / 1.2M deletes with ~100 daily users). Output must be actionable and specific to this codebase.
+
+Context
+	•	Stack: Firebase (Firestore), React (web + any RN), Cloud Functions (if present).
+	•	Symptoms: astronomical reads and unexpected deletes; caching added previously did not reduce reads.
+	•	Goal: Identify exact call sites and patterns that cause runaway reads/deletes, then propose code fixes with diffs.
+
+Scope to scan
+
+Search across all .ts, .tsx, .js, .jsx, .mjs, .cjs, .vue, Cloud Functions, and any server code:
+	•	Firestore imports: modular v9 (import { getDocs, onSnapshot, … } from 'firebase/firestore') and namespaced v8 style.
+	•	Data layer wrappers, hooks, utilities, services.
+	•	Any scheduled/background tasks (CRON, Cloud Functions), queue processors, cleanup scripts.
+
+What to find (and why it’s expensive)
+	1.	Listeners re-attached repeatedly
+	•	onSnapshot, addSnapshotListener, collectionGroup listeners inside React components or hooks that:
+	•	lack return () => unsubscribe() cleanup;
+	•	live in useEffect with missing or unstable dependency arrays (causing re-subscribe on every render/prop change);
+	•	are placed in render body or custom hooks that run often.
+	2.	Unbounded queries
+	•	collection(...) without .where(...) and .limit(...);
+	•	collectionGroup(...) without tight filters and limits;
+	•	server code reading entire collections for each request.
+	3.	N+1 read patterns
+	•	Loops (for, .map, forEach) that call getDoc/getDocs/doc().get() per item instead of batched/aggregated access.
+	4.	Polling disguised as real-time
+	•	Replacing a one-time getDocs with long-lived onSnapshot where real-time isn’t needed;
+	•	Listeners attached on off-screen routes or background tabs.
+	5.	Count/aggregate anti-patterns
+	•	Reading whole collections to count items or sum fields instead of using Firestore COUNT() queries or precomputed counters.
+	6.	Chatty components
+	•	Multiple components independently listening to the same data; lack of shared cache/provider.
+	7.	Deletes explosion
+	•	Any deleteDoc, batch.delete, recursiveDelete in app/Cloud Functions;
+	•	Misconfigured cleanup jobs (e.g., run every minute);
+	•	TTL/expiry logic implemented in code (or TTL policies) hitting many docs.
+	8.	Write amplification
+	•	Functions that update many docs on trivial changes (fan-out writes).
+
+Deliverables (strict format)
+	1.	Findings table (CSV in code fence) with columns: Severity (High/Med/Low),File,Line,API,Pattern,Why it’s costly,Est. daily ops impact,Fix summary.
+	•	Each row must include a short snippet or precise call signature.
+	2.	Proposed fixes per finding:
+	•	Provide before/after code diffs (unified diff format). Keep changes minimal and drop-in.
+	•	For React, fix effects: stable deps, memoization, and unsubscribe cleanup.
+	•	Add .where(...), .orderBy(...), .limit(N), and pagination (startAfter) to queries.
+	•	Replace onSnapshot with getDocs where real-time isn’t required.
+	•	Replace manual counts with COUNT() aggregate queries; or add server-side counters.
+	•	Consolidate duplicated listeners into a shared data provider/cache.
+	•	Batch reads/writes; use in queries when fetching by known IDs.
+	3.	Delete sources report
+	•	List every path that calls delete (app & server). Explain trigger conditions, schedule (if any), and how many docs could be affected.
+	•	If TTL is present anywhere, call it out and show affected collections.
+	•	Propose guardrails: dry-run mode, sampling, max batch size, and scheduling fixes.
+	4.	Hotspot ranked list
+	•	Top 10 files/functions causing the most reads/deletes, with a short reason and exact Firestore call(s).
+	5.	Regression guardrails
+	•	Generate Semgrep rules (YAML) to prevent:
+	•	onSnapshot without cleanup;
+	•	useEffect with Firestore call but missing [] or unstable deps;
+	•	queries without .limit;
+	•	getDoc(s) inside loops;
+	•	collectionGroup without filters.
+	•	Provide a GitHub Actions snippet to run Semgrep in CI and fail on High severity.
+	6.	Instrumentation snippet
+	•	Provide a tiny wrapper module around Firestore (read, listen, write, delete) that logs: op type, path, query shape, callsite (first useful stack frame), and duration. Include how to enable it only on staging via env flag.
+
+Constraints & preferences
+	•	Prefer minimal invasive changes; keep public types and component props stable.
+	•	Assume Firestore v9 modular where possible; if code uses v8 style, propose a safe v9 migration only if it directly reduces reads.
+	•	Where data must be real-time, scope listeners narrowly (exact doc or limited query) and reuse a shared provider.
+	•	Add visibilitychange handling to pause listeners in background tabs (web).
+	•	Use COUNT() queries or server-maintained counters for metrics views.
+	•	Pagination defaults: limit(25) + orderBy(createdAt, 'desc') + startAfter(last).
+
+Output order
+	1.	Findings table (CSV).
+	2.	Diffs for each fix (grouped by file).
+	3.	Delete sources report.
+	4.	Hotspot ranked list.
+	5.	Semgrep rules (YAML).
+	6.	GitHub Actions CI snippet.
+	7.	Firestore wrapper logger (TypeScript).
+	8.	A short, prioritized “Fix in this order” checklist (bullet list with estimated % savings per step).
