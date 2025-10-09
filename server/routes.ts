@@ -2821,6 +2821,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId: entry.profile.userId,
         regularCount: entry.nonExclusiveCollections,
         exclusiveCount: entry.exclusiveCollections,
+        totalCollections: entry.totalCollections,
         totalItems: nonExclusiveItems.length,
         totalExclusiveItems: exclusiveItems.length,
         isComplete: entry.isComplete,

@@ -1,5 +1,4 @@
-import { collections, Timestamp } from './firestore';
-import * as admin from 'firebase-admin';
+import { collections, Timestamp, FieldPath } from './firestore';
 import type { LeaderboardEntry, InsertLeaderboard } from '@shared/schema';
 
 interface CollectionData {
@@ -89,8 +88,8 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
     
     const profilesPromises = [];
     for (let i = 0; i < profileIds.length; i += 10) {
-      const batch = profileIds.slice(i, i + 10);
-      profilesPromises.push(collections.profiles.where('id', 'in', batch).get());
+      const batch = profileIds.slice(i, i + 10).map(id => id.toString());
+      profilesPromises.push(collections.profiles.where(FieldPath.documentId(), 'in', batch).get());
     }
     const profilesSnapshots = await Promise.all(profilesPromises);
     const profiles: ProfileData[] = profilesSnapshots.flatMap(snap =>
@@ -225,6 +224,13 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
         .map(p => p.lastCollection!)
         .sort((a, b) => a.getTime() - b.getTime())[0] || null;
 
+      // Aggregate completion metadata across all profiles
+      const isComplete = sortedProfiles.some(p => p.isComplete);
+      const earliestCompletedAt = sortedProfiles
+        .filter(p => p.completedAt)
+        .map(p => p.completedAt!)
+        .sort((a, b) => a.getTime() - b.getTime())[0] || null;
+
       return {
         userId,
         profile: {
@@ -234,8 +240,8 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
         totalCollections: topProfile.totalCollections, // Highest count
         nonExclusiveCollections: topProfile.nonExclusiveCollections,
         exclusiveCollections: topProfile.exclusiveCollections,
-        isComplete: topProfile.isComplete,
-        completedAt: topProfile.completedAt,
+        isComplete, // Aggregated: true if any profile completed
+        completedAt: earliestCompletedAt, // Earliest completion time across all profiles
         lastCollection: earliestLastCollection, // Earliest collection time for tie-breaking
       };
     });
@@ -406,6 +412,7 @@ export async function saveHuntLeaderboard(huntId: number, entries: LeaderboardEn
         batch.set(docRef, {
           huntId: entry.huntId,
           profileId: entry.profileId,
+          userId: entry.profile.userId,
           rank: entry.rank,
           totalCollections: entry.totalCollections,
           nonExclusiveCollections: entry.nonExclusiveCollections,
@@ -414,6 +421,12 @@ export async function saveHuntLeaderboard(huntId: number, entries: LeaderboardEn
           completedAt: entry.completedAt ? Timestamp.fromDate(entry.completedAt) : null,
           lastCollection: entry.lastCollection ? Timestamp.fromDate(entry.lastCollection) : null,
           calculatedAt: Timestamp.fromDate(entry.calculatedAt),
+          profile: {
+            id: entry.profile.id,
+            firstName: entry.profile.firstName,
+            lastName: entry.profile.lastName,
+            userId: entry.profile.userId,
+          },
         });
       });
       
@@ -533,13 +546,14 @@ export async function getHuntLeaderboard(huntId: number, limit: number = 50): Pr
       return entries.slice(0, limit);
     }
 
-    // Get profile data for all entries
+    // Get profile data for all entries (now includes denormalized profile data)
     const leaderboardData = snapshot.docs.map(doc => {
       const data = doc.data();
       return {
         id: parseInt(doc.id),
         huntId: data.huntId,
         profileId: data.profileId,
+        userId: data.userId,
         rank: data.rank,
         totalCollections: data.totalCollections,
         nonExclusiveCollections: data.nonExclusiveCollections,
@@ -547,30 +561,14 @@ export async function getHuntLeaderboard(huntId: number, limit: number = 50): Pr
         isComplete: data.isComplete,
         completedAt: data.completedAt,
         lastCollection: data.lastCollection,
-        calculatedAt: data.calculatedAt
+        calculatedAt: data.calculatedAt,
+        profile: data.profile || {
+          id: data.profileId,
+          userId: data.userId || 0,
+          firstName: 'Unknown',
+          lastName: 'Profile'
+        }
       };
-    });
-
-    const profileIds = leaderboardData.map(entry => entry.profileId);
-    const profilesMap = new Map<number, ProfileData>();
-
-    // Get all profiles and filter by the ones we need
-    const allProfilesSnapshot = await collections.profiles.get();
-    const allProfiles = allProfilesSnapshot.docs.map(doc => {
-      const data = doc.data() as ProfileData;
-      return {
-        id: parseInt(doc.id),
-        userId: data.userId || 0,
-        firstName: data.firstName || 'Unknown',
-        lastName: data.lastName || 'Profile'
-      };
-    });
-    
-    // Create map of profiles we need
-    allProfiles.forEach(profile => {
-      if (profileIds.includes(profile.id)) {
-        profilesMap.set(profile.id, profile);
-      }
     });
 
     // Combine leaderboard data with profile info
@@ -586,12 +584,7 @@ export async function getHuntLeaderboard(huntId: number, limit: number = 50): Pr
       completedAt: entry.completedAt?.toDate() || null,
       lastCollection: entry.lastCollection?.toDate() || null,
       calculatedAt: entry.calculatedAt?.toDate() || new Date(),
-      profile: profilesMap.get(entry.profileId) || {
-        id: entry.profileId,
-        firstName: 'Unknown',
-        lastName: 'Profile',
-        userId: 0
-      }
+      profile: entry.profile
     }));
 
     // Sort by rank and apply limit (since we removed orderBy from Firestore query)
