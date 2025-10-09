@@ -247,6 +247,22 @@ export default function CollectionModeration() {
     collection.locationName.toLowerCase().includes(searchTerm.toLowerCase())
   ) || [];
 
+  // Track duplicates: mark collections that have the same profileId+itemId (but not the first occurrence)
+  const collectionsWithDuplicateFlag = useMemo(() => {
+    const seen = new Set<string>();
+    
+    return filteredCollections.map((collection) => {
+      const key = `${collection.profileId}_${collection.itemId}`;
+      const isDuplicate = seen.has(key);
+      seen.add(key);
+      
+      return {
+        ...collection,
+        isDuplicate,
+      };
+    });
+  }, [filteredCollections]);
+
   // Filter user-profiles for search
   const filteredUserProfiles = useMemo(() => {
     if (!userProfiles || !Array.isArray(userProfiles) || !profileSearchTerm.trim()) return userProfiles;
@@ -533,7 +549,7 @@ export default function CollectionModeration() {
           <Card>
             <CardHeader>
               <CardTitle>
-                Collections ({filteredCollections.length})
+                Collections ({collectionsWithDuplicateFlag.length})
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -541,7 +557,7 @@ export default function CollectionModeration() {
                 <div className="text-center py-8">
                   <p className="text-gray-500">Loading collections...</p>
                 </div>
-              ) : filteredCollections.length === 0 ? (
+              ) : collectionsWithDuplicateFlag.length === 0 ? (
                 <div className="text-center py-8">
                   <p className="text-gray-500">
                     {searchTerm ? "No collections found matching your search." : "No collections found."}
@@ -549,7 +565,7 @@ export default function CollectionModeration() {
                 </div>
               ) : (
               <div className="space-y-4">
-                {filteredCollections.map((collection) => (
+                {collectionsWithDuplicateFlag.map((collection) => (
                   <div
                     key={collection.id}
                     className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
@@ -560,7 +576,14 @@ export default function CollectionModeration() {
                         <p className="text-sm text-gray-600">{collection.userEmail}</p>
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-gray-900">Profile Name</p>
+                        <p className="text-sm font-medium text-gray-900 flex items-center gap-2">
+                          Profile Name
+                          {collection.isDuplicate && (
+                            <span className="text-xs bg-orange-100 text-orange-800 px-2 py-0.5 rounded font-normal">
+                              Duplicate
+                            </span>
+                          )}
+                        </p>
                         <p className="text-sm text-gray-600">{collection.profileName}</p>
                       </div>
                       <div>
@@ -615,7 +638,7 @@ export default function CollectionModeration() {
         {/* Summary Information */}
         {shouldLoadCollections && !isLoading && collections && (
           <div className="mt-6 text-sm text-gray-600">
-            Showing {filteredCollections.length} of {collections.length} total collections
+            Showing {collectionsWithDuplicateFlag.length} of {collections.length} total collections
           </div>
         )}
 
