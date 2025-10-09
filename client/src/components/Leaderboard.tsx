@@ -190,7 +190,7 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="font-semibold text-gray-900">
-                    {entry.firstName} {entry.lastName.charAt(0)}.
+                    {entry.firstName}
                   </h3>
                   {isCurrentUser && (
                     <Badge variant="default" className="text-xs bg-blue-600">
