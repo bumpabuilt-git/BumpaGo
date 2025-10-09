@@ -175,10 +175,73 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
       };
     });
 
-    // Sort by leaderboard rules: 
-    // 1. Total collections (desc) - exclusive and regular items count equally
-    // 2. Last collection time (asc) - earlier collection time wins ties
-    const sortedStats = profileStats.sort((a, b) => {
+    // Filter out profiles with 0 collections first
+    const filteredStats = profileStats.filter(stat => stat.totalCollections > 0);
+    
+    // Group profiles by userId to consolidate by user
+    const userStatsMap = new Map<number, typeof filteredStats>();
+    filteredStats.forEach(stat => {
+      const userId = stat.profile.userId;
+      if (!userStatsMap.has(userId)) {
+        userStatsMap.set(userId, []);
+      }
+      userStatsMap.get(userId)!.push(stat);
+    });
+
+    // Create consolidated user entries
+    const consolidatedUserStats = Array.from(userStatsMap.entries()).map(([userId, userProfiles]) => {
+      // Sort profiles by collection count (desc), then by last collection time (asc)
+      const sortedProfiles = userProfiles.sort((a, b) => {
+        if (a.totalCollections !== b.totalCollections) {
+          return b.totalCollections - a.totalCollections;
+        }
+        if (a.lastCollection && b.lastCollection) {
+          return a.lastCollection.getTime() - b.lastCollection.getTime();
+        }
+        if (a.lastCollection && !b.lastCollection) return -1;
+        if (!a.lastCollection && b.lastCollection) return 1;
+        return 0;
+      });
+
+      // Get top profile (highest collection count)
+      const topProfile = sortedProfiles[0];
+      
+      // Combine first names (limit to top 4 profiles by collection count)
+      const topProfiles = sortedProfiles.slice(0, 4);
+      const firstNames = topProfiles.map(p => p.profile.firstName);
+      let combinedName: string;
+      if (firstNames.length === 1) {
+        combinedName = firstNames[0];
+      } else if (firstNames.length === 2) {
+        combinedName = `${firstNames[0]} & ${firstNames[1]}`;
+      } else {
+        const lastIndex = firstNames.length - 1;
+        combinedName = firstNames.slice(0, lastIndex).join(', ') + ' & ' + firstNames[lastIndex];
+      }
+
+      // Find earliest last collection time across all profiles
+      const earliestLastCollection = sortedProfiles
+        .filter(p => p.lastCollection)
+        .map(p => p.lastCollection!)
+        .sort((a, b) => a.getTime() - b.getTime())[0] || null;
+
+      return {
+        userId,
+        profile: {
+          ...topProfile.profile,
+          firstName: combinedName, // Combined names
+        },
+        totalCollections: topProfile.totalCollections, // Highest count
+        nonExclusiveCollections: topProfile.nonExclusiveCollections,
+        exclusiveCollections: topProfile.exclusiveCollections,
+        isComplete: topProfile.isComplete,
+        completedAt: topProfile.completedAt,
+        lastCollection: earliestLastCollection, // Earliest collection time for tie-breaking
+      };
+    });
+
+    // Sort consolidated users by leaderboard rules
+    const sortedUserStats = consolidatedUserStats.sort((a, b) => {
       // First, sort by total collections (higher count wins)
       if (a.totalCollections !== b.totalCollections) {
         return b.totalCollections - a.totalCollections;
@@ -196,10 +259,8 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
       return 0;
     });
 
-    // Filter out profiles with 0 collections and assign ranks
-    const filteredStats = sortedStats.filter(stat => stat.totalCollections > 0);
-    
-    const leaderboardEntries: LeaderboardEntry[] = filteredStats.map((stat, index) => ({
+    // Create leaderboard entries with consolidated user data
+    const leaderboardEntries: LeaderboardEntry[] = sortedUserStats.map((stat, index) => ({
       id: 0, // Will be set when saved to Firestore
       huntId,
       profileId: stat.profile.id,
@@ -214,7 +275,7 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
       profile: stat.profile,
     }));
 
-    console.log(`Calculated leaderboard with ${leaderboardEntries.length} entries`);
+    console.log(`Calculated leaderboard with ${leaderboardEntries.length} consolidated user entries (from ${filteredStats.length} profiles)`);
     return leaderboardEntries;
 
   } catch (error) {

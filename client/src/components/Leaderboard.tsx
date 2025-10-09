@@ -157,21 +157,24 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
     );
   };
 
-  // Helper function to check if a profile belongs to the current user
-  const isUserProfile = (profileId: number) => {
-    return userProfiles?.some(profile => profile.id === profileId) || false;
+  // Helper function to check if an entry belongs to the current user
+  // Now checks by userId since leaderboard is consolidated by user
+  const isUserEntry = (entry: LeaderboardEntry) => {
+    if (!userProfiles || userProfiles.length === 0) return false;
+    const currentUserId = userProfiles[0]?.userId; // All profiles have same userId
+    return entry.userId === currentUserId;
   };
 
   // Helper function to render profile leaderboard
   const renderProfileLeaderboard = () => {
-    // Split leaderboard into top 10 and user's lower-ranked profiles
+    // Split leaderboard into top 10 and user's entry if ranked 11+
     const top10 = leaderboard.slice(0, 10);
-    // Only show user profiles that are ranked 11+ (have at least 1 item collected)
-    const userLowerRanked = leaderboard.slice(10).filter(entry => isUserProfile(entry.id));
+    // Only show current user's consolidated entry if ranked 11+
+    const userLowerRanked = leaderboard.slice(10).filter(entry => isUserEntry(entry));
     
     
     const renderLeaderboardEntry = (entry: any, index: number, isUserLowerRanked = false) => {
-      const isCurrentUser = isUserProfile(entry.id);
+      const isCurrentUser = isUserEntry(entry);
       
       return (
         <div key={entry.id} className={`p-4 rounded-lg border ${entry.rank <= 3 ? 'border-l-4' : ''} ${
@@ -238,15 +241,15 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
               {/* Top 10 Collectors */}
               {top10.map((entry, index) => renderLeaderboardEntry(entry, index))}
               
-              {/* User's Lower-Ranked Profiles (ranked 11+ with at least 1 item) */}
+              {/* User's Ranking (if ranked 11+ with at least 1 item) */}
               {userLowerRanked.length > 0 && (
                 <>
                   <div className="flex items-center gap-2 py-2">
                     <div className="flex-1 border-t border-gray-300"></div>
-                    <span className="text-sm text-gray-500 px-2">Your Other Profiles</span>
+                    <span className="text-sm text-gray-500 px-2">Your Ranking</span>
                     <div className="flex-1 border-t border-gray-300"></div>
                   </div>
-                  {/* User profiles ranked 11+ */}
+                  {/* User's consolidated entry if ranked 11+ */}
                   {userLowerRanked.map((entry, index) => renderLeaderboardEntry(entry, index, true))}
                 </>
               )}
