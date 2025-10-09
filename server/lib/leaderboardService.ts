@@ -174,8 +174,9 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
       };
     });
 
-    // Filter out profiles with 0 collections first
+    // Filter out profiles with 0 collections first (only show profiles that collected from this hunt)
     const filteredStats = profileStats.filter(stat => stat.totalCollections > 0);
+    console.log(`Filtered ${profileStats.length} profiles to ${filteredStats.length} with collections for hunt ${huntId}`);
     
     // Group profiles by userId to consolidate by user
     const userStatsMap = new Map<number, typeof filteredStats>();
@@ -206,6 +207,7 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
       const topProfile = sortedProfiles[0];
       
       // Combine first names (limit to top 4 profiles by collection count)
+      // Only includes profiles that have collected from this hunt (filtered on line 181)
       const topProfiles = sortedProfiles.slice(0, 4);
       const firstNames = topProfiles.map(p => p.profile.firstName);
       let combinedName: string;
@@ -217,6 +219,7 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
         const lastIndex = firstNames.length - 1;
         combinedName = firstNames.slice(0, lastIndex).join(', ') + ' & ' + firstNames[lastIndex];
       }
+      console.log(`User ${userId}: Combined ${userProfiles.length} profiles into "${combinedName}" (${topProfiles.map(p => p.totalCollections).join(', ')} collections)`);
 
       // Find earliest last collection time across all profiles
       const earliestLastCollection = sortedProfiles
