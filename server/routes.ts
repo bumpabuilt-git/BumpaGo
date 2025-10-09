@@ -2814,20 +2814,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const exclusiveItems = huntItems.filter(item => item.isExclusive);
 
       // Transform to expected format for compatibility with existing frontend
-      const leaderboard = leaderboardEntries.map(entry => ({
-        id: entry.profileId,
-        firstName: entry.profile.firstName,
-        lastName: entry.profile.lastName,
-        userId: entry.profile.userId,
-        regularCount: entry.nonExclusiveCollections,
-        exclusiveCount: entry.exclusiveCollections,
-        totalCollections: entry.totalCollections,
-        totalItems: nonExclusiveItems.length,
-        totalExclusiveItems: exclusiveItems.length,
-        isComplete: entry.isComplete,
-        rank: entry.rank,
-        completionDate: entry.completedAt ? entry.completedAt.getTime() : null
-      }));
+      // Filter out entries with 0 collections (orphaned/corrupted data)
+      const leaderboard = leaderboardEntries
+        .filter(entry => entry.totalCollections > 0)
+        .map(entry => ({
+          id: entry.profileId,
+          firstName: entry.profile.firstName,
+          lastName: entry.profile.lastName,
+          userId: entry.profile.userId,
+          regularCount: entry.nonExclusiveCollections,
+          exclusiveCount: entry.exclusiveCollections,
+          totalCollections: entry.totalCollections,
+          totalItems: nonExclusiveItems.length,
+          totalExclusiveItems: exclusiveItems.length,
+          isComplete: entry.isComplete,
+          rank: entry.rank,
+          completionDate: entry.completedAt ? entry.completedAt.getTime() : null
+        }));
 
       console.log(`Fast Leaderboard API: Returning ${leaderboard.length} entries in ${Date.now()}ms`);
 
@@ -2846,7 +2849,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin endpoint to populate leaderboards with existing data
-  app.post("/api/admin/leaderboard/populate", async (req, res) => {
+  app.post("/api/admin/leaderboard/populate", requireAdmin, async (req, res) => {
     try {
       console.log("Admin leaderboard population: Starting population process");
       
@@ -2914,6 +2917,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false,
         message: "Failed to populate leaderboards", 
+        error: error.message 
+      });
+    }
+  });
+
+  // Admin endpoint to cleanup orphaned leaderboard entries (entries with 0 collections)
+  app.post("/api/admin/leaderboard/cleanup", requireAdmin, async (req, res) => {
+    try {
+      console.log("Admin leaderboard cleanup: Starting cleanup of orphaned entries");
+      
+      const { collections } = await import('./lib/firestore');
+      
+      // Get all leaderboard entries
+      const snapshot = await collections.leaderboards.get();
+      console.log(`Admin leaderboard cleanup: Found ${snapshot.docs.length} total leaderboard entries`);
+      
+      // Find entries with 0 collections
+      const orphanedEntries = snapshot.docs.filter(doc => {
+        const data = doc.data();
+        return data.totalCollections === 0;
+      });
+      
+      console.log(`Admin leaderboard cleanup: Found ${orphanedEntries.length} orphaned entries with 0 collections`);
+      
+      if (orphanedEntries.length === 0) {
+        return res.json({
+          success: true,
+          message: "No orphaned entries found",
+          deletedCount: 0
+        });
+      }
+      
+      // Delete orphaned entries in batches
+      const batchSize = 500;
+      let deletedCount = 0;
+      
+      for (let i = 0; i < orphanedEntries.length; i += batchSize) {
+        const batch = collections.leaderboards.firestore.batch();
+        const batchEntries = orphanedEntries.slice(i, i + batchSize);
+        
+        batchEntries.forEach(doc => {
+          batch.delete(doc.ref);
+        });
+        
+        await batch.commit();
+        deletedCount += batchEntries.length;
+        console.log(`Admin leaderboard cleanup: Deleted batch ${i / batchSize + 1}, total deleted: ${deletedCount}`);
+      }
+      
+      console.log(`Admin leaderboard cleanup: Successfully deleted ${deletedCount} orphaned entries`);
+      
+      res.json({
+        success: true,
+        message: `Successfully deleted ${deletedCount} orphaned leaderboard entries`,
+        deletedCount
+      });
+      
+    } catch (error) {
+      console.error("Admin leaderboard cleanup: Failed:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to cleanup leaderboard entries", 
         error: error.message 
       });
     }
