@@ -562,14 +562,48 @@ export async function getHuntLeaderboard(huntId: number, limit: number = 50): Pr
         completedAt: data.completedAt,
         lastCollection: data.lastCollection,
         calculatedAt: data.calculatedAt,
-        profile: data.profile || {
-          id: data.profileId,
-          userId: data.userId || 0,
-          firstName: 'Unknown',
-          lastName: 'Profile'
-        }
+        profile: data.profile // May be undefined for old entries
       };
     });
+
+    // Check if any entries are missing profile data and fetch them
+    const missingProfiles = leaderboardData.filter(entry => !entry.profile);
+    if (missingProfiles.length > 0) {
+      console.log(`Found ${missingProfiles.length} leaderboard entries without profile data, fetching...`);
+      
+      const profileIdsSet = new Set(missingProfiles.map(entry => entry.profileId));
+      const profileIds = Array.from(profileIdsSet);
+      const profilesMap = new Map<number, ProfileData>();
+      
+      // Fetch profiles in batches
+      for (let i = 0; i < profileIds.length; i += 10) {
+        const batch = profileIds.slice(i, i + 10).map(id => id.toString());
+        const profilesSnapshot = await collections.profiles.where(FieldPath.documentId(), 'in', batch).get();
+        
+        profilesSnapshot.docs.forEach(doc => {
+          const profileData = doc.data() as ProfileData;
+          profilesMap.set(parseInt(doc.id), {
+            ...profileData,
+            id: parseInt(doc.id)
+          });
+        });
+      }
+      
+      // Fill in missing profile data
+      leaderboardData.forEach(entry => {
+        if (!entry.profile && profilesMap.has(entry.profileId)) {
+          entry.profile = profilesMap.get(entry.profileId)!;
+        } else if (!entry.profile) {
+          // Last resort fallback if profile doesn't exist
+          entry.profile = {
+            id: entry.profileId,
+            userId: entry.userId || 0,
+            firstName: 'Unknown',
+            lastName: 'Profile'
+          };
+        }
+      });
+    }
 
     // Combine leaderboard data with profile info
     const entries: LeaderboardEntry[] = leaderboardData.map(entry => ({
@@ -584,7 +618,7 @@ export async function getHuntLeaderboard(huntId: number, limit: number = 50): Pr
       completedAt: entry.completedAt?.toDate() || null,
       lastCollection: entry.lastCollection?.toDate() || null,
       calculatedAt: entry.calculatedAt?.toDate() || new Date(),
-      profile: entry.profile
+      profile: entry.profile!
     }));
 
     // Sort by rank and apply limit (since we removed orderBy from Firestore query)
