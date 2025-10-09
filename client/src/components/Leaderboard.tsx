@@ -174,13 +174,21 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
       totalEntries: leaderboard.length,
       top10Count: top10.length,
       userLowerRankedCount: userLowerRanked.length,
-      userLowerRankedData: userLowerRanked.map(e => ({
+      allLeaderboardEntries: leaderboard.map(e => ({
         id: e.id,
         name: `${e.firstName} ${e.lastName}`,
         rank: e.rank,
         regularCount: e.regularCount,
         exclusiveCount: e.exclusiveCount,
-        totalItems: e.totalItems
+        isUserProfile: isUserProfile(e.id)
+      })),
+      userProfiles: userProfiles?.map(p => p.id),
+      userLowerRankedData: userLowerRanked.map(e => ({
+        id: e.id,
+        name: `${e.firstName} ${e.lastName}`,
+        rank: e.rank,
+        regularCount: e.regularCount,
+        exclusiveCount: e.exclusiveCount
       }))
     });
     
