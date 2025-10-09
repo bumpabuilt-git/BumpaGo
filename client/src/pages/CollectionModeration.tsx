@@ -110,6 +110,7 @@ export default function CollectionModeration() {
     itemName: string;
     profileName: string;
   } | null>(null);
+  const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -239,6 +240,51 @@ export default function CollectionModeration() {
     },
   });
 
+  // Bulk delete duplicates mutation
+  const bulkDeleteDuplicatesMutation = useMutation({
+    mutationFn: async (collectionIds: number[]) => {
+      const results = await Promise.allSettled(
+        collectionIds.map(id =>
+          fetch(`/api/admin/collections/${id}`, { method: 'DELETE' })
+            .then(res => {
+              if (!res.ok) throw new Error(`Failed to delete collection ${id}`);
+              return res.json();
+            })
+        )
+      );
+      
+      const failed = results.filter(r => r.status === 'rejected').length;
+      const succeeded = results.filter(r => r.status === 'fulfilled').length;
+      
+      return { succeeded, failed, total: collectionIds.length };
+    },
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/collections/detailed', filterHuntId, filterItemId || null] });
+      setShowBulkDeleteModal(false);
+      
+      if (result.failed > 0) {
+        toast({
+          title: "Partial Success",
+          description: `Deleted ${result.succeeded} duplicates. ${result.failed} failed.`,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Duplicates Deleted",
+          description: `Successfully deleted ${result.succeeded} duplicate collection(s).`,
+        });
+      }
+    },
+    onError: () => {
+      setShowBulkDeleteModal(false);
+      toast({
+        title: "Error",
+        description: "Failed to delete duplicates. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Filter collections based on search term
   const filteredCollections = collections?.filter((collection) =>
     collection.userEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -247,21 +293,53 @@ export default function CollectionModeration() {
     collection.locationName.toLowerCase().includes(searchTerm.toLowerCase())
   ) || [];
 
-  // Track duplicates: mark collections that have the same profileId+itemId (but not the first occurrence)
+  // Track duplicates: mark collections that have the same profileId+itemId (but not the EARLIEST occurrence)
   const collectionsWithDuplicateFlag = useMemo(() => {
-    const seen = new Set<string>();
+    // Group collections by profileId+itemId
+    const groups = new Map<string, CollectionWithDetails[]>();
     
-    return filteredCollections.map((collection) => {
+    filteredCollections.forEach((collection) => {
       const key = `${collection.profileId}_${collection.itemId}`;
-      const isDuplicate = seen.has(key);
-      seen.add(key);
-      
-      return {
-        ...collection,
-        isDuplicate,
-      };
+      if (!groups.has(key)) {
+        groups.set(key, []);
+      }
+      groups.get(key)!.push(collection);
     });
+    
+    // For each group, find the original (earliest by submittedAt or smallest id) and mark others as duplicates
+    const originalIds = new Set<number>();
+    groups.forEach((groupCollections) => {
+      if (groupCollections.length > 0) {
+        // Sort by submittedAt (earliest first), then by id (smallest first) as tiebreaker
+        const sorted = [...groupCollections].sort((a, b) => {
+          const dateA = new Date(a.submittedAt).getTime();
+          const dateB = new Date(b.submittedAt).getTime();
+          if (dateA !== dateB) return dateA - dateB;
+          return a.id - b.id;
+        });
+        // The first one is the original
+        originalIds.add(sorted[0].id);
+      }
+    });
+    
+    return filteredCollections.map((collection) => ({
+      ...collection,
+      isDuplicate: !originalIds.has(collection.id) && 
+                   (groups.get(`${collection.profileId}_${collection.itemId}`)?.length || 0) > 1,
+    }));
   }, [filteredCollections]);
+
+  // Count duplicates for bulk delete
+  const duplicateCount = useMemo(() => {
+    return collectionsWithDuplicateFlag.filter(c => c.isDuplicate).length;
+  }, [collectionsWithDuplicateFlag]);
+
+  // Get duplicate collection IDs for bulk delete
+  const duplicateCollectionIds = useMemo(() => {
+    return collectionsWithDuplicateFlag
+      .filter(c => c.isDuplicate)
+      .map(c => c.id);
+  }, [collectionsWithDuplicateFlag]);
 
   // Filter user-profiles for search
   const filteredUserProfiles = useMemo(() => {
@@ -529,9 +607,9 @@ export default function CollectionModeration() {
           </CardContent>
         </Card>
 
-        {/* Search Bar (for loaded collections) */}
+        {/* Search Bar and Bulk Actions (for loaded collections) */}
         {shouldLoadCollections && collections && (
-          <div className="mb-6">
+          <div className="mb-6 space-y-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
@@ -541,6 +619,28 @@ export default function CollectionModeration() {
                 className="pl-10"
               />
             </div>
+            
+            {duplicateCount > 0 && (
+              <div className="flex items-center justify-between p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                <div>
+                  <p className="font-medium text-orange-900">
+                    {duplicateCount} duplicate collection{duplicateCount !== 1 ? 's' : ''} found
+                  </p>
+                  <p className="text-sm text-orange-700">
+                    These are extra collections of the same item by the same profile
+                  </p>
+                </div>
+                <Button
+                  onClick={() => setShowBulkDeleteModal(true)}
+                  variant="destructive"
+                  className="bg-orange-600 hover:bg-orange-700"
+                  data-testid="button-delete-duplicates"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete All Duplicates
+                </Button>
+              </div>
+            )}
           </div>
         )}
 
@@ -709,6 +809,39 @@ export default function CollectionModeration() {
             </AlertDialogContent>
           </AlertDialog>
         )}
+
+        {/* Bulk Delete Duplicates Confirmation Modal */}
+        <AlertDialog open={showBulkDeleteModal} onOpenChange={setShowBulkDeleteModal}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete All Duplicate Collections</AlertDialogTitle>
+              <AlertDialogDescription>
+                This will permanently delete <strong>{duplicateCount}</strong> duplicate collection{duplicateCount !== 1 ? 's' : ''}.
+                The original collection for each profile/item combination will be kept.
+                <br /><br />
+                <strong>This action cannot be undone.</strong>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel 
+                onClick={() => setShowBulkDeleteModal(false)}
+                data-testid="button-cancel-bulk-delete"
+              >
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  bulkDeleteDuplicatesMutation.mutate(duplicateCollectionIds);
+                }}
+                className="bg-orange-600 hover:bg-orange-700"
+                disabled={bulkDeleteDuplicatesMutation.isPending}
+                data-testid="button-confirm-bulk-delete"
+              >
+                {bulkDeleteDuplicatesMutation.isPending ? 'Deleting...' : `Delete ${duplicateCount} Duplicate${duplicateCount !== 1 ? 's' : ''}`}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         </div>
       </Layout>
     </ModeratorRoute>
