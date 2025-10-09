@@ -48,29 +48,59 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
   console.log(`Calculating leaderboard for hunt ${huntId}`);
   
   try {
-    // Get all required data in parallel
-    const [profilesSnapshot, collectionsSnapshot, itemsSnapshot] = await Promise.all([
-      collections.profiles.get(),
-      collections.collections.get(),
-      collections.items.where('huntId', '==', huntId).get()
-    ]);
-
-    const profiles: ProfileData[] = profilesSnapshot.docs.map(doc => ({
-      id: parseInt(doc.id),
-      ...doc.data()
-    })) as ProfileData[];
-
-    const allCollections: CollectionData[] = collectionsSnapshot.docs.map(doc => ({
-      id: parseInt(doc.id),
-      ...doc.data()
-    })) as CollectionData[];
-
+    // Step 1: Get items for this hunt
+    const itemsSnapshot = await collections.items.where('huntId', '==', huntId).get();
     const huntItems: ItemData[] = itemsSnapshot.docs.map(doc => ({
       id: parseInt(doc.id),
       ...doc.data()
     })) as ItemData[];
+    
+    const huntItemIds = huntItems.map(item => item.id);
+    console.log(`Found ${huntItems.length} items for hunt ${huntId}`);
+    
+    if (huntItemIds.length === 0) {
+      console.log(`No items found for hunt ${huntId}, returning empty leaderboard`);
+      return [];
+    }
+    
+    // Step 2: Get only collections for items in this hunt (batch by 10 due to Firestore 'in' limit)
+    const collectionsPromises = [];
+    for (let i = 0; i < huntItemIds.length; i += 10) {
+      const batch = huntItemIds.slice(i, i + 10);
+      collectionsPromises.push(collections.collections.where('itemId', 'in', batch).get());
+    }
+    const collectionsSnapshots = await Promise.all(collectionsPromises);
+    const allCollections: CollectionData[] = collectionsSnapshots.flatMap(snap => 
+      snap.docs.map(doc => ({
+        id: parseInt(doc.id),
+        ...doc.data()
+      }))
+    ) as CollectionData[];
+    
+    // Step 3: Get only profiles that have collections in this hunt
+    const profileIdsSet = new Set(allCollections.map(c => c.profileId));
+    const profileIds = Array.from(profileIdsSet);
+    console.log(`Found ${allCollections.length} collections from ${profileIds.length} unique profiles`);
+    
+    if (profileIds.length === 0) {
+      console.log(`No profiles with collections for hunt ${huntId}, returning empty leaderboard`);
+      return [];
+    }
+    
+    const profilesPromises = [];
+    for (let i = 0; i < profileIds.length; i += 10) {
+      const batch = profileIds.slice(i, i + 10);
+      profilesPromises.push(collections.profiles.where('id', 'in', batch).get());
+    }
+    const profilesSnapshots = await Promise.all(profilesPromises);
+    const profiles: ProfileData[] = profilesSnapshots.flatMap(snap =>
+      snap.docs.map(doc => ({
+        id: parseInt(doc.id),
+        ...doc.data()
+      }))
+    ) as ProfileData[];
 
-    console.log(`Found ${profiles.length} profiles, ${allCollections.length} collections, ${huntItems.length} hunt items`);
+    console.log(`Targeted query results: ${profiles.length} profiles, ${allCollections.length} collections, ${huntItems.length} hunt items`);
 
     // Filter items by type
     const nonExclusiveItems = huntItems.filter(item => !item.isExclusive);
@@ -200,23 +230,36 @@ export async function calculateItemLeaderboard(huntId: number): Promise<ItemLead
   console.log(`Calculating item leaderboard for hunt ${huntId}`);
   
   try {
-    // Get all required data in parallel
-    const [collectionsSnapshot, itemsSnapshot] = await Promise.all([
-      collections.collections.get(),
-      collections.items.where('huntId', '==', huntId).get()
-    ]);
-
-    const allCollections: CollectionData[] = collectionsSnapshot.docs.map(doc => ({
-      id: parseInt(doc.id),
-      ...doc.data()
-    })) as CollectionData[];
-
+    // Step 1: Get items for this hunt
+    const itemsSnapshot = await collections.items.where('huntId', '==', huntId).get();
     const huntItems: ItemData[] = itemsSnapshot.docs.map(doc => ({
       id: parseInt(doc.id),
       ...doc.data()
     })) as ItemData[];
+    
+    const huntItemIds = huntItems.map(item => item.id);
+    console.log(`Found ${huntItems.length} items for hunt ${huntId}`);
+    
+    if (huntItemIds.length === 0) {
+      console.log(`No items found for hunt ${huntId}, returning empty item leaderboard`);
+      return [];
+    }
+    
+    // Step 2: Get only collections for items in this hunt (batch by 10 due to Firestore 'in' limit)
+    const collectionsPromises = [];
+    for (let i = 0; i < huntItemIds.length; i += 10) {
+      const batch = huntItemIds.slice(i, i + 10);
+      collectionsPromises.push(collections.collections.where('itemId', 'in', batch).get());
+    }
+    const collectionsSnapshots = await Promise.all(collectionsPromises);
+    const allCollections: CollectionData[] = collectionsSnapshots.flatMap(snap => 
+      snap.docs.map(doc => ({
+        id: parseInt(doc.id),
+        ...doc.data()
+      }))
+    ) as CollectionData[];
 
-    console.log(`Found ${huntItems.length} hunt items, ${allCollections.length} total collections`);
+    console.log(`Targeted query results: ${huntItems.length} hunt items, ${allCollections.length} hunt-specific collections`);
 
     // Calculate collection count for each item
     const itemStats = huntItems.map(item => {
@@ -361,7 +404,8 @@ export async function updateProfileLeaderboards(profileId: number): Promise<void
 
     // Get unique hunt IDs from collections
     const collectionData = collectionsSnapshot.docs.map(doc => doc.data());
-    const itemIds = [...new Set(collectionData.map(c => c.itemId))];
+    const itemIdsSet = new Set(collectionData.map(c => c.itemId));
+    const itemIds = Array.from(itemIdsSet);
     
     if (itemIds.length === 0) {
       console.log(`No item IDs found for profile ${profileId}`);

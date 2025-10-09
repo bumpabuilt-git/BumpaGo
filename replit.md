@@ -23,6 +23,7 @@ Preferred communication style: Simple, everyday language.
 - **Email Service**: Klaviyo Events API for automated campaigns, SMTP with Nodemailer (Microsoft 365 configured) for legacy functions
 - **Real-time Features**: WebSocket connections
 - **Schema Validation**: Zod
+- **Performance**: Targeted Firestore queries with batching, in-memory caching for scheduled tasks (5min TTL), optimized leaderboard calculations
 
 ### Core Features
 - **Authentication & User Management**: Firebase Auth, multi-profile support, email validation, password reset, role-based access control.

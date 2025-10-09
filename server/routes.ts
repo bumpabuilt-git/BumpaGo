@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema, insertPartnershipInquirySchema, addPartnershipNoteSchema, updatePartnershipStatusSchema, insertRewardTypeSchema, rewardTypeFormSchema, type BlogPost, type RewardType } from "@shared/schema";
+import { insertUserSchema, insertProfileSchema, insertCollectionSchema, insertHuntCompletionSchema, insertPartnershipInquirySchema, addPartnershipNoteSchema, updatePartnershipStatusSchema, insertRewardTypeSchema, rewardTypeFormSchema, type BlogPost, type RewardType, type Item } from "@shared/schema";
 import xml2js from 'xml2js';
 import { 
   sendRewardEmail, 
@@ -184,14 +184,27 @@ function isHuntActive(hunt: any): boolean {
   return true;
 }
 
+// Cache for scheduled items (invalidate when items are updated)
+let scheduledItemsCache: { items: Item[]; lastFetch: number } | null = null;
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
 // Scheduled item release function
 async function processScheduledItemReleases() {
   try {
     const now = new Date();
     console.log(`[${now.toLocaleString('en-US', { timeZone: 'America/New_York' })} ET] Checking for scheduled items to release...`);
     
-    // Get all scheduled items
-    const items = await storage.getAllItems();
+    // Use cache if available and fresh
+    let items: Item[];
+    if (scheduledItemsCache && (now.getTime() - scheduledItemsCache.lastFetch < CACHE_DURATION)) {
+      items = scheduledItemsCache.items;
+      console.log(`Using cached items (${items.length} items)`);
+    } else {
+      items = await storage.getAllItems();
+      scheduledItemsCache = { items, lastFetch: now.getTime() };
+      console.log(`Fetched fresh items from Firestore (${items.length} items)`);
+    }
+    
     const tenSecondsFromNow = new Date(now.getTime() + (10 * 1000)); // 10 seconds in the future
     
     const scheduledItems = items.filter(item => {
@@ -235,6 +248,12 @@ async function processScheduledItemReleases() {
       } catch (error) {
         console.error(`❌ Failed to release item ${item.name} (ID: ${item.id}):`, error);
       }
+    }
+    
+    // Invalidate cache after releasing items
+    if (scheduledItems.length > 0) {
+      scheduledItemsCache = null;
+      console.log('Cache invalidated after releasing scheduled items');
     }
 
   } catch (error) {
@@ -841,6 +860,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const item = await storage.createItem(itemData);
       console.log("Item created successfully:", item);
+      
+      // Invalidate scheduled items cache
+      scheduledItemsCache = null;
+      
       res.json(item);
     } catch (error: any) {
       console.error("=== ITEM CREATION ERROR ===");
@@ -889,6 +912,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const item = await storage.updateItem(id, updates);
       console.log("Item updated successfully:", JSON.stringify(item, null, 2));
+      
+      // Invalidate scheduled items cache
+      scheduledItemsCache = null;
+      
       res.json(item);
     } catch (error) {
       console.error("=== ITEM UPDATE ERROR ===");
