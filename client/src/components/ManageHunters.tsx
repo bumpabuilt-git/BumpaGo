@@ -41,7 +41,7 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
   const [editingProfile, setEditingProfile] = useState<Profile | null>(null);
 
   // Get all profiles for this user
-  const { data: profiles, isLoading: profilesLoading } = useQuery({
+  const { data: profiles, isLoading: profilesLoading, isFetching: profilesFetching } = useQuery({
     queryKey: ["/api/profiles/by-firebase", firebaseUid],
     queryFn: async () => {
       console.log("Fetching profiles for firebaseUid:", firebaseUid);
@@ -114,6 +114,16 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
   });
 
   const handleAddHunterClick = () => {
+    // Check if user already has 4 profiles
+    if (profiles && profiles.length >= 4) {
+      toast({
+        title: "Profile Limit Reached",
+        description: "You can have a maximum of 4 collector profiles per user.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setEditingProfile(null);
     setFirstName("");
     setLastName("");
@@ -137,6 +147,16 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
       toast({
         title: "Error",
         description: "Please enter a first name.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Check profile limit when creating a new profile (not editing)
+    if (!editingProfile && profiles && profiles.length >= 4) {
+      toast({
+        title: "Profile Limit Reached",
+        description: "You can have a maximum of 4 collector profiles per user.",
         variant: "destructive",
       });
       return;
@@ -238,13 +258,22 @@ export default function ManageCollectors({ isOpen, onClose, firebaseUid, current
 
           {/* Add Hunter Button or Forms */}
           {!showAddForm ? (
-            <Button
-              onClick={handleAddHunterClick}
-              className="w-full bg-[#173075] hover:bg-[#173075]/90 text-white border-0 font-semibold text-lg py-3 rounded-xl transition-colors shadow-lg"
-            >
-              <Plus className="mr-2 h-5 w-5" />
-              Add Collector
-            </Button>
+            <div className="space-y-2">
+              <Button
+                onClick={handleAddHunterClick}
+                disabled={profilesLoading || profilesFetching || profileMutation.isPending || (profiles && profiles.length >= 4)}
+                className="w-full bg-[#173075] hover:bg-[#173075]/90 text-white border-0 font-semibold text-lg py-3 rounded-xl transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                data-testid="button-add-collector"
+              >
+                <Plus className="mr-2 h-5 w-5" />
+                {profilesLoading || profilesFetching || profileMutation.isPending ? "Loading..." : "Add Collector"}
+              </Button>
+              {profiles && profiles.length >= 4 && !profilesFetching && (
+                <p className="text-sm text-gray-600 text-center">
+                  Maximum of 4 collector profiles per user
+                </p>
+              )}
+            </div>
           ) : (
             <Card className="p-6 border-2 border-[#173075] rounded-xl shadow-lg bg-white">
               <form onSubmit={handleSubmit} className="space-y-6">
