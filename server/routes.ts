@@ -198,17 +198,19 @@ async function processScheduledItemReleases() {
     let items: Item[];
     if (scheduledItemsCache && (now.getTime() - scheduledItemsCache.lastFetch < CACHE_DURATION)) {
       items = scheduledItemsCache.items;
-      console.log(`Using cached items (${items.length} items)`);
+      console.log(`Using cached scheduled items (${items.length} items)`);
     } else {
-      items = await storage.getAllItems();
+      // Only query items with status='scheduled' instead of ALL items
+      items = await storage.getScheduledItems();
       scheduledItemsCache = { items, lastFetch: now.getTime() };
-      console.log(`Fetched fresh items from Firestore (${items.length} items)`);
+      console.log(`Fetched fresh scheduled items from Firestore (${items.length} items)`);
     }
     
     const tenSecondsFromNow = new Date(now.getTime() + (10 * 1000)); // 10 seconds in the future
     
+    // Filter for items ready to be released
     const scheduledItems = items.filter(item => {
-      if (item.status !== 'scheduled' || !item.scheduledReleaseDate) {
+      if (!item.scheduledReleaseDate) {
         return false;
       }
       

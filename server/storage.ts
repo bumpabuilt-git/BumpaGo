@@ -51,6 +51,7 @@ export interface IStorage {
 
   // Item methods
   getAllItems(): Promise<Item[]>;
+  getScheduledItems(): Promise<Item[]>;
   getItem(id: number): Promise<Item | undefined>;
   getItemsByHunt(huntId: number): Promise<Item[]>;
   getItemByQRCode(qrCode: string): Promise<Item | undefined>;
@@ -732,6 +733,11 @@ export class MemStorage implements IStorage {
     return Array.from(dailyCounts.entries())
       .map(([date, count]) => ({ date, count }))
       .sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  async getScheduledItems(): Promise<Item[]> {
+    // Stub implementation - not used since we use Firestore
+    return [];
   }
 
   // User activity tracking - stub implementations for MemStorage
