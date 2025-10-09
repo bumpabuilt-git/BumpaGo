@@ -51,7 +51,7 @@ export async function calculateHuntLeaderboard(huntId: number): Promise<Leaderbo
     // Get all required data in parallel
     const [profilesSnapshot, collectionsSnapshot, itemsSnapshot] = await Promise.all([
       collections.profiles.get(),
-      collections.collections.where('photoStatus', '==', 'approved').get(),
+      collections.collections.get(),
       collections.items.where('huntId', '==', huntId).get()
     ]);
 
@@ -202,7 +202,7 @@ export async function calculateItemLeaderboard(huntId: number): Promise<ItemLead
   try {
     // Get all required data in parallel
     const [collectionsSnapshot, itemsSnapshot] = await Promise.all([
-      collections.collections.where('photoStatus', '==', 'approved').get(),
+      collections.collections.get(),
       collections.items.where('huntId', '==', huntId).get()
     ]);
 
@@ -352,11 +352,10 @@ export async function updateProfileLeaderboards(profileId: number): Promise<void
     // Get all hunts that this profile has collections in
     const collectionsSnapshot = await collections.collections
       .where('profileId', '==', profileId)
-      .where('photoStatus', '==', 'approved')
       .get();
 
     if (collectionsSnapshot.empty) {
-      console.log(`No approved collections found for profile ${profileId}`);
+      console.log(`No collections found for profile ${profileId}`);
       return;
     }
 

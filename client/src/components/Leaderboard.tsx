@@ -169,28 +169,6 @@ export default function Leaderboard({ huntId, userProfiles }: LeaderboardProps) 
     // Only show user profiles that are ranked 11+ (have at least 1 item collected)
     const userLowerRanked = leaderboard.slice(10).filter(entry => isUserProfile(entry.id));
     
-    // Debug logging
-    console.log("Leaderboard debug:", {
-      totalEntries: leaderboard.length,
-      top10Count: top10.length,
-      userLowerRankedCount: userLowerRanked.length,
-      allLeaderboardEntries: leaderboard.map(e => ({
-        id: e.id,
-        name: `${e.firstName} ${e.lastName}`,
-        rank: e.rank,
-        regularCount: e.regularCount,
-        exclusiveCount: e.exclusiveCount,
-        isUserProfile: isUserProfile(e.id)
-      })),
-      userProfiles: userProfiles?.map(p => p.id),
-      userLowerRankedData: userLowerRanked.map(e => ({
-        id: e.id,
-        name: `${e.firstName} ${e.lastName}`,
-        rank: e.rank,
-        regularCount: e.regularCount,
-        exclusiveCount: e.exclusiveCount
-      }))
-    });
     
     const renderLeaderboardEntry = (entry: any, index: number, isUserLowerRanked = false) => {
       const isCurrentUser = isUserProfile(entry.id);
